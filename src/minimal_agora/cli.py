@@ -59,6 +59,23 @@ def main() -> int:
     )
     run_parser.add_argument("--model", default=None, help="Model name (provider-specific)")
     run_parser.add_argument(
+        "--strict-quality",
+        action="store_true",
+        help="Exit with status 3 when the run depended on fallbacks or repaired model output",
+    )
+    run_parser.add_argument(
+        "--delta-policy",
+        choices=["warn", "repair", "reject"],
+        default=None,
+        help="Override the scenario's state-delta policy for schema violations",
+    )
+    run_parser.add_argument(
+        "--output-retries",
+        type=int,
+        default=None,
+        help="Override how many times to re-ask an agent after unparseable output",
+    )
+    run_parser.add_argument(
         "--disable-reasoning",
         action="store_true",
         help="Disable reasoning tokens for LiteLLM models that support this request setting",
@@ -382,6 +399,10 @@ def cmd_run(args) -> int:
     if args.steps is not None:
         scenario.step_budget = args.steps
         scenario.termination["max_steps"] = args.steps
+    if args.delta_policy:
+        scenario.state_delta_policy = args.delta_policy
+    if args.output_retries is not None:
+        scenario.output_retries = max(0, args.output_retries)
 
     if args.provider:
         from minimal_agora.agents import set_default_provider
@@ -437,6 +458,11 @@ def cmd_run(args) -> int:
     warnings = detect_convergence(trajectories)
     for w in warnings:
         print(f"\n⚠ {w}")
+
+    if result.quality and result.quality.get("degraded"):
+        print(f"\n⚠ Output quality degraded: {result.quality.get('summary', '')}")
+        if getattr(args, "strict_quality", False):
+            return 3
 
     return 0
 

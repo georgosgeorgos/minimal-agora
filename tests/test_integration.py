@@ -332,3 +332,20 @@ def test_token_tracking_population(
 
     assert trajectory.total_tokens is not None
     assert trajectory.total_tokens["total_tokens"] > 0
+
+
+def test_population_trajectory_records_quality(
+    mock_provider: FileWritingMockProvider,
+    tmp_path: Path,
+) -> None:
+    """Entity-mode runs persist output-quality counters in trajectory metadata."""
+    scenario = _population_scenario()
+    workspace = setup_workspace(scenario, tmp_path, trajectory_id=0)
+
+    trajectory = asyncio.run(run_trajectory(scenario, workspace, trajectory_id=0))
+
+    q = trajectory.metadata["quality"]
+    assert q["expected_proposals"] == 6  # 3 proposers x 2 steps
+    assert q["missing_proposals"] == 0
+    assert q["expected_resolutions"] == 2
+    assert q["degraded"] is False

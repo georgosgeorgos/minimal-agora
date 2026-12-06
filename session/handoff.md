@@ -17,6 +17,8 @@
 
 ## Changed This Session
 
+- Issues #73/#76: state deltas are schema-enforced before mutation (`state_delta_policy`), invalid outputs are retried, and `metadata.quality` + report/CLI expose fallbacks (`--strict-quality`). Live re-validation pending.
+
 - Added a named `--provider openrouter` CLI route with DeepSeek V4.1 Flash as the
   default model and `OPENROUTER_API_KEY` from the environment.
 - Fixed API resampling critics to receive embedded state and narrative, parse

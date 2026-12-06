@@ -8,6 +8,7 @@ from pathlib import Path
 
 import structlog
 
+from minimal_agora import quality
 from minimal_agora.agents import (
     build_resampling_critic_prompt,
     invoke_agent,
@@ -139,6 +140,11 @@ async def score_particles(
             score = None
         else:
             score = result
+        quality.record(
+            workspaces[i],
+            expected_resampling_scores=1,
+            missing_resampling_scores=int(score is None),
+        )
         if score is None:
             score = ResamplingScore(trajectory_id=i, scores=[0] * len(criteria), total=0)
         scores.append(score)
