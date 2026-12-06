@@ -534,7 +534,7 @@ def test_semaphore_limits_peak_concurrency():
     current = 0
 
     async def mock_invoke_with_retry(
-        agent, workspace, step_num, prompt, timeout, max_retries=1, temperature=None
+        agent, workspace, step_num, prompt, timeout, max_retries=1, temperature=None, **_kwargs
     ):
         nonlocal peak, current
         current += 1
@@ -711,6 +711,7 @@ def test_review_interval_skip():
             timeout,
             max_retries=1,
             temperature=None,
+            **_kwargs,
         ):
             if agent.role == AgentRole.ACTOR:
                 _write_mock_proposal(agent, workspace, step_num)

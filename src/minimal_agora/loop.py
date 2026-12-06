@@ -3,6 +3,7 @@ from __future__ import annotations
 import asyncio
 import random
 import time
+from collections.abc import Callable
 from copy import deepcopy
 from dataclasses import dataclass
 from datetime import UTC, datetime
@@ -13,6 +14,7 @@ import structlog
 
 logger = structlog.stdlib.get_logger(__name__)
 
+from minimal_agora import quality
 from minimal_agora.adaptive import extrapolate_numeric_state, should_reason
 from minimal_agora.agents import (
     build_interaction_context,
@@ -58,7 +60,7 @@ from minimal_agora.models import (
     WildcardEvent,
 )
 from minimal_agora.providers.protocol import AgentInvocationResult
-from minimal_agora.schema import infer_schema, validate_state_delta
+from minimal_agora.schema import enforce_state_delta, infer_schema
 
 
 def _compute_temperature(scenario: Scenario, step_num: int, max_steps: int) -> float:
@@ -189,6 +191,8 @@ async def run_trajectory(
         tlog.info("trajectory.skip", reason="already_complete")
         return existing
 
+    quality.reset(workspace)
+
     resume_from = _detect_resume_point(workspace)
     trajectory = Trajectory(
         scenario_name=scenario.name,
@@ -260,6 +264,7 @@ async def run_trajectory(
                     planned_step,
                     batch_start_step=step_num,
                     state_schema=state_schema,
+                    scenario=scenario,
                 )
                 if record_step(step, slog):
                     terminated = True
@@ -345,6 +350,10 @@ async def run_trajectory(
     )
 
     trajectory.total_tokens = _aggregate_trajectory_tokens(trajectory.steps)
+    counters = quality.take(workspace)
+    trajectory.metadata["quality"] = counters.to_metadata()
+    if counters.degraded:
+        tlog.warning("trajectory.degraded", summary=counters.summary())
 
     _save_trajectory(trajectory, workspace)
     return trajectory
@@ -524,6 +533,27 @@ def _read_wildcard_dict(board: Board, step_num: int) -> dict | None:
         return _json.load(f)
 
 
+OutputValidator = Callable[["AgentInvocationResult | None"], bool]
+
+_RETRY_REMINDER = (
+    "\n\nIMPORTANT: your previous reply could not be parsed. Reply again with ONLY the "
+    "required JSON object, matching the requested schema exactly, with no extra prose."
+)
+
+
+def _merge_usage(
+    first: AgentInvocationResult | None, second: AgentInvocationResult | None
+) -> AgentInvocationResult | None:
+    """Return ``second`` with token usage summed over both attempts."""
+    if first is None or second is None:
+        return second
+    for name in ("tokens_used", "input_tokens", "output_tokens"):
+        a, b = getattr(first, name), getattr(second, name)
+        if a is not None or b is not None:
+            setattr(second, name, (a or 0) + (b or 0))
+    return second
+
+
 async def _invoke_and_collect(
     agent,
     workspace: Path,
@@ -533,6 +563,8 @@ async def _invoke_and_collect(
     agent_semaphore: asyncio.Semaphore | None,
     max_concurrent: int,
     temperature: float | None = None,
+    validate: OutputValidator | None = None,
+    output_retries: int = 0,
 ) -> AgentInvocationResult | None:
     try:
         if agent_semaphore:
@@ -543,11 +575,25 @@ async def _invoke_and_collect(
                     "agent.semaphore_acquired", agent=agent.name, max_concurrent=max_concurrent
                 )
                 return await _invoke_with_retry_return(
-                    agent, workspace, step_num, prompt, timeout, temperature=temperature
+                    agent,
+                    workspace,
+                    step_num,
+                    prompt,
+                    timeout,
+                    temperature=temperature,
+                    validate=validate,
+                    output_retries=output_retries,
                 )
         else:
             return await _invoke_with_retry_return(
-                agent, workspace, step_num, prompt, timeout, temperature=temperature
+                agent,
+                workspace,
+                step_num,
+                prompt,
+                timeout,
+                temperature=temperature,
+                validate=validate,
+                output_retries=output_retries,
             )
     except Exception as e:  # noqa: BLE001
         logger.warning("agent.task_failed", agent=agent.name, error=str(e))
@@ -562,6 +608,48 @@ async def _invoke_with_retry_return(
     timeout: int,
     max_retries: int = 1,
     temperature: float | None = None,
+    validate: OutputValidator | None = None,
+    output_retries: int = 0,
+) -> AgentInvocationResult | None:
+    result = await _invoke_transport_retry(
+        agent, workspace, step_num, prompt, timeout, max_retries, temperature
+    )
+    if validate is None or output_retries <= 0:
+        return result
+    retried = 0
+    while not validate(result) and retried < output_retries:
+        retried += 1
+        quality.record(workspace, output_retries=1)
+        logger.warning(
+            "agent.invalid_output_retry",
+            agent=agent.name,
+            step=step_num,
+            attempt=retried,
+            max_attempts=output_retries,
+        )
+        again = await _invoke_transport_retry(
+            agent,
+            workspace,
+            step_num,
+            prompt + _RETRY_REMINDER,
+            timeout,
+            max_retries,
+            temperature,
+        )
+        result = _merge_usage(result, again) if again is not None else result
+    if retried and validate(result):
+        quality.record(workspace, output_retries_recovered=1)
+    return result
+
+
+async def _invoke_transport_retry(
+    agent,
+    workspace: Path,
+    step_num: int,
+    prompt: str,
+    timeout: int,
+    max_retries: int,
+    temperature: float | None,
 ) -> AgentInvocationResult | None:
     for attempt in range(1 + max_retries):
         try:
@@ -576,6 +664,58 @@ async def _invoke_with_retry_return(
             else:
                 logger.error("Agent %s failed after %d attempts: %s", agent.name, attempt + 1, e)
     return None
+
+
+def _validate_proposal(scenario: Scenario, board: Board, agent, step_num: int) -> OutputValidator:
+    def check(result: AgentInvocationResult | None) -> bool:
+        output = result.output if result else None
+        return (
+            parse_proposal_result(
+                scenario.board_access, output, board.workspace, agent.name, step_num
+            )
+            is not None
+        )
+
+    return check
+
+
+def _validate_critique(scenario: Scenario, board: Board, agent, step_num: int) -> OutputValidator:
+    def check(result: AgentInvocationResult | None) -> bool:
+        output = result.output if result else None
+        return (
+            parse_critique_result(
+                scenario.board_access, output, board.workspace, agent.name, step_num
+            )
+            is not None
+        )
+
+    return check
+
+
+def _validate_resolution(scenario: Scenario, board: Board, step_num: int) -> OutputValidator:
+    def check(result: AgentInvocationResult | None) -> bool:
+        output = result.output if result else None
+        return (
+            parse_resolution_result(scenario.board_access, output, board.workspace, step_num)
+            is not None
+        )
+
+    return check
+
+
+def _count_proposal(board: Board, proposal: Proposal | None) -> Proposal | None:
+    quality.record(board.workspace, expected_proposals=1, missing_proposals=int(proposal is None))
+    return proposal
+
+
+def _count_critique(board: Board, critique: Critique | None) -> Critique | None:
+    quality.record(board.workspace, expected_critiques=1, missing_critiques=int(critique is None))
+    return critique
+
+
+def _count_fallback(board: Board, resolver_expected: bool) -> None:
+    if resolver_expected:
+        quality.record(board.workspace, fallback_resolutions=1)
 
 
 @dataclass
@@ -789,18 +929,11 @@ def _apply_planned_batch_step(
     *,
     batch_start_step: int,
     state_schema: dict | None,
+    scenario: Scenario,
 ) -> Step:
     state_before = deepcopy(board.read_state())
     resolution = planned.resolution.model_copy(deep=True)
-    if state_schema and resolution.state_delta:
-        warnings = validate_state_delta(resolution.state_delta, state_schema)
-        resolution.validation_warnings = warnings
-        if warnings:
-            logger.warning(
-                "state_delta.validation",
-                step=planned.step_number,
-                warnings=warnings,
-            )
+    _enforce_resolution_schema(scenario, board, resolution, planned.step_number, state_schema)
 
     for proposal in planned.proposals:
         board.save_proposal(proposal, planned.step_number)
@@ -879,6 +1012,8 @@ async def _run_flat_step(
             agent_semaphore,
             max_concurrent,
             temperature=step_temperature,
+            validate=_validate_proposal(scenario, board, a, step_num),
+            output_retries=scenario.output_retries,
         )
         actor_results[a.name] = result
 
@@ -905,6 +1040,7 @@ async def _run_flat_step(
             a.name,
             step_num,
         )
+        _count_proposal(board, p)
         if p:
             proposals.append(p)
             board.save_proposal(p, step_num)
@@ -962,6 +1098,8 @@ async def _run_flat_step(
                     agent_semaphore,
                     max_concurrent,
                     temperature=step_temperature,
+                    validate=_validate_critique(scenario, board, c, step_num),
+                    output_retries=scenario.output_retries,
                 )
                 ce_results[c.name] = result
 
@@ -993,6 +1131,7 @@ async def _run_flat_step(
                     c.name,
                     step_num,
                 )
+                _count_critique(board, cr)
                 if cr:
                     critiques.append(cr)
                     board.save_critique(cr, step_num)
@@ -1011,6 +1150,7 @@ async def _run_flat_step(
                 conflicts=conflicts,
             )
             prompt = build_prompt(resolver, step_num, rules, **resolver_kwargs)
+            quality.record(board.workspace, expected_resolutions=1)
             resolver_result = await _invoke_with_retry_return(
                 resolver,
                 board.workspace,
@@ -1018,6 +1158,8 @@ async def _run_flat_step(
                 prompt,
                 timeout,
                 temperature=step_temperature,
+                validate=_validate_resolution(scenario, board, step_num),
+                output_retries=scenario.output_retries,
             )
             _collect_tokens_from_result(resolver_result, resolver.role.value, token_calls)
             resolver_output = resolver_result.output if resolver_result else None
@@ -1035,12 +1177,9 @@ async def _run_flat_step(
 
         if resolution is None:
             resolution = _fallback_resolution(proposals)
+            _count_fallback(board, bool(resolvers))
 
-        if state_schema and resolution.state_delta:
-            warnings = validate_state_delta(resolution.state_delta, state_schema)
-            if warnings:
-                logger.warning("state_delta.validation", step=step_num, warnings=warnings)
-                resolution.validation_warnings = warnings
+        _enforce_resolution_schema(scenario, board, resolution, step_num, state_schema)
 
         board.save_resolution(resolution, step_num)
         state_after = board.apply_resolution(resolution, step_num)
@@ -1068,6 +1207,7 @@ async def _run_flat_step(
                 conflicts=conflicts,
             )
             prompt = build_prompt(resolver, step_num, rules, **resolver_kwargs)
+            quality.record(board.workspace, expected_resolutions=1)
             resolver_result = await _invoke_with_retry_return(
                 resolver,
                 board.workspace,
@@ -1075,6 +1215,8 @@ async def _run_flat_step(
                 prompt,
                 timeout,
                 temperature=step_temperature,
+                validate=_validate_resolution(scenario, board, step_num),
+                output_retries=scenario.output_retries,
             )
             _collect_tokens_from_result(resolver_result, resolver.role.value, token_calls)
             resolver_output = resolver_result.output if resolver_result else None
@@ -1092,12 +1234,9 @@ async def _run_flat_step(
 
         if resolution is None:
             resolution = _fallback_resolution(proposals)
+            _count_fallback(board, bool(resolvers))
 
-        if state_schema and resolution.state_delta:
-            warnings = validate_state_delta(resolution.state_delta, state_schema)
-            if warnings:
-                logger.warning("state_delta.validation", step=step_num, warnings=warnings)
-                resolution.validation_warnings = warnings
+        _enforce_resolution_schema(scenario, board, resolution, step_num, state_schema)
 
         board.save_resolution(resolution, step_num)
         state_after = board.apply_resolution(resolution, step_num)
@@ -1115,6 +1254,28 @@ async def _run_flat_step(
         merged_state = deepcopy(state_before)
         for p in proposals:
             expanded = _expand_dotted_keys(p.proposed_changes)
+            if state_schema:
+                report = enforce_state_delta(
+                    expanded,
+                    state_schema,
+                    policy=scenario.state_delta_policy,
+                    allow_new_fields=scenario.allow_new_state_fields,
+                )
+                if report.warnings:
+                    logger.warning(
+                        "state_delta.validation",
+                        step=step_num,
+                        agent=p.agent,
+                        warnings=report.warnings,
+                    )
+                    quality.record(
+                        board.workspace,
+                        delta_fields_repaired=report.repaired,
+                        delta_fields_rejected=report.rejected,
+                        deltas_rejected=int(report.delta_dropped),
+                        new_fields_seen=report.new_fields,
+                    )
+                expanded = report.delta
             _deep_merge(merged_state, expanded)
         board.write_state(merged_state)
         board.snapshot_state(step_num + 1)
@@ -1206,6 +1367,8 @@ async def _run_entity_step(
                 agent_semaphore,
                 max_concurrent,
                 temperature=step_temperature,
+                validate=_validate_proposal(scenario, board, a, step_num),
+                output_retries=scenario.output_retries,
             )
             force_results[a.name] = result
 
@@ -1236,6 +1399,7 @@ async def _run_entity_step(
                 a.name,
                 step_num,
             )
+            _count_proposal(board, p)
             if p:
                 proposals.append(p)
                 board.save_proposal(p, step_num)
@@ -1280,6 +1444,8 @@ async def _run_entity_step(
                 agent_semaphore,
                 max_concurrent,
                 temperature=step_temperature,
+                validate=_validate_proposal(scenario, board, a, step_num),
+                output_retries=scenario.output_retries,
             )
             pop_results[a.name] = result
 
@@ -1310,6 +1476,7 @@ async def _run_entity_step(
                 a.name,
                 step_num,
             )
+            _count_proposal(board, p)
             if p:
                 proposals.append(p)
                 board.save_proposal(p, step_num)
@@ -1364,6 +1531,8 @@ async def _run_entity_step(
                     agent_semaphore,
                     max_concurrent,
                     temperature=step_temperature,
+                    validate=_validate_critique(scenario, board, c, step_num),
+                    output_retries=scenario.output_retries,
                 )
                 ce_results[c.name] = result
 
@@ -1394,6 +1563,7 @@ async def _run_entity_step(
                     c.name,
                     step_num,
                 )
+                _count_critique(board, cr)
                 if cr:
                     critiques.append(cr)
                     board.save_critique(cr, step_num)
@@ -1415,6 +1585,7 @@ async def _run_entity_step(
                 conflicts=conflicts,
             )
             prompt = build_prompt(resolver, step_num, rules, **resolver_kwargs)
+            quality.record(board.workspace, expected_resolutions=1)
             resolver_result = await _invoke_with_retry_return(
                 resolver,
                 board.workspace,
@@ -1422,6 +1593,8 @@ async def _run_entity_step(
                 prompt,
                 timeout,
                 temperature=step_temperature,
+                validate=_validate_resolution(scenario, board, step_num),
+                output_retries=scenario.output_retries,
             )
             _collect_tokens_from_result(resolver_result, resolver.role.value, token_calls)
             resolver_output = resolver_result.output if resolver_result else None
@@ -1439,12 +1612,9 @@ async def _run_entity_step(
 
         if resolution is None:
             resolution = _fallback_resolution(proposals)
+            _count_fallback(board, bool(resolver_agents))
 
-        if state_schema and resolution.state_delta:
-            warnings = validate_state_delta(resolution.state_delta, state_schema)
-            if warnings:
-                logger.warning("state_delta.validation", step=step_num, warnings=warnings)
-                resolution.validation_warnings = warnings
+        _enforce_resolution_schema(scenario, board, resolution, step_num, state_schema)
 
         board.save_resolution(resolution, step_num)
         state_after = board.apply_resolution(resolution, step_num)
@@ -1475,6 +1645,7 @@ async def _run_entity_step(
                 conflicts=conflicts,
             )
             prompt = build_prompt(resolver, step_num, rules, **resolver_kwargs)
+            quality.record(board.workspace, expected_resolutions=1)
             resolver_result = await _invoke_with_retry_return(
                 resolver,
                 board.workspace,
@@ -1482,6 +1653,8 @@ async def _run_entity_step(
                 prompt,
                 timeout,
                 temperature=step_temperature,
+                validate=_validate_resolution(scenario, board, step_num),
+                output_retries=scenario.output_retries,
             )
             _collect_tokens_from_result(resolver_result, resolver.role.value, token_calls)
             resolver_output = resolver_result.output if resolver_result else None
@@ -1499,12 +1672,9 @@ async def _run_entity_step(
 
         if resolution is None:
             resolution = _fallback_resolution(proposals)
+            _count_fallback(board, bool(resolver_agents))
 
-        if state_schema and resolution.state_delta:
-            warnings = validate_state_delta(resolution.state_delta, state_schema)
-            if warnings:
-                logger.warning("state_delta.validation", step=step_num, warnings=warnings)
-                resolution.validation_warnings = warnings
+        _enforce_resolution_schema(scenario, board, resolution, step_num, state_schema)
 
         board.save_resolution(resolution, step_num)
         state_after = board.apply_resolution(resolution, step_num)
@@ -1522,6 +1692,28 @@ async def _run_entity_step(
         merged_state = deepcopy(state_before)
         for p in proposals:
             expanded = _expand_dotted_keys(p.proposed_changes)
+            if state_schema:
+                report = enforce_state_delta(
+                    expanded,
+                    state_schema,
+                    policy=scenario.state_delta_policy,
+                    allow_new_fields=scenario.allow_new_state_fields,
+                )
+                if report.warnings:
+                    logger.warning(
+                        "state_delta.validation",
+                        step=step_num,
+                        agent=p.agent,
+                        warnings=report.warnings,
+                    )
+                    quality.record(
+                        board.workspace,
+                        delta_fields_repaired=report.repaired,
+                        delta_fields_rejected=report.rejected,
+                        deltas_rejected=int(report.delta_dropped),
+                        new_fields_seen=report.new_fields,
+                    )
+                expanded = report.delta
             _deep_merge(merged_state, expanded)
         board.write_state(merged_state)
         board.snapshot_state(step_num + 1)
@@ -1544,6 +1736,41 @@ async def _run_entity_step(
     )
     board.save_step(step)
     return step
+
+
+def _enforce_resolution_schema(
+    scenario: Scenario,
+    board: Board,
+    resolution: Resolution,
+    step_num: int,
+    state_schema: dict | None,
+) -> None:
+    """Apply the scenario's state-delta policy to a resolution before it mutates state."""
+    if not state_schema or not resolution.state_delta:
+        return
+    report = enforce_state_delta(
+        _expand_dotted_keys(resolution.state_delta),
+        state_schema,
+        policy=scenario.state_delta_policy,
+        allow_new_fields=scenario.allow_new_state_fields,
+    )
+    if not report.warnings:
+        return
+    logger.warning(
+        "state_delta.validation",
+        step=step_num,
+        policy=scenario.state_delta_policy,
+        warnings=report.warnings,
+    )
+    resolution.validation_warnings = report.warnings
+    resolution.state_delta = report.delta
+    quality.record(
+        board.workspace,
+        delta_fields_repaired=report.repaired,
+        delta_fields_rejected=report.rejected,
+        deltas_rejected=int(report.delta_dropped),
+        new_fields_seen=report.new_fields,
+    )
 
 
 def _fallback_resolution(proposals: list) -> Resolution:

@@ -12,6 +12,7 @@ import structlog
 from scipy import stats as scipy_stats  # type: ignore[import-untyped]
 from statsmodels.stats.proportion import proportions_ztest  # type: ignore[import-untyped]
 
+from minimal_agora import quality
 from minimal_agora.models import AggregateResult, CrossRunComparison, Trajectory
 
 logger = structlog.stdlib.get_logger(__name__)
@@ -50,6 +51,18 @@ def aggregate_outcomes(trajectories: list[Trajectory], question: str = "") -> Ag
         outcome_rates_ci = cis
         monte_carlo_se = ses
 
+    quality_summary: dict[str, Any] | None = None
+    if any("quality" in t.metadata for t in trajectories):
+        total = quality.aggregate(trajectories)
+        degraded = [
+            t.trajectory_id for t in trajectories if t.metadata.get("quality", {}).get("degraded")
+        ]
+        quality_summary = {
+            **total.to_metadata(),
+            "summary": total.summary(),
+            "degraded_trajectories": degraded,
+        }
+
     result = AggregateResult(
         scenario_name=scenario_name,
         question=question,
@@ -59,6 +72,7 @@ def aggregate_outcomes(trajectories: list[Trajectory], question: str = "") -> Ag
         mean_steps_per_outcome=mean_steps,
         outcome_rates_ci=outcome_rates_ci,
         monte_carlo_se=monte_carlo_se,
+        quality=quality_summary,
     )
     logger.info("analysis.aggregate_outcomes.done", outcomes=dict(counts))
     return result
@@ -116,6 +130,25 @@ def format_report(result: AggregateResult) -> str:
         mean_s = result.mean_steps_per_outcome.get(name)
         step_info = f"  mean steps: {mean_s:.1f}" if mean_s is not None else ""
         lines.append(f"  {name}: {count}/{result.n_trajectories} ({rate:.1%}){step_info}")
+
+    q = result.quality
+    if q is not None:
+        lines.append("")
+        if q.get("degraded"):
+            degraded = q.get("degraded_trajectories", [])
+            lines.append(
+                f"Output quality: DEGRADED in {len(degraded)}/{result.n_trajectories} "
+                f"trajectories (ids: {', '.join(map(str, degraded))})"
+            )
+            lines.append(f"  {q.get('summary', '')}")
+            lines.append("  Outcomes above depend on fallbacks or repaired model output.")
+        else:
+            lines.append("Output quality: clean (no fallbacks, rejected or repaired output)")
+        if q.get("output_retries"):
+            lines.append(
+                f"  Invalid-output retries: {q['output_retries']} "
+                f"({q.get('output_retries_recovered', 0)} recovered)"
+            )
 
     return "\n".join(lines)
 

@@ -322,3 +322,10 @@ def test_create_provider_openrouter_accepts_model_override():
     assert provider.model == "openrouter/deepseek/deepseek-v3.2"
     assert provider.api_key == "k"
     assert provider.disable_reasoning is False
+
+
+def test_run_help_lists_quality_flags():
+    result = _run_cli("run", "--help")
+    assert result.returncode == 0
+    for flag in ("--strict-quality", "--delta-policy", "--output-retries"):
+        assert flag in result.stdout

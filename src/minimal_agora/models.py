@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from enum import Enum
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
@@ -226,6 +226,9 @@ class Scenario(BaseModel):
     review_threshold: float | None = None
     adaptive_steps: AdaptiveStepConfig | None = None
     step_batching: StepBatchingConfig | None = None
+    state_delta_policy: Literal["warn", "repair", "reject"] = "repair"
+    allow_new_state_fields: bool = True
+    output_retries: int = Field(default=1, ge=0, le=5)
     diversity_lenses: list[str] = Field(default_factory=list)
     resampling: ResamplingConfig | None = None
     temperature_start: float = Field(default=1.0, ge=0.0, le=2.0)
@@ -399,6 +402,7 @@ class AggregateResult(BaseModel):
     mean_steps_per_outcome: dict[str, float] = Field(default_factory=dict)
     outcome_rates_ci: dict[str, tuple[float, float]] | None = None
     monte_carlo_se: dict[str, float] | None = None
+    quality: dict[str, Any] | None = None
 
 
 class CrossRunComparison(BaseModel):

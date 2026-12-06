@@ -135,7 +135,7 @@ class TestResolutionValidationWarnings:
 
 
 class TestLoopIntegration:
-    def test_validation_runs_in_flat_step(self, tmp_path):
+    def _run(self, tmp_path, **scenario_kwargs):
         from minimal_agora.board import Board
         from minimal_agora.models import AgentConfig, AgentRole, Scenario, SimMode
 
@@ -156,6 +156,7 @@ class TestLoopIntegration:
                 AgentConfig(role=AgentRole.ACTOR, name="actor1", perspective="test"),
                 AgentConfig(role=AgentRole.RESOLVER, name="judge1", perspective="test"),
             ],
+            **scenario_kwargs,
         )
 
         bad_resolution = Resolution(
@@ -197,7 +198,23 @@ class TestLoopIntegration:
             finally:
                 loop.close()
 
+        return step
+
+    def test_repair_policy_blocks_type_violation(self, tmp_path):
+        from minimal_agora import quality
+
+        step = self._run(tmp_path)
         assert step.resolution is not None
         assert len(step.resolution.validation_warnings) == 1
+        assert "expected int, got str" in step.resolution.validation_warnings[0]
+        assert step.state_after["population"] == 100
+        assert "population" not in step.resolution.state_delta
+        counters = quality.take(tmp_path / "workspace")
+        assert counters.delta_fields_rejected == 1
+        assert counters.degraded
+
+    def test_warn_policy_keeps_legacy_behavior(self, tmp_path):
+        step = self._run(tmp_path, state_delta_policy="warn")
+        assert step.resolution is not None
         assert "expected int, got str" in step.resolution.validation_warnings[0]
         assert step.state_after["population"] == "many"
