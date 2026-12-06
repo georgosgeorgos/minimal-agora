@@ -7,7 +7,7 @@
 - Standard verification path: `uv run pytest tests/ -v && uv run ruff check src/ tests/`
 - All roadmap features through feat-012 passing; feat-004 validated with both API and Claude CLI providers
 - Current blocker: None
-- Test count: 436 tests, all green
+- Test count: 462 tests, all green
 - Lint: clean (ruff, 0 errors)
 - Simulation validated: all 8 scenarios completed 50-step runs via RITS GLM-5.2; all 8 completed three-step, one-trajectory runs via OpenRouter DeepSeek V4.1 Flash; intelligence and Mediterranean additionally completed three trajectories × 20 steps each on 2026-09-23 (see `docs/openrouter-deepseek-3x20-2026-09-23.md` for output quality)
 - Latest review: `docs/code-review-2026-09-23.md`; issues #68–#71 closed by merged PR #72
@@ -221,6 +221,18 @@
 - Risk: Historical intelligence trajectory summaries remain absent in the ignored run directory; the dashboard reconstructs them read-only from saved checkpoints. Live model output quality issues #76 and #73 remain open.
 - Next priority: #76 and #73 before relying on long-run outcome distributions
 
+### Session 015
+
+- Date: 2026-12-06
+- Goal: Close issues #73 and #76 (no PR was open; branch `ccr-46208f21-sf7bnv`)
+- Completed:
+  - `schema.enforce_state_delta` with `warn|repair|reject` policy, lossless coercion, container/scalar guards and optional new-field stripping; applied on flat, entity, auto-merge and batched paths
+  - `quality.py` per-workspace counters persisted in `trajectory.metadata["quality"]`, aggregated into `report.json`/`report.txt`, surfaced by CLI; `--strict-quality`, `--delta-policy`, `--output-retries`
+  - Bounded retry (`output_retries`, default 1) for unparseable actor/critic/resolver output, token usage summed across attempts; resampling scores counted when missing
+- Verification: 462 tests, ruff, format check, mypy clean
+- Risk: not yet validated against a live provider; batched planning does not count missing proposals/critiques; default policy changed to `repair`
+- Next priority: re-run the OpenRouter 3x20 examples and compare quality counters; #42, #39, #37 remain open
+
 ## Roadmap (priority order)
 
 | ID | Area | Title | Status |
@@ -245,3 +257,4 @@
 | feat-011 | performance | Step batching (multi-step per LLM call) | passing |
 | feat-012 | architecture | State-in-prompt vs. file-based board | passing |
 | feat-013 | visualization | Cross-run dashboard and text summaries | passing |
+| feat-014 | reliability | State-delta enforcement and output-quality accounting | passing |

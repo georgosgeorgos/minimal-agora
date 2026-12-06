@@ -1,319 +1,383 @@
 {
-    "project": "minimal-agora",
-    "last_updated": "2026-09-23",
-    "last_review": "docs/code-review-2026-09-23.md",
-    "last_asset_update": "2026-09-23: README hero replaced with assets/minima-agora-hero-v2.png",
-    "resolved_review_issues": [68, 69, 70, 71],
-    "review_resolution_pr": 72,
-    "review_merge_commit": "59e444ce8fa8c5c7def5ff467d7845bd90af9854",
-    "rules": {
-        "single_active_feature": true,
-        "passing_requires_evidence": true,
-        "do_not_skip_verification": true
+  "project": "minimal-agora",
+  "last_updated": "2026-12-06",
+  "last_review": "docs/code-review-2026-09-23.md",
+  "last_asset_update": "2026-09-23: README hero replaced with assets/minima-agora-hero-v2.png",
+  "resolved_review_issues": [
+    68,
+    69,
+    70,
+    71
+  ],
+  "review_resolution_pr": 72,
+  "review_merge_commit": "59e444ce8fa8c5c7def5ff467d7845bd90af9854",
+  "rules": {
+    "single_active_feature": true,
+    "passing_requires_evidence": true,
+    "do_not_skip_verification": true
+  },
+  "status_legend": {
+    "not_started": "Work has not begun.",
+    "in_progress": "The feature is the current active task.",
+    "blocked": "Work cannot continue until a documented blocker is resolved.",
+    "passing": "Required verification has passed and evidence is recorded."
+  },
+  "features": [
+    {
+      "id": "core-001",
+      "priority": 1,
+      "area": "core",
+      "title": "Models, scenario loading, board management",
+      "status": "passing",
+      "verification": [
+        "uv run pytest tests/test_models.py::test_load_intelligence_scenario -v",
+        "uv run pytest tests/test_models.py::test_setup_workspace -v",
+        "uv run pytest tests/test_models.py::test_deep_merge -v",
+        "uv run pytest tests/test_models.py::test_board_apply_resolution -v"
+      ],
+      "evidence": [
+        "44 tests passing as of 2026-08-13"
+      ]
     },
-    "status_legend": {
-        "not_started": "Work has not begun.",
-        "in_progress": "The feature is the current active task.",
-        "blocked": "Work cannot continue until a documented blocker is resolved.",
-        "passing": "Required verification has passed and evidence is recorded."
+    {
+      "id": "core-002",
+      "priority": 2,
+      "area": "core",
+      "title": "Domain rules in agent prompts",
+      "status": "passing",
+      "verification": [
+        "uv run pytest tests/test_models.py::test_rules_loaded -v",
+        "uv run pytest tests/test_models.py::test_rules_in_prompt -v"
+      ],
+      "evidence": [
+        "passing as of 2026-08-13"
+      ]
     },
-    "features": [
-        {
-            "id": "core-001",
-            "priority": 1,
-            "area": "core",
-            "title": "Models, scenario loading, board management",
-            "status": "passing",
-            "verification": [
-                "uv run pytest tests/test_models.py::test_load_intelligence_scenario -v",
-                "uv run pytest tests/test_models.py::test_setup_workspace -v",
-                "uv run pytest tests/test_models.py::test_deep_merge -v",
-                "uv run pytest tests/test_models.py::test_board_apply_resolution -v"
-            ],
-            "evidence": ["44 tests passing as of 2026-08-13"]
-        },
-        {
-            "id": "core-002",
-            "priority": 2,
-            "area": "core",
-            "title": "Domain rules in agent prompts",
-            "status": "passing",
-            "verification": [
-                "uv run pytest tests/test_models.py::test_rules_loaded -v",
-                "uv run pytest tests/test_models.py::test_rules_in_prompt -v"
-            ],
-            "evidence": ["passing as of 2026-08-13"]
-        },
-        {
-            "id": "core-003",
-            "priority": 3,
-            "area": "core",
-            "title": "Wildcard catastrophic events",
-            "status": "passing",
-            "verification": [
-                "uv run pytest tests/test_models.py::test_wildcards_loaded -v",
-                "uv run pytest tests/test_models.py::test_wildcard_board_write -v",
-                "uv run pytest tests/test_models.py::test_roll_wildcard -v",
-                "uv run pytest tests/test_models.py::test_wildcard_state_impact_applied -v"
-            ],
-            "evidence": ["4 wildcard tests passing, state_impact auto-applied"]
-        },
-        {
-            "id": "core-004",
-            "priority": 4,
-            "area": "core",
-            "title": "Entity/population model and workspace setup",
-            "status": "passing",
-            "verification": [
-                "uv run pytest tests/test_models.py::test_load_mediterranean_scenario -v",
-                "uv run pytest tests/test_models.py::test_entity_state_merged_into_workspace -v"
-            ],
-            "evidence": ["passing as of 2026-08-13"]
-        },
-        {
-            "id": "core-005",
-            "priority": 5,
-            "area": "core",
-            "title": "Analysis and outcome aggregation",
-            "status": "passing",
-            "verification": [
-                "uv run pytest tests/test_models.py::test_aggregate_outcomes -v",
-                "uv run pytest tests/test_models.py::test_format_report -v",
-                "uv run pytest tests/test_analysis.py -v"
-            ],
-            "evidence": ["7 analysis tests passing, artifacts and statistics"]
-        },
-        {
-            "id": "fix-001",
-            "priority": 6,
-            "area": "bugfix",
-            "title": "Fix _fallback_resolution to use deep merge",
-            "status": "passing",
-            "verification": ["uv run pytest tests/test_models.py::test_fallback_resolution_deep_merges -v"],
-            "evidence": ["passing as of 2026-08-13"]
-        },
-        {
-            "id": "fix-002",
-            "priority": 7,
-            "area": "bugfix",
-            "title": "Auto-apply wildcard state_impact to board state",
-            "status": "passing",
-            "verification": ["uv run pytest tests/test_models.py::test_wildcard_state_impact_applied -v"],
-            "evidence": ["passing as of 2026-08-13"]
-        },
-        {
-            "id": "feat-001",
-            "priority": 8,
-            "area": "reliability",
-            "title": "Agent output retry and validation",
-            "status": "passing",
-            "verification": ["uv run pytest tests/test_models.py::test_proposal_roundtrip -v"],
-            "evidence": ["_invoke_with_retry, narrowed exception catches, passing"]
-        },
-        {
-            "id": "feat-002",
-            "priority": 9,
-            "area": "population",
-            "title": "Entity interaction logic",
-            "status": "passing",
-            "verification": [
-                "uv run pytest tests/test_models.py::test_interaction_context_always -v",
-                "uv run pytest tests/test_models.py::test_interaction_context_never -v",
-                "uv run pytest tests/test_models.py::test_interaction_context_scheduled -v",
-                "uv run pytest tests/test_models.py::test_interaction_context_in_prompt -v",
-                "uv run pytest tests/test_models.py::test_can_interact_with_filters -v"
-            ],
-            "evidence": ["5 interaction tests passing, context injected into population prompts"]
-        },
-        {
-            "id": "feat-003",
-            "priority": 10,
-            "area": "visualization",
-            "title": "Trajectory visualization",
-            "status": "passing",
-            "verification": [
-                "uv run pytest tests/test_visualize.py -v",
-                "uv run pytest tests/test_analysis.py -v"
-            ],
-            "evidence": ["6 viz + 5 analysis tests passing, CLI visualize subcommand"]
-        },
-        {
-            "id": "feat-004",
-            "priority": 11,
-            "area": "core",
-            "title": "End-to-end test with LLM provider",
-            "status": "passing",
-            "verification": [
-                "Run all 8 scenarios end-to-end with API provider.",
-                "Verify report.json exists with valid outcomes."
-            ],
-            "evidence": ["All 8 scenarios completed 50-step validation via RITS GLM-5.2 (2026-08-21). Outcomes: pandemic=controlled, market=disruption, intelligence=stagnation, nuclear_war=stable_deterrence, complexity=simple_life, mediterranean=balance_of_power, capitalism=command_economy, democracy=autocracy_persists."],
-            "notes": "Validated with --provider anthropic against RITS LiteLLM proxy."
-        },
-        {
-            "id": "feat-005",
-            "priority": 12,
-            "area": "core",
-            "title": "Fitness tracking for open_ended mode",
-            "status": "passing",
-            "verification": [
-                "uv run pytest tests/test_models.py::test_load_complexity_scenario -v",
-                "uv run pytest tests/test_models.py::test_evaluate_fitness -v",
-                "uv run pytest tests/test_models.py::test_check_plateau -v",
-                "uv run pytest tests/test_models.py::test_fitness_recorded_in_metadata -v"
-            ],
-            "evidence": ["4 fitness tests passing, complexity.yaml scenario, plateau detection"]
-        },
-        {
-            "id": "feat-006",
-            "priority": 13,
-            "area": "reliability",
-            "title": "Mode collapse mitigation",
-            "status": "passing",
-            "verification": [
-                "uv run pytest tests/test_models.py::test_diversity_prompt_varies_by_trajectory -v",
-                "uv run pytest tests/test_models.py::test_diversity_prompt_absent_without_trajectory_id -v",
-                "uv run pytest tests/test_models.py::test_convergence_detection -v"
-            ],
-            "evidence": ["3 tests passing, 10 diversity lenses, convergence detector"]
-        },
-        {
-            "id": "feat-007",
-            "priority": 14,
-            "area": "reliability",
-            "title": "Checkpoint and resume",
-            "status": "passing",
-            "verification": [
-                "uv run pytest tests/test_models.py::test_resume_detection_empty -v",
-                "uv run pytest tests/test_models.py::test_resume_detection_with_history -v",
-                "uv run pytest tests/test_models.py::test_skip_completed_trajectory -v"
-            ],
-            "evidence": [
-                "3 tests passing, resume from history snapshots",
-                "PR #72: resume rejects checkpoint gaps, missing state snapshots, and mismatched states; focused tests passing on 2026-09-23."
-            ]
-        },
-        {
-            "id": "feat-008",
-            "priority": 15,
-            "area": "scenarios",
-            "title": "Additional example scenarios",
-            "status": "passing",
-            "verification": [
-                "uv run pytest tests/test_models.py::test_load_pandemic_scenario -v",
-                "uv run pytest tests/test_models.py::test_load_market_scenario -v",
-                "uv run pytest tests/test_models.py::test_load_complexity_scenario -v"
-            ],
-            "evidence": ["8 scenarios: intelligence, mediterranean, complexity, pandemic, market, democracy, capitalism, nuclear_war. All load and validate."]
-        },
-        {
-            "id": "feat-009",
-            "priority": 16,
-            "area": "core",
-            "title": "Multi-provider LLM backend (Anthropic SDK + LiteLLM)",
-            "status": "passing",
-            "verification": [
-                "Agent calls use Anthropic Python SDK or LiteLLM instead of claude -p subprocesses.",
-                "Run all 8 scenarios end-to-end with the API backend.",
-                "Verify report.json produced with valid outcomes."
-            ],
-            "evidence": ["AnthropicAPIProvider + LiteLLMProvider implemented. .env support via python-dotenv. Lazy client reuse. Per-invocation token tracking. All 8 scenarios validated via RITS GLM-5.2 (2026-08-21).", "All 8 examples completed one-trajectory, three-step live OpenRouter DeepSeek V4.1 Flash runs on 2026-09-23; reports and complete step artifacts verified. See docs/openrouter-deepseek-live-2026-09-23.md.", "Named OpenRouterProvider and CLI route verified with a three-trajectory, 20-step Mediterranean run; 431 tests, Ruff, mypy, and CI passed. See docs/openrouter-deepseek-3x20-2026-09-23.md."],
-            "notes": "Four CLI providers: subprocess (claude -p), anthropic (SDK), litellm (multi-provider), openrouter (DeepSeek V4.1 Flash default). Default max_tokens is 2048. LiteLLM supports opt-in --disable-reasoning; the OpenRouter default model disables it automatically. Long-run output quality and schema drift are tracked by issues #76 and #73."
-        },
-        {
-            "id": "feat-010",
-            "priority": 17,
-            "area": "performance",
-            "title": "Adaptive step resolution (skip LLM for routine steps)",
-            "status": "passing",
-            "verification": [
-                "uv run pytest tests/test_adaptive_steps.py -q",
-                "uv run pytest tests/ -q",
-                "uv run ruff check src/ tests/"
-            ],
-            "evidence": [
-                "11 adaptive-step tests passing, including a 5-step trajectory that uses 3 reasoned steps and 2 deterministic routine steps.",
-                "398 total tests passing and ruff clean as of 2026-09-21."
-            ],
-            "notes": "Opt-in adaptive_steps policy extrapolates numeric deltas on routine steps. First/final steps, wildcard steps, fixed cadence checkpoints, and configured state-drift thresholds force full reasoning. Step mode and skipped-call counts are persisted for auditability."
-        },
-        {
-            "id": "feat-011",
-            "priority": 18,
-            "area": "performance",
-            "title": "Step batching (multi-step per LLM call)",
-            "status": "passing",
-            "verification": [
-                "uv run pytest tests/test_step_batching.py -q",
-                "uv run pytest tests/ -q",
-                "uv run ruff check src/ tests/"
-            ],
-            "evidence": [
-                "10 batching tests passing, including a 4-step, 3-role trajectory completed in 6 provider calls instead of 12.",
-                "Per-step checkpoints, intermediate termination, exact aggregate token accounting, and invalid-resolver fallback verified.",
-                "408 total tests passing and ruff clean as of 2026-09-21."
-            ],
-            "notes": "Opt-in step_batching preserves actor/evaluator/resolver debate once per batch and persists normal Step records for every simulated period. Current scope is flat counterfactual/open-ended scenarios without enabled wildcards, resampling, population entities, or adaptive_steps; unsupported combinations fail scenario validation."
-        },
-        {
-            "id": "feat-012",
-            "priority": 19,
-            "area": "architecture",
-            "title": "State-in-prompt vs. file-based board",
-            "status": "passing",
-            "verification": [
-                "uv run pytest tests/test_board_access.py -q",
-                "uv run pytest tests/ -q",
-                "uv run ruff check src/ tests/",
-                "Run scenarios/examples/intelligence.yaml for one complete step with --provider subprocess and verify proposal, critique, resolution, checkpoint, and report artifacts."
-            ],
-            "evidence": [
-                "7 focused board-access tests cover defaults, invalid combinations, provider capability and turn-budget checks, flat file mode, and population file mode.",
-                "415 total tests passing and ruff clean as of 2026-09-21.",
-                "Authenticated Claude CLI completed a fresh one-step intelligence simulation with 4 proposals, 1 critique, 1 resolution, an 8-field state delta, and a step-1 checkpoint."
-            ],
-            "notes": "Scenario-level board_access selects embedded or files. Embedded mode remains the default, passes state inline, and falls back to artifacts when stdout is invalid. File mode omits board contents from prompts, requires a workspace-capable provider with at least three tool-use turns, and treats artifact files as authoritative. Both flat and population loops share the same policy seam; file mode is rejected with step batching because batched responses use a stdout step-index contract. Tracking issue: #66."
-        },
-        {
-            "id": "fix-003",
-            "priority": 20,
-            "area": "reliability",
-            "title": "Parse API resampling scores and honor resampling interval",
-            "status": "passing",
-            "verification": [
-                "uv run pytest tests/test_resampling.py tests/test_particle_filter.py -q",
-                "uv run pytest tests/ -q",
-                "uv run ruff check src/ tests/",
-                "Run a three-trajectory intelligence scenario through an API provider and verify score files at configured checkpoints."
-            ],
-            "evidence": [
-                "Embedded critic prompts include current state and narrative; stdout scores are validated and saved while file-mode critics remain supported.",
-                "Live DeepSeek critic check saved three valid scores with nonuniform weights; 20-step intelligence run saved 8 of 9 scheduled scores at steps 4, 9, and 14.",
-                "431 tests passed as of 2026-09-23; Ruff, mypy, and PR #75 CI passed."
-            ],
-            "notes": "One malformed live critic response used the documented zero-score fallback; retry and run-quality reporting are tracked by issue #76."
-        },
-        {
-            "id": "feat-013",
-            "priority": 21,
-            "area": "visualization",
-            "title": "Cross-run dashboard and text summaries",
-            "status": "passing",
-            "verification": [
-                "uv run pytest tests/test_dashboard.py tests/test_particle_filter.py -q",
-                "./init.sh",
-                "uv run ruff check src/ tests/",
-                "uv run mypy src/minimal_agora/ --ignore-missing-imports",
-                "Inspect the saved dashboard screenshot and both 3x20 run payloads"
-            ],
-            "evidence": [
-                "Dashboard tests cover saved checkpoint recovery, sibling-run static export, run selection, and sample-aware text summary.",
-                "Particle-run regression confirms trajectory.json is saved with the final outcome.",
-                "Both OpenRouter runs appeared in the local dashboard; Mediterranean returned 3 trajectories, 60 steps, and 127 saved validation warnings.",
-                "436 tests passed; Ruff, format check, and mypy passed on 2026-09-23.",
-                "README screenshot: assets/dashboard-results.png"
-            ],
-            "notes": "The dashboard reconstructs older particle runs from contiguous saved step checkpoints when trajectory.json is absent. Future particle runs write trajectory.json. Three-trajectory summaries are descriptive and explicitly avoid probability claims."
-        }
-    ]
+    {
+      "id": "core-003",
+      "priority": 3,
+      "area": "core",
+      "title": "Wildcard catastrophic events",
+      "status": "passing",
+      "verification": [
+        "uv run pytest tests/test_models.py::test_wildcards_loaded -v",
+        "uv run pytest tests/test_models.py::test_wildcard_board_write -v",
+        "uv run pytest tests/test_models.py::test_roll_wildcard -v",
+        "uv run pytest tests/test_models.py::test_wildcard_state_impact_applied -v"
+      ],
+      "evidence": [
+        "4 wildcard tests passing, state_impact auto-applied"
+      ]
+    },
+    {
+      "id": "core-004",
+      "priority": 4,
+      "area": "core",
+      "title": "Entity/population model and workspace setup",
+      "status": "passing",
+      "verification": [
+        "uv run pytest tests/test_models.py::test_load_mediterranean_scenario -v",
+        "uv run pytest tests/test_models.py::test_entity_state_merged_into_workspace -v"
+      ],
+      "evidence": [
+        "passing as of 2026-08-13"
+      ]
+    },
+    {
+      "id": "core-005",
+      "priority": 5,
+      "area": "core",
+      "title": "Analysis and outcome aggregation",
+      "status": "passing",
+      "verification": [
+        "uv run pytest tests/test_models.py::test_aggregate_outcomes -v",
+        "uv run pytest tests/test_models.py::test_format_report -v",
+        "uv run pytest tests/test_analysis.py -v"
+      ],
+      "evidence": [
+        "7 analysis tests passing, artifacts and statistics"
+      ]
+    },
+    {
+      "id": "fix-001",
+      "priority": 6,
+      "area": "bugfix",
+      "title": "Fix _fallback_resolution to use deep merge",
+      "status": "passing",
+      "verification": [
+        "uv run pytest tests/test_models.py::test_fallback_resolution_deep_merges -v"
+      ],
+      "evidence": [
+        "passing as of 2026-08-13"
+      ]
+    },
+    {
+      "id": "fix-002",
+      "priority": 7,
+      "area": "bugfix",
+      "title": "Auto-apply wildcard state_impact to board state",
+      "status": "passing",
+      "verification": [
+        "uv run pytest tests/test_models.py::test_wildcard_state_impact_applied -v"
+      ],
+      "evidence": [
+        "passing as of 2026-08-13"
+      ]
+    },
+    {
+      "id": "feat-001",
+      "priority": 8,
+      "area": "reliability",
+      "title": "Agent output retry and validation",
+      "status": "passing",
+      "verification": [
+        "uv run pytest tests/test_models.py::test_proposal_roundtrip -v"
+      ],
+      "evidence": [
+        "_invoke_with_retry, narrowed exception catches, passing"
+      ]
+    },
+    {
+      "id": "feat-002",
+      "priority": 9,
+      "area": "population",
+      "title": "Entity interaction logic",
+      "status": "passing",
+      "verification": [
+        "uv run pytest tests/test_models.py::test_interaction_context_always -v",
+        "uv run pytest tests/test_models.py::test_interaction_context_never -v",
+        "uv run pytest tests/test_models.py::test_interaction_context_scheduled -v",
+        "uv run pytest tests/test_models.py::test_interaction_context_in_prompt -v",
+        "uv run pytest tests/test_models.py::test_can_interact_with_filters -v"
+      ],
+      "evidence": [
+        "5 interaction tests passing, context injected into population prompts"
+      ]
+    },
+    {
+      "id": "feat-003",
+      "priority": 10,
+      "area": "visualization",
+      "title": "Trajectory visualization",
+      "status": "passing",
+      "verification": [
+        "uv run pytest tests/test_visualize.py -v",
+        "uv run pytest tests/test_analysis.py -v"
+      ],
+      "evidence": [
+        "6 viz + 5 analysis tests passing, CLI visualize subcommand"
+      ]
+    },
+    {
+      "id": "feat-004",
+      "priority": 11,
+      "area": "core",
+      "title": "End-to-end test with LLM provider",
+      "status": "passing",
+      "verification": [
+        "Run all 8 scenarios end-to-end with API provider.",
+        "Verify report.json exists with valid outcomes."
+      ],
+      "evidence": [
+        "All 8 scenarios completed 50-step validation via RITS GLM-5.2 (2026-08-21). Outcomes: pandemic=controlled, market=disruption, intelligence=stagnation, nuclear_war=stable_deterrence, complexity=simple_life, mediterranean=balance_of_power, capitalism=command_economy, democracy=autocracy_persists."
+      ],
+      "notes": "Validated with --provider anthropic against RITS LiteLLM proxy."
+    },
+    {
+      "id": "feat-005",
+      "priority": 12,
+      "area": "core",
+      "title": "Fitness tracking for open_ended mode",
+      "status": "passing",
+      "verification": [
+        "uv run pytest tests/test_models.py::test_load_complexity_scenario -v",
+        "uv run pytest tests/test_models.py::test_evaluate_fitness -v",
+        "uv run pytest tests/test_models.py::test_check_plateau -v",
+        "uv run pytest tests/test_models.py::test_fitness_recorded_in_metadata -v"
+      ],
+      "evidence": [
+        "4 fitness tests passing, complexity.yaml scenario, plateau detection"
+      ]
+    },
+    {
+      "id": "feat-006",
+      "priority": 13,
+      "area": "reliability",
+      "title": "Mode collapse mitigation",
+      "status": "passing",
+      "verification": [
+        "uv run pytest tests/test_models.py::test_diversity_prompt_varies_by_trajectory -v",
+        "uv run pytest tests/test_models.py::test_diversity_prompt_absent_without_trajectory_id -v",
+        "uv run pytest tests/test_models.py::test_convergence_detection -v"
+      ],
+      "evidence": [
+        "3 tests passing, 10 diversity lenses, convergence detector"
+      ]
+    },
+    {
+      "id": "feat-007",
+      "priority": 14,
+      "area": "reliability",
+      "title": "Checkpoint and resume",
+      "status": "passing",
+      "verification": [
+        "uv run pytest tests/test_models.py::test_resume_detection_empty -v",
+        "uv run pytest tests/test_models.py::test_resume_detection_with_history -v",
+        "uv run pytest tests/test_models.py::test_skip_completed_trajectory -v"
+      ],
+      "evidence": [
+        "3 tests passing, resume from history snapshots",
+        "PR #72: resume rejects checkpoint gaps, missing state snapshots, and mismatched states; focused tests passing on 2026-09-23."
+      ]
+    },
+    {
+      "id": "feat-008",
+      "priority": 15,
+      "area": "scenarios",
+      "title": "Additional example scenarios",
+      "status": "passing",
+      "verification": [
+        "uv run pytest tests/test_models.py::test_load_pandemic_scenario -v",
+        "uv run pytest tests/test_models.py::test_load_market_scenario -v",
+        "uv run pytest tests/test_models.py::test_load_complexity_scenario -v"
+      ],
+      "evidence": [
+        "8 scenarios: intelligence, mediterranean, complexity, pandemic, market, democracy, capitalism, nuclear_war. All load and validate."
+      ]
+    },
+    {
+      "id": "feat-009",
+      "priority": 16,
+      "area": "core",
+      "title": "Multi-provider LLM backend (Anthropic SDK + LiteLLM)",
+      "status": "passing",
+      "verification": [
+        "Agent calls use Anthropic Python SDK or LiteLLM instead of claude -p subprocesses.",
+        "Run all 8 scenarios end-to-end with the API backend.",
+        "Verify report.json produced with valid outcomes."
+      ],
+      "evidence": [
+        "AnthropicAPIProvider + LiteLLMProvider implemented. .env support via python-dotenv. Lazy client reuse. Per-invocation token tracking. All 8 scenarios validated via RITS GLM-5.2 (2026-08-21).",
+        "All 8 examples completed one-trajectory, three-step live OpenRouter DeepSeek V4.1 Flash runs on 2026-09-23; reports and complete step artifacts verified. See docs/openrouter-deepseek-live-2026-09-23.md.",
+        "Named OpenRouterProvider and CLI route verified with a three-trajectory, 20-step Mediterranean run; 431 tests, Ruff, mypy, and CI passed. See docs/openrouter-deepseek-3x20-2026-09-23.md."
+      ],
+      "notes": "Four CLI providers: subprocess (claude -p), anthropic (SDK), litellm (multi-provider), openrouter (DeepSeek V4.1 Flash default). Default max_tokens is 2048. LiteLLM supports opt-in --disable-reasoning; the OpenRouter default model disables it automatically. Long-run output quality and schema drift are tracked by issues #76 and #73."
+    },
+    {
+      "id": "feat-010",
+      "priority": 17,
+      "area": "performance",
+      "title": "Adaptive step resolution (skip LLM for routine steps)",
+      "status": "passing",
+      "verification": [
+        "uv run pytest tests/test_adaptive_steps.py -q",
+        "uv run pytest tests/ -q",
+        "uv run ruff check src/ tests/"
+      ],
+      "evidence": [
+        "11 adaptive-step tests passing, including a 5-step trajectory that uses 3 reasoned steps and 2 deterministic routine steps.",
+        "398 total tests passing and ruff clean as of 2026-09-21."
+      ],
+      "notes": "Opt-in adaptive_steps policy extrapolates numeric deltas on routine steps. First/final steps, wildcard steps, fixed cadence checkpoints, and configured state-drift thresholds force full reasoning. Step mode and skipped-call counts are persisted for auditability."
+    },
+    {
+      "id": "feat-011",
+      "priority": 18,
+      "area": "performance",
+      "title": "Step batching (multi-step per LLM call)",
+      "status": "passing",
+      "verification": [
+        "uv run pytest tests/test_step_batching.py -q",
+        "uv run pytest tests/ -q",
+        "uv run ruff check src/ tests/"
+      ],
+      "evidence": [
+        "10 batching tests passing, including a 4-step, 3-role trajectory completed in 6 provider calls instead of 12.",
+        "Per-step checkpoints, intermediate termination, exact aggregate token accounting, and invalid-resolver fallback verified.",
+        "408 total tests passing and ruff clean as of 2026-09-21."
+      ],
+      "notes": "Opt-in step_batching preserves actor/evaluator/resolver debate once per batch and persists normal Step records for every simulated period. Current scope is flat counterfactual/open-ended scenarios without enabled wildcards, resampling, population entities, or adaptive_steps; unsupported combinations fail scenario validation."
+    },
+    {
+      "id": "feat-012",
+      "priority": 19,
+      "area": "architecture",
+      "title": "State-in-prompt vs. file-based board",
+      "status": "passing",
+      "verification": [
+        "uv run pytest tests/test_board_access.py -q",
+        "uv run pytest tests/ -q",
+        "uv run ruff check src/ tests/",
+        "Run scenarios/examples/intelligence.yaml for one complete step with --provider subprocess and verify proposal, critique, resolution, checkpoint, and report artifacts."
+      ],
+      "evidence": [
+        "7 focused board-access tests cover defaults, invalid combinations, provider capability and turn-budget checks, flat file mode, and population file mode.",
+        "415 total tests passing and ruff clean as of 2026-09-21.",
+        "Authenticated Claude CLI completed a fresh one-step intelligence simulation with 4 proposals, 1 critique, 1 resolution, an 8-field state delta, and a step-1 checkpoint."
+      ],
+      "notes": "Scenario-level board_access selects embedded or files. Embedded mode remains the default, passes state inline, and falls back to artifacts when stdout is invalid. File mode omits board contents from prompts, requires a workspace-capable provider with at least three tool-use turns, and treats artifact files as authoritative. Both flat and population loops share the same policy seam; file mode is rejected with step batching because batched responses use a stdout step-index contract. Tracking issue: #66."
+    },
+    {
+      "id": "fix-003",
+      "priority": 20,
+      "area": "reliability",
+      "title": "Parse API resampling scores and honor resampling interval",
+      "status": "passing",
+      "verification": [
+        "uv run pytest tests/test_resampling.py tests/test_particle_filter.py -q",
+        "uv run pytest tests/ -q",
+        "uv run ruff check src/ tests/",
+        "Run a three-trajectory intelligence scenario through an API provider and verify score files at configured checkpoints."
+      ],
+      "evidence": [
+        "Embedded critic prompts include current state and narrative; stdout scores are validated and saved while file-mode critics remain supported.",
+        "Live DeepSeek critic check saved three valid scores with nonuniform weights; 20-step intelligence run saved 8 of 9 scheduled scores at steps 4, 9, and 14.",
+        "431 tests passed as of 2026-09-23; Ruff, mypy, and PR #75 CI passed."
+      ],
+      "notes": "One malformed live critic response used the documented zero-score fallback; retry and run-quality reporting are tracked by issue #76."
+    },
+    {
+      "id": "feat-013",
+      "priority": 21,
+      "area": "visualization",
+      "title": "Cross-run dashboard and text summaries",
+      "status": "passing",
+      "verification": [
+        "uv run pytest tests/test_dashboard.py tests/test_particle_filter.py -q",
+        "./init.sh",
+        "uv run ruff check src/ tests/",
+        "uv run mypy src/minimal_agora/ --ignore-missing-imports",
+        "Inspect the saved dashboard screenshot and both 3x20 run payloads"
+      ],
+      "evidence": [
+        "Dashboard tests cover saved checkpoint recovery, sibling-run static export, run selection, and sample-aware text summary.",
+        "Particle-run regression confirms trajectory.json is saved with the final outcome.",
+        "Both OpenRouter runs appeared in the local dashboard; Mediterranean returned 3 trajectories, 60 steps, and 127 saved validation warnings.",
+        "436 tests passed; Ruff, format check, and mypy passed on 2026-09-23.",
+        "README screenshot: assets/dashboard-results.png"
+      ],
+      "notes": "The dashboard reconstructs older particle runs from contiguous saved step checkpoints when trajectory.json is absent. Future particle runs write trajectory.json. Three-trajectory summaries are descriptive and explicitly avoid probability claims."
+    },
+    {
+      "id": "feat-014",
+      "priority": 22,
+      "area": "reliability",
+      "title": "State-delta enforcement and output-quality accounting (issues #73, #76)",
+      "status": "passing",
+      "verification": [
+        "uv run pytest tests/ -v",
+        "uv run ruff check src/ tests/",
+        "uv run ruff format --check src tests",
+        "uv run mypy src/minimal_agora/ --ignore-missing-imports"
+      ],
+      "evidence": [
+        "tests/test_output_quality.py (23 tests) covers schema enforcement policies, coercion, container/scalar conflicts, retry+recovery, persistent garbage, isolation and particle lineage.",
+        "Flat, entity, auto-merge and batched paths enforce state_delta_policy before state mutation; type-violating fields no longer reach saved state.",
+        "Invalid structured outputs are retried (scenario.output_retries, default 1) with token usage summed across attempts.",
+        "metadata.quality per trajectory, quality summary in report.json/report.txt, CLI warning and --strict-quality exit code 3.",
+        "460+ tests passing; ruff, format check and mypy clean on 2026-12-06. Not yet re-run against a live provider."
+      ],
+      "notes": "Default state_delta_policy changed from apply-and-warn to repair; use warn for the old behavior. New fields remain allowed by default (allow_new_state_fields). Batched planning (_plan_flat_batch) does not count missing proposals/critiques yet; its resolutions are schema-enforced."
+    }
+  ]
 }

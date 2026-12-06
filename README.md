@@ -255,6 +255,17 @@ minimal-agora report runs/nuclear-war         # outcome summary
 
 ---
 
+## Output Quality
+
+Live model runs can exit 0 while leaning on fallbacks. Every trajectory therefore records
+`metadata.quality` (also summed into `report.json` under `quality` and printed by the CLI):
+missing proposals/critiques, resolutions that used the fallback, missing resampling scores,
+invalid-output retries (and how many recovered), and state fields repaired or rejected.
+`state_delta_policy` decides what happens to schema violations before state mutates:
+`repair` coerces losslessly (`"1,200"` → `1200`) and drops the rest, `reject` discards the
+whole delta, `warn` keeps the legacy apply-and-warn behavior. Use
+`minimal-agora run ... --strict-quality` to exit with status 3 when a run was degraded.
+
 ## Scenario Configuration
 
 ```yaml
@@ -270,6 +281,9 @@ adaptive_steps:                 # optional performance policy
 # Alternative for flat scenarios without wildcards/resampling:
 # step_batching:
 #   batch_size: 10              # one call per agent for 10 simulated steps
+state_delta_policy: repair      # repair (default) | reject | warn: enforce the initial-state schema
+allow_new_state_fields: true    # false strips fields absent from initial_state
+output_retries: 1               # re-ask an agent this many times after unparseable output
 temperature_start: 1.0          # exploratory early...
 temperature_end: 0.5            # ...conservative late
 
