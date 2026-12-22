@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import asyncio
 import inspect
-import random
 import time
 from copy import deepcopy
 from dataclasses import dataclass
@@ -26,11 +25,9 @@ from minimal_agora.agents import (
 from minimal_agora.batching import build_batch_prompt, parse_batch_output
 from minimal_agora.board import (
     Board,
-    _atomic_write,
     _deep_merge,
     _expand_dotted_keys,
     compress_narrative,
-    evaluate_wildcard_mode,
 )
 from minimal_agora.board_access import (
     ensure_provider_supports_board_access,
@@ -38,6 +35,21 @@ from minimal_agora.board_access import (
     parse_proposal_result,
     parse_resolution_result,
     prompt_context,
+)
+from minimal_agora.checkpoint import (
+    detect_resume_point as _detect_resume_point,
+)
+from minimal_agora.checkpoint import (
+    load_completed_trajectory as _load_completed_trajectory,
+)
+from minimal_agora.checkpoint import (
+    load_last_reasoned_step as _load_last_reasoned_step,
+)
+from minimal_agora.checkpoint import (
+    restore_checkpoint as _restore_checkpoint,
+)
+from minimal_agora.checkpoint import (
+    save_trajectory as _save_trajectory,
 )
 from minimal_agora.models import (
     AgentCallTokens,
@@ -47,7 +59,6 @@ from minimal_agora.models import (
     BatchResolution,
     BoardAccessMode,
     Critique,
-    FitnessConfig,
     Proposal,
     Resolution,
     Scenario,
@@ -60,10 +71,24 @@ from minimal_agora.models import (
     Trajectory,
     TrajectoryOutcome,
     TrajectoryType,
-    WildcardEvent,
 )
 from minimal_agora.providers.protocol import AgentInvocationResult
 from minimal_agora.schema import enforce_state_delta, infer_schema
+from minimal_agora.termination import (
+    check_plateau as _check_plateau,
+)
+from minimal_agora.termination import (
+    check_termination as _check_termination,
+)
+from minimal_agora.termination import (
+    classify_outcome as _classify_outcome,
+)
+from minimal_agora.termination import (
+    evaluate_fitness as _evaluate_fitness,
+)
+from minimal_agora.termination import (
+    roll_wildcard as _roll_wildcard,
+)
 
 
 def _compute_temperature(scenario: Scenario, step_num: int, max_steps: int) -> float:
@@ -125,55 +150,6 @@ async def _invoke_with_semaphore(
         await _invoke_with_retry(
             agent, workspace, step_num, prompt, timeout, temperature=temperature
         )
-
-
-def _detect_resume_point(workspace: Path) -> int:
-    history_dir = workspace / "history"
-    if not history_dir.exists():
-        return 0
-    completed = []
-    for path in history_dir.glob("step_*_full.json"):
-        try:
-            step_num = int(path.name.removeprefix("step_").removesuffix("_full.json"))
-        except ValueError as exc:
-            raise ValueError(f"Invalid checkpoint filename: {path.name}") from exc
-        completed.append(step_num)
-    for expected, actual in enumerate(sorted(completed)):
-        if actual != expected:
-            raise ValueError(f"Checkpoint gap: expected step {expected}, found step {actual}")
-        state_file = history_dir / f"step_{expected + 1:03d}_state.json"
-        if not state_file.exists():
-            raise ValueError(f"Missing state snapshot for completed step {expected}: {state_file}")
-    return len(completed)
-
-
-def _load_completed_trajectory(workspace: Path) -> Trajectory | None:
-    path = workspace / "trajectory.json"
-    if not path.exists():
-        return None
-    with open(path) as f:
-        t = Trajectory.model_validate_json(f.read())
-    return t if t.outcome is not None else None
-
-
-def _restore_checkpoint(workspace: Path, resume_from: int, board: Board) -> list[Step]:
-    steps = []
-    for i in range(resume_from):
-        step_file = workspace / "history" / f"step_{i:03d}_full.json"
-        with open(step_file) as f:
-            step = Step.model_validate_json(f.read())
-        if step.step_number != i:
-            raise ValueError(f"Checkpoint step number mismatch: {step_file}")
-        steps.append(step)
-    state_file = workspace / "history" / f"step_{resume_from:03d}_state.json"
-    import json
-
-    with open(state_file) as f:
-        state = json.load(f)
-    if steps and state != steps[-1].state_after:
-        raise ValueError(f"Checkpoint state does not match completed step: {state_file}")
-    board.write_state(state)
-    return steps
 
 
 async def run_trajectory(
@@ -417,18 +393,6 @@ async def _run_step(
         max_steps,
         state_schema,
     )
-
-
-def _load_last_reasoned_step(board: Board, step_num: int) -> Step | None:
-    for previous_step_num in range(step_num - 1, -1, -1):
-        path = board.workspace / "history" / f"step_{previous_step_num:03d}_full.json"
-        if not path.exists():
-            continue
-        with open(path) as f:
-            step = Step.model_validate_json(f.read())
-        if step.execution_mode == StepExecutionMode.REASONED:
-            return step
-    return None
 
 
 def _run_routine_step(
@@ -1779,134 +1743,3 @@ def _fallback_resolution(proposals: list) -> Resolution:
         narrative="Changes applied from all proposals without resolver arbitration.",
         reasoning="\n".join(reasoning_parts),
     )
-
-
-def _check_termination(state: dict, conditions: list[dict]) -> bool:
-    for cond in conditions:
-        field = cond.get("field", "")
-        value = _get_nested(state, field)
-        if value is None:
-            logger.debug("termination.condition_skip", field=field, reason="field_not_found")
-            continue
-        if "equals" in cond and value == cond["equals"]:
-            logger.debug("termination.condition_met", field=field, op="equals", value=value)
-            return True
-        if (
-            "greater_than" in cond
-            and isinstance(value, (int, float))
-            and value > cond["greater_than"]
-        ):
-            logger.debug(
-                "termination.condition_met",
-                field=field,
-                op="greater_than",
-                value=value,
-                threshold=cond["greater_than"],
-            )
-            return True
-        if "less_than" in cond and isinstance(value, (int, float)) and value < cond["less_than"]:
-            logger.debug(
-                "termination.condition_met",
-                field=field,
-                op="less_than",
-                value=value,
-                threshold=cond["less_than"],
-            )
-            return True
-        logger.debug("termination.condition_not_met", field=field, value=value)
-    return False
-
-
-def _classify_outcome(state: dict, scenario: Scenario) -> str:
-    if scenario.outcome is None:
-        logger.debug("classify.skip", reason="no_outcome_config")
-        return "unclassified"
-
-    for oc in scenario.outcome.classifier:
-        if oc.default:
-            continue
-        if oc.condition is None:
-            continue
-        value = _get_nested(state, oc.condition.field)
-        if value is None:
-            continue
-        if oc.condition.equals is not None and value == oc.condition.equals:
-            logger.info("classify.result", classification=oc.name)
-            return oc.name
-        if (
-            oc.condition.greater_than is not None
-            and isinstance(value, (int, float))
-            and value > oc.condition.greater_than
-        ):
-            logger.info("classify.result", classification=oc.name)
-            return oc.name
-        if (
-            oc.condition.less_than is not None
-            and isinstance(value, (int, float))
-            and value < oc.condition.less_than
-        ):
-            logger.info("classify.result", classification=oc.name)
-            return oc.name
-
-    for oc in scenario.outcome.classifier:
-        if oc.default:
-            logger.info("classify.result", classification=oc.name, default=True)
-            return oc.name
-
-    logger.info("classify.result", classification="unclassified", default=True)
-    return "unclassified"
-
-
-def _roll_wildcard(
-    wildcards: list[WildcardEvent],
-    max_steps: int = 1,
-    state: dict | None = None,
-    step_num: int = 0,
-    warmup: float = 0.05,
-) -> WildcardEvent | None:
-    if step_num < int(max_steps * warmup):
-        logger.debug("wildcard.warmup_suppressed", step=step_num)
-        return None
-    for event in wildcards:
-        per_step = min(event.probability / max_steps, 1.0)
-        effective_prob = evaluate_wildcard_mode(event, per_step, state)
-        if effective_prob is None:
-            continue
-        if random.random() < effective_prob:
-            return event
-    return None
-
-
-def _get_nested(d: dict, path: str):
-    keys = path.split(".")
-    current = d
-    for key in keys:
-        if not isinstance(current, dict) or key not in current:
-            return None
-        current = current[key]
-    return current
-
-
-def _evaluate_fitness(state: dict, fitness: FitnessConfig) -> float | None:
-    value = _get_nested(state, fitness.metric)
-    if isinstance(value, (int, float)):
-        return float(value)
-    return None
-
-
-def _check_plateau(
-    history: list[float | None],
-    window: int,
-    threshold: float,
-) -> bool:
-    valid = [v for v in history if v is not None]
-    if len(valid) < window:
-        return False
-    recent = valid[-window:]
-    return max(recent) - min(recent) < threshold
-
-
-def _save_trajectory(trajectory: Trajectory, workspace: Path) -> None:
-    path = workspace / "trajectory.json"
-    with _atomic_write(path) as f:
-        f.write(trajectory.model_dump_json(indent=2))
