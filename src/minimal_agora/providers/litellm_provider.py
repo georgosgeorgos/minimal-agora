@@ -35,6 +35,7 @@ class LiteLLMProvider:
         api_base: str | None = None,
         api_key: str | None = None,
         disable_reasoning: bool = False,
+        json_mode: bool = False,
     ) -> None:
         self.model = model
         self.max_tokens = max_tokens
@@ -42,6 +43,7 @@ class LiteLLMProvider:
         self.api_base = api_base
         self.api_key = api_key
         self.disable_reasoning = disable_reasoning
+        self.json_mode = json_mode
 
     async def invoke(
         self,
@@ -83,6 +85,8 @@ class LiteLLMProvider:
             kwargs["api_key"] = self.api_key
         if self.disable_reasoning:
             kwargs["extra_body"] = {"reasoning": {"enabled": False}}
+        if self.json_mode:
+            kwargs["response_format"] = {"type": "json_object"}
 
         response = await litellm.acompletion(**kwargs)
 

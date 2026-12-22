@@ -1,8 +1,11 @@
 from __future__ import annotations
 
+from dataclasses import dataclass, field
 from typing import Any
 
 import structlog
+
+from minimal_agora.models import SchemaPolicy
 
 logger = structlog.stdlib.get_logger(__name__)
 
@@ -14,6 +17,15 @@ _PYTHON_TYPE_NAMES = {
     list: "list",
     dict: "dict",
 }
+
+
+@dataclass
+class SchemaValidationResult:
+    """Result of validating and enforcing a state delta against an inferred schema."""
+
+    sanitized_delta: dict[str, Any] = field(default_factory=dict)
+    warnings: list[str] = field(default_factory=list)
+    rejected_fields: list[str] = field(default_factory=list)
 
 
 def infer_schema(initial_state: dict[str, Any], _prefix: str = "") -> dict[str, dict[str, Any]]:
@@ -49,13 +61,34 @@ def _flatten_delta(delta: dict[str, Any], prefix: str = "") -> list[tuple[str, A
     return pairs
 
 
-def validate_state_delta(delta: dict[str, Any], schema: dict[str, dict[str, Any]]) -> list[str]:
-    errors: list[str] = []
+def _set_nested(target: dict[str, Any], dotted_path: str, value: Any) -> None:
+    parts = dotted_path.split(".")
+    current = target
+    for part in parts[:-1]:
+        if part not in current or not isinstance(current[part], dict):
+            current[part] = {}
+        current = current[part]
+    current[parts[-1]] = value
+
+
+def enforce_state_delta(
+    delta: dict[str, Any],
+    schema: dict[str, dict[str, Any]],
+    policy: SchemaPolicy = SchemaPolicy.WARN,
+) -> SchemaValidationResult:
+    """Validate a state delta and optionally strip violating fields per policy."""
+    warnings: list[str] = []
+    rejected: list[str] = []
+    sanitized: dict[str, Any] = {}
     flat = _flatten_delta(delta)
 
     for path, value in flat:
         if path not in schema:
-            errors.append(f"New field {path}: not in original state (value={value!r})")
+            warnings.append(f"New field {path}: not in original state (value={value!r})")
+            if policy == SchemaPolicy.STRICT:
+                rejected.append(path)
+                continue
+            _set_nested(sanitized, path, value)
             continue
 
         entry = schema[path]
@@ -63,15 +96,38 @@ def validate_state_delta(delta: dict[str, Any], schema: dict[str, dict[str, Any]
         nullable = entry.get("nullable", False)
 
         if value is None and not nullable:
-            errors.append(f"Field {path}: got None but field was non-None in initial state")
+            warnings.append(f"Field {path}: got None but field was non-None in initial state")
+            if policy in (SchemaPolicy.REJECT_TYPE_MISMATCH, SchemaPolicy.STRICT):
+                rejected.append(path)
+                continue
+            _set_nested(sanitized, path, value)
             continue
 
-        if value is not None and expected_type:
+        if value is not None and expected_type and not _type_compatible(value, expected_type):
             actual = type(value).__name__
-            if not _type_compatible(value, expected_type):
-                errors.append(f"Field {path}: expected {expected_type}, got {actual}")
+            warnings.append(f"Field {path}: expected {expected_type}, got {actual}")
+            if policy in (SchemaPolicy.REJECT_TYPE_MISMATCH, SchemaPolicy.STRICT):
+                rejected.append(path)
+                continue
 
-    return errors
+        _set_nested(sanitized, path, value)
+
+    if policy == SchemaPolicy.WARN:
+        return SchemaValidationResult(
+            sanitized_delta=delta,
+            warnings=warnings,
+            rejected_fields=[],
+        )
+
+    return SchemaValidationResult(
+        sanitized_delta=sanitized,
+        warnings=warnings,
+        rejected_fields=rejected,
+    )
+
+
+def validate_state_delta(delta: dict[str, Any], schema: dict[str, dict[str, Any]]) -> list[str]:
+    return enforce_state_delta(delta, schema, SchemaPolicy.WARN).warnings
 
 
 def _type_compatible(value: Any, expected: str) -> bool:

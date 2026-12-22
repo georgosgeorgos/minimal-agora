@@ -17,6 +17,12 @@ class BoardAccessMode(str, Enum):
     FILES = "files"
 
 
+class SchemaPolicy(str, Enum):
+    WARN = "warn"
+    REJECT_TYPE_MISMATCH = "reject_type_mismatch"
+    STRICT = "strict"
+
+
 class AgentRole(str, Enum):
     ACTOR = "actor"
     CONSTRAINT_EVALUATOR = "constraint_evaluator"
@@ -230,6 +236,8 @@ class Scenario(BaseModel):
     resampling: ResamplingConfig | None = None
     temperature_start: float = Field(default=1.0, ge=0.0, le=2.0)
     temperature_end: float = Field(default=1.0, ge=0.0, le=2.0)
+    max_parse_retries: int = Field(default=0, ge=0, le=3)
+    schema_policy: SchemaPolicy = SchemaPolicy.WARN
 
     @model_validator(mode="after")
     def _validate_step_batching_compatibility(self) -> Scenario:
@@ -337,6 +345,7 @@ class AgentCallTokens(BaseModel):
     role: str
     input_tokens: int
     output_tokens: int
+    model: str | None = None
 
 
 class StepTokenUsage(BaseModel):
@@ -353,6 +362,18 @@ class StepExecutionMode(str, Enum):
     BATCHED = "batched"
 
 
+class StepQuality(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    expected_proposals: int = 0
+    parsed_proposals: int = 0
+    dropped_proposals: int = 0
+    parse_retries: int = 0
+    fallback_resolution: bool = False
+    schema_warnings: int = 0
+    schema_rejections: int = 0
+
+
 class Step(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -365,6 +386,7 @@ class Step(BaseModel):
     token_usage: StepTokenUsage | None = None
     execution_mode: StepExecutionMode = StepExecutionMode.REASONED
     batch_start_step: int | None = None
+    quality: StepQuality | None = None
 
 
 class TrajectoryOutcome(BaseModel):

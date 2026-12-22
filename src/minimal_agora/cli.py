@@ -64,6 +64,23 @@ def main() -> int:
         help="Disable reasoning tokens for LiteLLM models that support this request setting",
     )
     run_parser.add_argument(
+        "--json-mode",
+        action="store_true",
+        help="Request native JSON output mode (response_format) on LiteLLM/OpenRouter providers",
+    )
+    run_parser.add_argument(
+        "--parse-retries",
+        type=int,
+        default=None,
+        help="Max repair retries when embedded-mode agent JSON fails to parse (0-3)",
+    )
+    run_parser.add_argument(
+        "--schema-policy",
+        choices=["warn", "reject_type_mismatch", "strict"],
+        default=None,
+        help="Override state-delta schema enforcement policy",
+    )
+    run_parser.add_argument(
         "--api-base",
         default=None,
         help="API base URL (anthropic base_url / litellm api_base). Defaults to the provider's env var.",
@@ -333,6 +350,8 @@ def _create_provider(args):
             kwargs["api_key"] = args.api_key
         if args.disable_reasoning:
             kwargs["disable_reasoning"] = True
+        if getattr(args, "json_mode", False):
+            kwargs["json_mode"] = True
         return OpenRouterProvider(**kwargs)
 
     if provider_type == "litellm":
@@ -347,6 +366,8 @@ def _create_provider(args):
             kwargs["api_key"] = args.api_key
         if args.disable_reasoning:
             kwargs["disable_reasoning"] = True
+        if getattr(args, "json_mode", False):
+            kwargs["json_mode"] = True
         return LiteLLMProvider(**kwargs)
 
     if provider_type == "anthropic":
@@ -367,7 +388,7 @@ def _create_provider(args):
 
 
 def cmd_run(args) -> int:
-    from minimal_agora.models import SimMode
+    from minimal_agora.models import SchemaPolicy, SimMode
 
     if not args.scenario.exists():
         print(f"Scenario file not found: {args.scenario}")
@@ -382,6 +403,10 @@ def cmd_run(args) -> int:
     if args.steps is not None:
         scenario.step_budget = args.steps
         scenario.termination["max_steps"] = args.steps
+    if getattr(args, "parse_retries", None) is not None:
+        scenario.max_parse_retries = args.parse_retries
+    if getattr(args, "schema_policy", None) is not None:
+        scenario.schema_policy = SchemaPolicy(args.schema_policy)
 
     if args.provider:
         from minimal_agora.agents import set_default_provider

@@ -43,14 +43,17 @@ from minimal_agora.models import (
     BatchCritique,
     BatchProposal,
     BatchResolution,
+    BoardAccessMode,
     Critique,
     FitnessConfig,
     Proposal,
     Resolution,
     Scenario,
+    SchemaPolicy,
     SimMode,
     Step,
     StepExecutionMode,
+    StepQuality,
     StepTokenUsage,
     Trajectory,
     TrajectoryOutcome,
@@ -58,7 +61,7 @@ from minimal_agora.models import (
     WildcardEvent,
 )
 from minimal_agora.providers.protocol import AgentInvocationResult
-from minimal_agora.schema import infer_schema, validate_state_delta
+from minimal_agora.schema import enforce_state_delta, infer_schema
 
 
 def _compute_temperature(scenario: Scenario, step_num: int, max_steps: int) -> float:
@@ -260,6 +263,7 @@ async def run_trajectory(
                     planned_step,
                     batch_start_step=step_num,
                     state_schema=state_schema,
+                    schema_policy=scenario.schema_policy,
                 )
                 if record_step(step, slog):
                     terminated = True
@@ -345,6 +349,9 @@ async def run_trajectory(
     )
 
     trajectory.total_tokens = _aggregate_trajectory_tokens(trajectory.steps)
+    quality_summary = _aggregate_trajectory_quality(trajectory.steps)
+    if quality_summary is not None:
+        trajectory.metadata["quality"] = quality_summary
 
     _save_trajectory(trajectory, workspace)
     return trajectory
@@ -453,6 +460,24 @@ def _run_routine_step(
     return step
 
 
+def estimate_token_cost(input_tokens: int, output_tokens: int, model: str | None = None) -> float:
+    """Estimate USD cost for token counts using model-family pricing."""
+    m = (model or "").lower()
+    if "deepseek" in m:
+        in_rate, out_rate = 0.14, 0.28
+    elif "haiku" in m:
+        in_rate, out_rate = 0.80, 4.00
+    elif "opus" in m:
+        in_rate, out_rate = 15.00, 75.00
+    elif "gpt-4o-mini" in m or "flash" in m:
+        in_rate, out_rate = 0.15, 0.60
+    elif "gpt-4o" in m:
+        in_rate, out_rate = 2.50, 10.00
+    else:
+        in_rate, out_rate = 3.00, 15.00
+    return (input_tokens / 1_000_000 * in_rate) + (output_tokens / 1_000_000 * out_rate)
+
+
 def _collect_tokens_from_result(
     result: AgentInvocationResult | None,
     role: str,
@@ -463,7 +488,14 @@ def _collect_tokens_from_result(
     input_t = result.input_tokens or 0
     output_t = result.output_tokens or 0
     if input_t or output_t:
-        token_calls.append(AgentCallTokens(role=role, input_tokens=input_t, output_tokens=output_t))
+        token_calls.append(
+            AgentCallTokens(
+                role=role,
+                input_tokens=input_t,
+                output_tokens=output_t,
+                model=result.model,
+            )
+        )
 
 
 def _build_step_token_usage(token_calls: list[AgentCallTokens]) -> StepTokenUsage | None:
@@ -481,7 +513,9 @@ def _build_step_token_usage(token_calls: list[AgentCallTokens]) -> StepTokenUsag
 def _aggregate_trajectory_tokens(steps: list[Step]) -> dict[str, Any] | None:
     total_input = 0
     total_output = 0
+    estimated_cost = 0.0
     per_role: dict[str, dict[str, int]] = {}
+    models_seen: set[str] = set()
     has_any = False
     for step in steps:
         if step.token_usage is None:
@@ -489,21 +523,57 @@ def _aggregate_trajectory_tokens(steps: list[Step]) -> dict[str, Any] | None:
         has_any = True
         total_input += step.token_usage.total_input_tokens
         total_output += step.token_usage.total_output_tokens
-        for call in step.token_usage.agent_calls:
-            if call.role not in per_role:
-                per_role[call.role] = {"input_tokens": 0, "output_tokens": 0}
-            per_role[call.role]["input_tokens"] += call.input_tokens
-            per_role[call.role]["output_tokens"] += call.output_tokens
+        if step.token_usage.agent_calls:
+            for call in step.token_usage.agent_calls:
+                if call.role not in per_role:
+                    per_role[call.role] = {"input_tokens": 0, "output_tokens": 0}
+                per_role[call.role]["input_tokens"] += call.input_tokens
+                per_role[call.role]["output_tokens"] += call.output_tokens
+                if call.model:
+                    models_seen.add(call.model)
+                estimated_cost += estimate_token_cost(
+                    call.input_tokens, call.output_tokens, call.model
+                )
+        else:
+            estimated_cost += estimate_token_cost(
+                step.token_usage.total_input_tokens,
+                step.token_usage.total_output_tokens,
+            )
     if not has_any:
         return None
     total = total_input + total_output
-    estimated_cost = (total_input / 1_000_000 * 3) + (total_output / 1_000_000 * 15)
-    return {
+    summary: dict[str, Any] = {
         "total_input_tokens": total_input,
         "total_output_tokens": total_output,
         "total_tokens": total,
         "estimated_cost_usd": round(estimated_cost, 4),
         "per_role": per_role,
+    }
+    if models_seen:
+        summary["models"] = sorted(models_seen)
+    return summary
+
+
+def _aggregate_trajectory_quality(steps: list[Step]) -> dict[str, Any] | None:
+    quality_steps = [s.quality for s in steps if s.quality is not None]
+    if not quality_steps:
+        return None
+    expected = sum(q.expected_proposals for q in quality_steps)
+    parsed = sum(q.parsed_proposals for q in quality_steps)
+    dropped = sum(q.dropped_proposals for q in quality_steps)
+    retries = sum(q.parse_retries for q in quality_steps)
+    fallbacks = sum(1 for q in quality_steps if q.fallback_resolution)
+    warnings = sum(q.schema_warnings for q in quality_steps)
+    rejections = sum(q.schema_rejections for q in quality_steps)
+    return {
+        "expected_proposals": expected,
+        "parsed_proposals": parsed,
+        "dropped_proposals": dropped,
+        "proposal_capture_rate": round(parsed / expected, 4) if expected else 1.0,
+        "parse_retries": retries,
+        "fallback_resolutions": fallbacks,
+        "schema_warnings": warnings,
+        "schema_rejections": rejections,
     }
 
 
@@ -789,17 +859,22 @@ def _apply_planned_batch_step(
     *,
     batch_start_step: int,
     state_schema: dict | None,
+    schema_policy: SchemaPolicy = SchemaPolicy.WARN,
 ) -> Step:
     state_before = deepcopy(board.read_state())
     resolution = planned.resolution.model_copy(deep=True)
+    schema_rejections = 0
     if state_schema and resolution.state_delta:
-        warnings = validate_state_delta(resolution.state_delta, state_schema)
-        resolution.validation_warnings = warnings
-        if warnings:
+        validation = enforce_state_delta(resolution.state_delta, state_schema, schema_policy)
+        resolution.state_delta = validation.sanitized_delta
+        resolution.validation_warnings = validation.warnings
+        schema_rejections = len(validation.rejected_fields)
+        if validation.warnings:
             logger.warning(
                 "state_delta.validation",
                 step=planned.step_number,
-                warnings=warnings,
+                warnings=validation.warnings,
+                rejected=validation.rejected_fields,
             )
 
     for proposal in planned.proposals:
@@ -819,6 +894,396 @@ def _apply_planned_batch_step(
         token_usage=planned.token_usage,
         execution_mode=StepExecutionMode.BATCHED,
         batch_start_step=batch_start_step,
+        quality=StepQuality(
+            expected_proposals=len(planned.proposals),
+            parsed_proposals=len(planned.proposals),
+            dropped_proposals=0,
+            schema_warnings=len(resolution.validation_warnings),
+            schema_rejections=schema_rejections,
+        ),
+    )
+    board.save_step(step)
+    return step
+
+
+def _build_parse_repair_prompt(original_prompt: str, role_name: str, bad_output: str) -> str:
+    snippet = bad_output.strip()[:400]
+    return (
+        f"{original_prompt}\n\n"
+        f"## Format Repair Required\n"
+        f"Your previous {role_name} response could not be parsed as valid JSON matching the "
+        f"required schema.\n"
+        f"Previous invalid excerpt:\n{snippet}\n\n"
+        f"Respond with ONLY a single valid JSON object matching the exact schema requested above. "
+        f"Do not include markdown fences or explanatory prose."
+    )
+
+
+async def _retry_parse_if_needed(
+    *,
+    parsed: Any,
+    result: AgentInvocationResult | None,
+    agent: Any,
+    prompt: str,
+    parse_fn: Any,
+    scenario: Scenario,
+    board: Board,
+    step_num: int,
+    timeout: int,
+    agent_semaphore: asyncio.Semaphore | None,
+    step_temperature: float,
+    token_calls: list[AgentCallTokens],
+) -> tuple[Any, int]:
+    """Retry bounded times when embedded-mode agent output fails JSON/schema parsing."""
+    if (
+        parsed is not None
+        or scenario.max_parse_retries <= 0
+        or scenario.board_access != BoardAccessMode.EMBEDDED
+        or result is None
+        or not result.output
+    ):
+        return parsed, 0
+
+    retries_used = 0
+    last_output = result.output
+    for attempt in range(1, scenario.max_parse_retries + 1):
+        retries_used += 1
+        logger.warning(
+            "agent.parse_retry",
+            agent=agent.name,
+            role=agent.role.value,
+            step=step_num,
+            attempt=attempt,
+        )
+        repair_prompt = _build_parse_repair_prompt(prompt, agent.role.value, last_output)
+        retry_result = await _invoke_and_collect(
+            agent,
+            board.workspace,
+            step_num,
+            repair_prompt,
+            timeout,
+            agent_semaphore,
+            scenario.max_concurrent_agents,
+            temperature=min(step_temperature, 0.3),
+        )
+        _collect_tokens_from_result(retry_result, agent.role.value, token_calls)
+        retry_output = retry_result.output if retry_result else None
+        parsed = parse_fn(retry_output)
+        if parsed is not None:
+            logger.info(
+                "agent.parse_retry_succeeded",
+                agent=agent.name,
+                step=step_num,
+                attempt=attempt,
+            )
+            return parsed, retries_used
+        if not retry_output:
+            break
+        last_output = retry_output
+    return None, retries_used
+
+
+async def _resolve_and_apply_step(
+    *,
+    scenario: Scenario,
+    board: Board,
+    step_num: int,
+    timeout: int,
+    state_before: dict,
+    current_state: dict,
+    narrative_text: str,
+    wildcard_dict: dict | None,
+    proposals: list[Proposal],
+    expected_proposals: int,
+    parse_retries: int,
+    constraint_evaluators: list[Any],
+    resolvers: list[Any],
+    token_calls: list[AgentCallTokens],
+    agent_semaphore: asyncio.Semaphore | None,
+    max_steps: int,
+    step_temperature: float,
+    state_schema: dict | None,
+    step_kind: str,
+) -> Step:
+    """Run conflict-gated evaluation/resolution, enforce state schema, and persist Step."""
+    rules = scenario.rules
+    max_concurrent = scenario.max_concurrent_agents
+    is_review_step = (
+        scenario.review_interval == 1
+        or (step_num % scenario.review_interval == 0)
+        or (step_num == max_steps - 1)
+    )
+
+    # Adaptive review: override if state change exceeds threshold
+    if scenario.review_threshold is not None and not is_review_step:
+        magnitude = board.get_state_delta_magnitude(state_before)
+        if magnitude is not None and magnitude > scenario.review_threshold:
+            logger.info(
+                "step.adaptive_review_triggered",
+                step=step_num,
+                magnitude=round(magnitude, 4),
+                threshold=scenario.review_threshold,
+            )
+            is_review_step = True
+
+    conflicts = detect_conflicts(proposals)
+    critiques: list[Critique] = []
+    resolution: Resolution | None = None
+    used_fallback = False
+    schema_warnings_count = 0
+    schema_rejections_count = 0
+
+    async def _invoke_resolver(resolver_agent: Any, include_critiques: bool) -> Resolution | None:
+        nonlocal parse_retries
+        logger.debug(f"{step_kind}.resolve_start", step=step_num)
+        t_res = time.monotonic()
+        ctx_kwargs: dict[str, Any] = {
+            "state": current_state,
+            "narrative": narrative_text,
+            "wildcard": wildcard_dict,
+            "proposals": [p.model_dump() for p in proposals],
+            "conflicts": conflicts,
+        }
+        if include_critiques:
+            ctx_kwargs["critiques"] = [c.model_dump() for c in critiques]
+        resolver_kwargs = prompt_context(scenario.board_access, **ctx_kwargs)
+        prompt = build_prompt(resolver_agent, step_num, rules, **resolver_kwargs)
+        resolver_result = await _invoke_and_collect(
+            resolver_agent,
+            board.workspace,
+            step_num,
+            prompt,
+            timeout,
+            agent_semaphore,
+            max_concurrent,
+            temperature=step_temperature,
+        )
+        _collect_tokens_from_result(resolver_result, resolver_agent.role.value, token_calls)
+        resolver_output = resolver_result.output if resolver_result else None
+        parsed_res = parse_resolution_result(
+            scenario.board_access,
+            resolver_output,
+            board.workspace,
+            step_num,
+        )
+        parsed_res, res_retries = await _retry_parse_if_needed(
+            parsed=parsed_res,
+            result=resolver_result,
+            agent=resolver_agent,
+            prompt=prompt,
+            parse_fn=lambda out: parse_resolution_result(
+                scenario.board_access, out, board.workspace, step_num
+            ),
+            scenario=scenario,
+            board=board,
+            step_num=step_num,
+            timeout=timeout,
+            agent_semaphore=agent_semaphore,
+            step_temperature=step_temperature,
+            token_calls=token_calls,
+        )
+        parse_retries += res_retries
+        logger.debug(
+            f"{step_kind}.resolve_done",
+            step=step_num,
+            duration_s=round(time.monotonic() - t_res, 3),
+        )
+        return parsed_res
+
+    def _validate_resolution(res: Resolution) -> None:
+        nonlocal schema_warnings_count, schema_rejections_count
+        if state_schema and res.state_delta:
+            validation = enforce_state_delta(res.state_delta, state_schema, scenario.schema_policy)
+            res.state_delta = validation.sanitized_delta
+            if validation.warnings:
+                logger.warning(
+                    "state_delta.validation",
+                    step=step_num,
+                    warnings=validation.warnings,
+                    rejected=validation.rejected_fields,
+                )
+                res.validation_warnings = validation.warnings
+            schema_warnings_count = len(validation.warnings)
+            schema_rejections_count = len(validation.rejected_fields)
+
+    if is_review_step:
+        # PATH C: Full review — constraint evaluator (if defined) then resolver
+        if constraint_evaluators:
+            proposals_dicts = [p.model_dump() for p in proposals]
+            ce_kwargs = prompt_context(
+                scenario.board_access,
+                state=current_state,
+                narrative=narrative_text,
+                wildcard=wildcard_dict,
+                proposals=proposals_dicts,
+            )
+
+            logger.debug(
+                f"{step_kind}.evaluate_start",
+                step=step_num,
+                n_evaluators=len(constraint_evaluators),
+            )
+            t1 = time.monotonic()
+
+            ce_results: dict[str, AgentInvocationResult | None] = {}
+            ce_prompts: dict[str, str] = {}
+
+            async def _run_constraint_evaluator(c):
+                prompt = build_prompt(c, step_num, rules, **ce_kwargs)
+                ce_prompts[c.name] = prompt
+                result = await _invoke_and_collect(
+                    c,
+                    board.workspace,
+                    step_num,
+                    prompt,
+                    timeout,
+                    agent_semaphore,
+                    max_concurrent,
+                    temperature=step_temperature,
+                )
+                ce_results[c.name] = result
+
+            try:
+                async with asyncio.TaskGroup() as tg:
+                    for c in constraint_evaluators:
+                        tg.create_task(_run_constraint_evaluator(c))
+            except ExceptionGroup as eg:
+                for exc in eg.exceptions:
+                    logger.error(
+                        f"{step_kind}.evaluate.unhandled_failure",
+                        step=step_num,
+                        error=str(exc),
+                    )
+            logger.debug(
+                f"{step_kind}.evaluate_done",
+                step=step_num,
+                duration_s=round(time.monotonic() - t1, 3),
+            )
+
+            for c in constraint_evaluators:
+                result = ce_results.get(c.name)
+                _collect_tokens_from_result(result, c.role.value, token_calls)
+                output = result.output if result else None
+                cr = parse_critique_result(
+                    scenario.board_access,
+                    output,
+                    board.workspace,
+                    c.name,
+                    step_num,
+                )
+                cr, ce_retries = await _retry_parse_if_needed(
+                    parsed=cr,
+                    result=result,
+                    agent=c,
+                    prompt=ce_prompts.get(c.name, ""),
+                    parse_fn=lambda out, _name=c.name: parse_critique_result(
+                        scenario.board_access, out, board.workspace, _name, step_num
+                    ),
+                    scenario=scenario,
+                    board=board,
+                    step_num=step_num,
+                    timeout=timeout,
+                    agent_semaphore=agent_semaphore,
+                    step_temperature=step_temperature,
+                    token_calls=token_calls,
+                )
+                parse_retries += ce_retries
+                if cr:
+                    critiques.append(cr)
+                    board.save_critique(cr, step_num)
+
+        if resolvers:
+            resolution = await _invoke_resolver(resolvers[0], include_critiques=True)
+
+        if resolution is None:
+            resolution = _fallback_resolution(proposals)
+            used_fallback = bool(resolvers)
+
+        _validate_resolution(resolution)
+        board.save_resolution(resolution, step_num)
+        state_after = board.apply_resolution(resolution, step_num)
+        board.set_last_review_state(state_after)
+
+    elif conflicts:
+        # PATH B: Conflicts detected — resolver only (no constraint evaluator)
+        logger.info(
+            "step.conflict_resolution",
+            step=step_num,
+            n_conflicts=len(conflicts),
+            fields=[c.field for c in conflicts],
+        )
+
+        if resolvers:
+            resolution = await _invoke_resolver(resolvers[0], include_critiques=False)
+
+        if resolution is None:
+            resolution = _fallback_resolution(proposals)
+            used_fallback = bool(resolvers)
+
+        _validate_resolution(resolution)
+        board.save_resolution(resolution, step_num)
+        state_after = board.apply_resolution(resolution, step_num)
+
+    else:
+        # PATH A: No conflicts, not a review step — auto-merge
+        next_review_step = ((step_num // scenario.review_interval) + 1) * scenario.review_interval
+        logger.debug(
+            "step.auto_merge",
+            step=step_num,
+            n_proposals=len(proposals),
+            next_review_step=next_review_step,
+        )
+
+        merged_delta: dict[str, Any] = {}
+        for p in proposals:
+            expanded = _expand_dotted_keys(p.proposed_changes)
+            _deep_merge(merged_delta, expanded)
+
+        if state_schema and merged_delta:
+            validation = enforce_state_delta(merged_delta, state_schema, scenario.schema_policy)
+            merged_delta = validation.sanitized_delta
+            schema_warnings_count = len(validation.warnings)
+            schema_rejections_count = len(validation.rejected_fields)
+            if validation.warnings:
+                logger.warning(
+                    "state_delta.validation",
+                    step=step_num,
+                    warnings=validation.warnings,
+                    rejected=validation.rejected_fields,
+                )
+
+        merged_state = deepcopy(state_before)
+        _deep_merge(merged_state, merged_delta)
+        board.write_state(merged_state)
+        board.snapshot_state(step_num + 1)
+
+        label = "entity" if step_kind == "entity_step" else "actor"
+        narrative = (
+            f"Step {step_num}: Auto-merged {len(proposals)} {label} proposals "
+            f"(review scheduled at step {next_review_step})."
+        )
+        board._append_narrative(narrative, step_num)
+        state_after = merged_state
+
+    quality = StepQuality(
+        expected_proposals=expected_proposals,
+        parsed_proposals=len(proposals),
+        dropped_proposals=max(0, expected_proposals - len(proposals)),
+        parse_retries=parse_retries,
+        fallback_resolution=used_fallback,
+        schema_warnings=schema_warnings_count,
+        schema_rejections=schema_rejections_count,
+    )
+
+    step = Step(
+        step_number=step_num,
+        proposals=proposals,
+        critiques=critiques,
+        resolution=resolution,
+        state_before=state_before,
+        state_after=state_after,
+        token_usage=_build_step_token_usage(token_calls),
+        quality=quality,
     )
     board.save_step(step)
     return step
@@ -860,6 +1325,7 @@ async def _run_flat_step(
 
     token_calls: list[AgentCallTokens] = []
     actor_results: dict[str, AgentInvocationResult | None] = {}
+    actor_prompts: dict[str, str] = {}
 
     async def _run_actor(a):
         prompt = build_prompt(
@@ -870,6 +1336,7 @@ async def _run_flat_step(
             diversity_lenses=scenario.diversity_lenses,
             **embed_kwargs,
         )
+        actor_prompts[a.name] = prompt
         result = await _invoke_and_collect(
             a,
             board.workspace,
@@ -893,7 +1360,8 @@ async def _run_flat_step(
         "flat_step.propose_done", step=step_num, duration_s=round(time.monotonic() - t0, 3)
     )
 
-    proposals = []
+    proposals: list[Proposal] = []
+    parse_retries = 0
     for a in actors:
         result = actor_results.get(a.name)
         _collect_tokens_from_result(result, a.role.value, token_calls)
@@ -905,243 +1373,48 @@ async def _run_flat_step(
             a.name,
             step_num,
         )
+        p, retries = await _retry_parse_if_needed(
+            parsed=p,
+            result=result,
+            agent=a,
+            prompt=actor_prompts.get(a.name, ""),
+            parse_fn=lambda out, _name=a.name: parse_proposal_result(
+                scenario.board_access, out, board.workspace, _name, step_num
+            ),
+            scenario=scenario,
+            board=board,
+            step_num=step_num,
+            timeout=timeout,
+            agent_semaphore=agent_semaphore,
+            step_temperature=step_temperature,
+            token_calls=token_calls,
+        )
+        parse_retries += retries
         if p:
             proposals.append(p)
             board.save_proposal(p, step_num)
 
-    is_review_step = (
-        scenario.review_interval == 1
-        or (step_num % scenario.review_interval == 0)
-        or (step_num == max_steps - 1)
-    )
-
-    # Adaptive review: override if state change exceeds threshold
-    if scenario.review_threshold is not None and not is_review_step:
-        magnitude = board.get_state_delta_magnitude(state_before)
-        if magnitude is not None and magnitude > scenario.review_threshold:
-            logger.info(
-                "step.adaptive_review_triggered",
-                step=step_num,
-                magnitude=round(magnitude, 4),
-                threshold=scenario.review_threshold,
-            )
-            is_review_step = True
-
-    conflicts = detect_conflicts(proposals)
-
-    critiques = []
-    resolution = None
-
-    if is_review_step:
-        # PATH C: Full review — constraint evaluator (if defined) then resolver
-        if constraint_evaluators:
-            proposals_dicts = [p.model_dump() for p in proposals]
-            ce_kwargs = prompt_context(
-                scenario.board_access,
-                state=current_state,
-                narrative=narrative_text,
-                wildcard=wildcard_dict,
-                proposals=proposals_dicts,
-            )
-
-            logger.debug(
-                "flat_step.evaluate_start", step=step_num, n_evaluators=len(constraint_evaluators)
-            )
-            t1 = time.monotonic()
-
-            ce_results: dict[str, AgentInvocationResult | None] = {}
-
-            async def _run_constraint_evaluator(c):
-                prompt = build_prompt(c, step_num, rules, **ce_kwargs)
-                result = await _invoke_and_collect(
-                    c,
-                    board.workspace,
-                    step_num,
-                    prompt,
-                    timeout,
-                    agent_semaphore,
-                    max_concurrent,
-                    temperature=step_temperature,
-                )
-                ce_results[c.name] = result
-
-            try:
-                async with asyncio.TaskGroup() as tg:
-                    for c in constraint_evaluators:
-                        tg.create_task(_run_constraint_evaluator(c))
-            except ExceptionGroup as eg:
-                for exc in eg.exceptions:
-                    logger.error(
-                        "flat_step.evaluate.unhandled_failure",
-                        step=step_num,
-                        error=str(exc),
-                    )
-            logger.debug(
-                "flat_step.evaluate_done",
-                step=step_num,
-                duration_s=round(time.monotonic() - t1, 3),
-            )
-
-            for c in constraint_evaluators:
-                result = ce_results.get(c.name)
-                _collect_tokens_from_result(result, c.role.value, token_calls)
-                output = result.output if result else None
-                cr = parse_critique_result(
-                    scenario.board_access,
-                    output,
-                    board.workspace,
-                    c.name,
-                    step_num,
-                )
-                if cr:
-                    critiques.append(cr)
-                    board.save_critique(cr, step_num)
-
-        if resolvers:
-            logger.debug("flat_step.resolve_start", step=step_num)
-            t2 = time.monotonic()
-            resolver = resolvers[0]
-            resolver_kwargs = prompt_context(
-                scenario.board_access,
-                state=current_state,
-                narrative=narrative_text,
-                wildcard=wildcard_dict,
-                proposals=[p.model_dump() for p in proposals],
-                critiques=[c.model_dump() for c in critiques],
-                conflicts=conflicts,
-            )
-            prompt = build_prompt(resolver, step_num, rules, **resolver_kwargs)
-            resolver_result = await _invoke_and_collect(
-                resolver,
-                board.workspace,
-                step_num,
-                prompt,
-                timeout,
-                agent_semaphore,
-                max_concurrent,
-                temperature=step_temperature,
-            )
-            _collect_tokens_from_result(resolver_result, resolver.role.value, token_calls)
-            resolver_output = resolver_result.output if resolver_result else None
-            resolution = parse_resolution_result(
-                scenario.board_access,
-                resolver_output,
-                board.workspace,
-                step_num,
-            )
-            logger.debug(
-                "flat_step.resolve_done",
-                step=step_num,
-                duration_s=round(time.monotonic() - t2, 3),
-            )
-
-        if resolution is None:
-            resolution = _fallback_resolution(proposals)
-
-        if state_schema and resolution.state_delta:
-            warnings = validate_state_delta(resolution.state_delta, state_schema)
-            if warnings:
-                logger.warning("state_delta.validation", step=step_num, warnings=warnings)
-                resolution.validation_warnings = warnings
-
-        board.save_resolution(resolution, step_num)
-        state_after = board.apply_resolution(resolution, step_num)
-        board.set_last_review_state(state_after)
-
-    elif conflicts:
-        # PATH B: Conflicts detected — resolver only (no constraint evaluator)
-        logger.info(
-            "step.conflict_resolution",
-            step=step_num,
-            n_conflicts=len(conflicts),
-            fields=[c.field for c in conflicts],
-        )
-
-        if resolvers:
-            logger.debug("flat_step.resolve_start", step=step_num)
-            t2 = time.monotonic()
-            resolver = resolvers[0]
-            resolver_kwargs = prompt_context(
-                scenario.board_access,
-                state=current_state,
-                narrative=narrative_text,
-                wildcard=wildcard_dict,
-                proposals=[p.model_dump() for p in proposals],
-                conflicts=conflicts,
-            )
-            prompt = build_prompt(resolver, step_num, rules, **resolver_kwargs)
-            resolver_result = await _invoke_and_collect(
-                resolver,
-                board.workspace,
-                step_num,
-                prompt,
-                timeout,
-                agent_semaphore,
-                max_concurrent,
-                temperature=step_temperature,
-            )
-            _collect_tokens_from_result(resolver_result, resolver.role.value, token_calls)
-            resolver_output = resolver_result.output if resolver_result else None
-            resolution = parse_resolution_result(
-                scenario.board_access,
-                resolver_output,
-                board.workspace,
-                step_num,
-            )
-            logger.debug(
-                "flat_step.resolve_done",
-                step=step_num,
-                duration_s=round(time.monotonic() - t2, 3),
-            )
-
-        if resolution is None:
-            resolution = _fallback_resolution(proposals)
-
-        if state_schema and resolution.state_delta:
-            warnings = validate_state_delta(resolution.state_delta, state_schema)
-            if warnings:
-                logger.warning("state_delta.validation", step=step_num, warnings=warnings)
-                resolution.validation_warnings = warnings
-
-        board.save_resolution(resolution, step_num)
-        state_after = board.apply_resolution(resolution, step_num)
-
-    else:
-        # PATH A: No conflicts, not a review step — auto-merge
-        next_review_step = ((step_num // scenario.review_interval) + 1) * scenario.review_interval
-        logger.debug(
-            "step.auto_merge",
-            step=step_num,
-            n_proposals=len(proposals),
-            next_review_step=next_review_step,
-        )
-
-        merged_state = deepcopy(state_before)
-        for p in proposals:
-            expanded = _expand_dotted_keys(p.proposed_changes)
-            _deep_merge(merged_state, expanded)
-        board.write_state(merged_state)
-        board.snapshot_state(step_num + 1)
-
-        narrative = (
-            f"Step {step_num}: Auto-merged {len(proposals)} actor proposals "
-            f"(review scheduled at step {next_review_step})."
-        )
-        board._append_narrative(narrative, step_num)
-
-        state_after = merged_state
-
-    step = Step(
-        step_number=step_num,
-        proposals=proposals,
-        critiques=critiques,
-        resolution=resolution,
+    return await _resolve_and_apply_step(
+        scenario=scenario,
+        board=board,
+        step_num=step_num,
+        timeout=timeout,
         state_before=state_before,
-        state_after=state_after,
-        token_usage=_build_step_token_usage(token_calls),
+        current_state=current_state,
+        narrative_text=narrative_text,
+        wildcard_dict=wildcard_dict,
+        proposals=proposals,
+        expected_proposals=len(actors),
+        parse_retries=parse_retries,
+        constraint_evaluators=constraint_evaluators,
+        resolvers=resolvers,
+        token_calls=token_calls,
+        agent_semaphore=agent_semaphore,
+        max_steps=max_steps,
+        step_temperature=step_temperature,
+        state_schema=state_schema,
+        step_kind="flat_step",
     )
-    board.save_step(step)
-    return step
 
 
 async def _run_entity_step(
@@ -1158,8 +1431,8 @@ async def _run_entity_step(
     rules = scenario.rules
     max_concurrent = scenario.max_concurrent_agents
     step_temperature = _compute_temperature(scenario, step_num, max_steps)
-    proposals = []
-    critiques = []
+    proposals: list[Proposal] = []
+    parse_retries = 0
     token_calls: list[AgentCallTokens] = []
 
     force_entities = [e for e in scenario.entities if e.type == TrajectoryType.FORCE]
@@ -1191,6 +1464,7 @@ async def _run_entity_step(
         logger.debug("entity_step.forces_start", step=step_num, n_agents=len(force_agents))
         t0 = time.monotonic()
         force_results: dict[str, AgentInvocationResult | None] = {}
+        force_prompts: dict[str, str] = {}
 
         async def _run_force(a):
             prompt = build_prompt(
@@ -1201,6 +1475,7 @@ async def _run_entity_step(
                 diversity_lenses=scenario.diversity_lenses,
                 **embed_kwargs,
             )
+            force_prompts[a.name] = prompt
             result = await _invoke_and_collect(
                 a,
                 board.workspace,
@@ -1240,6 +1515,23 @@ async def _run_entity_step(
                 a.name,
                 step_num,
             )
+            p, retries = await _retry_parse_if_needed(
+                parsed=p,
+                result=result,
+                agent=a,
+                prompt=force_prompts.get(a.name, ""),
+                parse_fn=lambda out, _name=a.name: parse_proposal_result(
+                    scenario.board_access, out, board.workspace, _name, step_num
+                ),
+                scenario=scenario,
+                board=board,
+                step_num=step_num,
+                timeout=timeout,
+                agent_semaphore=agent_semaphore,
+                step_temperature=step_temperature,
+                token_calls=token_calls,
+            )
+            parse_retries += retries
             if p:
                 proposals.append(p)
                 board.save_proposal(p, step_num)
@@ -1264,6 +1556,7 @@ async def _run_entity_step(
         logger.debug("entity_step.populations_start", step=step_num, n_agents=len(pop_agents))
         t1 = time.monotonic()
         pop_results: dict[str, AgentInvocationResult | None] = {}
+        pop_prompts: dict[str, str] = {}
 
         async def _run_pop(a):
             prompt = build_prompt(
@@ -1275,6 +1568,7 @@ async def _run_entity_step(
                 diversity_lenses=scenario.diversity_lenses,
                 **embed_kwargs,
             )
+            pop_prompts[a.name] = prompt
             result = await _invoke_and_collect(
                 a,
                 board.workspace,
@@ -1314,244 +1608,53 @@ async def _run_entity_step(
                 a.name,
                 step_num,
             )
+            p, retries = await _retry_parse_if_needed(
+                parsed=p,
+                result=result,
+                agent=a,
+                prompt=pop_prompts.get(a.name, ""),
+                parse_fn=lambda out, _name=a.name: parse_proposal_result(
+                    scenario.board_access, out, board.workspace, _name, step_num
+                ),
+                scenario=scenario,
+                board=board,
+                step_num=step_num,
+                timeout=timeout,
+                agent_semaphore=agent_semaphore,
+                step_temperature=step_temperature,
+                token_calls=token_calls,
+            )
+            parse_retries += retries
             if p:
                 proposals.append(p)
                 board.save_proposal(p, step_num)
 
     # Phase 3: Conflict-gated evaluation and resolution
-    conflicts = detect_conflicts(proposals)
-    is_review_step = (
-        scenario.review_interval == 1
-        or (step_num % scenario.review_interval == 0)
-        or (step_num == max_steps - 1)
-    )
-
-    # Adaptive review: override if state change exceeds threshold
-    if scenario.review_threshold is not None and not is_review_step:
-        magnitude = board.get_state_delta_magnitude(state_before)
-        if magnitude is not None and magnitude > scenario.review_threshold:
-            logger.info(
-                "step.adaptive_review_triggered",
-                step=step_num,
-                magnitude=round(magnitude, 4),
-                threshold=scenario.review_threshold,
-            )
-            is_review_step = True
-
-    resolution = None
-
-    if is_review_step:
-        # PATH C: Full review — constraint evaluators (if defined) then resolver
-        ce_agents = [a for e in ce_entities for a in e.agents]
-        if ce_agents:
-            proposals_dicts = [p.model_dump() for p in proposals]
-            ce_kwargs = prompt_context(
-                scenario.board_access,
-                state=current_state,
-                narrative=narrative_text,
-                wildcard=wildcard_dict,
-                proposals=proposals_dicts,
-            )
-
-            logger.debug("entity_step.evaluate_start", step=step_num, n_agents=len(ce_agents))
-            t2 = time.monotonic()
-            ce_results: dict[str, AgentInvocationResult | None] = {}
-
-            async def _run_constraint_evaluator(c):
-                prompt = build_prompt(c, step_num, rules, **ce_kwargs)
-                result = await _invoke_and_collect(
-                    c,
-                    board.workspace,
-                    step_num,
-                    prompt,
-                    timeout,
-                    agent_semaphore,
-                    max_concurrent,
-                    temperature=step_temperature,
-                )
-                ce_results[c.name] = result
-
-            try:
-                async with asyncio.TaskGroup() as tg:
-                    for c in ce_agents:
-                        tg.create_task(_run_constraint_evaluator(c))
-            except ExceptionGroup as eg:
-                for exc in eg.exceptions:
-                    logger.error(
-                        "entity_step.evaluate.unhandled_failure",
-                        step=step_num,
-                        error=str(exc),
-                    )
-            logger.debug(
-                "entity_step.evaluate_done",
-                step=step_num,
-                duration_s=round(time.monotonic() - t2, 3),
-            )
-            for c in ce_agents:
-                result = ce_results.get(c.name)
-                _collect_tokens_from_result(result, c.role.value, token_calls)
-                output = result.output if result else None
-                cr = parse_critique_result(
-                    scenario.board_access,
-                    output,
-                    board.workspace,
-                    c.name,
-                    step_num,
-                )
-                if cr:
-                    critiques.append(cr)
-                    board.save_critique(cr, step_num)
-
-        resolver_agents = [
-            a for e in resolver_entities for a in e.agents if a.role == AgentRole.RESOLVER
-        ]
-        if resolver_agents:
-            logger.debug("entity_step.resolve_start", step=step_num)
-            t3 = time.monotonic()
-            resolver = resolver_agents[0]
-            resolver_kwargs = prompt_context(
-                scenario.board_access,
-                state=current_state,
-                narrative=narrative_text,
-                wildcard=wildcard_dict,
-                proposals=[p.model_dump() for p in proposals],
-                critiques=[c.model_dump() for c in critiques],
-                conflicts=conflicts,
-            )
-            prompt = build_prompt(resolver, step_num, rules, **resolver_kwargs)
-            resolver_result = await _invoke_and_collect(
-                resolver,
-                board.workspace,
-                step_num,
-                prompt,
-                timeout,
-                agent_semaphore,
-                max_concurrent,
-                temperature=step_temperature,
-            )
-            _collect_tokens_from_result(resolver_result, resolver.role.value, token_calls)
-            resolver_output = resolver_result.output if resolver_result else None
-            resolution = parse_resolution_result(
-                scenario.board_access,
-                resolver_output,
-                board.workspace,
-                step_num,
-            )
-            logger.debug(
-                "entity_step.resolve_done",
-                step=step_num,
-                duration_s=round(time.monotonic() - t3, 3),
-            )
-
-        if resolution is None:
-            resolution = _fallback_resolution(proposals)
-
-        if state_schema and resolution.state_delta:
-            warnings = validate_state_delta(resolution.state_delta, state_schema)
-            if warnings:
-                logger.warning("state_delta.validation", step=step_num, warnings=warnings)
-                resolution.validation_warnings = warnings
-
-        board.save_resolution(resolution, step_num)
-        state_after = board.apply_resolution(resolution, step_num)
-        board.set_last_review_state(state_after)
-
-    elif conflicts:
-        # PATH B: Conflicts detected — resolver only
-        logger.info(
-            "step.conflict_resolution",
-            step=step_num,
-            n_conflicts=len(conflicts),
-            fields=[c.field for c in conflicts],
-        )
-
-        resolver_agents = [
-            a for e in resolver_entities for a in e.agents if a.role == AgentRole.RESOLVER
-        ]
-        if resolver_agents:
-            logger.debug("entity_step.resolve_start", step=step_num)
-            t3 = time.monotonic()
-            resolver = resolver_agents[0]
-            resolver_kwargs = prompt_context(
-                scenario.board_access,
-                state=current_state,
-                narrative=narrative_text,
-                wildcard=wildcard_dict,
-                proposals=[p.model_dump() for p in proposals],
-                conflicts=conflicts,
-            )
-            prompt = build_prompt(resolver, step_num, rules, **resolver_kwargs)
-            resolver_result = await _invoke_and_collect(
-                resolver,
-                board.workspace,
-                step_num,
-                prompt,
-                timeout,
-                agent_semaphore,
-                max_concurrent,
-                temperature=step_temperature,
-            )
-            _collect_tokens_from_result(resolver_result, resolver.role.value, token_calls)
-            resolver_output = resolver_result.output if resolver_result else None
-            resolution = parse_resolution_result(
-                scenario.board_access,
-                resolver_output,
-                board.workspace,
-                step_num,
-            )
-            logger.debug(
-                "entity_step.resolve_done",
-                step=step_num,
-                duration_s=round(time.monotonic() - t3, 3),
-            )
-
-        if resolution is None:
-            resolution = _fallback_resolution(proposals)
-
-        if state_schema and resolution.state_delta:
-            warnings = validate_state_delta(resolution.state_delta, state_schema)
-            if warnings:
-                logger.warning("state_delta.validation", step=step_num, warnings=warnings)
-                resolution.validation_warnings = warnings
-
-        board.save_resolution(resolution, step_num)
-        state_after = board.apply_resolution(resolution, step_num)
-
-    else:
-        # PATH A: No conflicts, not a review step — auto-merge
-        next_review_step = ((step_num // scenario.review_interval) + 1) * scenario.review_interval
-        logger.debug(
-            "step.auto_merge",
-            step=step_num,
-            n_proposals=len(proposals),
-            next_review_step=next_review_step,
-        )
-
-        merged_state = deepcopy(state_before)
-        for p in proposals:
-            expanded = _expand_dotted_keys(p.proposed_changes)
-            _deep_merge(merged_state, expanded)
-        board.write_state(merged_state)
-        board.snapshot_state(step_num + 1)
-
-        narrative = (
-            f"Step {step_num}: Auto-merged {len(proposals)} entity proposals "
-            f"(review scheduled at step {next_review_step})."
-        )
-        board._append_narrative(narrative, step_num)
-        state_after = merged_state
-
-    step = Step(
-        step_number=step_num,
-        proposals=proposals,
-        critiques=critiques,
-        resolution=resolution,
+    ce_agents = [a for e in ce_entities for a in e.agents]
+    resolver_agents = [
+        a for e in resolver_entities for a in e.agents if a.role == AgentRole.RESOLVER
+    ]
+    return await _resolve_and_apply_step(
+        scenario=scenario,
+        board=board,
+        step_num=step_num,
+        timeout=timeout,
         state_before=state_before,
-        state_after=state_after,
-        token_usage=_build_step_token_usage(token_calls),
+        current_state=current_state,
+        narrative_text=narrative_text,
+        wildcard_dict=wildcard_dict,
+        proposals=proposals,
+        expected_proposals=len(force_agents) + len(pop_agents),
+        parse_retries=parse_retries,
+        constraint_evaluators=ce_agents,
+        resolvers=resolver_agents,
+        token_calls=token_calls,
+        agent_semaphore=agent_semaphore,
+        max_steps=max_steps,
+        step_temperature=step_temperature,
+        state_schema=state_schema,
+        step_kind="entity_step",
     )
-    board.save_step(step)
-    return step
 
 
 def _fallback_resolution(proposals: list) -> Resolution:

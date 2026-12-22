@@ -683,23 +683,58 @@ def parse_resolution(workspace: Path, step: int) -> Resolution | None:
         return None
 
 
+def _extract_balanced_json_object(text: str) -> str | None:
+    """Scan for the first balanced JSON object inside prose text."""
+    start = text.find("{")
+    while start != -1:
+        depth = 0
+        in_string = False
+        escaped = False
+        for i in range(start, len(text)):
+            ch = text[i]
+            if in_string:
+                if escaped:
+                    escaped = False
+                elif ch == "\\":
+                    escaped = True
+                elif ch == '"':
+                    in_string = False
+                continue
+            if ch == '"':
+                in_string = True
+            elif ch == "{":
+                depth += 1
+            elif ch == "}":
+                depth -= 1
+                if depth == 0:
+                    candidate = text[start : i + 1]
+                    try:
+                        json.loads(candidate)
+                        return candidate
+                    except (json.JSONDecodeError, ValueError):
+                        break
+        start = text.find("{", start + 1)
+    return None
+
+
 def _extract_json_from_text(text: str) -> str | None:
-    """Try to extract JSON from text, handling markdown code blocks."""
+    """Try to extract JSON from text, handling markdown code blocks and surrounding prose."""
     text = text.strip()
+    if not text:
+        return None
     try:
         json.loads(text)
         return text
     except (json.JSONDecodeError, ValueError):
         pass
-    match = re.search(r"```(?:json)?\s*\n?(.*?)\n?```", text, re.DOTALL)
-    if match:
+    for match in re.finditer(r"```(?:json)?\s*\n?(.*?)\n?```", text, re.DOTALL):
         candidate = match.group(1).strip()
         try:
             json.loads(candidate)
             return candidate
         except (json.JSONDecodeError, ValueError):
-            pass
-    return None
+            continue
+    return _extract_balanced_json_object(text)
 
 
 def parse_proposal_from_text(text: str, agent_name: str) -> Proposal | None:

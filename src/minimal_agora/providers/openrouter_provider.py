@@ -14,6 +14,7 @@ class OpenRouterProvider(LiteLLMProvider):
         api_key: str | None = None,
         api_base: str | None = None,
         disable_reasoning: bool | None = None,
+        json_mode: bool = False,
     ) -> None:
         model = model.removeprefix("openrouter/")
         if disable_reasoning is None:
@@ -23,4 +24,5 @@ class OpenRouterProvider(LiteLLMProvider):
             api_key=api_key,
             api_base=api_base,
             disable_reasoning=disable_reasoning,
+            json_mode=json_mode,
         )

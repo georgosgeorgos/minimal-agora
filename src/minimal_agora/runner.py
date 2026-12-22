@@ -9,6 +9,7 @@ import structlog
 
 from minimal_agora.board import Board, _deep_merge
 from minimal_agora.loop import (
+    _aggregate_trajectory_quality,
     _aggregate_trajectory_tokens,
     _check_termination,
     _classify_outcome,
@@ -222,6 +223,9 @@ async def run_particle_filter(
                 "routine_steps": routine_steps,
                 "llm_steps_skipped": routine_steps,
             }
+        quality_summary = _aggregate_trajectory_quality(all_steps[i])
+        if quality_summary is not None:
+            metadata["quality"] = quality_summary
         traj = Trajectory(
             scenario_name=scenario.name,
             trajectory_id=i,
