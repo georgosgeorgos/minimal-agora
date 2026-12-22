@@ -7,7 +7,7 @@
 - Standard verification path: `uv run pytest tests/ -v && uv run ruff check src/ tests/`
 - All roadmap features through feat-012 passing; feat-004 validated with both API and Claude CLI providers
 - Current blocker: None
-- Test count: 449 tests, all green
+- Test count: 451 tests, all green
 - Lint & types: clean (`ruff check`, `ruff format --check`, `mypy`)
 - Simulation validated: all 8 scenarios completed 50-step runs via RITS GLM-5.2; all 8 completed three-step, one-trajectory runs via OpenRouter DeepSeek V4.1 Flash; intelligence and Mediterranean additionally completed three trajectories × 20 steps each on 2026-09-23 (see `docs/openrouter-deepseek-3x20-2026-09-23.md` for output quality)
 - Latest review: `docs/code-review-2026-09-23.md`; issues #68–#71 closed by merged PR #72
