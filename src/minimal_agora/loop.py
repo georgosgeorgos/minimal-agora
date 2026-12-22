@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+import inspect
 import random
 import time
 from copy import deepcopy
@@ -17,6 +18,7 @@ from minimal_agora.adaptive import extrapolate_numeric_state, should_reason
 from minimal_agora.agents import (
     build_interaction_context,
     build_prompt,
+    build_prompt_parts,
     detect_conflicts,
     get_default_provider,
     invoke_agent,
@@ -460,8 +462,13 @@ def _run_routine_step(
     return step
 
 
-def estimate_token_cost(input_tokens: int, output_tokens: int, model: str | None = None) -> float:
-    """Estimate USD cost for token counts using model-family pricing."""
+def estimate_token_cost(
+    input_tokens: int,
+    output_tokens: int,
+    model: str | None = None,
+    cache_read_tokens: int = 0,
+) -> float:
+    """Estimate USD cost for token counts using model-family pricing and cache discount."""
     m = (model or "").lower()
     if "deepseek" in m:
         in_rate, out_rate = 0.14, 0.28
@@ -475,7 +482,13 @@ def estimate_token_cost(input_tokens: int, output_tokens: int, model: str | None
         in_rate, out_rate = 2.50, 10.00
     else:
         in_rate, out_rate = 3.00, 15.00
-    return (input_tokens / 1_000_000 * in_rate) + (output_tokens / 1_000_000 * out_rate)
+    cached = min(max(cache_read_tokens, 0), input_tokens)
+    uncached = input_tokens - cached
+    return (
+        (uncached / 1_000_000 * in_rate)
+        + (cached / 1_000_000 * in_rate * 0.1)
+        + (output_tokens / 1_000_000 * out_rate)
+    )
 
 
 def _collect_tokens_from_result(
@@ -494,6 +507,8 @@ def _collect_tokens_from_result(
                 input_tokens=input_t,
                 output_tokens=output_t,
                 model=result.model,
+                cache_read_tokens=result.cache_read_tokens or 0,
+                cache_creation_tokens=result.cache_creation_tokens or 0,
             )
         )
 
@@ -513,6 +528,7 @@ def _build_step_token_usage(token_calls: list[AgentCallTokens]) -> StepTokenUsag
 def _aggregate_trajectory_tokens(steps: list[Step]) -> dict[str, Any] | None:
     total_input = 0
     total_output = 0
+    total_cache_read = 0
     estimated_cost = 0.0
     per_role: dict[str, dict[str, int]] = {}
     models_seen: set[str] = set()
@@ -529,10 +545,14 @@ def _aggregate_trajectory_tokens(steps: list[Step]) -> dict[str, Any] | None:
                     per_role[call.role] = {"input_tokens": 0, "output_tokens": 0}
                 per_role[call.role]["input_tokens"] += call.input_tokens
                 per_role[call.role]["output_tokens"] += call.output_tokens
+                total_cache_read += call.cache_read_tokens
                 if call.model:
                     models_seen.add(call.model)
                 estimated_cost += estimate_token_cost(
-                    call.input_tokens, call.output_tokens, call.model
+                    call.input_tokens,
+                    call.output_tokens,
+                    call.model,
+                    cache_read_tokens=call.cache_read_tokens,
                 )
         else:
             estimated_cost += estimate_token_cost(
@@ -549,6 +569,8 @@ def _aggregate_trajectory_tokens(steps: list[Step]) -> dict[str, Any] | None:
         "estimated_cost_usd": round(estimated_cost, 4),
         "per_role": per_role,
     }
+    if total_cache_read:
+        summary["total_cache_read_tokens"] = total_cache_read
     if models_seen:
         summary["models"] = sorted(models_seen)
     return summary
@@ -594,6 +616,39 @@ def _read_wildcard_dict(board: Board, step_num: int) -> dict | None:
         return _json.load(f)
 
 
+def _build_step_prompts(
+    scenario: Scenario,
+    agent: Any,
+    step_num: int,
+    rules: list[Any] | None = None,
+    interaction_context: str = "",
+    trajectory_id: int | None = None,
+    diversity_lenses: list[str] | None = None,
+    **embed_kwargs: Any,
+) -> tuple[str | None, str]:
+    """Return (system_prompt, user_prompt) when prompt caching is enabled, else (None, prompt)."""
+    if scenario.prompt_caching and scenario.board_access == BoardAccessMode.EMBEDDED:
+        sys_prompt, usr_prompt = build_prompt_parts(
+            agent,
+            step_num,
+            rules,
+            interaction_context=interaction_context,
+            trajectory_id=trajectory_id,
+            diversity_lenses=diversity_lenses,
+            **embed_kwargs,
+        )
+        return (sys_prompt or None), usr_prompt
+    return None, build_prompt(
+        agent,
+        step_num,
+        rules,
+        interaction_context,
+        trajectory_id=trajectory_id,
+        diversity_lenses=diversity_lenses,
+        **embed_kwargs,
+    )
+
+
 async def _invoke_and_collect(
     agent,
     workspace: Path,
@@ -603,7 +658,39 @@ async def _invoke_and_collect(
     agent_semaphore: asyncio.Semaphore | None,
     max_concurrent: int,
     temperature: float | None = None,
+    system_prompt: str | None = None,
 ) -> AgentInvocationResult | None:
+    async def _call() -> AgentInvocationResult | None:
+        if system_prompt is not None:
+            try:
+                params = inspect.signature(_invoke_with_retry_return).parameters
+                accepts_sys = "system_prompt" in params or any(
+                    p.kind == inspect.Parameter.VAR_KEYWORD for p in params.values()
+                )
+            except (ValueError, TypeError):
+                accepts_sys = False
+            if accepts_sys:
+                return await _invoke_with_retry_return(
+                    agent,
+                    workspace,
+                    step_num,
+                    prompt,
+                    timeout,
+                    temperature=temperature,
+                    system_prompt=system_prompt,
+                )
+            return await _invoke_with_retry_return(
+                agent,
+                workspace,
+                step_num,
+                f"{system_prompt}\n\n{prompt}",
+                timeout,
+                temperature=temperature,
+            )
+        return await _invoke_with_retry_return(
+            agent, workspace, step_num, prompt, timeout, temperature=temperature
+        )
+
     try:
         if agent_semaphore:
             if agent_semaphore.locked():
@@ -612,13 +699,8 @@ async def _invoke_and_collect(
                 logger.debug(
                     "agent.semaphore_acquired", agent=agent.name, max_concurrent=max_concurrent
                 )
-                return await _invoke_with_retry_return(
-                    agent, workspace, step_num, prompt, timeout, temperature=temperature
-                )
-        else:
-            return await _invoke_with_retry_return(
-                agent, workspace, step_num, prompt, timeout, temperature=temperature
-            )
+                return await _call()
+        return await _call()
     except Exception as e:  # noqa: BLE001
         logger.warning("agent.task_failed", agent=agent.name, error=str(e))
         return None
@@ -632,11 +714,18 @@ async def _invoke_with_retry_return(
     timeout: int,
     max_retries: int = 1,
     temperature: float | None = None,
+    system_prompt: str | None = None,
 ) -> AgentInvocationResult | None:
     for attempt in range(1 + max_retries):
         try:
             return await invoke_agent(
-                agent, workspace, step_num, prompt, timeout, temperature=temperature
+                agent,
+                workspace,
+                step_num,
+                prompt,
+                timeout,
+                temperature=temperature,
+                system_prompt=system_prompt,
             )
         except (OSError, RuntimeError, TimeoutError) as e:
             if attempt < max_retries:
@@ -933,6 +1022,7 @@ async def _retry_parse_if_needed(
     agent_semaphore: asyncio.Semaphore | None,
     step_temperature: float,
     token_calls: list[AgentCallTokens],
+    system_prompt: str | None = None,
 ) -> tuple[Any, int]:
     """Retry bounded times when embedded-mode agent output fails JSON/schema parsing."""
     if (
@@ -965,6 +1055,7 @@ async def _retry_parse_if_needed(
             agent_semaphore,
             scenario.max_concurrent_agents,
             temperature=min(step_temperature, 0.3),
+            system_prompt=system_prompt,
         )
         _collect_tokens_from_result(retry_result, agent.role.value, token_calls)
         retry_output = retry_result.output if retry_result else None
@@ -1047,7 +1138,9 @@ async def _resolve_and_apply_step(
         if include_critiques:
             ctx_kwargs["critiques"] = [c.model_dump() for c in critiques]
         resolver_kwargs = prompt_context(scenario.board_access, **ctx_kwargs)
-        prompt = build_prompt(resolver_agent, step_num, rules, **resolver_kwargs)
+        sys_prompt, prompt = _build_step_prompts(
+            scenario, resolver_agent, step_num, rules, **resolver_kwargs
+        )
         resolver_result = await _invoke_and_collect(
             resolver_agent,
             board.workspace,
@@ -1057,6 +1150,7 @@ async def _resolve_and_apply_step(
             agent_semaphore,
             max_concurrent,
             temperature=step_temperature,
+            system_prompt=sys_prompt,
         )
         _collect_tokens_from_result(resolver_result, resolver_agent.role.value, token_calls)
         resolver_output = resolver_result.output if resolver_result else None
@@ -1081,6 +1175,7 @@ async def _resolve_and_apply_step(
             agent_semaphore=agent_semaphore,
             step_temperature=step_temperature,
             token_calls=token_calls,
+            system_prompt=sys_prompt,
         )
         parse_retries += res_retries
         logger.debug(
@@ -1126,11 +1221,11 @@ async def _resolve_and_apply_step(
             t1 = time.monotonic()
 
             ce_results: dict[str, AgentInvocationResult | None] = {}
-            ce_prompts: dict[str, str] = {}
+            ce_prompts: dict[str, tuple[str | None, str]] = {}
 
             async def _run_constraint_evaluator(c):
-                prompt = build_prompt(c, step_num, rules, **ce_kwargs)
-                ce_prompts[c.name] = prompt
+                sys_prompt, prompt = _build_step_prompts(scenario, c, step_num, rules, **ce_kwargs)
+                ce_prompts[c.name] = (sys_prompt, prompt)
                 result = await _invoke_and_collect(
                     c,
                     board.workspace,
@@ -1140,6 +1235,7 @@ async def _resolve_and_apply_step(
                     agent_semaphore,
                     max_concurrent,
                     temperature=step_temperature,
+                    system_prompt=sys_prompt,
                 )
                 ce_results[c.name] = result
 
@@ -1171,11 +1267,12 @@ async def _resolve_and_apply_step(
                     c.name,
                     step_num,
                 )
+                ce_sys, ce_usr = ce_prompts.get(c.name, (None, ""))
                 cr, ce_retries = await _retry_parse_if_needed(
                     parsed=cr,
                     result=result,
                     agent=c,
-                    prompt=ce_prompts.get(c.name, ""),
+                    prompt=ce_usr,
                     parse_fn=lambda out, _name=c.name: parse_critique_result(
                         scenario.board_access, out, board.workspace, _name, step_num
                     ),
@@ -1186,6 +1283,7 @@ async def _resolve_and_apply_step(
                     agent_semaphore=agent_semaphore,
                     step_temperature=step_temperature,
                     token_calls=token_calls,
+                    system_prompt=ce_sys,
                 )
                 parse_retries += ce_retries
                 if cr:
@@ -1325,10 +1423,11 @@ async def _run_flat_step(
 
     token_calls: list[AgentCallTokens] = []
     actor_results: dict[str, AgentInvocationResult | None] = {}
-    actor_prompts: dict[str, str] = {}
+    actor_prompts: dict[str, tuple[str | None, str]] = {}
 
     async def _run_actor(a):
-        prompt = build_prompt(
+        sys_prompt, prompt = _build_step_prompts(
+            scenario,
             a,
             step_num,
             rules,
@@ -1336,7 +1435,7 @@ async def _run_flat_step(
             diversity_lenses=scenario.diversity_lenses,
             **embed_kwargs,
         )
-        actor_prompts[a.name] = prompt
+        actor_prompts[a.name] = (sys_prompt, prompt)
         result = await _invoke_and_collect(
             a,
             board.workspace,
@@ -1346,6 +1445,7 @@ async def _run_flat_step(
             agent_semaphore,
             max_concurrent,
             temperature=step_temperature,
+            system_prompt=sys_prompt,
         )
         actor_results[a.name] = result
 
@@ -1373,11 +1473,12 @@ async def _run_flat_step(
             a.name,
             step_num,
         )
+        a_sys, a_usr = actor_prompts.get(a.name, (None, ""))
         p, retries = await _retry_parse_if_needed(
             parsed=p,
             result=result,
             agent=a,
-            prompt=actor_prompts.get(a.name, ""),
+            prompt=a_usr,
             parse_fn=lambda out, _name=a.name: parse_proposal_result(
                 scenario.board_access, out, board.workspace, _name, step_num
             ),
@@ -1388,6 +1489,7 @@ async def _run_flat_step(
             agent_semaphore=agent_semaphore,
             step_temperature=step_temperature,
             token_calls=token_calls,
+            system_prompt=a_sys,
         )
         parse_retries += retries
         if p:
@@ -1464,10 +1566,11 @@ async def _run_entity_step(
         logger.debug("entity_step.forces_start", step=step_num, n_agents=len(force_agents))
         t0 = time.monotonic()
         force_results: dict[str, AgentInvocationResult | None] = {}
-        force_prompts: dict[str, str] = {}
+        force_prompts: dict[str, tuple[str | None, str]] = {}
 
         async def _run_force(a):
-            prompt = build_prompt(
+            sys_prompt, prompt = _build_step_prompts(
+                scenario,
                 a,
                 step_num,
                 rules,
@@ -1475,7 +1578,7 @@ async def _run_entity_step(
                 diversity_lenses=scenario.diversity_lenses,
                 **embed_kwargs,
             )
-            force_prompts[a.name] = prompt
+            force_prompts[a.name] = (sys_prompt, prompt)
             result = await _invoke_and_collect(
                 a,
                 board.workspace,
@@ -1485,6 +1588,7 @@ async def _run_entity_step(
                 agent_semaphore,
                 max_concurrent,
                 temperature=step_temperature,
+                system_prompt=sys_prompt,
             )
             force_results[a.name] = result
 
@@ -1515,11 +1619,12 @@ async def _run_entity_step(
                 a.name,
                 step_num,
             )
+            f_sys, f_usr = force_prompts.get(a.name, (None, ""))
             p, retries = await _retry_parse_if_needed(
                 parsed=p,
                 result=result,
                 agent=a,
-                prompt=force_prompts.get(a.name, ""),
+                prompt=f_usr,
                 parse_fn=lambda out, _name=a.name: parse_proposal_result(
                     scenario.board_access, out, board.workspace, _name, step_num
                 ),
@@ -1530,6 +1635,7 @@ async def _run_entity_step(
                 agent_semaphore=agent_semaphore,
                 step_temperature=step_temperature,
                 token_calls=token_calls,
+                system_prompt=f_sys,
             )
             parse_retries += retries
             if p:
@@ -1556,19 +1662,20 @@ async def _run_entity_step(
         logger.debug("entity_step.populations_start", step=step_num, n_agents=len(pop_agents))
         t1 = time.monotonic()
         pop_results: dict[str, AgentInvocationResult | None] = {}
-        pop_prompts: dict[str, str] = {}
+        pop_prompts: dict[str, tuple[str | None, str]] = {}
 
         async def _run_pop(a):
-            prompt = build_prompt(
+            sys_prompt, prompt = _build_step_prompts(
+                scenario,
                 a,
                 step_num,
                 rules,
-                entity_interaction.get(a.name, ""),
+                interaction_context=entity_interaction.get(a.name, ""),
                 trajectory_id=trajectory_id,
                 diversity_lenses=scenario.diversity_lenses,
                 **embed_kwargs,
             )
-            pop_prompts[a.name] = prompt
+            pop_prompts[a.name] = (sys_prompt, prompt)
             result = await _invoke_and_collect(
                 a,
                 board.workspace,
@@ -1578,6 +1685,7 @@ async def _run_entity_step(
                 agent_semaphore,
                 max_concurrent,
                 temperature=step_temperature,
+                system_prompt=sys_prompt,
             )
             pop_results[a.name] = result
 
@@ -1608,11 +1716,12 @@ async def _run_entity_step(
                 a.name,
                 step_num,
             )
+            p_sys, p_usr = pop_prompts.get(a.name, (None, ""))
             p, retries = await _retry_parse_if_needed(
                 parsed=p,
                 result=result,
                 agent=a,
-                prompt=pop_prompts.get(a.name, ""),
+                prompt=p_usr,
                 parse_fn=lambda out, _name=a.name: parse_proposal_result(
                     scenario.board_access, out, board.workspace, _name, step_num
                 ),
@@ -1623,6 +1732,7 @@ async def _run_entity_step(
                 agent_semaphore=agent_semaphore,
                 step_temperature=step_temperature,
                 token_calls=token_calls,
+                system_prompt=p_sys,
             )
             parse_retries += retries
             if p:

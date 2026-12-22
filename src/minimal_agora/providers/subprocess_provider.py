@@ -46,8 +46,10 @@ class ClaudeSubprocessProvider:
         timeout: int = 300,
         model: str | None = None,
         temperature: float | None = None,
+        system_prompt: str | None = None,
     ) -> AgentInvocationResult:
-        cmd = self.build_command(prompt, workspace)
+        full_prompt = f"{system_prompt}\n\n{prompt}" if system_prompt else prompt
+        cmd = self.build_command(full_prompt, workspace)
         if model:
             cmd.extend(["--model", model])
 

@@ -238,6 +238,7 @@ class Scenario(BaseModel):
     temperature_end: float = Field(default=1.0, ge=0.0, le=2.0)
     max_parse_retries: int = Field(default=0, ge=0, le=3)
     schema_policy: SchemaPolicy = SchemaPolicy.WARN
+    prompt_caching: bool = True
 
     @model_validator(mode="after")
     def _validate_step_batching_compatibility(self) -> Scenario:
@@ -346,6 +347,8 @@ class AgentCallTokens(BaseModel):
     input_tokens: int
     output_tokens: int
     model: str | None = None
+    cache_read_tokens: int = 0
+    cache_creation_tokens: int = 0
 
 
 class StepTokenUsage(BaseModel):

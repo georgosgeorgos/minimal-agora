@@ -18,6 +18,7 @@ class MockProvider:
         self.responses: dict[str, str] = responses or {}
         self.call_count: int = 0
         self.last_prompt: str | None = None
+        self.last_system_prompt: str | None = None
 
     async def invoke(
         self,
@@ -26,12 +27,14 @@ class MockProvider:
         timeout: int = 300,
         model: str | None = None,
         temperature: float | None = None,
+        system_prompt: str | None = None,
     ) -> AgentInvocationResult:
         self.call_count += 1
         self.last_prompt = prompt
+        self.last_system_prompt = system_prompt
         self.last_temperature = temperature
 
-        prompt_lower = prompt.lower()
+        prompt_lower = f"{system_prompt or ''}\n{prompt}".lower()
         response = "Mock response"
         for key, value in self.responses.items():
             if key.lower() in prompt_lower:

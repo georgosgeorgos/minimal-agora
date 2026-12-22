@@ -36,6 +36,7 @@ class LiteLLMProvider:
         api_key: str | None = None,
         disable_reasoning: bool = False,
         json_mode: bool = False,
+        prompt_caching: bool = True,
     ) -> None:
         self.model = model
         self.max_tokens = max_tokens
@@ -44,6 +45,7 @@ class LiteLLMProvider:
         self.api_key = api_key
         self.disable_reasoning = disable_reasoning
         self.json_mode = json_mode
+        self.prompt_caching = prompt_caching
 
     async def invoke(
         self,
@@ -52,6 +54,7 @@ class LiteLLMProvider:
         timeout: int = 300,
         model: str | None = None,
         temperature: float | None = None,
+        system_prompt: str | None = None,
     ) -> AgentInvocationResult:
         if not _HAS_LITELLM:
             raise RuntimeError(
@@ -67,14 +70,35 @@ class LiteLLMProvider:
             model=effective_model,
             temperature=effective_temperature,
             api_base=self.api_base,
+            has_system_prompt=bool(system_prompt),
             workspace=str(workspace),
         )
 
         t0 = time.monotonic()
 
+        messages: list[dict] = []
+        if system_prompt:
+            model_lower = effective_model.lower()
+            if self.prompt_caching and ("claude" in model_lower or "anthropic" in model_lower):
+                messages.append(
+                    {
+                        "role": "system",
+                        "content": [
+                            {
+                                "type": "text",
+                                "text": system_prompt,
+                                "cache_control": {"type": "ephemeral"},
+                            }
+                        ],
+                    }
+                )
+            else:
+                messages.append({"role": "system", "content": system_prompt})
+        messages.append({"role": "user", "content": prompt})
+
         kwargs: dict = {
             "model": effective_model,
-            "messages": [{"role": "user", "content": prompt}],
+            "messages": messages,
             "max_tokens": self.max_tokens,
             "temperature": effective_temperature,
             "timeout": timeout,
@@ -96,11 +120,27 @@ class LiteLLMProvider:
         output_tokens = usage.completion_tokens if usage else None
         tokens_used = (input_tokens or 0) + (output_tokens or 0) if usage else None
 
+        cache_read_tokens: int | None = None
+        cache_creation_tokens: int | None = None
+        if usage is not None:
+            details = getattr(usage, "prompt_tokens_details", None)
+            cached = getattr(details, "cached_tokens", None) if details is not None else None
+            if isinstance(cached, int):
+                cache_read_tokens = cached
+            else:
+                alt = getattr(usage, "cache_read_input_tokens", None)
+                if isinstance(alt, int):
+                    cache_read_tokens = alt
+            created = getattr(usage, "cache_creation_input_tokens", None)
+            if isinstance(created, int):
+                cache_creation_tokens = created
+
         logger.debug(
             "provider.invoke.done",
             provider="litellm",
             model=getattr(response, "model", effective_model),
             tokens_used=tokens_used,
+            cache_read_tokens=cache_read_tokens,
             elapsed_s=round(elapsed, 2),
         )
 
@@ -112,4 +152,6 @@ class LiteLLMProvider:
             model=getattr(response, "model", effective_model),
             input_tokens=input_tokens,
             output_tokens=output_tokens,
+            cache_read_tokens=cache_read_tokens,
+            cache_creation_tokens=cache_creation_tokens,
         )

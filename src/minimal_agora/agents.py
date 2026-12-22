@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import inspect
 import json
 import re
 from collections import defaultdict
@@ -57,6 +58,7 @@ async def invoke_agent(
     timeout: int = 300,
     provider: AgentProvider | None = None,
     temperature: float | None = None,
+    system_prompt: str | None = None,
 ) -> AgentInvocationResult:
     active = provider or _default_provider
 
@@ -65,11 +67,39 @@ async def invoke_agent(
         agent=agent.name,
         step=step,
         provider_type=type(active).__name__,
+        has_system_prompt=bool(system_prompt),
     )
 
-    result = await active.invoke(
-        prompt, workspace, timeout, model=agent.model, temperature=temperature
-    )
+    invoke_fn = active.invoke
+    if system_prompt is not None:
+        try:
+            params = inspect.signature(invoke_fn).parameters
+            accepts_sys = "system_prompt" in params or any(
+                p.kind == inspect.Parameter.VAR_KEYWORD for p in params.values()
+            )
+        except (ValueError, TypeError):
+            accepts_sys = False
+        if accepts_sys:
+            result = await invoke_fn(
+                prompt,
+                workspace,
+                timeout,
+                model=agent.model,
+                temperature=temperature,
+                system_prompt=system_prompt,
+            )
+        else:
+            result = await invoke_fn(
+                f"{system_prompt}\n\n{prompt}",
+                workspace,
+                timeout,
+                model=agent.model,
+                temperature=temperature,
+            )
+    else:
+        result = await invoke_fn(
+            prompt, workspace, timeout, model=agent.model, temperature=temperature
+        )
 
     logger.debug(
         "provider.invoke.done",
@@ -79,6 +109,7 @@ async def invoke_agent(
         model=result.model,
         input_tokens=result.input_tokens,
         output_tokens=result.output_tokens,
+        cache_read_tokens=result.cache_read_tokens,
     )
 
     return result
@@ -585,6 +616,153 @@ The JSON must have this structure:
 The `scores` array must have exactly {len(criteria)} elements (one per criterion above).
 The `total` must equal the sum of the scores array.
 """
+
+
+def build_system_prompt(
+    agent: AgentConfig,
+    rules: list[SimRule] | None = None,
+    trajectory_id: int | None = None,
+    diversity_lenses: list[str] | None = None,
+) -> str:
+    """Build the static, cacheable system prompt for an agent (identity, perspective, rules)."""
+    role_desc = {
+        AgentRole.ACTOR: "an actor agent",
+        AgentRole.CONSTRAINT_EVALUATOR: "a constraint evaluator agent",
+        AgentRole.RESOLVER: "the resolver agent",
+        AgentRole.RESAMPLING_CRITIC: "a resampling critic",
+    }.get(agent.role, "an agent")
+
+    parts = [f"You are **{agent.name}**, {role_desc} in a world simulation."]
+    if agent.role == AgentRole.ACTOR and trajectory_id is not None:
+        parts.append(_diversity_prefix(trajectory_id, diversity_lenses or None))
+    parts.append(f"## Your Perspective\n{agent.perspective}")
+    rules_block = _format_rules(rules or [], agent.name, agent.role.value)
+    if rules_block:
+        parts.append(rules_block.strip())
+    return "\n\n".join(parts)
+
+
+def build_prompt_parts(
+    agent: AgentConfig,
+    step: int,
+    rules: list[SimRule] | None = None,
+    interaction_context: str = "",
+    trajectory_id: int | None = None,
+    diversity_lenses: list[str] | None = None,
+    **kwargs: Unpack[PromptContext],
+) -> tuple[str, str]:
+    """Return (system_prompt, user_prompt) split for provider prompt caching.
+
+    Static identity, perspective, exploration lens, and governing rules go in
+    ``system_prompt`` so providers can cache the prefix across steps.
+    Dynamic per-step world state, narrative, wildcards, and proposals go in
+    ``user_prompt``.
+    """
+    system_prompt = build_system_prompt(agent, rules, trajectory_id, diversity_lenses)
+    state = kwargs.get("state")
+    narrative = kwargs.get("narrative")
+    wildcard = kwargs.get("wildcard")
+    wildcard_block = _format_wildcard(wildcard)
+
+    if state is None:
+        # File-mode prompts are short and already omit state; keep full prompt in user turn.
+        return "", build_prompt(
+            agent,
+            step,
+            rules,
+            interaction_context,
+            trajectory_id,
+            diversity_lenses,
+            **kwargs,
+        )
+
+    if agent.role == AgentRole.ACTOR:
+        interaction_block = f"\n{interaction_context}\n" if interaction_context else ""
+        user_prompt = (
+            f"## Simulation Step {step}\n\n"
+            f"## Current World State\n```json\n{json.dumps(state, indent=2)}\n```\n\n"
+            f"## Narrative History\n{narrative or '(No narrative yet.)'}\n"
+            f"{interaction_block}"
+            f"{wildcard_block}"
+            f"\n## Instructions\n"
+            f"Based on the current state, any active wildcard, and your perspective, propose\n"
+            f"what happens next in this time step.\n\n"
+            f"Respond with ONLY a JSON object (no markdown fences, no explanation):\n"
+            f'{{"agent": "{agent.name}", "role": "actor", '
+            f'"proposed_changes": {{"path.to.field": "new_value"}}, '
+            f'"reasoning": "Brief explanation (under 100 words)", "confidence": 0.7}}\n\n'
+            f"Only include fields you want to change. Keep reasoning concise.\n"
+        )
+        return system_prompt, user_prompt
+
+    if agent.role == AgentRole.CONSTRAINT_EVALUATOR:
+        proposals_json = json.dumps(kwargs.get("proposals") or [], indent=2)
+        user_prompt = (
+            f"## Current World State\n```json\n{json.dumps(state, indent=2)}\n```\n\n"
+            f"## Narrative History\n{narrative or '(No narrative yet.)'}\n\n"
+            f"## Proposals for Step {step}\n```json\n{proposals_json}\n```\n\n"
+            f"{wildcard_block}"
+            f"\n## Instructions\n"
+            f"Evaluate proposals across these categories. Score each 0.0-1.0:\n"
+            f"- **physical**: Are changes physically/scientifically possible?\n"
+            f"- **consistency**: Do proposals contradict each other or the current state?\n"
+            f"- **pacing**: Are changes plausible within one step_scale?\n"
+            f"- **rules**: Do proposals respect the governing rules?\n\n"
+            f"Be concise. List only critical issues.\n\n"
+            f"Respond with ONLY a JSON object (no markdown fences):\n"
+            f'{{"agent": "{agent.name}", "target_proposals": ["agent1", "agent2"], '
+            f'"scores": {{"physical": 0.9, "consistency": 0.7, "pacing": 0.8, "rules": 1.0}}, '
+            f'"plausibility": 0.8, '
+            f'"issues": ["One-line issue"]}}\n'
+        )
+        return system_prompt, user_prompt
+
+    if agent.role == AgentRole.RESOLVER:
+        proposals_json = json.dumps(kwargs.get("proposals") or [], indent=2)
+        critiques = kwargs.get("critiques")
+        conflicts = kwargs.get("conflicts")
+        if critiques:
+            evaluation_block = (
+                f"## Constraint Evaluations for Step {step}\n```json\n"
+                f"{json.dumps(critiques, indent=2)}\n```\n\n"
+            )
+            instruction_preamble = (
+                "Synthesize the proposals into a single coherent outcome for this\n"
+                "time step. Consider the constraint evaluations when resolving\n"
+                "conflicts between proposals. Weight proposals by their plausibility\n"
+                "as assessed by constraint evaluators.\n\n"
+            )
+        elif conflicts:
+            evaluation_block = f"\n{_format_conflicts(conflicts)}\n"
+            instruction_preamble = (
+                "No constraint evaluation was performed this step. Evaluate\n"
+                "plausibility yourself. The conflicts listed above were detected\n"
+                "between proposals and MUST be explicitly resolved.\n\n"
+            )
+        else:
+            evaluation_block = ""
+            instruction_preamble = (
+                "Synthesize the proposals into a single coherent outcome for this\ntime step.\n\n"
+            )
+        user_prompt = (
+            f"## Current World State\n```json\n{json.dumps(state, indent=2)}\n```\n\n"
+            f"## Narrative History\n{narrative or '(No narrative yet.)'}\n\n"
+            f"## Proposals for Step {step}\n```json\n{proposals_json}\n```\n\n"
+            f"{evaluation_block}"
+            f"{wildcard_block}"
+            f"\n## Instructions\n"
+            f"{instruction_preamble}"
+            f"The `state_delta` will be deep-merged into the current state. Only include\n"
+            f"fields that change. Keep the narrative under 200 words — write as a\n"
+            f"historical account, not a technical description.\n\n"
+            f"Respond with ONLY a JSON object (no markdown fences, no explanation):\n"
+            f'{{"state_delta": {{"path.to.field": "new_value"}}, '
+            f'"narrative": "What happened (under 200 words)", '
+            f'"reasoning": "Brief conflict resolution rationale"}}\n'
+        )
+        return system_prompt, user_prompt
+
+    raise ValueError(f"Unsupported role for prompt parts: {agent.role}")
 
 
 def build_prompt(
