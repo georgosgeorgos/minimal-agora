@@ -184,9 +184,17 @@ def main() -> int:
     agents_parser = subparsers.add_parser("agents", help="List agents/entities from a scenario")
     agents_parser.add_argument("scenario", type=Path, help="Path to scenario YAML/JSON")
 
-    compare_parser = subparsers.add_parser("compare", help="Compare outcomes from two runs")
+    compare_parser = subparsers.add_parser(
+        "compare", help="Compare outcomes across two or more runs"
+    )
     compare_parser.add_argument("dir_a", type=Path, help="Path to first run directory")
     compare_parser.add_argument("dir_b", type=Path, help="Path to second run directory")
+    compare_parser.add_argument(
+        "extra_dirs",
+        nargs="*",
+        type=Path,
+        help="Optional additional run directories for multi-run comparison",
+    )
     compare_parser.add_argument("--alpha", type=float, default=0.05, help="Significance level")
     compare_parser.add_argument(
         "--format",
@@ -201,6 +209,18 @@ def main() -> int:
         default=None,
         metavar="DIR",
         help="Generate comparison plots in the given directory",
+    )
+    compare_parser.add_argument(
+        "--html",
+        nargs="?",
+        const=Path("comparison_dashboard.html"),
+        default=None,
+        type=Path,
+        metavar="PATH",
+        help="Generate an editorial multi-run HTML comparison dashboard",
+    )
+    compare_parser.add_argument(
+        "--open", action="store_true", help="Open generated HTML comparison dashboard in browser"
     )
 
     cal_parser = subparsers.add_parser("calibration", help="Show per-agent calibration metrics")
@@ -282,6 +302,11 @@ def main() -> int:
         "--serve", action="store_true", help="Launch live dashboard server after generating"
     )
     demo_parser.add_argument("-p", "--port", type=int, default=8765, help="Dashboard port")
+    demo_parser.add_argument(
+        "--compare",
+        action="store_true",
+        help="Also generate a contrasting second run and multi-run comparison dashboard",
+    )
     demo_parser.add_argument(
         "--open", action="store_true", help="Open generated dashboard in browser"
     )
@@ -691,6 +716,44 @@ def cmd_agents(args) -> int:
 
 
 def cmd_compare(args) -> int:
+    run_dirs = [args.dir_a, args.dir_b, *getattr(args, "extra_dirs", [])]
+
+    if len(run_dirs) > 2:
+        from minimal_agora.compare_dashboard import (
+            collect_experiment_comparison,
+            generate_comparison_dashboard,
+        )
+
+        try:
+            comp = collect_experiment_comparison(run_dirs, alpha=args.alpha)
+        except ValueError as exc:
+            print(str(exc))
+            return 1
+
+        if args.output_format == "json":
+            import json
+
+            print(json.dumps(comp, indent=2, default=str))
+        else:
+            print(f"=== Multi-Run Experiment Comparison ({len(run_dirs)} runs) ===\n")
+            for r in comp["runs"]:
+                outcomes_str = ", ".join(f"{k}: {v['rate']:.0%}" for k, v in r["outcomes"].items())
+                print(
+                    f"  {r['name']} (n={r['n_trajectories']}): {outcomes_str} | "
+                    f"cost=${r['tokens']['estimated_cost_usd']:.4f} | "
+                    f"cache={r['tokens']['cache_hit_rate']:.0%} | "
+                    f"capture={r['quality']['proposal_capture_rate']:.0%}"
+                )
+
+        if getattr(args, "html", None) is not None:
+            out = generate_comparison_dashboard(run_dirs, output_path=args.html, alpha=args.alpha)
+            print(f"\nComparison dashboard: {out}")
+            if getattr(args, "open", False):
+                import webbrowser
+
+                webbrowser.open(f"file://{out.resolve()}")
+        return 0
+
     traj_a = load_trajectories(args.dir_a)
     traj_b = load_trajectories(args.dir_b)
 
@@ -743,6 +806,16 @@ def cmd_compare(args) -> int:
         print()
         for p in paths:
             print(f"  Plot saved: {p}")
+
+    if getattr(args, "html", None) is not None:
+        from minimal_agora.compare_dashboard import generate_comparison_dashboard
+
+        out = generate_comparison_dashboard(run_dirs, output_path=args.html, alpha=args.alpha)
+        print(f"\nComparison dashboard: {out}")
+        if getattr(args, "open", False):
+            import webbrowser
+
+            webbrowser.open(f"file://{out.resolve()}")
 
     return 0
 
@@ -865,7 +938,24 @@ def cmd_explore_3d(args) -> int:
 
 
 def cmd_demo(args) -> int:
-    from minimal_agora.demo import generate_demo_run
+    from minimal_agora.demo import generate_demo_comparison, generate_demo_run
+
+    if getattr(args, "compare", False):
+        comp = generate_demo_comparison(
+            args.output,
+            n_trajectories=args.n_trajectories,
+            steps=args.steps,
+            seed=args.seed,
+        )
+        print(f"Demo comparison ready ({len(comp['runs'])} runs):")
+        for r in comp["runs"]:
+            print(f"  - {r['run_dir']}: {r['outcomes']}")
+        print(f"\n  Comparison Dashboard: {comp['comparison_dashboard']}")
+        if args.open:
+            import webbrowser
+
+            webbrowser.open(f"file://{Path(comp['comparison_dashboard']).resolve()}")
+        return 0
 
     manifest = generate_demo_run(
         args.output,

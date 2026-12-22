@@ -64,10 +64,14 @@ def generate_demo_run(
     n_trajectories: int = 5,
     steps: int = 15,
     seed: int = 42,
+    run_name: str = "demo-planetary-intelligence",
+    model_name: str = "openrouter/deepseek/deepseek-v4.1-flash",
+    prompt_caching: bool = True,
+    shock_multiplier: float = 1.0,
 ) -> dict[str, Any]:
     """Generate a complete, self-contained demo run with dashboard and 3D explorer."""
     rng = random.Random(seed)
-    run_dir = Path(output_dir) / "demo-planetary-intelligence"
+    run_dir = Path(output_dir) / run_name
     run_dir.mkdir(parents=True, exist_ok=True)
 
     trajectories: list[Trajectory] = []
@@ -122,7 +126,11 @@ def generate_demo_run(
             if regime == 2 and step_num == max(2, steps // 3):
                 wc_event = _WILDCARDS[0]  # asteroid_impact bifurcation event
                 board.write_wildcard(wc_event, step_num)
-            elif step_num >= 2 and step_num < steps - 1 and rng.random() < shock_prob:
+            elif (
+                step_num >= 2
+                and step_num < steps - 1
+                and rng.random() < min(0.85, shock_prob * shock_multiplier)
+            ):
                 wc_event = rng.choice(_WILDCARDS)
                 board.write_wildcard(wc_event, step_num)
 
@@ -280,8 +288,10 @@ def generate_demo_run(
                     role="actor",
                     input_tokens=rng.randint(650, 950),
                     output_tokens=rng.randint(120, 220),
-                    model="demo-local-engine",
-                    cache_read_tokens=rng.randint(380, 520) if step_num > 0 else 0,
+                    model=model_name,
+                    cache_read_tokens=(
+                        rng.randint(380, 520) if prompt_caching and step_num > 0 else 0
+                    ),
                 )
                 for _ in proposals
             ]
@@ -291,7 +301,10 @@ def generate_demo_run(
                         role="constraint_evaluator",
                         input_tokens=rng.randint(900, 1300),
                         output_tokens=rng.randint(110, 180),
-                        model="demo-local-engine",
+                        model=model_name,
+                        cache_read_tokens=(
+                            rng.randint(420, 620) if prompt_caching and step_num > 0 else 0
+                        ),
                     )
                 )
             calls.append(
@@ -299,7 +312,10 @@ def generate_demo_run(
                     role="resolver",
                     input_tokens=rng.randint(1100, 1500),
                     output_tokens=rng.randint(160, 260),
-                    model="demo-local-engine",
+                    model=model_name,
+                    cache_read_tokens=(
+                        rng.randint(480, 720) if prompt_caching and step_num > 0 else 0
+                    ),
                 )
             )
             token_usage = StepTokenUsage(
@@ -337,7 +353,7 @@ def generate_demo_run(
             classification = "stagnation"
 
         traj = Trajectory(
-            scenario_name="demo-planetary-intelligence",
+            scenario_name=run_name,
             trajectory_id=tid,
             steps=traj_steps,
             outcome=TrajectoryOutcome(
@@ -370,3 +386,43 @@ def generate_demo_run(
     }
     (run_dir / "demo_manifest.json").write_text(json.dumps(manifest, indent=2))
     return manifest
+
+
+def generate_demo_comparison(
+    output_dir: Path,
+    *,
+    n_trajectories: int = 5,
+    steps: int = 15,
+    seed: int = 42,
+) -> dict[str, Any]:
+    """Generate two contrasting demo runs and a multi-run comparison HTML dashboard."""
+    from minimal_agora.compare_dashboard import generate_comparison_dashboard
+
+    run_a = generate_demo_run(
+        output_dir,
+        n_trajectories=n_trajectories,
+        steps=steps,
+        seed=seed,
+        run_name="demo-deepseek-cached",
+        model_name="openrouter/deepseek/deepseek-v4.1-flash",
+        prompt_caching=True,
+        shock_multiplier=1.0,
+    )
+    run_b = generate_demo_run(
+        output_dir,
+        n_trajectories=n_trajectories,
+        steps=steps,
+        seed=seed + 100,
+        run_name="demo-sonnet-high-shock",
+        model_name="claude-sonnet-4-20250514",
+        prompt_caching=False,
+        shock_multiplier=2.2,
+    )
+    comp_path = generate_comparison_dashboard(
+        [Path(run_a["run_dir"]), Path(run_b["run_dir"])],
+        output_path=Path(output_dir) / "comparison_dashboard.html",
+    )
+    return {
+        "runs": [run_a, run_b],
+        "comparison_dashboard": str(comp_path),
+    }
