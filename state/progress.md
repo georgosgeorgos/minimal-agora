@@ -7,7 +7,7 @@
 - Standard verification path: `uv run pytest tests/ -v && uv run ruff check src/ tests/`
 - All roadmap features through feat-012 passing; feat-004 validated with both API and Claude CLI providers
 - Current blocker: None
-- Test count: 451 tests, all green
+- Test count: 460 tests, all green
 - Lint & types: clean (`ruff check`, `ruff format --check`, `mypy`)
 - Simulation validated: all 8 scenarios completed 50-step runs via RITS GLM-5.2; all 8 completed three-step, one-trajectory runs via OpenRouter DeepSeek V4.1 Flash; intelligence and Mediterranean additionally completed three trajectories × 20 steps each on 2026-09-23 (see `docs/openrouter-deepseek-3x20-2026-09-23.md` for output quality)
 - Latest review: `docs/code-review-2026-09-23.md`; issues #68–#71 closed by merged PR #72
@@ -233,8 +233,10 @@
   - Modularized `dashboard.py` + `dashboard_template.py` with editorial dark/light themes, interactive Agora Debate Replay time scrubber, log search/trajectory filters, keyboard shortcuts, and run-health pill
   - Enhanced `explorer_3d.py` with smooth `TubeGeometry` ribbons, pulsing wildcard rings, camera presets, legend focus, GPU buffer disposal, and live Step Chronicle HUD
   - Added instant zero-key `minimal-agora demo` command and lazy-loaded optional LLM providers to cut CLI startup latency in half
+  - Added system/user prompt split (`build_system_prompt`, `build_prompt_parts`) with Anthropic `cache_control: ephemeral` and OpenRouter/DeepSeek prefix caching, cache-read token tracking, and 90% cache-read cost discount
+  - Added Side-by-Side Trajectory Divergence & Comparison studio card (bifurcation chips, spread timeline, paired step diff/chronicle, final outcomes & metrics matrix) plus one-click standalone HTML report export (`/api/export` + client-side snapshot export)
   - Updated `docs/quality.md`
-- Verification run: `ruff check`, `ruff format --check`, `mypy`, and full `pytest` suite
+- Verification run: `ruff check`, `ruff format --check`, `mypy`, and full `pytest` suite (460 passed)
 
 ## Roadmap (priority order)
 
