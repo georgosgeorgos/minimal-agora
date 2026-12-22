@@ -36,6 +36,8 @@ class DashboardHandler(SimpleHTTPRequestHandler):
             self._serve_runs()
         elif path == "/api/stream":
             self._serve_sse()
+        elif path == "/api/export":
+            self._serve_export()
         else:
             self.send_error(404)
 
@@ -73,6 +75,23 @@ class DashboardHandler(SimpleHTTPRequestHandler):
         body = json.dumps(runs).encode()
         self.send_response(200)
         self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def _serve_export(self):
+        run_dir = self._resolve_run_dir()
+        html = _build_static_html(
+            run_dir,
+            fields=self.fields or None,
+            populations=self.populations,
+            score_fields=self.score_fields,
+        )
+        body = html.encode("utf-8")
+        filename = f"{run_dir.name}-report.html"
+        self.send_response(200)
+        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("Content-Disposition", f'attachment; filename="{filename}"')
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
         self.wfile.write(body)
@@ -330,6 +349,7 @@ def _collect_data(
     events = _collect_events(trajectories, run_dir)
     replay = _collect_replay_data(trajectories, run_dir)
     quality = _collect_quality_summary(trajectories)
+    divergence = _collect_divergence_data(trajectories, replay, fields)
 
     token_summary, token_timeline = _collect_token_data(trajectories)
 
@@ -347,6 +367,7 @@ def _collect_data(
         "summary": _summarize_results(trajectories, outcomes, events),
         "quality": quality,
         "replay": replay,
+        "divergence": divergence,
         "outcomes": outcome_data,
         "timelines": timelines,
         "trajectory_timelines": trajectory_timelines,
@@ -649,6 +670,162 @@ def _collect_replay_data(trajectories: list[Trajectory], run_dir: Path) -> list[
     return replay
 
 
+def _collect_divergence_data(
+    trajectories: list[Trajectory],
+    replay: list[dict[str, Any]],
+    fields: list[str],
+) -> dict[str, Any]:
+    """Compute cross-trajectory divergence timeline, bifurcation points, and comparison matrix."""
+    if len(trajectories) < 2:
+        return {
+            "available": False,
+            "step_spread": [],
+            "bifurcation_steps": [],
+            "trajectory_matrix": [],
+            "metric_fields": [],
+            "default_pair": None,
+        }
+
+    # Gather all step numbers and numeric field ranges for normalized comparison
+    all_steps = sorted({s.step_number for t in trajectories for s in t.steps})
+    step_maps: dict[int, dict[int, dict[str, Any]]] = {}
+    field_mins: dict[str, float] = {}
+    field_maxs: dict[str, float] = {}
+    all_bool_or_str_fields: set[str] = set()
+
+    for t in trajectories:
+        step_maps[t.trajectory_id] = {}
+        for s in t.steps:
+            flat = _flatten_any(s.state_after)
+            step_maps[t.trajectory_id][s.step_number] = flat
+            for k, v in flat.items():
+                if isinstance(v, (int, float)) and not isinstance(v, bool):
+                    fv = float(v)
+                    field_mins[k] = min(field_mins.get(k, fv), fv)
+                    field_maxs[k] = max(field_maxs.get(k, fv), fv)
+                elif isinstance(v, (bool, str)):
+                    all_bool_or_str_fields.add(k)
+
+    numeric_fields = [f for f in (fields or sorted(field_mins.keys())) if f in field_mins][:8]
+    if not numeric_fields:
+        numeric_fields = sorted(field_mins.keys())[:8]
+
+    step_spread: list[dict[str, Any]] = []
+    prev_spread = 0.0
+    prev_cat_split: dict[str, bool] = {}
+
+    for step_num in all_steps:
+        field_spreads: dict[str, float] = {}
+        for f in numeric_fields:
+            vals = [
+                float(step_maps[t.trajectory_id][step_num][f])
+                for t in trajectories
+                if step_num in step_maps[t.trajectory_id]
+                and f in step_maps[t.trajectory_id][step_num]
+                and isinstance(step_maps[t.trajectory_id][step_num][f], (int, float))
+                and not isinstance(step_maps[t.trajectory_id][step_num][f], bool)
+            ]
+            if len(vals) >= 2:
+                span = field_maxs[f] - field_mins[f]
+                norm_range = (max(vals) - min(vals)) / span if span > 0 else 0.0
+                field_spreads[f] = norm_range
+
+        # Detect newly emerging categorical/boolean splits on this step
+        new_split_fields: list[str] = []
+        for cf in sorted(all_bool_or_str_fields):
+            cvals = {
+                step_maps[t.trajectory_id][step_num][cf]
+                for t in trajectories
+                if step_num in step_maps[t.trajectory_id]
+                and cf in step_maps[t.trajectory_id][step_num]
+            }
+            is_split = len(cvals) > 1
+            if is_split and not prev_cat_split.get(cf, False):
+                new_split_fields.append(cf)
+            prev_cat_split[cf] = is_split
+
+        mean_spread = sum(field_spreads.values()) / len(field_spreads) if field_spreads else 0.0
+        top_field = max(field_spreads.items(), key=lambda kv: kv[1])[0] if field_spreads else ""
+        delta_spread = mean_spread - prev_spread
+        step_spread.append(
+            {
+                "step": step_num,
+                "spread": round(mean_spread, 4),
+                "delta": round(delta_spread, 4),
+                "top_field": top_field,
+                "split_fields": new_split_fields,
+            }
+        )
+        prev_spread = mean_spread
+
+    # Rank bifurcation steps: categorical splits first, then largest positive spread jumps
+    scored_bifurcations: list[tuple[float, dict[str, Any]]] = []
+    for entry in step_spread:
+        score = float(entry["delta"]) + (0.45 if entry["split_fields"] else 0.0)
+        if score > 0.02 or entry["split_fields"]:
+            reason = (
+                f"{entry['split_fields'][0]} split"
+                if entry["split_fields"]
+                else f"{entry['top_field'] or 'state'} diverged"
+            )
+            scored_bifurcations.append(
+                (
+                    score,
+                    {
+                        "step": entry["step"],
+                        "spread": entry["spread"],
+                        "delta": entry["delta"],
+                        "reason": reason,
+                    },
+                )
+            )
+    scored_bifurcations.sort(key=lambda item: (-item[0], item[1]["step"]))
+    bifurcation_steps = [item[1] for item in scored_bifurcations[:5]]
+
+    # Build final-state trajectory comparison matrix
+    wildcard_counts = {
+        r["trajectory_id"]: sum(1 for s in r["steps"] if s.get("wildcard")) for r in replay
+    }
+    metric_fields = numeric_fields[:5]
+    trajectory_matrix: list[dict[str, Any]] = []
+    for t in trajectories:
+        final_flat = _flatten_any(t.steps[-1].state_after) if t.steps else {}
+        trajectory_matrix.append(
+            {
+                "trajectory_id": t.trajectory_id,
+                "outcome": t.outcome.classification if t.outcome else "unclassified",
+                "n_steps": len(t.steps),
+                "wildcards": wildcard_counts.get(t.trajectory_id, 0),
+                "final_metrics": {f: final_flat.get(f) for f in metric_fields},
+            }
+        )
+
+    # Pick default pair: prefer two trajectories with different outcomes
+    default_pair = [trajectories[0].trajectory_id, trajectories[1].trajectory_id]
+    for i in range(len(trajectories)):
+        outcome_i = trajectories[i].outcome
+        out_i = outcome_i.classification if outcome_i is not None else ""
+        found = False
+        for j in range(i + 1, len(trajectories)):
+            outcome_j = trajectories[j].outcome
+            out_j = outcome_j.classification if outcome_j is not None else ""
+            if out_i != out_j:
+                default_pair = [trajectories[i].trajectory_id, trajectories[j].trajectory_id]
+                found = True
+                break
+        if found:
+            break
+
+    return {
+        "available": True,
+        "step_spread": step_spread,
+        "bifurcation_steps": bifurcation_steps,
+        "trajectory_matrix": trajectory_matrix,
+        "metric_fields": metric_fields,
+        "default_pair": default_pair,
+    }
+
+
 def _build_html() -> str:
     return DASHBOARD_HTML
 
@@ -663,14 +840,13 @@ def _auto_detect_fields(run_dir: Path) -> list[str]:
     return sorted(_flatten_state(sample).keys())[:10]
 
 
-def generate_static_dashboard(
+def _build_static_html(
     run_dir: Path,
-    output_path: Path | None = None,
     fields: list[str] | None = None,
     populations: list[str] | None = None,
     score_fields: list[str] | None = None,
-) -> Path:
-    """Generate a standalone HTML dashboard for sibling runs, with data inlined."""
+) -> str:
+    """Build standalone HTML dashboard string for sibling runs, with data inlined."""
     runs = _list_runs(run_dir.parent, run_dir)
     data_by_run = {}
     for run in runs:
@@ -684,7 +860,7 @@ def generate_static_dashboard(
         data["run_dir"] = run["dirname"]
         data_by_run[run["dirname"]] = data
 
-    html = (
+    return (
         _build_html()
         .replace(
             "const EMBEDDED_RUNS = null;",
@@ -696,6 +872,21 @@ def generate_static_dashboard(
         )
     )
 
+
+def generate_static_dashboard(
+    run_dir: Path,
+    output_path: Path | None = None,
+    fields: list[str] | None = None,
+    populations: list[str] | None = None,
+    score_fields: list[str] | None = None,
+) -> Path:
+    """Generate a standalone HTML dashboard for sibling runs, with data inlined."""
+    html = _build_static_html(
+        run_dir,
+        fields=fields,
+        populations=populations,
+        score_fields=score_fields,
+    )
     out = output_path or (run_dir / "dashboard.html")
     out.write_text(html)
     return out

@@ -25,6 +25,8 @@ def test_generate_demo_run_produces_full_artifacts(tmp_path: Path) -> None:
 
     dashboard_html = Path(manifest["dashboard"]).read_text()
     assert "Agora Debate Replay" in dashboard_html
+    assert "Trajectory Divergence" in dashboard_html
+    assert "export-btn" in dashboard_html
     assert "demo-planetary-intelligence" in dashboard_html
 
     explorer_html = Path(manifest["explorer_3d"]).read_text()

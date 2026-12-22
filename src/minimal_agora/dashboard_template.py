@@ -160,7 +160,7 @@ DASHBOARD_HTML = """<!DOCTYPE html>
   .health-pill.good { color: var(--emerald); border-color: rgba(52, 211, 153, 0.35); background: rgba(52, 211, 153, 0.09); }
   .health-pill.warn { color: var(--accent); border-color: rgba(229, 184, 75, 0.35); background: var(--accent-soft); }
 
-  .run-select, .theme-toggle, .field-select, .replay-btn, .search-input {
+  .run-select, .theme-toggle, .field-select, .replay-btn, .search-input, .export-btn {
     background: var(--card-bg-alt);
     color: var(--text);
     border: 1px solid var(--border-light);
@@ -170,12 +170,156 @@ DASHBOARD_HTML = """<!DOCTYPE html>
     font-family: inherit;
     transition: border-color 0.15s ease, background-color 0.15s ease;
   }
-  .run-select, .theme-toggle, .field-select, .replay-btn { cursor: pointer; }
-  .run-select:hover, .theme-toggle:hover, .field-select:hover, .replay-btn:hover {
+  .run-select, .theme-toggle, .field-select, .replay-btn, .export-btn { cursor: pointer; }
+  .run-select:hover, .theme-toggle:hover, .field-select:hover, .replay-btn:hover, .export-btn:hover {
     border-color: var(--accent);
     background: var(--card-bg-hover);
   }
+  .export-btn {
+    color: var(--accent);
+    border-color: rgba(229, 184, 75, 0.4);
+    background: var(--accent-soft);
+    font-weight: 600;
+  }
   .theme-toggle { font-size: 0.95rem; line-height: 1; padding: 6px 9px; }
+
+  /* Side-by-side Divergence & Comparison Studio */
+  .divergence-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border-light);
+    border-radius: 14px;
+    padding: 18px 20px;
+    margin-bottom: 20px;
+    box-shadow: var(--shadow);
+  }
+  .div-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  .div-header h2 {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--text-heading);
+    letter-spacing: -0.01em;
+    margin: 0;
+  }
+  .div-pair-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .vs-pill {
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+  }
+  .bifurcation-chips {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  .bif-chip {
+    background: var(--card-bg-alt);
+    border: 1px solid var(--border-light);
+    color: var(--text-secondary);
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 0.73rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+  }
+  .bif-chip:hover, .bif-chip.active {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--text-heading);
+  }
+  .div-chart-wrap {
+    height: 150px;
+    margin-bottom: 14px;
+  }
+  .compare-split {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 16px;
+  }
+  @media (max-width: 820px) { .compare-split { grid-template-columns: 1fr; } }
+  .compare-pane {
+    background: var(--event-bg-alt);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 13px 14px;
+  }
+  .compare-pane-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .compare-pane-title {
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: var(--text-heading);
+  }
+  .outcome-pill {
+    font-size: 0.68rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(56, 189, 248, 0.14);
+    color: var(--teal);
+  }
+  .compare-narrative {
+    font-size: 0.79rem;
+    color: var(--text-tertiary);
+    line-height: 1.5;
+    margin-bottom: 10px;
+    padding-bottom: 9px;
+    border-bottom: 1px solid var(--border);
+  }
+  .diff-row.diverged {
+    background: var(--accent-soft);
+    border-left: 2px solid var(--accent);
+  }
+  .matrix-wrap { overflow-x: auto; }
+  .matrix-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.77rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .matrix-table th, .matrix-table td {
+    padding: 8px 10px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  .matrix-table th {
+    font-size: 0.69rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+    font-weight: 700;
+  }
+  .matrix-table tbody tr {
+    cursor: pointer;
+    transition: background-color 0.12s ease;
+  }
+  .matrix-table tbody tr:hover { background: var(--card-bg-alt); }
 
   .run-overview { margin-bottom: 18px; }
   .run-overview h2, .section-kicker {
@@ -692,6 +836,7 @@ DASHBOARD_HTML = """<!DOCTYPE html>
   <span class="health-pill" id="health-pill" style="display:none"></span>
   <div class="header-controls">
     <select class="run-select" id="run-select" title="Switch simulation run"></select>
+    <button class="export-btn" id="export-btn" title="Export standalone HTML report">&#8681; Export Report</button>
     <button class="theme-toggle" id="theme-toggle" title="Toggle light/dark mode (T)">&#9790;</button>
   </div>
 </div>
@@ -747,6 +892,23 @@ DASHBOARD_HTML = """<!DOCTYPE html>
         <div id="replay-chronicle"></div>
       </div>
     </div>
+  </section>
+
+  <section class="divergence-card" id="divergence-card" style="display:none" aria-label="Trajectory Divergence and Comparison">
+    <div class="div-header">
+      <h2>Trajectory Divergence &amp; Side-by-Side Comparison</h2>
+      <div class="div-pair-controls">
+        <select class="field-select" id="compare-a-select" style="margin:0" aria-label="Trajectory A"></select>
+        <span class="vs-pill">vs</span>
+        <select class="field-select" id="compare-b-select" style="margin:0" aria-label="Trajectory B"></select>
+        <select class="field-select" id="compare-step-select" style="margin:0" aria-label="Comparison step"></select>
+      </div>
+    </div>
+    <div class="bifurcation-chips" id="bifurcation-chips"></div>
+    <div class="div-chart-wrap"><canvas id="divergence-chart"></canvas></div>
+    <div class="compare-split" id="compare-split"></div>
+    <div class="section-kicker" style="margin-top:4px">Final Outcomes &amp; Metrics Matrix</div>
+    <div class="matrix-wrap" id="trajectory-matrix"></div>
   </section>
 
   <div class="grid">
@@ -1143,6 +1305,190 @@ function jumpToReplay(trajId, stepNumber) {
   replayState.stepIdx = idx;
   renderReplay(lastData);
   document.getElementById('replay-card').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+/* ---------- TRAJECTORY DIVERGENCE & SIDE-BY-SIDE COMPARISON ---------- */
+let compareState = { trajA: null, trajB: null, stepNum: null };
+
+function renderDivergence(data) {
+  const div = data.divergence;
+  const replay = data.replay || [];
+  const card = document.getElementById('divergence-card');
+  if (!div || !div.available || replay.length < 2) {
+    card.style.display = 'none';
+    return;
+  }
+  card.style.display = '';
+
+  const selA = document.getElementById('compare-a-select');
+  const selB = document.getElementById('compare-b-select');
+  const selStep = document.getElementById('compare-step-select');
+
+  const defaultPair = div.default_pair || [replay[0].trajectory_id, replay[1].trajectory_id];
+  if (compareState.trajA === null || !replay.some(t => String(t.trajectory_id) === String(compareState.trajA))) {
+    compareState.trajA = String(defaultPair[0]);
+  }
+  if (compareState.trajB === null || !replay.some(t => String(t.trajectory_id) === String(compareState.trajB))) {
+    compareState.trajB = String(defaultPair[1]);
+  }
+
+  selA.replaceChildren(...replay.map(t => new Option(
+    `T${t.trajectory_id} (${t.outcome.replaceAll('_', ' ')})`,
+    String(t.trajectory_id),
+    String(t.trajectory_id) === compareState.trajA,
+    String(t.trajectory_id) === compareState.trajA
+  )));
+  selB.replaceChildren(...replay.map(t => new Option(
+    `T${t.trajectory_id} (${t.outcome.replaceAll('_', ' ')})`,
+    String(t.trajectory_id),
+    String(t.trajectory_id) === compareState.trajB,
+    String(t.trajectory_id) === compareState.trajB
+  )));
+
+  const spreadSeries = div.step_spread || [];
+  const steps = spreadSeries.map(s => s.step);
+  const bifs = div.bifurcation_steps || [];
+  if (compareState.stepNum === null || !steps.includes(compareState.stepNum)) {
+    compareState.stepNum = bifs.length ? bifs[0].step : (steps[steps.length - 1] ?? 0);
+  }
+  selStep.replaceChildren(...steps.map(s => new Option(
+    `Step ${s}`,
+    String(s),
+    s === compareState.stepNum,
+    s === compareState.stepNum
+  )));
+
+  // Bifurcation callout chips
+  const chipsEl = document.getElementById('bifurcation-chips');
+  if (bifs.length) {
+    chipsEl.innerHTML = '<span style="font-size:0.72rem;color:var(--text-muted);margin-right:4px">Key divergences:</span>' +
+      bifs.map(b => {
+        const active = b.step === compareState.stepNum ? ' active' : '';
+        return `<button type="button" class="bif-chip${active}" data-step="${b.step}">Step ${b.step} &middot; ${escapeHtml(b.reason)}</button>`;
+      }).join('');
+  } else {
+    chipsEl.innerHTML = '';
+  }
+
+  // Divergence spread chart
+  const tc = getThemeColors();
+  const bifSet = new Set(bifs.map(b => b.step));
+  initChart('divergence-chart', {
+    type: 'line',
+    data: {
+      datasets: [{
+        label: 'State-space divergence',
+        data: spreadSeries.map(s => ({ x: s.step, y: s.spread })),
+        borderColor: '#e5b84b',
+        backgroundColor: gradientBg('#e5b84b'),
+        fill: true,
+        tension: 0.3,
+        borderWidth: 2.2,
+        pointRadius: spreadSeries.map(s => bifSet.has(s.step) ? 5 : 2),
+        pointBackgroundColor: spreadSeries.map(s => bifSet.has(s.step) ? '#e5b84b' : '#38bdf8'),
+        pointHoverRadius: 6,
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      onClick: (_evt, elements) => {
+        if (elements && elements.length) {
+          const idx = elements[0].index;
+          if (spreadSeries[idx]) {
+            compareState.stepNum = spreadSeries[idx].step;
+            renderDivergence(lastData);
+          }
+        }
+      },
+      scales: themedScales({
+        x: { type: 'linear', ticks: { callback: v => 'S' + v } },
+        y: { min: 0, max: 1, title: { display: true, text: 'spread' } }
+      }),
+      plugins: { legend: { display: false } }
+    }
+  });
+
+  renderSideBySidePanes(data);
+  renderTrajectoryMatrix(div);
+}
+
+function renderSideBySidePanes(data) {
+  const replay = data.replay || [];
+  const trajA = replay.find(t => String(t.trajectory_id) === String(compareState.trajA));
+  const trajB = replay.find(t => String(t.trajectory_id) === String(compareState.trajB));
+  const container = document.getElementById('compare-split');
+  if (!trajA || !trajB) { container.innerHTML = ''; return; }
+
+  const stepA = trajA.steps.find(s => s.step_number === compareState.stepNum) || trajA.steps[trajA.steps.length - 1];
+  const stepB = trajB.steps.find(s => s.step_number === compareState.stepNum) || trajB.steps[trajB.steps.length - 1];
+
+  const mapA = {};
+  (stepA ? stepA.state_entries : []).forEach(e => { mapA[e.key] = e.after; });
+  const mapB = {};
+  (stepB ? stepB.state_entries : []).forEach(e => { mapB[e.key] = e.after; });
+  const allKeys = [...new Set([...Object.keys(mapA), ...Object.keys(mapB)])].sort((k1, k2) => {
+    const d1 = mapA[k1] !== mapB[k1] ? 1 : 0;
+    const d2 = mapA[k2] !== mapB[k2] ? 1 : 0;
+    return d2 - d1 || k1.localeCompare(k2);
+  });
+
+  function paneHtml(traj, step, ownMap, otherMap) {
+    const wc = step && step.wildcard
+      ? `<div class="replay-wildcard-banner" style="display:flex;margin-bottom:8px;padding:6px 10px;font-size:0.74rem"><strong>&#9889; ${escapeHtml(step.wildcard.name)}</strong></div>`
+      : '';
+    const nar = (step && step.narrative) ? step.narrative : 'No narrative recorded for this step.';
+    const rows = allKeys.slice(0, 14).map(k => {
+      const val = ownMap[k];
+      const other = otherMap[k];
+      const diverged = val !== other;
+      let deltaTag = '';
+      if (diverged && typeof val === 'number' && typeof other === 'number') {
+        const diff = val - other;
+        const sign = diff > 0 ? '+' : '';
+        deltaTag = ` <span style="color:var(--accent);font-size:0.7rem">(${sign}${diff.toFixed(2)})</span>`;
+      }
+      return `<div class="diff-row ${diverged ? 'diverged' : ''}">
+        <span class="diff-key">${escapeHtml(k)}</span>
+        <span class="diff-val">${escapeHtml(formatVal(val))}${deltaTag}</span>
+      </div>`;
+    }).join('');
+    return `<div class="compare-pane">
+      <div class="compare-pane-head">
+        <span class="compare-pane-title">Trajectory T${traj.trajectory_id} &middot; Step ${step ? step.step_number : '-'}</span>
+        <span class="outcome-pill">${escapeHtml(traj.outcome.replaceAll('_', ' '))}</span>
+      </div>
+      ${wc}
+      <div class="compare-narrative">${escapeHtml(nar)}</div>
+      ${rows}
+    </div>`;
+  }
+
+  container.innerHTML = paneHtml(trajA, stepA, mapA, mapB) + paneHtml(trajB, stepB, mapB, mapA);
+}
+
+function renderTrajectoryMatrix(div) {
+  const rows = div.trajectory_matrix || [];
+  const mFields = div.metric_fields || [];
+  const el = document.getElementById('trajectory-matrix');
+  if (!rows.length) { el.innerHTML = ''; return; }
+
+  const headers = ['Trajectory', 'Outcome', 'Steps', 'Wildcards', ...mFields.map(f => f.split('.').pop())];
+  const body = rows.map(r => {
+    const cells = mFields.map(f => `<td>${escapeHtml(formatVal(r.final_metrics[f]))}</td>`).join('');
+    return `<tr data-traj="${r.trajectory_id}">
+      <td><strong>T${r.trajectory_id}</strong></td>
+      <td><span class="outcome-pill">${escapeHtml(r.outcome.replaceAll('_', ' '))}</span></td>
+      <td>${r.n_steps}</td>
+      <td>${r.wildcards}</td>
+      ${cells}
+    </tr>`;
+  }).join('');
+
+  el.innerHTML = `<table class="matrix-table">
+    <thead><tr>${headers.map(h => `<th>${escapeHtml(h)}</th>`).join('')}</tr></thead>
+    <tbody>${body}</tbody>
+  </table>`;
 }
 
 function renderOutcomes(data) {
@@ -1770,10 +2116,11 @@ function render(data) {
     stopReplayPlayback();
     replayState.trajId = null;
     replayState.stepIdx = 0;
+    compareState = { trajA: null, trajB: null, stepNum: null };
     Object.values(charts).forEach(chart => chart.destroy());
     Object.keys(charts).forEach(key => delete charts[key]);
     ['timelines-card', 'fitness-card', 'traj-compare-card', 'agent-activity-card',
-     'ess-card', 'token-usage-card', 'wildcard-impact-card'].forEach(id => {
+     'ess-card', 'token-usage-card', 'wildcard-impact-card', 'divergence-card'].forEach(id => {
       document.getElementById(id).style.display = 'none';
     });
     document.getElementById('pop-grid').replaceChildren();
@@ -1800,6 +2147,7 @@ function render(data) {
   renderHealth(data);
   renderStats(data);
   renderReplay(data);
+  renderDivergence(data);
   renderOutcomes(data);
   renderStepsChart(data);
   renderTimelines(data);
@@ -1840,6 +2188,55 @@ document.getElementById('timeline-field-select').addEventListener('change', () =
 });
 document.getElementById('traj-field-select').addEventListener('change', () => {
   if (lastData.trajectory_timelines) renderTrajectoryComparison(lastData);
+});
+
+// Divergence & comparison controls
+document.getElementById('compare-a-select').addEventListener('change', (e) => {
+  compareState.trajA = e.target.value;
+  renderSideBySidePanes(lastData);
+});
+document.getElementById('compare-b-select').addEventListener('change', (e) => {
+  compareState.trajB = e.target.value;
+  renderSideBySidePanes(lastData);
+});
+document.getElementById('compare-step-select').addEventListener('change', (e) => {
+  compareState.stepNum = Number(e.target.value);
+  renderDivergence(lastData);
+});
+document.getElementById('bifurcation-chips').addEventListener('click', (e) => {
+  const chip = e.target.closest('.bif-chip');
+  if (!chip) return;
+  compareState.stepNum = Number(chip.dataset.step);
+  renderDivergence(lastData);
+});
+document.getElementById('trajectory-matrix').addEventListener('click', (e) => {
+  const row = e.target.closest('tr[data-traj]');
+  if (!row) return;
+  jumpToReplay(row.dataset.traj, compareState.stepNum ?? 0);
+});
+
+// One-click standalone HTML report export
+document.getElementById('export-btn').addEventListener('click', () => {
+  const runName = currentRunDir || (lastData.scenario || 'minimal-agora');
+  if (!EMBEDDED_DATA) {
+    const a = document.createElement('a');
+    a.href = '/api/export?run=' + encodeURIComponent(runName);
+    a.download = runName + '-report.html';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    return;
+  }
+  const html = '<!DOCTYPE html>\\n' + document.documentElement.outerHTML;
+  const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = runName + '-report.html';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 });
 
 function loadRuns() {

@@ -117,9 +117,12 @@ def generate_demo_run(
         for step_num in range(steps):
             state_before = deepcopy(state)
 
-            # Possibly fire a wildcard shock
+            # Possibly fire a wildcard shock (regime 2 faces a sharp mid-run ecological crisis)
             wc_event: WildcardEvent | None = None
-            if step_num >= 2 and step_num < steps - 1 and rng.random() < shock_prob:
+            if regime == 2 and step_num == max(2, steps // 3):
+                wc_event = _WILDCARDS[0]  # asteroid_impact bifurcation event
+                board.write_wildcard(wc_event, step_num)
+            elif step_num >= 2 and step_num < steps - 1 and rng.random() < shock_prob:
                 wc_event = rng.choice(_WILDCARDS)
                 board.write_wildcard(wc_event, step_num)
 
@@ -226,6 +229,8 @@ def generate_demo_run(
 
             # Resolver reconciles contested fields
             final_bio = _clamp((proposed_bio * 0.65) + (geo_bio * 0.35), 0.05, 1.0)
+            if regime == 2 and wc_event and wc_event.name == "asteroid_impact":
+                final_bio = _clamp(final_bio - 0.14, 0.05, 1.0)
             final_social = _clamp((proposed_social + niche_social) / 2.0, 0.05, 1.0)
             tool_use = bool(
                 state["life"]["tool_use"]
@@ -276,6 +281,7 @@ def generate_demo_run(
                     input_tokens=rng.randint(650, 950),
                     output_tokens=rng.randint(120, 220),
                     model="demo-local-engine",
+                    cache_read_tokens=rng.randint(380, 520) if step_num > 0 else 0,
                 )
                 for _ in proposals
             ]

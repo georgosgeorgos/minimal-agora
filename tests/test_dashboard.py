@@ -499,3 +499,40 @@ class TestReplayAndQualityPayload:
         assert diff_step_1["complexity"]["before"] == 2
         assert diff_step_1["complexity"]["after"] == 5
         assert diff_step_1["complexity"]["changed"] is True
+
+
+class TestDivergenceAndExport:
+    def test_divergence_identifies_bifurcation_and_default_pair(self):
+        t0 = _make_trajectory(
+            0,
+            "breakthrough",
+            [
+                {"complexity": 1.0, "tool_use": False},
+                {"complexity": 5.0, "tool_use": True},
+            ],
+        )
+        t1 = _make_trajectory(
+            1,
+            "stagnation",
+            [
+                {"complexity": 1.0, "tool_use": False},
+                {"complexity": 1.2, "tool_use": False},
+            ],
+        )
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            run_dir = Path(tmpdir)
+            _write_trajectories(run_dir, [t0, t1])
+            data = _collect_data(run_dir, ["complexity"], [], [])
+            html_path = generate_static_dashboard(run_dir)
+            html = html_path.read_text()
+
+        div = data["divergence"]
+        assert div["available"] is True
+        assert div["default_pair"] == [0, 1]
+        assert len(div["step_spread"]) == 2
+        assert div["step_spread"][1]["spread"] > div["step_spread"][0]["spread"]
+        assert any(b["step"] == 1 for b in div["bifurcation_steps"])
+        assert len(div["trajectory_matrix"]) == 2
+        assert "Trajectory Divergence" in html
+        assert "export-btn" in html
