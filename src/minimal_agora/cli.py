@@ -266,6 +266,26 @@ def main() -> int:
         "--open", action="store_true", help="Open in browser after generating"
     )
 
+    demo_parser = subparsers.add_parser(
+        "demo",
+        help="Generate an instant zero-key demo run with dashboard and 3D explorer",
+    )
+    demo_parser.add_argument(
+        "-o", "--output", type=Path, default=Path("runs"), help="Output parent directory"
+    )
+    demo_parser.add_argument(
+        "-n", "--n-trajectories", type=int, default=5, help="Number of demo trajectories"
+    )
+    demo_parser.add_argument("--steps", type=int, default=15, help="Steps per demo trajectory")
+    demo_parser.add_argument("--seed", type=int, default=42, help="Random seed")
+    demo_parser.add_argument(
+        "--serve", action="store_true", help="Launch live dashboard server after generating"
+    )
+    demo_parser.add_argument("-p", "--port", type=int, default=8765, help="Dashboard port")
+    demo_parser.add_argument(
+        "--open", action="store_true", help="Open generated dashboard in browser"
+    )
+
     subparsers.add_parser("version", help="Show version info")
 
     args = parser.parse_args()
@@ -295,6 +315,8 @@ def main() -> int:
         return cmd_explore(args)
     elif args.command == "explore-3d":
         return cmd_explore_3d(args)
+    elif args.command == "demo":
+        return cmd_demo(args)
     elif args.command == "version":
         return cmd_version()
     else:
@@ -839,6 +861,36 @@ def cmd_explore_3d(args) -> int:
         import webbrowser
 
         webbrowser.open(f"file://{out.resolve()}")
+    return 0
+
+
+def cmd_demo(args) -> int:
+    from minimal_agora.demo import generate_demo_run
+
+    manifest = generate_demo_run(
+        args.output,
+        n_trajectories=args.n_trajectories,
+        steps=args.steps,
+        seed=args.seed,
+    )
+    print(f"Demo run ready: {manifest['run_dir']}")
+    print(f"  Trajectories: {manifest['n_trajectories']} x {manifest['steps']} steps")
+    print("  Outcomes:")
+    total = manifest["n_trajectories"] or 1
+    for name, count in sorted(manifest["outcomes"].items(), key=lambda kv: (-kv[1], kv[0])):
+        bar = "█" * max(1, round((count / total) * 20))
+        print(f"    {name.replace('_', ' '):<22} {bar:<20} {count}/{total} ({count / total:.0%})")
+    print(f"\n  Dashboard:   {manifest['dashboard']}")
+    print(f"  3D Explorer: {manifest['explorer_3d']}")
+
+    if args.serve:
+        from minimal_agora.dashboard import start_dashboard
+
+        start_dashboard(Path(manifest["run_dir"]), port=args.port)
+    elif args.open:
+        import webbrowser
+
+        webbrowser.open(f"file://{Path(manifest['dashboard']).resolve()}")
     return 0
 
 
