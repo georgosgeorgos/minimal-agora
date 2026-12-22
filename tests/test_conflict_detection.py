@@ -100,3 +100,12 @@ def test_conflict_model_validation():
     assert len(c.sources) == 2
     assert c.sources[0].agent_name == "a"
     assert c.sources[0].proposed_value == 1
+
+
+def test_no_conflict_when_actors_propose_identical_value():
+    proposals = [
+        _make_proposal("agent_a", {"population": 100, "climate": "warm"}),
+        _make_proposal("agent_b", {"population": 100, "climate": "warm"}),
+    ]
+    conflicts = detect_conflicts(proposals)
+    assert conflicts == []

@@ -91,6 +91,7 @@ class AnthropicAPIProvider:
             max_tokens=self.max_tokens,
             temperature=effective_temperature,
             messages=[{"role": "user", "content": prompt}],
+            timeout=timeout,
         )
 
         elapsed = time.monotonic() - t0

@@ -1011,12 +1011,14 @@ async def _run_flat_step(
                 conflicts=conflicts,
             )
             prompt = build_prompt(resolver, step_num, rules, **resolver_kwargs)
-            resolver_result = await _invoke_with_retry_return(
+            resolver_result = await _invoke_and_collect(
                 resolver,
                 board.workspace,
                 step_num,
                 prompt,
                 timeout,
+                agent_semaphore,
+                max_concurrent,
                 temperature=step_temperature,
             )
             _collect_tokens_from_result(resolver_result, resolver.role.value, token_calls)
@@ -1068,12 +1070,14 @@ async def _run_flat_step(
                 conflicts=conflicts,
             )
             prompt = build_prompt(resolver, step_num, rules, **resolver_kwargs)
-            resolver_result = await _invoke_with_retry_return(
+            resolver_result = await _invoke_and_collect(
                 resolver,
                 board.workspace,
                 step_num,
                 prompt,
                 timeout,
+                agent_semaphore,
+                max_concurrent,
                 temperature=step_temperature,
             )
             _collect_tokens_from_result(resolver_result, resolver.role.value, token_calls)
@@ -1415,12 +1419,14 @@ async def _run_entity_step(
                 conflicts=conflicts,
             )
             prompt = build_prompt(resolver, step_num, rules, **resolver_kwargs)
-            resolver_result = await _invoke_with_retry_return(
+            resolver_result = await _invoke_and_collect(
                 resolver,
                 board.workspace,
                 step_num,
                 prompt,
                 timeout,
+                agent_semaphore,
+                max_concurrent,
                 temperature=step_temperature,
             )
             _collect_tokens_from_result(resolver_result, resolver.role.value, token_calls)
@@ -1475,12 +1481,14 @@ async def _run_entity_step(
                 conflicts=conflicts,
             )
             prompt = build_prompt(resolver, step_num, rules, **resolver_kwargs)
-            resolver_result = await _invoke_with_retry_return(
+            resolver_result = await _invoke_and_collect(
                 resolver,
                 board.workspace,
                 step_num,
                 prompt,
                 timeout,
+                agent_semaphore,
+                max_concurrent,
                 temperature=step_temperature,
             )
             _collect_tokens_from_result(resolver_result, resolver.role.value, token_calls)

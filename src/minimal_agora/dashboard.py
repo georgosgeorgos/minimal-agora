@@ -38,12 +38,12 @@ class DashboardHandler(SimpleHTTPRequestHandler):
             self.send_error(404)
 
     def _serve_html(self):
-        html = _build_html()
+        body = _build_html().encode("utf-8")
         self.send_response(200)
         self.send_header("Content-Type", "text/html; charset=utf-8")
-        self.send_header("Content-Length", str(len(html)))
+        self.send_header("Content-Length", str(len(body)))
         self.end_headers()
-        self.wfile.write(html.encode())
+        self.wfile.write(body)
 
     def _resolve_run_dir(self) -> Path:
         parsed = urlparse(self.path)

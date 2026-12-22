@@ -197,6 +197,13 @@ def _flatten_keys(d: dict, prefix: str = "") -> dict[str, object]:
     return items
 
 
+def _values_disagree(sources: list[ConflictSource]) -> bool:
+    if len(sources) <= 1:
+        return False
+    first = sources[0].proposed_value
+    return any(s.proposed_value != first for s in sources[1:])
+
+
 def detect_conflicts(proposals: list[Proposal]) -> list[Conflict]:
     field_sources: dict[str, list[ConflictSource]] = defaultdict(list)
     for p in proposals:
@@ -205,7 +212,7 @@ def detect_conflicts(proposals: list[Proposal]) -> list[Conflict]:
     return [
         Conflict(field=field, sources=sources)
         for field, sources in field_sources.items()
-        if len(sources) > 1
+        if _values_disagree(sources)
     ]
 
 

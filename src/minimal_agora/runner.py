@@ -9,6 +9,8 @@ import structlog
 
 from minimal_agora.board import Board, _deep_merge
 from minimal_agora.loop import (
+    _aggregate_trajectory_tokens,
+    _check_termination,
     _classify_outcome,
     _roll_wildcard,
     _run_step,
@@ -28,6 +30,7 @@ from minimal_agora.resampling import (
     score_particles,
 )
 from minimal_agora.scenario import setup_workspace
+from minimal_agora.schema import infer_schema
 
 logger = structlog.stdlib.get_logger(__name__)
 
@@ -107,11 +110,13 @@ async def run_particle_filter(
     t0 = time.monotonic()
 
     max_steps = scenario.termination.get("max_steps", scenario.step_budget)
+    conditions = scenario.termination.get("conditions", [])
     semaphore = asyncio.Semaphore(concurrency)
     agent_sem = asyncio.Semaphore(scenario.max_concurrent_agents)
 
     workspaces = [setup_workspace(scenario, output_dir, i) for i in range(n)]
     boards = [Board(ws) for ws in workspaces]
+    state_schema = infer_schema(boards[0].read_state()) if boards else None
     all_steps: list[list[Step]] = [[] for _ in range(n)]
     ess_history: list[float] = []
     ess_thresh = resample_cfg.ess_threshold
@@ -145,6 +150,7 @@ async def run_particle_filter(
                         trajectory_id=idx,
                         agent_semaphore=agent_sem,
                         max_steps=max_steps,
+                        state_schema=state_schema,
                     )
                     all_steps[idx].append(step)
             except Exception as e:  # noqa: BLE001
@@ -197,6 +203,10 @@ async def run_particle_filter(
         else:
             ess_history.append(float(n))
 
+        if conditions and all(_check_termination(b.read_state(), conditions) for b in boards):
+            logger.info("filter.terminated", step=step_num, reason="all_particles_terminated")
+            break
+
     trajectories = []
     for i in range(n):
         final_state = boards[i].read_state()
@@ -222,6 +232,7 @@ async def run_particle_filter(
                 final_state=final_state,
             ),
             metadata=metadata,
+            total_tokens=_aggregate_trajectory_tokens(all_steps[i]),
         )
         _save_trajectory(traj, workspaces[i])
         trajectories.append(traj)
