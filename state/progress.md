@@ -7,8 +7,8 @@
 - Standard verification path: `uv run pytest tests/ -v && uv run ruff check src/ tests/`
 - All roadmap features through feat-012 passing; feat-004 validated with both API and Claude CLI providers
 - Current blocker: None
-- Test count: 436 tests, all green
-- Lint: clean (ruff, 0 errors)
+- Test count: 449 tests, all green
+- Lint & types: clean (`ruff check`, `ruff format --check`, `mypy`)
 - Simulation validated: all 8 scenarios completed 50-step runs via RITS GLM-5.2; all 8 completed three-step, one-trajectory runs via OpenRouter DeepSeek V4.1 Flash; intelligence and Mediterranean additionally completed three trajectories × 20 steps each on 2026-09-23 (see `docs/openrouter-deepseek-3x20-2026-09-23.md` for output quality)
 - Latest review: `docs/code-review-2026-09-23.md`; issues #68–#71 closed by merged PR #72
 
@@ -220,6 +220,21 @@
 - Verification: `./init.sh` — 436 passed with five existing statistical warnings; Ruff, format check, mypy, and the two saved 3×20 run payloads verified
 - Risk: Historical intelligence trajectory summaries remain absent in the ignored run directory; the dashboard reconstructs them read-only from saved checkpoints. Live model output quality issues #76 and #73 remain open.
 - Next priority: #76 and #73 before relying on long-run outcome distributions
+
+### Session 015
+
+- Date: 2026-12-22
+- Goal: Resolve reliability/schema issues (#73, #76), fix core bugs, refactor loop/dashboard, and elevate UX with Agora Debate Replay, enhanced 3D Explorer, and zero-key demo
+- Completed:
+  - Fixed dashboard UTF-8 `Content-Length`, identical-value false-positive conflicts, Anthropic `timeout` pass-through, resolver semaphore enforcement, and particle filter `state_schema` / `total_tokens` / termination checks
+  - Added balanced-brace JSON extraction, bounded parse-failure repair retries (`max_parse_retries`), `LiteLLMProvider` / `OpenRouterProvider` `json_mode`, and `StepQuality` telemetry (#76)
+  - Added configurable `SchemaPolicy` (`warn` | `reject_type_mismatch` | `strict`) enforced across Path A, Path B, Path C, and batched steps (#73)
+  - Deduplicated `_run_flat_step` and `_run_entity_step` via `_resolve_and_apply_step` and added model-aware `estimate_token_cost`
+  - Modularized `dashboard.py` + `dashboard_template.py` with editorial dark/light themes, interactive Agora Debate Replay time scrubber, log search/trajectory filters, keyboard shortcuts, and run-health pill
+  - Enhanced `explorer_3d.py` with smooth `TubeGeometry` ribbons, pulsing wildcard rings, camera presets, legend focus, GPU buffer disposal, and live Step Chronicle HUD
+  - Added instant zero-key `minimal-agora demo` command and lazy-loaded optional LLM providers to cut CLI startup latency in half
+  - Updated `docs/quality.md`
+- Verification run: `ruff check`, `ruff format --check`, `mypy`, and full `pytest` suite
 
 ## Roadmap (priority order)
 

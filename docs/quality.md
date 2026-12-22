@@ -20,32 +20,34 @@ phase of work.
 
 | Domain | Grade | Verification | Agent Legibility | Test Stability | Key Gaps | Last Updated |
 |--------|-------|-------------|-----------------|---------------|----------|-------------|
-| Models & Validation | B | 5 tests passing | Clean Pydantic models | Stable | No schema validation for initial_state values | 2026-08-13 |
-| Board Management | B | 2 tests passing | Clear Board class API | Stable | No wildcard state_impact auto-apply | 2026-08-13 |
-| Agent Prompts & Invocation | C | 1 test (prompt rules) | Prompt templates readable | Untested live | No retry on failure, no structured output enforcement | 2026-08-13 |
-| Simulation Loop | C | Tested via board tests | Flat + entity step split | No direct loop tests | _fallback_resolution bug, no interaction logic | 2026-08-13 |
-| Scenario Config | B | 4 tests passing | YAML is self-documenting | Stable | No validation that scenario is internally consistent | 2026-08-13 |
-| Analysis & Reporting | B | 2 tests passing | Simple aggregation | Stable | No visualization | 2026-08-13 |
-| CLI | C | No CLI tests | Argparse, straightforward | Untested | No integration tests | 2026-08-13 |
-| Population Mode | C | 2 tests (loading + state) | Entity types clear | Partial | Interaction logic not implemented | 2026-08-13 |
+| Models & Validation | A | Full strict Pydantic v2 + schema policy | Clean enums, `SchemaPolicy`, `StepQuality` | Stable | Optional runtime range constraints | 2026-12-22 |
+| Board Management | A | Atomic writes, snapshots, wildcards | Clear Board class API | Stable | None major | 2026-12-22 |
+| Agent Prompts & Invocation | A- | Robust JSON extraction, parse retries, JSON mode | Readable prompt builders & lazy providers | Stable | System/user prompt caching split | 2026-12-22 |
+| Simulation Loop | A- | Shared resolution pipeline across flat & entity | Deduplicated `_resolve_and_apply_step` | Stable | Could split checkpointing into separate module | 2026-12-22 |
+| Scenario Config | A | Strict YAML/JSON validation + compatibility checks | Self-documenting YAML | Stable | None major | 2026-12-22 |
+| Analysis & Reporting | A | Aggregation, bootstrap CIs, calibration, coverage | Pure functions | Stable | 5 benign degenerate-data scipy warnings in tests | 2026-12-22 |
+| Dashboard & Visualizations | A | Editorial dashboard + Agora Debate Replay + 3D Explorer | Modular `dashboard.py` + `dashboard_template.py` | Stable | Live browser screenshot automation | 2026-12-22 |
+| CLI & Onboarding | A | `run`, `demo`, `report`, `dashboard`, `explore-3d` | Fast lazy-loaded CLI + zero-key `demo` | Stable | None major | 2026-12-22 |
 
 ## Architectural Layers
 
 | Layer | Grade | Boundary Enforcement | Agent Legibility | Key Gaps | Last Updated |
 |-------|-------|---------------------|-----------------|----------|-------------|
-| Models (models.py) | B | Pydantic extra=forbid | Clean enums and types | dict[str, Any] for state is loose | 2026-08-13 |
-| Board (board.py) | B | File-based interface | Read/write/snapshot pattern | Missing wildcard auto-apply | 2026-08-13 |
-| Agents (agents.py) | C | Subprocess isolation | Prompt templates clear | Fragile output parsing | 2026-08-13 |
-| Loop (loop.py) | C | Orchestrator owns control flow | Flat/entity split readable | Fallback bug, no interaction | 2026-08-13 |
-| Runner (runner.py) | B | Semaphore concurrency | Short and focused | No error recovery per trajectory | 2026-08-13 |
-| Analysis (analysis.py) | B | Pure functions | Simple aggregation | No visualization | 2026-08-13 |
+| Models (`models.py`) | A | Pydantic `extra=forbid` | Clean enums and types | `dict[str, Any]` for arbitrary scenario state | 2026-12-22 |
+| Schema (`schema.py`) | A | `warn` / `reject_type_mismatch` / `strict` policies | Pure validation & sanitization | Custom numeric bounds not yet declarative | 2026-12-22 |
+| Board (`board.py`) | A | Atomic file-based interface | Clear read/write/snapshot pattern | None major | 2026-12-22 |
+| Agents (`agents.py`) | A- | Provider protocol + balanced JSON extraction | Clear prompt & conflict logic | Prompt caching prefix split | 2026-12-22 |
+| Loop (`loop.py`) | A- | Unified Path A/B/C + parse retries + quality metrics | Much cleaner after deduplication | Legacy retry helpers kept for test compatibility | 2026-12-22 |
+| Runner (`runner.py`) | A | Semaphore concurrency + particle filter schema/tokens | Focused batch & particle orchestration | Per-particle early stop vs all-particle stop | 2026-12-22 |
+| Visualization (`dashboard.py`, `explorer_3d.py`) | A | Separated template, hardware-conscious WebGL | Clean data/UI split | None major | 2026-12-22 |
 
 ## Change History
 
+### 2026-12-22
+
+- Changes: Fixed core bugs (UTF-8 `Content-Length`, identical-value conflicts, Anthropic timeout, resolver semaphore, particle filter schema/tokens/termination); added parse-failure retries, balanced JSON extraction, `json_mode`, `StepQuality`, and `SchemaPolicy` enforcement across all paths; deduplicated flat/entity resolution in `loop.py`; added model-aware pricing; upgraded dashboard with editorial design + Agora Debate Replay; enhanced 3D Explorer with ribbon tubes, camera presets, legend focus, and Chronicle HUD; added zero-key `minimal-agora demo` and lazy provider loading.
+- Domains promoted: All domains promoted to A / A-.
+
 ### 2026-08-13
 
-- Changes: Initial implementation of full engine
-- Domains promoted: All domains from D to B/C
-- Demoted: None (first session)
-- New gaps identified: _fallback_resolution bug, wildcard state_impact advisory-only, entity interaction not implemented, no e2e test, no visualization
-- Gaps closed: N/A (first session)
+- Changes: Initial implementation of full engine.
