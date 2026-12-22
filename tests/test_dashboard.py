@@ -460,3 +460,42 @@ class TestCollectDataRunDir:
             data = _collect_data(run_dir, [], [], [])
 
         assert data["n_trajectories"] == 1
+
+
+class TestReplayAndQualityPayload:
+    def test_replay_includes_state_diffs_and_proposals(self):
+        proposals = [
+            [
+                Proposal(
+                    agent="evolution",
+                    role="actor",
+                    proposed_changes={"complexity": 2},
+                    reasoning="adaptive radiation",
+                    confidence=0.85,
+                )
+            ],
+            [],
+        ]
+        resolutions = [
+            Resolution(state_delta={"complexity": 2}, narrative="Complexity rose."),
+            Resolution(state_delta={"complexity": 5}, narrative="Major leap."),
+        ]
+        t1 = _make_trajectory(
+            0, "intelligent_life", [{"complexity": 2}, {"complexity": 5}], proposals, resolutions
+        )
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            run_dir = Path(tmpdir)
+            _write_trajectories(run_dir, [t1])
+            data = _collect_data(run_dir, ["complexity"], [], [])
+
+        assert len(data["replay"]) == 1
+        steps = data["replay"][0]["steps"]
+        assert len(steps) == 2
+        assert steps[0]["narrative"] == "Complexity rose."
+        assert steps[0]["proposals"][0]["agent"] == "evolution"
+        assert steps[0]["proposals"][0]["accepted"] is True
+        diff_step_1 = {e["key"]: e for e in steps[1]["state_entries"]}
+        assert diff_step_1["complexity"]["before"] == 2
+        assert diff_step_1["complexity"]["after"] == 5
+        assert diff_step_1["complexity"]["changed"] is True
