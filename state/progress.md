@@ -7,7 +7,7 @@
 - Standard verification path: `uv run pytest tests/ -v && uv run ruff check src/ tests/`
 - All roadmap features through feat-012 passing; feat-004 validated with both API and Claude CLI providers
 - Current blocker: None
-- Test count: 478 tests, all green
+- Test count: 481 tests, all green
 - Lint & types: clean (`ruff check`, `ruff format --check`, `mypy`)
 - Simulation validated: all 8 scenarios completed 50-step runs via RITS GLM-5.2; all 8 completed three-step, one-trajectory runs via OpenRouter DeepSeek V4.1 Flash; intelligence and Mediterranean additionally completed three trajectories × 20 steps each on 2026-09-23 (see `docs/openrouter-deepseek-3x20-2026-09-23.md` for output quality)
 - Latest review: `docs/code-review-2026-09-23.md`; issues #68–#71 closed by merged PR #72
@@ -240,8 +240,9 @@
   - Added `minimal-agora init` starter scaffolder, static pre-flight scenario validator (`validator.py`) with actors/schema/wildcard/termination checks and pre-flight token/USD/prompt-cache cost estimation (`minimal-agora validate [--model ...] [--strict] [--format json]`), and refreshed `README.md`
   - Added sub-second `minimal-agora doctor` (`doctor.py`, 0.73s) offline environment/provider self-check, live trajectory progress & run/demo telemetry summary UX (cache hit %, USD cost, capture health, clickable `file://` links), lazy CLI imports, and audit fixes (`-c 0` guard, `--dry-run` ordering, all-failed exit code, `cmd_report` question preservation)
   - Added curated scenario presets (`templates.py`: `default`, `geopolitics`, `market-shock`, `policy-debate`, `tech-adoption` via `minimal-agora init --template`, all passing `validate --strict` with 0 warnings) and `minimal-agora brief [run_dir] [-o brief.md]` (`brief.py`) for publication-ready Markdown executive briefs
+  - Added `minimal-agora index [runs_dir] [--with-briefs] [--open]` (`runs_index.py`) generating an editorial HTML Runs Hub (`index.html`) with KPIs, search/sort, inline Markdown brief viewer + copy button, and one-click links to Dashboard, 3D Explorer, Brief, and Experiment Comparator; wired into `demo --compare`
   - Updated `docs/quality.md` and `session/handoff.md`
-- Verification run: `ruff check`, `ruff format --check`, `mypy`, and full `pytest` suite (478 passed)
+- Verification run: `ruff check`, `ruff format --check`, `mypy`, and full `pytest` suite (481 passed)
 
 ## Roadmap (priority order)
 
