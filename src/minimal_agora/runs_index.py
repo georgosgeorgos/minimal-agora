@@ -436,6 +436,29 @@ _INDEX_HTML_TEMPLATE = """<!DOCTYPE html>
     font-size: 0.73rem; color: var(--text); overflow-x: auto; white-space: nowrap;
   }
   .tpl-copy { padding: 3px 8px; font-size: 0.7rem; flex-shrink: 0; }
+  .modal-tabs { display: flex; gap: 6px; padding: 10px 18px 0; border-bottom: 1px solid var(--border); }
+  .tab-btn {
+    background: transparent; color: var(--text-muted); border: none;
+    border-bottom: 2px solid transparent; padding: 6px 10px 9px;
+    font-size: 0.78rem; font-weight: 650; cursor: pointer;
+  }
+  .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+  .val-pane { padding: 14px 18px 18px; overflow-y: auto; display: none; flex-direction: column; gap: 10px; }
+  .val-pane.active { display: flex; }
+  .val-bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .val-textarea {
+    width: 100%; min-height: 200px; resize: vertical;
+    background: var(--bg); color: var(--text); border: 1px solid var(--border-light);
+    border-radius: 8px; padding: 10px 12px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.76rem; line-height: 1.5;
+  }
+  .val-textarea:focus { outline: none; border-color: var(--accent); }
+  .val-result {
+    background: var(--card-bg-alt); border: 1px solid var(--border);
+    border-radius: 9px; padding: 10px 12px; font-size: 0.78rem; display: none;
+  }
+  .val-result.open { display: block; }
+  .val-issues { margin-top: 8px; padding-left: 16px; display: flex; flex-direction: column; gap: 4px; }
   .footer { text-align: center; padding: 26px 0 6px; font-size: 0.73rem; color: var(--text-muted); }
 </style>
 </head>
@@ -508,7 +531,23 @@ _INDEX_HTML_TEMPLATE = """<!DOCTYPE html>
       <strong style="color:var(--text-heading)">Scenario Templates &amp; Quick-Start Commands</strong>
       <button class="btn" id="close-templates-btn">Close</button>
     </div>
+    <div class="modal-tabs">
+      <button type="button" class="tab-btn active" id="tab-templates-btn">Templates</button>
+      <button type="button" class="tab-btn" id="tab-validate-btn" style="display:none">Validate YAML</button>
+    </div>
     <div class="tpl-list" id="templates-list"></div>
+    <div class="val-pane" id="validate-pane">
+      <div class="val-bar">
+        <select class="select" id="val-tpl-select" aria-label="Select template to load"></select>
+        <button type="button" class="btn" id="val-load-btn">Load Template YAML</button>
+        <label style="display:inline-flex;align-items:center;gap:5px;font-size:0.76rem;color:var(--text-secondary);margin-left:auto">
+          <input type="checkbox" id="val-strict-chk"> Strict
+        </label>
+        <button type="button" class="btn btn-accent" id="val-run-btn">Validate</button>
+      </div>
+      <textarea class="val-textarea" id="val-yaml-input" placeholder="Paste scenario YAML or load a template above..." aria-label="Scenario YAML input"></textarea>
+      <div class="val-result" id="val-result"></div>
+    </div>
   </div>
 </div>
 
@@ -857,8 +896,102 @@ function renderTemplatesDrawer(templates) {
   }).join('');
 }
 
+function setTemplatesTab(tab) {
+  const isVal = tab === 'validate' && IS_STUDIO_SERVER;
+  document.getElementById('tab-templates-btn').classList.toggle('active', !isVal);
+  document.getElementById('tab-validate-btn').classList.toggle('active', isVal);
+  document.getElementById('templates-list').style.display = isVal ? 'none' : '';
+  document.getElementById('validate-pane').classList.toggle('active', isVal);
+}
+
+function populateValidateSelect(templates) {
+  const sel = document.getElementById('val-tpl-select');
+  sel.replaceChildren(...(templates || []).map((t, idx) => new Option(
+    `${t.title || t.name} (${t.mode || 'counterfactual'})`,
+    String(idx)
+  )));
+}
+
+document.getElementById('tab-templates-btn').addEventListener('click', () => setTemplatesTab('templates'));
+document.getElementById('tab-validate-btn').addEventListener('click', () => setTemplatesTab('validate'));
+
+let validateSeq = 0;
+function clearValidateResult() {
+  validateSeq += 1;
+  const box = document.getElementById('val-result');
+  box.classList.remove('open');
+  box.innerHTML = '';
+}
+
+document.getElementById('val-load-btn').addEventListener('click', () => {
+  const idx = Number(document.getElementById('val-tpl-select').value);
+  const tpl = cachedTemplates[idx];
+  if (tpl && typeof tpl.yaml === 'string') {
+    document.getElementById('val-yaml-input').value = tpl.yaml;
+    clearValidateResult();
+  }
+});
+document.getElementById('val-yaml-input').addEventListener('input', clearValidateResult);
+document.getElementById('val-strict-chk').addEventListener('change', clearValidateResult);
+
+document.getElementById('val-run-btn').addEventListener('click', (e) => {
+  const btn = e.currentTarget;
+  const yamlText = document.getElementById('val-yaml-input').value;
+  const strict = document.getElementById('val-strict-chk').checked;
+  const box = document.getElementById('val-result');
+  const seq = ++validateSeq;
+  btn.disabled = true;
+  btn.textContent = 'Validating...';
+  fetch('/api/validate', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ yaml: yamlText, strict }),
+  })
+    .then(r => {
+      if (!r.ok) {
+        return { ok: false, status: r.status, statusText: r.statusText || 'Request failed', body: null };
+      }
+      return r.json().then(body => ({ ok: true, status: r.status, statusText: '', body }));
+    })
+    .then(({ ok, status, statusText, body }) => {
+      if (seq !== validateSeq) return;
+      box.classList.add('open');
+      if (!ok || !body || typeof body !== 'object') {
+        box.innerHTML = `<span class="pill pill-warn">HTTP ${Number(status)}</span> ${esc(statusText || 'Validation request failed.')}`;
+        return;
+      }
+      const badge = body.valid
+        ? '<span class="pill pill-good">Valid</span>'
+        : '<span class="pill pill-warn">Invalid</span>';
+      const s = body.summary;
+      const summaryLine = s
+        ? ` <strong>${esc(s.scenario_name)}</strong> (${esc(s.mode)}) &middot; ${Number(s.n_trajectories)} &times; ${Number(s.step_budget)} steps &middot; ${Number(s.n_actors)} actors &middot; ${Number(s.n_state_fields)} fields`
+        : '';
+      const errs = (body.errors || []).map(m => `<li style="color:var(--rose)">${esc(m)}</li>`).join('');
+      const warns = (body.warnings || []).map(m => `<li style="color:var(--accent)">${esc(m)}</li>`).join('');
+      const issuesHtml = (errs || warns) ? `<ul class="val-issues">${errs}${warns}</ul>` : '';
+      box.innerHTML = `<div>${badge}${summaryLine}</div>${issuesHtml}`;
+    })
+    .catch(() => {
+      if (seq !== validateSeq) return;
+      box.classList.add('open');
+      box.innerHTML = '<span class="pill pill-warn">Error</span> Could not reach /api/validate.';
+    })
+    .finally(() => {
+      if (seq === validateSeq) {
+        btn.disabled = false;
+        btn.textContent = 'Validate';
+      }
+    });
+});
+
 document.getElementById('templates-btn').addEventListener('click', () => {
+  if (IS_STUDIO_SERVER) {
+    document.getElementById('tab-validate-btn').style.display = '';
+  }
   renderTemplatesDrawer(cachedTemplates);
+  populateValidateSelect(cachedTemplates);
+  setTemplatesTab('templates');
   document.getElementById('templates-modal').classList.add('open');
   if (IS_STUDIO_SERVER) {
     fetch('/api/templates')
@@ -867,6 +1000,7 @@ document.getElementById('templates-btn').addEventListener('click', () => {
         if (payload && Array.isArray(payload.templates)) {
           cachedTemplates = payload.templates;
           renderTemplatesDrawer(cachedTemplates);
+          populateValidateSelect(cachedTemplates);
         }
       })
       .catch(() => {});
@@ -911,7 +1045,7 @@ function toggleTheme() {
 }
 document.getElementById('theme-btn').addEventListener('click', toggleTheme);
 document.addEventListener('keydown', (e) => {
-  if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT')) {
+  if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.target.tagName === 'TEXTAREA')) {
     if (e.key === 'Escape') e.target.blur();
     return;
   }

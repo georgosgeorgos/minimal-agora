@@ -13,20 +13,53 @@ import mimetypes
 import re
 import tempfile
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
+from typing import Any
 from urllib.parse import parse_qs, unquote, urlparse
+
+import yaml
+from pydantic import ValidationError
 
 from minimal_agora.bundle import BundleSizeLimitError, create_research_bundle
 from minimal_agora.compare_dashboard import render_comparison_html
+from minimal_agora.models import Scenario
 from minimal_agora.runs_index import (
     collect_runs_index,
     collect_sweeps_index,
     generate_runs_index,
 )
 from minimal_agora.templates import list_scenario_templates
+from minimal_agora.validator import validate_scenario
 
 _MAX_STUDIO_BUNDLE_BYTES = 100 * 1024 * 1024  # 100 MiB streaming cap
 _BUNDLE_STREAM_CHUNK = 65_536
+_MAX_VALIDATE_BODY_BYTES = 256 * 1024  # 256 KiB YAML/JSON body cap
+_MAX_YAML_DEPTH = 32
+
+
+class _NoAliasSafeLoader(yaml.SafeLoader):
+    """YAML SafeLoader that disables aliases/anchors and bounds nesting depth."""
+
+    def __init__(self, stream: Any) -> None:
+        super().__init__(stream)
+        self._depth = 0
+
+    def compose_node(self, parent: Any, index: Any) -> Any:
+        if self.check_event(yaml.AliasEvent):
+            raise yaml.YAMLError("YAML aliases are not allowed")
+        self._depth += 1
+        if self._depth > _MAX_YAML_DEPTH:
+            raise yaml.YAMLError(f"YAML nesting depth exceeds limit ({_MAX_YAML_DEPTH})")
+        try:
+            return super().compose_node(parent, index)
+        finally:
+            self._depth -= 1
+
+
+def _safe_load_yaml_no_aliases(raw_text: str) -> Any:
+    return yaml.load(raw_text, Loader=_NoAliasSafeLoader)
+
 
 _ALLOWED_SUFFIXES = frozenset({".html", ".md", ".json", ".png", ".svg", ".css", ".js", ".txt"})
 
@@ -44,6 +77,184 @@ _CONTENT_TYPES = {
 
 class PathTraversalError(PermissionError):
     """Raised when a requested path escapes the studio root or violates allowlist rules."""
+
+
+def _studio_package_version() -> str:
+    try:
+        return version("minimal-agora")
+    except (PackageNotFoundError, ImportError):
+        return "0.0.0-dev"
+
+
+def _is_contained_non_symlink_file(path: Path, root_resolved: Path) -> bool:
+    if path.is_symlink():
+        return False
+    try:
+        resolved = path.resolve()
+    except OSError:
+        return False
+    return resolved.is_relative_to(root_resolved) and resolved.is_file()
+
+
+def _count_runs_fast(runs_root: Path) -> int:
+    """Count direct non-symlink run subdirectories under ``runs_root`` without full replay load."""
+    root_resolved = runs_root.resolve()
+    count = 0
+    for child in runs_root.iterdir():
+        if child.name.startswith(".") or child.is_symlink() or not child.is_dir():
+            continue
+        try:
+            child_resolved = child.resolve()
+        except OSError:
+            continue
+        if not child_resolved.is_relative_to(root_resolved):
+            continue
+        has_marker = (
+            _is_contained_non_symlink_file(child / "report.json", root_resolved)
+            or _is_contained_non_symlink_file(
+                child / "trajectory_000" / "trajectory.json", root_resolved
+            )
+            or any(
+                _is_contained_non_symlink_file(p, root_resolved)
+                for p in child.glob("trajectory_*/trajectory.json")
+            )
+            or any(
+                _is_contained_non_symlink_file(p, root_resolved)
+                for p in child.glob("trajectory_*/history/step_*.json")
+            )
+        )
+        if has_marker:
+            count += 1
+    return count
+
+
+def _count_sweeps_fast(runs_root: Path) -> int:
+    """Count non-symlink sweep directories at or directly under ``runs_root``."""
+    root_resolved = runs_root.resolve()
+    count = (
+        1 if _is_contained_non_symlink_file(runs_root / "sweep_summary.json", root_resolved) else 0
+    )
+    for child in runs_root.iterdir():
+        if child.name.startswith(".") or child.is_symlink() or not child.is_dir():
+            continue
+        if _is_contained_non_symlink_file(child / "sweep_summary.json", root_resolved):
+            count += 1
+    return count
+
+
+def _validate_scenario_dict(
+    parsed: Any,
+    *,
+    strict: bool = False,
+) -> dict[str, Any]:
+    if not isinstance(parsed, dict):
+        return {
+            "valid": False,
+            "errors": ["Scenario document must be a YAML/JSON mapping (object)"],
+            "warnings": [],
+            "summary": None,
+        }
+
+    try:
+        scenario = Scenario.model_validate(parsed)
+    except ValidationError as exc:
+        err_msgs = []
+        for err in exc.errors():
+            loc = ".".join(str(p) for p in err.get("loc", ()))
+            msg = str(err.get("msg", "Invalid value"))
+            err_msgs.append(f"{loc}: {msg}" if loc else msg)
+        return {
+            "valid": False,
+            "errors": err_msgs or ["Scenario schema validation failed"],
+            "warnings": [],
+            "summary": None,
+        }
+
+    # Pre-check termination.conditions shape before deep validation
+    raw_conds = scenario.termination.get("conditions")
+    if raw_conds is not None:
+        if not isinstance(raw_conds, list):
+            return {
+                "valid": False,
+                "errors": ["termination.conditions must be a list of condition objects"],
+                "warnings": [],
+                "summary": None,
+            }
+        for idx, cond in enumerate(raw_conds):
+            if (
+                not isinstance(cond, dict)
+                or not isinstance(cond.get("field"), str)
+                or not cond["field"]
+            ):
+                return {
+                    "valid": False,
+                    "errors": [
+                        f"termination.conditions[{idx}] must be an object with a non-empty 'field' string"
+                    ],
+                    "warnings": [],
+                    "summary": None,
+                }
+
+    try:
+        report = validate_scenario(scenario)
+    except (ValueError, TypeError, KeyError, RecursionError) as exc:
+        return {
+            "valid": False,
+            "errors": [f"Validation error: {exc}"],
+            "warnings": [],
+            "summary": None,
+        }
+
+    errors = [f"[{i.category}] {i.message}" for i in report.issues if i.severity == "error"]
+    warnings = [f"[{i.category}] {i.message}" for i in report.issues if i.severity == "warning"]
+    is_valid = report.valid and not (strict and bool(warnings))
+    report_dict = report.to_dict()
+    summary = {
+        "scenario_name": report_dict["scenario_name"],
+        "mode": report_dict["mode"],
+        "n_trajectories": report_dict["n_trajectories"],
+        "step_budget": report_dict["step_budget"],
+        "n_actors": report_dict["n_actors"],
+        "n_evaluators": report_dict["n_evaluators"],
+        "n_resolvers": report_dict["n_resolvers"],
+        "n_state_fields": report_dict["n_state_fields"],
+        "prompt_caching": report_dict["prompt_caching"],
+        "schema_policy": report_dict["schema_policy"],
+        "cost_estimates": report_dict["cost_estimates"],
+    }
+    return {
+        "valid": is_valid,
+        "errors": errors,
+        "warnings": warnings,
+        "summary": summary,
+    }
+
+
+def validate_scenario_payload(
+    raw_text: str,
+    *,
+    strict: bool = False,
+) -> dict[str, Any]:
+    """Parse YAML/JSON scenario text and run strict Pydantic + static validation."""
+    if not raw_text or not raw_text.strip():
+        return {
+            "valid": False,
+            "errors": ["Scenario YAML/JSON input is empty"],
+            "warnings": [],
+            "summary": None,
+        }
+
+    try:
+        parsed = _safe_load_yaml_no_aliases(raw_text)
+    except (yaml.YAMLError, RecursionError) as exc:
+        return {
+            "valid": False,
+            "errors": [f"YAML/JSON parse error: {exc}"],
+            "warnings": [],
+            "summary": None,
+        }
+
+    return _validate_scenario_dict(parsed, strict=strict)
 
 
 def _sanitize_download_stem(name: str) -> str:
@@ -176,6 +387,8 @@ def make_studio_handler(
     runs_root = Path(runs_dir).resolve()
 
     class StudioHandler(BaseHTTPRequestHandler):
+        timeout = 15
+
         def do_GET(self) -> None:
             parsed = urlparse(self.path)
             path = parsed.path
@@ -188,6 +401,9 @@ def make_studio_handler(
                 return
             if path == "/api/templates":
                 self._serve_api_templates()
+                return
+            if path == "/api/health":
+                self._serve_api_health()
                 return
             if path == "/api/refresh":
                 self._serve_api_refresh()
@@ -226,6 +442,9 @@ def make_studio_handler(
             parsed = urlparse(self.path)
             if parsed.path == "/api/refresh":
                 self._serve_api_refresh()
+                return
+            if parsed.path == "/api/validate":
+                self._serve_api_validate()
                 return
             self.send_error(404, "Not Found")
 
@@ -266,6 +485,119 @@ def make_studio_handler(
             self.send_header("Content-Length", str(len(body)))
             self.send_header("X-Content-Type-Options", "nosniff")
             self.send_header("Cache-Control", "no-cache")
+            self.end_headers()
+            self.wfile.write(body)
+
+        def _serve_api_health(self) -> None:
+            if not runs_root.is_dir():
+                self.send_error(404, "Runs directory not found")
+                return
+            try:
+                runs_count = _count_runs_fast(runs_root)
+                sweeps_count = _count_sweeps_fast(runs_root)
+            except (OSError, ValueError):
+                self.send_error(500, "Failed to inspect studio workspace")
+                return
+            data = {
+                "status": "ok",
+                "version": _studio_package_version(),
+                "runs_count": runs_count,
+                "sweeps_count": sweeps_count,
+            }
+            self._send_json(data, cache_control="no-cache")
+
+        def _serve_api_validate(self) -> None:
+            if self.headers.get("Transfer-Encoding") is not None:
+                self.send_error(400, "Transfer-Encoding is not supported")
+                return
+            cl_headers = self.headers.get_all("Content-Length") or []
+            if len(cl_headers) != 1:
+                self.send_error(400, "A single Content-Length header is required")
+                return
+            raw_cl = cl_headers[0].strip()
+            if not raw_cl or not raw_cl.isascii() or not raw_cl.isdigit():
+                self.send_error(400, "Invalid Content-Length header")
+                return
+            content_length = int(raw_cl)
+            if content_length > _MAX_VALIDATE_BODY_BYTES:
+                self.send_error(413, "Request payload exceeds size limit")
+                return
+
+            try:
+                raw_bytes = self.rfile.read(content_length) if content_length > 0 else b""
+            except OSError:
+                self.send_error(408, "Timed out reading request body")
+                return
+            if len(raw_bytes) != content_length:
+                self.send_error(400, "Incomplete request body")
+                return
+
+            try:
+                raw_text = raw_bytes.decode("utf-8")
+            except UnicodeDecodeError:
+                self.send_error(400, "Request body must be valid UTF-8")
+                return
+
+            content_type = (self.headers.get("Content-Type") or "").split(";", 1)[0].strip().lower()
+            if content_type == "application/json":
+                try:
+                    wrapper = json.loads(raw_text)
+                except json.JSONDecodeError as exc:
+                    self._send_json(
+                        {
+                            "valid": False,
+                            "errors": [f"JSON parse error: {exc}"],
+                            "warnings": [],
+                            "summary": None,
+                        },
+                        cache_control="no-store",
+                    )
+                    return
+                if isinstance(wrapper, dict) and "yaml" in wrapper and "name" not in wrapper:
+                    if not isinstance(wrapper["yaml"], str):
+                        self._send_json(
+                            {
+                                "valid": False,
+                                "errors": ["Field 'yaml' must be a string"],
+                                "warnings": [],
+                                "summary": None,
+                            },
+                            cache_control="no-store",
+                        )
+                        return
+                    raw_strict = wrapper.get("strict", False)
+                    if not isinstance(raw_strict, bool):
+                        self._send_json(
+                            {
+                                "valid": False,
+                                "errors": ["Field 'strict' must be a boolean"],
+                                "warnings": [],
+                                "summary": None,
+                            },
+                            cache_control="no-store",
+                        )
+                        return
+                    result = validate_scenario_payload(wrapper["yaml"], strict=raw_strict)
+                else:
+                    result = _validate_scenario_dict(wrapper, strict=False)
+            else:
+                result = validate_scenario_payload(raw_text, strict=False)
+
+            self._send_json(result, cache_control="no-store")
+
+        def _send_json(
+            self,
+            payload: dict[str, Any],
+            *,
+            status: int = 200,
+            cache_control: str = "no-cache",
+        ) -> None:
+            body = json.dumps(payload, default=str).encode("utf-8")
+            self.send_response(status)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.send_header("Cache-Control", cache_control)
             self.end_headers()
             self.wfile.write(body)
 

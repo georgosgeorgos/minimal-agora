@@ -17,6 +17,8 @@ TEMPLATE_NAMES = (
 
 def list_scenario_templates() -> list[dict[str, Any]]:
     """Return metadata and copyable quick-start CLI commands for all built-in templates."""
+    import yaml
+
     items: list[dict[str, Any]] = []
     for tpl in TEMPLATE_NAMES:
         sample_name = "starter" if tpl == "default" else tpl
@@ -40,6 +42,7 @@ def list_scenario_templates() -> list[dict[str, Any]]:
                 "n_resolvers": n_resolvers,
                 "n_wildcards": len(cfg.get("wildcards") or []),
                 "outcome_question": str(outcome.get("question") or ""),
+                "yaml": yaml.dump(cfg, default_flow_style=False, sort_keys=False),
                 "commands": {
                     "init": f"minimal-agora init {sample_name} --template {tpl}",
                     "validate": f"minimal-agora validate {yaml_file} --strict",

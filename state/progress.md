@@ -7,7 +7,7 @@
 - Standard verification path: `uv run pytest tests/ -v && uv run ruff check src/ tests/`
 - All roadmap features through feat-012 passing; feat-004 validated with both API and Claude CLI providers
 - Current blocker: None
-- Test count: 564 tests, all green
+- Test count: 568 tests, all green
 - Lint & types: clean (`ruff check`, `ruff format --check`, `mypy`)
 - Simulation validated: all 8 scenarios completed 50-step runs via RITS GLM-5.2; all 8 completed three-step, one-trajectory runs via OpenRouter DeepSeek V4.1 Flash; intelligence and Mediterranean additionally completed three trajectories × 20 steps each on 2026-09-23 (see `docs/openrouter-deepseek-3x20-2026-09-23.md` for output quality)
 - Latest review: `docs/code-review-2026-09-23.md`; issues #68–#71 closed by merged PR #72
@@ -251,8 +251,9 @@
   - Added reproducible, self-verifying research bundles (`bundle.py`, `minimal-agora bundle` & `minimal-agora verify-bundle`) with `O_NOFOLLOW` / open-fd streaming, strict path/symlink containment, `repro_manifest.json` (timestamps, versions, scenario SHA-256, per-file SHA-256 checksums), and bounded offline verification, verified by a read-only Codex QA audit (`gpt-6.3-astra`) with all 10 security & edge-case findings resolved
   - Wired Studio `GET /api/bundle` (`studio.py`) with strict symlink/path containment, no double-decoding, header-safe `Content-Disposition` sanitization, pre-compression uncompressed byte cap (`BundleSizeLimitError` -> 413) + streaming download, and Studio-only **Download Bundle** buttons on Run & Sweep cards (`runs_index.py`), verified by a read-only Codex QA audit (`gpt-6.3-astra`) and 16 HTTP/security/JS tests (`tests/test_studio_bundle.py`)
   - Added `minimal-agora demo --sweep` (`demo.py`, `cli.py`) zero-key 2x2 mock parameter sweep + Studio index + Comparison Dashboard + Wilson/Fisher/Holm CIs, `list_scenario_templates()` (`templates.py`), `GET /api/templates` (`studio.py`), and the Runs Hub **Scenario Templates & Quick-Start Commands** drawer (`runs_index.py`), verified by a read-only Codex QA audit (`gpt-6.3-astra`) with all findings resolved
+  - Added Studio `POST /api/validate` (no-alias depth-bounded YAML/JSON parser, strict `Content-Length` & 256 KiB cap, Pydantic + static `validate_scenario` + cost estimates) & lightweight `GET /api/health` (`studio.py`), template YAML export (`templates.py`), and the Runs Hub **Validate YAML** tab (`runs_index.py`), verified by a read-only Codex QA audit (`gpt-6.3-astra`) with all 9 findings resolved
   - Updated `docs/quality.md` and `session/handoff.md`
-- Verification run: `ruff check`, `ruff format --check`, `mypy`, and full `pytest` suite (564 passed)
+- Verification run: `ruff check`, `ruff format --check`, `mypy`, and full `pytest` suite (568 passed)
 
 ## Roadmap (priority order)
 
