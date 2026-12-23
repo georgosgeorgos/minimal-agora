@@ -5,21 +5,8 @@ import asyncio
 import sys
 from pathlib import Path
 
-from minimal_agora.analysis import (
-    aggregate_outcomes,
-    compare_runs,
-    compute_agent_calibration,
-    compute_outcome_coverage,
-    detect_convergence,
-    format_report,
-    load_trajectories,
-    save_artifacts,
-    save_report,
-)
 from minimal_agora.env import load_env
 from minimal_agora.logging_config import configure_logging
-from minimal_agora.runner import run_batch, run_particle_filter
-from minimal_agora.scenario import load_scenario
 
 
 def main() -> int:
@@ -351,6 +338,18 @@ def main() -> int:
         "--open", action="store_true", help="Open generated dashboard in browser"
     )
 
+    doctor_parser = subparsers.add_parser(
+        "doctor",
+        help="Verify Python runtime, dependencies, LLM providers, and workspace health",
+    )
+    doctor_parser.add_argument(
+        "--format",
+        dest="output_format",
+        choices=["text", "json"],
+        default="text",
+        help="Output format",
+    )
+
     subparsers.add_parser("version", help="Show version info")
 
     args = parser.parse_args()
@@ -382,6 +381,8 @@ def main() -> int:
         return cmd_explore_3d(args)
     elif args.command == "demo":
         return cmd_demo(args)
+    elif args.command == "doctor":
+        return cmd_doctor(args)
     elif args.command == "version":
         return cmd_version()
     else:
@@ -475,7 +476,16 @@ def _create_provider(args):
 
 
 def cmd_run(args) -> int:
+    from minimal_agora.analysis import (
+        aggregate_outcomes,
+        detect_convergence,
+        format_report,
+        save_artifacts,
+        save_report,
+    )
     from minimal_agora.models import SchemaPolicy, SimMode
+    from minimal_agora.runner import run_batch, run_particle_filter
+    from minimal_agora.scenario import load_scenario
 
     if not args.scenario.exists():
         print(f"Scenario file not found: {args.scenario}")
@@ -494,11 +504,6 @@ def cmd_run(args) -> int:
         scenario.max_parse_retries = args.parse_retries
     if getattr(args, "schema_policy", None) is not None:
         scenario.schema_policy = SchemaPolicy(args.schema_policy)
-
-    if args.provider:
-        from minimal_agora.agents import set_default_provider
-
-        set_default_provider(_create_provider(args))
 
     output_dir = args.output / scenario.name
     has_entities = len(scenario.entities) > 0
@@ -531,12 +536,21 @@ def cmd_run(args) -> int:
         print("\nDry run complete. Scenario is valid.")
         return 0
 
+    if args.provider:
+        from minimal_agora.agents import set_default_provider
+
+        set_default_provider(_create_provider(args))
+
     if scenario.resampling:
         trajectories = asyncio.run(
             run_particle_filter(scenario, output_dir, args.concurrency, args.timeout)
         )
     else:
         trajectories = asyncio.run(run_batch(scenario, output_dir, args.concurrency, args.timeout))
+
+    if not trajectories:
+        print("Error: all trajectories failed; no report generated.")
+        return 1
 
     question = scenario.outcome.question if scenario.outcome else ""
     result = aggregate_outcomes(trajectories, question)
@@ -545,6 +559,7 @@ def cmd_run(args) -> int:
 
     print()
     print(format_report(result))
+    _print_run_telemetry_summary(trajectories, output_dir)
 
     warnings = detect_convergence(trajectories)
     for w in warnings:
@@ -554,6 +569,10 @@ def cmd_run(args) -> int:
 
 
 def cmd_report(args) -> int:
+    import json
+
+    from minimal_agora.analysis import aggregate_outcomes, format_report, load_trajectories
+
     err = _resolve_run_dir(args)
     if err is not None:
         return err
@@ -562,7 +581,15 @@ def cmd_report(args) -> int:
         print(f"No trajectories found in {args.run_dir}")
         return 1
 
-    result = aggregate_outcomes(trajectories)
+    question = ""
+    report_path = args.run_dir / "report.json"
+    if report_path.is_file():
+        try:
+            question = json.loads(report_path.read_text()).get("question", "")
+        except (json.JSONDecodeError, OSError):
+            pass
+
+    result = aggregate_outcomes(trajectories, question=question)
 
     if args.output_format == "json":
         print(result.model_dump_json(indent=2))
@@ -847,6 +874,8 @@ def cmd_init_scenario(args) -> int:
 
 
 def cmd_agents(args) -> int:
+    from minimal_agora.scenario import load_scenario
+
     if not args.scenario.exists():
         print(f"Scenario file not found: {args.scenario}")
         return 1
@@ -911,6 +940,8 @@ def cmd_compare(args) -> int:
 
                 webbrowser.open(f"file://{out.resolve()}")
         return 0
+
+    from minimal_agora.analysis import compare_runs, load_trajectories
 
     traj_a = load_trajectories(args.dir_a)
     traj_b = load_trajectories(args.dir_b)
@@ -979,6 +1010,8 @@ def cmd_compare(args) -> int:
 
 
 def cmd_calibration(args) -> int:
+    from minimal_agora.analysis import compute_agent_calibration, load_trajectories
+
     err = _resolve_run_dir(args)
     if err is not None:
         return err
@@ -1028,6 +1061,8 @@ def cmd_calibration(args) -> int:
 
 
 def cmd_coverage(args) -> int:
+    from minimal_agora.analysis import compute_outcome_coverage, load_trajectories
+
     err = _resolve_run_dir(args)
     if err is not None:
         return err
@@ -1095,6 +1130,59 @@ def cmd_explore_3d(args) -> int:
     return 0
 
 
+def _print_run_telemetry_summary(trajectories: list, output_dir: Path) -> None:
+    total_in = sum((t.total_tokens or {}).get("total_input_tokens", 0) for t in trajectories)
+    total_out = sum((t.total_tokens or {}).get("total_output_tokens", 0) for t in trajectories)
+    total_cache = sum(
+        (t.total_tokens or {}).get("total_cache_read_tokens", 0) for t in trajectories
+    )
+    est_cost = sum((t.total_tokens or {}).get("estimated_cost_usd", 0.0) for t in trajectories)
+    total_tokens = total_in + total_out
+
+    expected = sum(
+        (t.metadata.get("quality") or {}).get("expected_proposals", 0) for t in trajectories
+    )
+    parsed = sum((t.metadata.get("quality") or {}).get("parsed_proposals", 0) for t in trajectories)
+    retries = sum((t.metadata.get("quality") or {}).get("parse_retries", 0) for t in trajectories)
+    fallbacks = sum(
+        (t.metadata.get("quality") or {}).get("fallback_resolutions", 0) for t in trajectories
+    )
+    schema_warn = sum(
+        (t.metadata.get("quality") or {}).get("schema_warnings", 0) for t in trajectories
+    )
+
+    print("\n--- Run Telemetry & Next Steps ---")
+    if total_tokens > 0:
+        cache_pct = (total_cache / total_in) if total_in else 0.0
+        print(
+            f"  Tokens:  {total_tokens:,} ({total_in:,} in / {total_out:,} out) | "
+            f"cache hit {cache_pct:.0%} | est. cost ${est_cost:.4f}"
+        )
+    if expected > 0:
+        print(
+            f"  Health:  capture {parsed}/{expected} ({parsed / expected:.0%}) | "
+            f"retries {retries} | fallbacks {fallbacks} | schema warnings {schema_warn}"
+        )
+    report_path = (output_dir / "report.json").resolve()
+    print(f"  Report:  file://{report_path}")
+    print(
+        f"  Next:    minimal-agora dashboard {output_dir}  |  minimal-agora explore-3d {output_dir} --open"
+    )
+
+
+def cmd_doctor(args) -> int:
+    import json
+
+    from minimal_agora.doctor import format_doctor_report, run_doctor
+
+    report = run_doctor()
+    if getattr(args, "output_format", "text") == "json":
+        print(json.dumps(report.to_dict(), indent=2))
+    else:
+        print(format_doctor_report(report))
+    return 0 if report.ok else 1
+
+
 def cmd_demo(args) -> int:
     from minimal_agora.demo import generate_demo_comparison, generate_demo_run
 
@@ -1107,12 +1195,17 @@ def cmd_demo(args) -> int:
         )
         print(f"Demo comparison ready ({len(comp['runs'])} runs):")
         for r in comp["runs"]:
-            print(f"  - {r['run_dir']}: {r['outcomes']}")
-        print(f"\n  Comparison Dashboard: {comp['comparison_dashboard']}")
+            print(
+                f"  - {r['run_dir']}: {r['outcomes']} | "
+                f"cache {r.get('cache_hit_rate', 0.0):.0%} | "
+                f"est. ${r.get('estimated_cost_usd', 0.0):.4f}"
+            )
+        comp_path = Path(comp["comparison_dashboard"]).resolve()
+        print(f"\n  Comparison Dashboard: file://{comp_path}")
         if args.open:
             import webbrowser
 
-            webbrowser.open(f"file://{Path(comp['comparison_dashboard']).resolve()}")
+            webbrowser.open(f"file://{comp_path}")
         return 0
 
     manifest = generate_demo_run(
@@ -1122,14 +1215,21 @@ def cmd_demo(args) -> int:
         seed=args.seed,
     )
     print(f"Demo run ready: {manifest['run_dir']}")
-    print(f"  Trajectories: {manifest['n_trajectories']} x {manifest['steps']} steps")
+    print(
+        f"  Trajectories: {manifest['n_trajectories']} x {manifest['steps']} steps | "
+        f"cache hit {manifest.get('cache_hit_rate', 0.0):.0%} | "
+        f"est. cost ${manifest.get('estimated_cost_usd', 0.0):.4f} | "
+        f"capture {manifest.get('proposal_capture_rate', 1.0):.0%}"
+    )
     print("  Outcomes:")
     total = manifest["n_trajectories"] or 1
     for name, count in sorted(manifest["outcomes"].items(), key=lambda kv: (-kv[1], kv[0])):
         bar = "█" * max(1, round((count / total) * 20))
         print(f"    {name.replace('_', ' '):<22} {bar:<20} {count}/{total} ({count / total:.0%})")
-    print(f"\n  Dashboard:   {manifest['dashboard']}")
-    print(f"  3D Explorer: {manifest['explorer_3d']}")
+    dash_path = Path(manifest["dashboard"]).resolve()
+    exp_path = Path(manifest["explorer_3d"]).resolve()
+    print(f"\n  Dashboard:   file://{dash_path}")
+    print(f"  3D Explorer: file://{exp_path}")
 
     if args.serve:
         from minimal_agora.dashboard import start_dashboard

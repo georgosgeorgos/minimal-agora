@@ -23,11 +23,11 @@ phase of work.
 | Models & Validation | A | Full strict Pydantic v2 + schema policy | Clean enums, `SchemaPolicy`, `StepQuality` | Stable | Optional runtime range constraints | 2026-12-22 |
 | Board Management | A | Atomic writes, snapshots, wildcards | Clear Board class API | Stable | None major | 2026-12-22 |
 | Agent Prompts & Invocation | A- | Robust JSON extraction, parse retries, JSON mode | Readable prompt builders & lazy providers | Stable | System/user prompt caching split | 2026-12-22 |
-| Simulation Loop | A- | Shared resolution pipeline across flat & entity | Deduplicated `_resolve_and_apply_step` | Stable | Could split checkpointing into separate module | 2026-12-22 |
+| Simulation Loop | A | Shared resolution pipeline + extracted `checkpoint.py` & `termination.py` | Deduplicated `_resolve_and_apply_step` | Stable | None major | 2026-12-23 |
 | Scenario Config | A | Strict YAML/JSON validation + compatibility checks | Self-documenting YAML | Stable | None major | 2026-12-22 |
 | Analysis & Reporting | A | Aggregation, bootstrap CIs, calibration, coverage | Pure functions | Stable | 5 benign degenerate-data scipy warnings in tests | 2026-12-22 |
 | Dashboard & Visualizations | A | Editorial dashboard + Agora Debate Replay + 3D Explorer | Modular `dashboard.py` + `dashboard_template.py` | Stable | Live browser screenshot automation | 2026-12-22 |
-| CLI & Onboarding | A | `run`, `demo`, `report`, `dashboard`, `explore-3d` | Fast lazy-loaded CLI + zero-key `demo` | Stable | None major | 2026-12-22 |
+| CLI & Onboarding | A | `doctor`, `demo`, `init`, `validate`, `run`, `compare --html`, `dashboard`, `explore-3d` | Fast lazy-loaded CLI (< 0.4s) + zero-key `demo` | Stable | None major | 2026-12-23 |
 
 ## Architectural Layers
 

@@ -131,6 +131,9 @@ Side-by-Side Trajectory Divergence View, and 3D State-Space Explorer in seconds
 with **zero API keys**:
 
 ```bash
+# 0. Verify your local environment and providers in < 1 second
+uv run minimal-agora doctor
+
 # 1. Generate a realistic 5-trajectory demo with dashboard + 3D explorer
 uv run minimal-agora demo --open
 
@@ -366,7 +369,8 @@ outcome:
 ## CLI Reference
 
 ```bash
-# Quick Demo (zero API keys)
+# Quick Demo & Environment Check (zero API keys)
+minimal-agora doctor [--format text|json]
 minimal-agora demo [-n N] [--steps N] [--compare] [--serve] [--open]
 
 # Authoring & Pre-Flight Validation

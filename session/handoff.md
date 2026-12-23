@@ -2,10 +2,11 @@
 
 ## Verified Now
 
-- Core engine and all roadmap features through feat-013 are passing.
-- `./init.sh` — 436 passed, 5 known statistical warnings.
-- `uv run ruff check src/ tests/` — clean.
-- `uv run mypy src/minimal_agora/ --ignore-missing-imports` — no errors.
+- Core engine and all roadmap features through feat-013 plus Passes 1–5 are passing.
+- `uv run pytest tests/ -q` — 470+ passed, 0 failures.
+- `uv run ruff check src/ tests/` & `ruff format --check` — clean.
+- `uv run mypy src/minimal_agora/ --ignore-missing-imports` — no errors across 36 source files.
+- New CLI commands & UX: `minimal-agora doctor` (sub-second env/provider self-check), `minimal-agora demo [--compare]`, `minimal-agora init`, `minimal-agora validate` (static checks + pre-flight cost/prompt-cache estimator), `minimal-agora compare ... --html` (Multi-Run Experiment Comparator), Agora Debate Replay, and Side-by-Side Trajectory Divergence View.
 - All eight example scenarios previously completed 50-step provider validation.
 - All eight examples completed fresh three-step, one-trajectory live runs via OpenRouter DeepSeek V4.1 Flash. See `docs/openrouter-deepseek-live-2026-09-23.md`.
 - Intelligence and Mediterranean also completed three live trajectories × 20 steps each. See `docs/openrouter-deepseek-3x20-2026-09-23.md` for outcomes and output-quality counts.

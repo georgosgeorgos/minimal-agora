@@ -36,6 +36,23 @@ from minimal_agora.schema import infer_schema
 logger = structlog.stdlib.get_logger(__name__)
 
 
+def _format_trajectory_progress(done: int, total: int, traj: Trajectory) -> str:
+    outcome = traj.outcome.classification if traj.outcome else "running"
+    n_steps = len(traj.steps)
+    parts = [f"[batch {done}/{total}] T{traj.trajectory_id} -> {outcome} ({n_steps} steps)"]
+    if traj.total_tokens:
+        t_in = traj.total_tokens.get("total_input_tokens", 0)
+        t_cache = traj.total_tokens.get("total_cache_read_tokens", 0)
+        cost = traj.total_tokens.get("estimated_cost_usd", 0.0)
+        if t_in > 0 and t_cache > 0:
+            parts.append(f"cache {t_cache / t_in:.0%}")
+        parts.append(f"${cost:.4f}")
+    q = traj.metadata.get("quality")
+    if isinstance(q, dict) and q.get("expected_proposals", 0) > 0:
+        parts.append(f"capture {q.get('proposal_capture_rate', 1.0):.0%}")
+    return " | ".join(parts)
+
+
 async def run_batch(
     scenario: Scenario,
     output_dir: Path,
@@ -45,20 +62,26 @@ async def run_batch(
     """Run multiple trajectories in parallel with bounded concurrency."""
     output_dir.mkdir(parents=True, exist_ok=True)
     n = scenario.n_trajectories
+    concurrency = max(1, concurrency)
 
     semaphore = asyncio.Semaphore(concurrency)
     results: list[Trajectory] = []
     completed: list[Trajectory | BaseException | None] = [None] * n
+    done_count = 0
 
     logger.info("batch.start", n_trajectories=n, concurrency=concurrency)
     t0 = time.monotonic()
 
     async def _safe_run_one(tid: int) -> None:
+        nonlocal done_count
         try:
             async with semaphore:
                 workspace = setup_workspace(scenario, output_dir, tid)
                 print(f"[batch] starting trajectory {tid}/{n}")
-                completed[tid] = await run_trajectory(scenario, workspace, tid, agent_timeout)
+                traj = await run_trajectory(scenario, workspace, tid, agent_timeout)
+                completed[tid] = traj
+                done_count += 1
+                print(_format_trajectory_progress(done_count, n, traj))
         except Exception as e:  # noqa: BLE001
             logger.warning("trajectory.failed", trajectory_id=tid, error=str(e))
             completed[tid] = e
@@ -103,6 +126,7 @@ async def run_particle_filter(
 ) -> list[Trajectory]:
     output_dir.mkdir(parents=True, exist_ok=True)
     n = scenario.n_trajectories
+    concurrency = max(1, concurrency)
     resample_cfg = scenario.resampling
     if resample_cfg is None:
         return await run_batch(scenario, output_dir, concurrency, agent_timeout)
@@ -112,6 +136,7 @@ async def run_particle_filter(
 
     max_steps = scenario.termination.get("max_steps", scenario.step_budget)
     conditions = scenario.termination.get("conditions", [])
+    concurrency = max(1, concurrency)
     semaphore = asyncio.Semaphore(concurrency)
     agent_sem = asyncio.Semaphore(scenario.max_concurrent_agents)
 

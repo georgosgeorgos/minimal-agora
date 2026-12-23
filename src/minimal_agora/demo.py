@@ -375,12 +375,25 @@ def generate_demo_run(
     dashboard_path = generate_static_dashboard(run_dir)
     explorer_path = generate_explorer(run_dir)
 
+    total_in = sum((t.total_tokens or {}).get("total_input_tokens", 0) for t in trajectories)
+    total_out = sum((t.total_tokens or {}).get("total_output_tokens", 0) for t in trajectories)
+    total_cache = sum(
+        (t.total_tokens or {}).get("total_cache_read_tokens", 0) for t in trajectories
+    )
+    est_cost = sum((t.total_tokens or {}).get("estimated_cost_usd", 0.0) for t in trajectories)
+    all_steps = [s for t in trajectories for s in t.steps]
+    quality = _aggregate_trajectory_quality(all_steps) or {"proposal_capture_rate": 1.0}
+
     # Also write a compact manifest for tooling
     manifest = {
         "run_dir": str(run_dir),
         "n_trajectories": n_trajectories,
         "steps": steps,
         "outcomes": result.outcomes,
+        "total_tokens": total_in + total_out,
+        "cache_hit_rate": round(total_cache / total_in, 4) if total_in else 0.0,
+        "estimated_cost_usd": round(est_cost, 4),
+        "proposal_capture_rate": quality.get("proposal_capture_rate", 1.0),
         "dashboard": str(dashboard_path),
         "explorer_3d": str(explorer_path),
     }
