@@ -569,6 +569,20 @@ def main() -> int:
         help="Output format",
     )
 
+    diff_parser = subparsers.add_parser(
+        "diff",
+        help="Show structural diff between two scenario YAML/JSON files",
+    )
+    diff_parser.add_argument("scenario_a", type=Path, help="Base scenario YAML/JSON file")
+    diff_parser.add_argument("scenario_b", type=Path, help="Modified scenario YAML/JSON file")
+    diff_parser.add_argument(
+        "--format",
+        dest="output_format",
+        choices=["text", "json"],
+        default="text",
+        help="Output format",
+    )
+
     subparsers.add_parser("version", help="Show version info")
 
     args = parser.parse_args()
@@ -614,6 +628,8 @@ def main() -> int:
         return cmd_bundle(args)
     elif args.command == "verify-bundle":
         return cmd_verify_bundle(args)
+    elif args.command == "diff":
+        return cmd_diff(args)
     elif args.command == "version":
         return cmd_version()
     else:
@@ -1644,6 +1660,29 @@ def cmd_verify_bundle(args) -> int:
     for err in report["errors"]:
         print(f"  - {err}")
     return 1
+
+
+def cmd_diff(args) -> int:
+    import json
+
+    import yaml
+
+    from minimal_agora.scenario_diff import diff_scenario_files, format_scenario_diff
+
+    try:
+        diff = diff_scenario_files(args.scenario_a, args.scenario_b)
+    except (FileNotFoundError, ValueError, OSError, yaml.YAMLError) as exc:
+        if getattr(args, "output_format", "text") == "json":
+            print(json.dumps({"error": str(exc)}, indent=2))
+        else:
+            print(f"Error: {exc}")
+        return 1
+
+    if getattr(args, "output_format", "text") == "json":
+        print(json.dumps(diff, indent=2, default=str))
+    else:
+        print(format_scenario_diff(diff))
+    return 0
 
 
 def cmd_version() -> int:

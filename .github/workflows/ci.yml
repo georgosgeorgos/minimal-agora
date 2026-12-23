@@ -32,6 +32,8 @@ jobs:
       - run: uv sync --group dev
       - run: uv run pytest tests/ -v --tb=short -x
       - run: uv run pytest tests/ --cov=src/minimal_agora --cov-report=term-missing --cov-fail-under=40
+      - name: End-to-end self-test
+        run: uv run minimal-agora doctor --self-test --format json
 
   typecheck:
     runs-on: ubuntu-latest

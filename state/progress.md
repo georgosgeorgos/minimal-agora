@@ -7,7 +7,7 @@
 - Standard verification path: `uv run pytest tests/ -v && uv run ruff check src/ tests/`
 - All roadmap features through feat-012 passing; feat-004 validated with both API and Claude CLI providers
 - Current blocker: None
-- Test count: 571 tests, all green
+- Test count: 576 tests, all green
 - Lint & types: clean (`ruff check`, `ruff format --check`, `mypy`)
 - Simulation validated: all 8 scenarios completed 50-step runs via RITS GLM-5.2; all 8 completed three-step, one-trajectory runs via OpenRouter DeepSeek V4.1 Flash; intelligence and Mediterranean additionally completed three trajectories × 20 steps each on 2026-09-23 (see `docs/openrouter-deepseek-3x20-2026-09-23.md` for output quality)
 - Latest review: `docs/code-review-2026-09-23.md`; issues #68–#71 closed by merged PR #72
@@ -253,8 +253,9 @@
   - Added `minimal-agora demo --sweep` (`demo.py`, `cli.py`) zero-key 2x2 mock parameter sweep + Studio index + Comparison Dashboard + Wilson/Fisher/Holm CIs, `list_scenario_templates()` (`templates.py`), `GET /api/templates` (`studio.py`), and the Runs Hub **Scenario Templates & Quick-Start Commands** drawer (`runs_index.py`), verified by a read-only Codex QA audit (`gpt-6.3-astra`) with all findings resolved
   - Added Studio `POST /api/validate` (no-alias depth-bounded YAML/JSON parser, strict `Content-Length` & 256 KiB cap, Pydantic + static `validate_scenario` + cost estimates) & lightweight `GET /api/health` (`studio.py`), template YAML export (`templates.py`), and the Runs Hub **Validate YAML** tab (`runs_index.py`), verified by a read-only Codex QA audit (`gpt-6.3-astra`) with all 9 findings resolved
   - Added `minimal-agora doctor --self-test [--format json]` (`doctor.py`, `cli.py`) isolated tempdir end-to-end smoke check (5 built-in templates, 1x1 mock sweep, research bundle create+verify, and live Studio `/api/health` + `/api/validate` HTTP checks) with `structlog.testing.capture_logs()` for 100% pure `2>&1` JSON output, aligned `optional_deps` with `pyproject.toml` (`manim`), refreshed `README.md`, and verified via read-only Codex QA audit (`gpt-6.3-astra`)
+  - Added `minimal-agora diff <scenario_a> <scenario_b> [--format text|json]` (`scenario_diff.py`, `cli.py`) structural diff across all top-level config/rules/entities, flattened initial_state, agents, wildcards (including order sensitivity), and termination/outcome rules, wired `minimal-agora doctor --self-test --format json` into `.github/workflows/ci.yml` on Python 3.12 & 3.13, and resolved all 8 read-only Codex QA audit findings (`gpt-6.3-astra`)
   - Updated `docs/quality.md` and `session/handoff.md`
-- Verification run: `ruff check`, `ruff format --check`, `mypy`, and full `pytest` suite (571 passed)
+- Verification run: `ruff check`, `ruff format --check`, `mypy`, and full `pytest` suite (576 passed)
 
 ## Roadmap (priority order)
 

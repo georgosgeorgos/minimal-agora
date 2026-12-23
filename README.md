@@ -396,6 +396,7 @@ minimal-agora demo [-n N] [--steps N] [--compare] [--sweep] [--studio] [--serve]
 minimal-agora init <name> [--template default|geopolitics|market-shock|policy-debate|tech-adoption] \
   [--mode ...] [-o PATH] [--force]
 minimal-agora validate <scenario.yaml> [--model ...] [--strict] [--format text|json]
+minimal-agora diff <scenario_a.yaml> <scenario_b.yaml> [--format text|json]
 minimal-agora agents <scenario.yaml>
 
 # Simulation
@@ -428,7 +429,7 @@ minimal-agora visualize [run_dir] [--types ...] [--fields ...]
 - **Zero-key instant demo** — `minimal-agora demo` and `demo --compare` generate full trajectories, dashboards, Runs Hub, and 3D explorations in seconds
 - **Reproducible research bundles** — `minimal-agora bundle` packages a run or sweep with strict path/symlink containment and a cryptographic `repro_manifest.json` (versions, timestamps, scenario SHA-256, per-file SHA-256 checksums), verified offline via `minimal-agora verify-bundle`
 - **Parameter sweep & sensitivity analysis** — `minimal-agora sweep <scenario.yaml> --vary key=v1,v2 [--mock] [-o DIR]` runs Cartesian parameter grids (live or offline `--mock`), ranks outcome sensitivity, and generates a Comparison Dashboard + Runs Hub
-- **Pre-flight static validator & cost estimator** — `minimal-agora validate` checks actors, state schema field references, wildcards, and estimates token/USD costs with prompt-caching savings
+- **Pre-flight static validator, cost estimator & scenario diff** — `minimal-agora validate` checks actors, state schema field references, wildcards, and estimates token/USD costs with prompt-caching savings; `minimal-agora diff` shows structural changes across config, initial state, agents, wildcards, and termination rules before launching a sweep
 - **System/user prompt caching** — Anthropic `cache_control: ephemeral` and OpenRouter/DeepSeek prefix caching with 90% cache-read cost accounting
 - **Structured-output reliability & schema enforcement** — balanced JSON extraction, bounded parse-failure repair retries, optional native JSON mode, `StepQuality` telemetry, and configurable `schema_policy` (`warn` | `reject_type_mismatch` | `strict`)
 - **Three simulation modes** — counterfactual, population, open-ended
