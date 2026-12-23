@@ -132,8 +132,9 @@ Agora Debate Replay, Side-by-Side Trajectory Divergence View, and 3D State-Space
 Explorer in seconds with **zero API keys**:
 
 ```bash
-# 0. Verify your local environment and providers in < 1 second
+# 0. Verify your local environment, providers, and end-to-end pipeline in seconds
 uv run minimal-agora doctor
+uv run minimal-agora doctor --self-test --format json
 
 # 1. Generate a realistic 5-trajectory demo with dashboard + 3D explorer
 uv run minimal-agora demo --open
@@ -151,8 +152,10 @@ uv run minimal-agora demo --compare --open
 uv run minimal-agora init crisis --template geopolitics
 uv run minimal-agora validate crisis.yaml --strict
 
-# 4. Run an offline parameter sensitivity sweep with comparison dashboard + Runs Hub
+# 4. Run an offline parameter sensitivity sweep, package a verified research bundle, and verify it
 uv run minimal-agora sweep scenarios/examples/intelligence.yaml --vary prompt_caching=true,false --mock -o runs/sweep-demo
+uv run minimal-agora bundle runs/sweep-demo -o sweep-demo.zip
+uv run minimal-agora verify-bundle sweep-demo.zip
 ```
 
 ### Running with a Live LLM Provider
@@ -386,7 +389,7 @@ outcome:
 
 ```bash
 # Quick Demo & Environment Check (zero API keys)
-minimal-agora doctor [--format text|json]
+minimal-agora doctor [--self-test] [--format text|json]
 minimal-agora demo [-n N] [--steps N] [--compare] [--sweep] [--studio] [--serve] [-p PORT] [--open]
 
 # Authoring & Pre-Flight Validation

@@ -375,6 +375,11 @@ def main() -> int:
         help="Verify Python runtime, dependencies, LLM providers, and workspace health",
     )
     doctor_parser.add_argument(
+        "--self-test",
+        action="store_true",
+        help="Run an isolated end-to-end smoke test (templates, mock sweep, bundle, Studio API)",
+    )
+    doctor_parser.add_argument(
         "--format",
         dest="output_format",
         choices=["text", "json"],
@@ -1435,7 +1440,7 @@ def cmd_doctor(args) -> int:
 
     from minimal_agora.doctor import format_doctor_report, run_doctor
 
-    report = run_doctor()
+    report = run_doctor(self_test=getattr(args, "self_test", False))
     if getattr(args, "output_format", "text") == "json":
         print(json.dumps(report.to_dict(), indent=2))
     else:

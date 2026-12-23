@@ -75,3 +75,64 @@ def test_trajectory_progress_and_telemetry_summary(tmp_path: Path, capsys) -> No
     assert "cache hit 50%" in out
     assert "capture 4/4 (100%)" in out
     assert "file://" in out
+
+
+def test_run_doctor_self_test_all_checks_pass(tmp_path: Path) -> None:
+    expected_names = {
+        "self-test:templates",
+        "self-test:sweep",
+        "self-test:bundle",
+        "self-test:studio",
+    }
+
+    default_report = run_doctor(workspace=tmp_path)
+    assert all(c.category != "self-test" for c in default_report.checks)
+    assert not any(c.name in expected_names for c in default_report.checks)
+
+    report = run_doctor(workspace=tmp_path, self_test=True)
+    assert report.ok is True
+
+    self_test_checks = {c.name: c for c in report.checks if c.category == "self-test"}
+    assert set(self_test_checks.keys()) == expected_names
+    for name in expected_names:
+        assert self_test_checks[name].category == "self-test"
+        assert self_test_checks[name].status == "ok"
+
+
+def test_cli_doctor_self_test_json_purity_and_exit_code() -> None:
+    proc = subprocess.run(
+        [sys.executable, "-m", "minimal_agora.cli", "doctor", "--self-test", "--format", "json"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert proc.returncode == 0, proc.stderr
+    payload = json.loads(proc.stdout)
+    assert payload["ok"] is True
+
+    expected_names = {
+        "self-test:templates",
+        "self-test:sweep",
+        "self-test:bundle",
+        "self-test:studio",
+    }
+    self_test_checks = {c["name"]: c for c in payload["checks"] if c["category"] == "self-test"}
+    assert set(self_test_checks.keys()) == expected_names
+    for name in expected_names:
+        assert self_test_checks[name]["status"] == "ok"
+
+
+def test_run_self_test_failure_propagates_to_report_ok_false(tmp_path: Path, monkeypatch) -> None:
+    def _failing_verify(_bundle_path: Path) -> dict[str, object]:
+        return {"valid": False, "checked_files": 0, "errors": ["simulated hash mismatch"]}
+
+    monkeypatch.setattr("minimal_agora.bundle.verify_research_bundle", _failing_verify)
+
+    report = run_doctor(workspace=tmp_path, self_test=True)
+    assert report.ok is False
+
+    bundle_checks = [c for c in report.checks if c.name == "self-test:bundle"]
+    assert len(bundle_checks) == 1
+    assert bundle_checks[0].category == "self-test"
+    assert bundle_checks[0].status == "fail"
+    assert "simulated hash mismatch" in bundle_checks[0].detail

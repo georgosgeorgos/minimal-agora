@@ -15,7 +15,7 @@ from typing import Any, Literal
 @dataclass
 class DoctorCheck:
     name: str
-    category: Literal["runtime", "dependency", "provider", "workspace"]
+    category: Literal["runtime", "dependency", "provider", "workspace", "self-test"]
     status: Literal["ok", "warn", "fail"]
     detail: str
     hint: str = ""
@@ -44,7 +44,289 @@ def _pkg_version(dist_name: str) -> str:
         return "unknown"
 
 
-def run_doctor(workspace: Path | None = None) -> DoctorReport:
+def run_self_test() -> list[DoctorCheck]:
+    """Run an isolated tempdir end-to-end smoke check across templates, sweep, bundle, and Studio."""
+    import contextlib
+    import http.client
+    import io
+    import json
+    import tempfile
+    import threading
+    import zipfile
+
+    try:
+        import structlog
+        import yaml
+        from pydantic import ValidationError
+
+        from minimal_agora.bundle import create_research_bundle, verify_research_bundle
+        from minimal_agora.models import Scenario
+        from minimal_agora.studio import create_studio_server
+        from minimal_agora.sweep import run_parameter_sweep
+        from minimal_agora.templates import TEMPLATE_NAMES, build_scenario_template
+        from minimal_agora.validator import validate_scenario
+    except ImportError as exc:
+        return [
+            DoctorCheck(
+                name="self-test:init",
+                category="self-test",
+                status="fail",
+                detail=f"Self-test unavailable (missing dependency): {exc}",
+                hint="Run: uv sync --group dev",
+            )
+        ]
+
+    checks: list[DoctorCheck] = []
+
+    # 1. Validate all built-in templates strictly
+    try:
+        failed_templates: list[str] = []
+        for tpl_name in TEMPLATE_NAMES:
+            cfg = build_scenario_template(f"selftest-{tpl_name}", template=tpl_name)
+            scenario = Scenario.model_validate(cfg)
+            report = validate_scenario(scenario)
+            if not report.valid or report.issues:
+                failed_templates.append(tpl_name)
+        if failed_templates:
+            checks.append(
+                DoctorCheck(
+                    name="self-test:templates",
+                    category="self-test",
+                    status="fail",
+                    detail=f"Template validation issues in: {', '.join(failed_templates)}",
+                )
+            )
+        else:
+            checks.append(
+                DoctorCheck(
+                    name="self-test:templates",
+                    category="self-test",
+                    status="ok",
+                    detail=f"All {len(TEMPLATE_NAMES)} built-in templates passed strict validation",
+                )
+            )
+    except (ValidationError, ValueError, TypeError, KeyError, OSError) as exc:
+        checks.append(
+            DoctorCheck(
+                name="self-test:templates",
+                category="self-test",
+                status="fail",
+                detail=f"Template self-test error: {exc}",
+            )
+        )
+
+    try:
+        tmp_ctx = tempfile.TemporaryDirectory(prefix="agora-self-test-")
+    except OSError as exc:
+        checks.append(
+            DoctorCheck(
+                name="self-test:tempdir",
+                category="self-test",
+                status="fail",
+                detail=f"Could not create temporary directory: {exc}",
+            )
+        )
+        return checks
+
+    with tmp_ctx as tmp_str:
+        tmp_root = Path(tmp_str)
+        sweep_dir = tmp_root / "smoke-sweep"
+        sweep_ok = False
+
+        # 2. Tiny 1x1 mock sweep
+        try:
+            cfg = build_scenario_template("selftest-sweep", template="geopolitics")
+            cfg["n_trajectories"] = 1
+            cfg["step_budget"] = 2
+            cfg["termination"] = {"max_steps": 2}
+            scenario = Scenario.model_validate(cfg)
+            sweep_dir.mkdir(parents=True, exist_ok=True)
+            (sweep_dir / "scenario.yaml").write_text(
+                yaml.dump(cfg, default_flow_style=False, sort_keys=False)
+            )
+            with (
+                structlog.testing.capture_logs(),
+                contextlib.redirect_stdout(io.StringIO()),
+                contextlib.redirect_stderr(io.StringIO()),
+            ):
+                summary = run_parameter_sweep(
+                    scenario,
+                    {"prompt_caching": [True]},
+                    sweep_dir,
+                    mock=True,
+                    seed=7,
+                )
+            required = [
+                sweep_dir / "sweep_summary.json",
+                sweep_dir / "sweep_summary.md",
+                sweep_dir / "index.html",
+            ]
+            missing = [p.name for p in required if not p.is_file()]
+            if missing or len(summary.get("runs", [])) != 1:
+                checks.append(
+                    DoctorCheck(
+                        name="self-test:sweep",
+                        category="self-test",
+                        status="fail",
+                        detail=f"Mock sweep incomplete (missing: {', '.join(missing) or 'none'})",
+                    )
+                )
+            else:
+                sweep_ok = True
+                checks.append(
+                    DoctorCheck(
+                        name="self-test:sweep",
+                        category="self-test",
+                        status="ok",
+                        detail="1x1 mock sweep generated summary, sensitivity, and Runs Hub",
+                    )
+                )
+        except (ValidationError, ValueError, TypeError, KeyError, OSError, RuntimeError) as exc:
+            checks.append(
+                DoctorCheck(
+                    name="self-test:sweep",
+                    category="self-test",
+                    status="fail",
+                    detail=f"Mock sweep error: {exc}",
+                )
+            )
+
+        # 3. Create + verify research bundle
+        if not sweep_ok:
+            checks.append(
+                DoctorCheck(
+                    name="self-test:bundle",
+                    category="self-test",
+                    status="fail",
+                    detail="Skipped because mock sweep failed",
+                )
+            )
+        else:
+            try:
+                bundle_zip = tmp_root / "smoke-sweep.zip"
+                create_research_bundle(sweep_dir, output_path=bundle_zip)
+                ver = verify_research_bundle(bundle_zip)
+                if ver["valid"] and ver["checked_files"] >= 3:
+                    checks.append(
+                        DoctorCheck(
+                            name="self-test:bundle",
+                            category="self-test",
+                            status="ok",
+                            detail=f"Created & verified bundle ({ver['checked_files']} files SHA-256 OK)",
+                        )
+                    )
+                else:
+                    checks.append(
+                        DoctorCheck(
+                            name="self-test:bundle",
+                            category="self-test",
+                            status="fail",
+                            detail=f"Bundle verification failed: {'; '.join(ver['errors'])}",
+                        )
+                    )
+            except (ValueError, OSError, zipfile.BadZipFile, KeyError) as exc:
+                checks.append(
+                    DoctorCheck(
+                        name="self-test:bundle",
+                        category="self-test",
+                        status="fail",
+                        detail=f"Bundle self-test error: {exc}",
+                    )
+                )
+
+        # 4. Studio /api/health + /api/validate live HTTP check
+        server = None
+        thread = None
+        thread_started = False
+        try:
+            with (
+                structlog.testing.capture_logs(),
+                contextlib.redirect_stdout(io.StringIO()),
+                contextlib.redirect_stderr(io.StringIO()),
+            ):
+                server, _ = create_studio_server(tmp_root, host="127.0.0.1", port=0)
+            port = server.server_address[1]
+            thread = threading.Thread(target=server.serve_forever, daemon=True)
+            thread.start()
+            thread_started = True
+
+            conn = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
+            try:
+                conn.request("GET", "/api/health")
+                health_resp = conn.getresponse()
+                health_body = json.loads(health_resp.read().decode("utf-8"))
+
+                tpl_yaml = yaml.dump(
+                    build_scenario_template("selftest-api", template="geopolitics"),
+                    default_flow_style=False,
+                    sort_keys=False,
+                )
+                req_body = json.dumps({"yaml": tpl_yaml, "strict": True}).encode("utf-8")
+                conn.request(
+                    "POST",
+                    "/api/validate",
+                    body=req_body,
+                    headers={
+                        "Content-Type": "application/json",
+                        "Content-Length": str(len(req_body)),
+                    },
+                )
+                val_resp = conn.getresponse()
+                val_body = json.loads(val_resp.read().decode("utf-8"))
+            finally:
+                conn.close()
+
+            health_ok = health_resp.status == 200 and health_body.get("status") == "ok"
+            val_ok = val_resp.status == 200 and val_body.get("valid") is True
+            if health_ok and val_ok:
+                checks.append(
+                    DoctorCheck(
+                        name="self-test:studio",
+                        category="self-test",
+                        status="ok",
+                        detail="Studio /api/health (200 ok) and /api/validate (valid=true) verified",
+                    )
+                )
+            else:
+                checks.append(
+                    DoctorCheck(
+                        name="self-test:studio",
+                        category="self-test",
+                        status="fail",
+                        detail=(
+                            f"Studio check failed (health={health_resp.status}, "
+                            f"validate={val_resp.status}, valid={val_body.get('valid')})"
+                        ),
+                    )
+                )
+        except (
+            OSError,
+            RuntimeError,
+            http.client.HTTPException,
+            json.JSONDecodeError,
+            ValueError,
+            UnicodeDecodeError,
+        ) as exc:
+            checks.append(
+                DoctorCheck(
+                    name="self-test:studio",
+                    category="self-test",
+                    status="fail",
+                    detail=f"Studio self-test error: {exc}",
+                )
+            )
+        finally:
+            if server is not None:
+                if thread_started:
+                    server.shutdown()
+                server.server_close()
+            if thread is not None and thread_started:
+                thread.join(timeout=5)
+
+    return checks
+
+
+def run_doctor(workspace: Path | None = None, *, self_test: bool = False) -> DoctorReport:
     """Inspect Python runtime, dependencies, LLM providers, and workspace health."""
     root = workspace or Path.cwd()
     checks: list[DoctorCheck] = []
@@ -101,6 +383,7 @@ def run_doctor(workspace: Path | None = None) -> DoctorReport:
         ("anthropic", "anthropic", "uv pip install 'minimal-agora[api]'"),
         ("litellm", "litellm", "uv pip install 'minimal-agora[litellm]'"),
         ("matplotlib", "matplotlib", "uv pip install 'minimal-agora[viz]'"),
+        ("manim", "manim", "uv pip install 'minimal-agora[viz]'"),
         ("plotly", "plotly", "uv pip install 'minimal-agora[viz]'"),
     ]
     for pkg, mod, install_hint in optional_deps:
@@ -233,6 +516,9 @@ def run_doctor(workspace: Path | None = None) -> DoctorReport:
             hint="" if writable else f"Check write permissions on {runs_dir}",
         )
     )
+
+    if self_test:
+        checks.extend(run_self_test())
 
     overall_ok = all(c.status != "fail" for c in checks)
     return DoctorReport(
