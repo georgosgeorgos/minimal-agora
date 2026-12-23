@@ -29,6 +29,7 @@ from minimal_agora.runs_index import (
     collect_sweeps_index,
     generate_runs_index,
 )
+from minimal_agora.scenario_diff import diff_run_dirs
 from minimal_agora.templates import list_scenario_templates
 from minimal_agora.validator import validate_scenario
 
@@ -411,6 +412,9 @@ def make_studio_handler(
             if path == "/api/compare":
                 self._serve_api_compare(parsed.query)
                 return
+            if path == "/api/diff":
+                self._serve_api_diff(parsed.query)
+                return
             if path == "/api/bundle":
                 self._serve_api_bundle(parsed.query)
                 return
@@ -654,6 +658,48 @@ def make_studio_handler(
             self.send_header("Cache-Control", "no-cache")
             self.end_headers()
             self.wfile.write(body)
+
+        def _serve_api_diff(self, query: str) -> None:
+            params = parse_qs(query, keep_blank_values=False)
+            vals_a = params.get("a") or []
+            vals_b = params.get("b") or []
+            if (
+                len(vals_a) != 1
+                or len(vals_b) != 1
+                or not vals_a[0].strip()
+                or not vals_b[0].strip()
+            ):
+                self.send_error(400, "Specify single 'a' and 'b' run directory names")
+                return
+
+            try:
+                dir_a = resolve_studio_bundle_target(runs_root, vals_a[0])
+                dir_b = resolve_studio_bundle_target(runs_root, vals_b[0])
+            except PathTraversalError:
+                self.send_error(403, "Forbidden")
+                return
+            except FileNotFoundError:
+                self.send_error(404, "Run directory not found")
+                return
+
+            if dir_a == runs_root or dir_b == runs_root:
+                self.send_error(403, "Forbidden")
+                return
+
+            try:
+                diff = diff_run_dirs(dir_a, dir_b)
+            except (
+                FileNotFoundError,
+                ValueError,
+                OSError,
+                TypeError,
+                RecursionError,
+                yaml.YAMLError,
+            ):
+                self.send_error(400, "Unable to diff selected runs")
+                return
+
+            self._send_json(diff, cache_control="no-cache")
 
         def _serve_api_bundle(self, query: str) -> None:
             params = parse_qs(query, keep_blank_values=False)

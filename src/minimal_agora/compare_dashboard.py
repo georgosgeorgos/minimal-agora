@@ -13,6 +13,8 @@ import json
 from pathlib import Path
 from typing import Any
 
+import yaml
+
 from minimal_agora.analysis import compare_runs
 from minimal_agora.dashboard import (
     _collect_divergence_data,
@@ -21,6 +23,7 @@ from minimal_agora.dashboard import (
     _load_dashboard_trajectories,
 )
 from minimal_agora.loop import estimate_token_cost
+from minimal_agora.scenario_diff import diff_run_dirs
 from minimal_agora.stats_utils import fisher_exact_two_sided, wilson_ci
 
 
@@ -164,6 +167,7 @@ def collect_experiment_comparison(
     all_outcomes = sorted({cls for r in raw_runs for cls in r["outcomes"]})
 
     pairwise: list[dict[str, Any]] = []
+    config_diffs: list[dict[str, Any]] = []
     for i in range(len(raw_runs)):
         for j in range(i + 1, len(raw_runs)):
             run_a = raw_runs[i]
@@ -188,6 +192,17 @@ def collect_experiment_comparison(
                 oc["exact_p_value"] = exact_p
                 oc["exact_significant"] = exact_p < alpha
             pairwise.append(dumped)
+            try:
+                config_diffs.append(diff_run_dirs(Path(run_dirs[i]), Path(run_dirs[j])))
+            except (
+                FileNotFoundError,
+                ValueError,
+                OSError,
+                TypeError,
+                RecursionError,
+                yaml.YAMLError,
+            ):
+                pass
 
     runs = [{k: v for k, v in r.items() if k != "_trajectories"} for r in raw_runs]
 
@@ -219,6 +234,7 @@ def collect_experiment_comparison(
         "runs": runs,
         "all_outcomes": all_outcomes,
         "pairwise": pairwise,
+        "config_diffs": config_diffs,
         "highlights": highlights,
         "alpha": alpha,
     }
@@ -441,9 +457,14 @@ _COMPARE_HTML_TEMPLATE = """<!DOCTYPE html>
   <div class="table-wrap" id="scorecard-table"></div>
 </div>
 
-<div class="card">
+<div class="card" style="margin-bottom:18px">
   <h2>Pairwise Statistical Significance</h2>
   <div class="table-wrap" id="pairwise-table"></div>
+</div>
+
+<div class="card" id="config-diff-card">
+  <h2>Scenario &amp; Config Diff</h2>
+  <div class="table-wrap" id="config-diff-table"></div>
 </div>
 
 <div class="footer">minimal-agora Experiment Comparator &bull; press T to toggle theme</div>
@@ -678,6 +699,61 @@ function renderAll() {
   document.getElementById('pairwise-table').innerHTML = pairRows.length
     ? `<table><thead><tr><th>Pair</th><th>Outcome</th><th>Rates (95% Wilson CI)</th><th>Exact p (Fisher)</th><th>z-test p</th><th>Significance</th></tr></thead><tbody>${pairRows.join('')}</tbody></table>`
     : '<p style="color:var(--text-muted);font-size:0.82rem">No pairwise comparisons available.</p>';
+
+  // Scenario & Config Diff table
+  const diffRows = [];
+  const fmtVal = (v) => (typeof v === 'object' && v !== null) ? JSON.stringify(v) : String(v);
+  (DATA.config_diffs || []).forEach(d => {
+    const pairLabel = `<strong>${esc(d.scenario_a)}</strong> &rarr; <strong>${esc(d.scenario_b)}</strong>`;
+    if (d.source === 'unavailable') {
+      diffRows.push(`<tr><td>${pairLabel}</td><td><span class="pill warn">n/a</span></td><td colspan="3" style="color:var(--text-muted)">Config metadata unavailable for one or both runs</td></tr>`);
+      return;
+    }
+    const srcLabel = d.source === 'scenario_yaml' ? 'scenario.yaml' : 'run metadata';
+    if (!d.has_changes) {
+      diffRows.push(`<tr><td>${pairLabel}</td><td><span class="pill good">${esc(srcLabel)}</span></td><td colspan="3" style="color:var(--text-muted)">No structural config differences detected</td></tr>`);
+      return;
+    }
+    (d.config || []).forEach(item => {
+      if (item.details && typeof item.details === 'object') {
+        const det = item.details;
+        const parts = [];
+        if ((det.added || []).length) parts.push(`+ ${det.added.join(', ')}`);
+        if ((det.removed || []).length) parts.push(`- ${det.removed.join(', ')}`);
+        Object.entries(det.changed || {}).forEach(([k, f]) => parts.push(`~ ${k} (${Object.keys(f).join(', ')})`));
+        diffRows.push(`<tr><td>${pairLabel}</td><td><span class="pill warn">config</span></td><td><code>${esc(item.field)}</code></td><td colspan="2">${esc(parts.join(' · ') || 'modified')}</td></tr>`);
+      } else {
+        diffRows.push(`<tr><td>${pairLabel}</td><td><span class="pill warn">config</span></td><td><code>${esc(item.field)}</code></td><td>${esc(fmtVal(item.old))}</td><td>${esc(fmtVal(item.new))}</td></tr>`);
+      }
+    });
+    const st = d.initial_state || {};
+    Object.entries(st.added || {}).forEach(([k, v]) => {
+      diffRows.push(`<tr><td>${pairLabel}</td><td><span class="pill good">state +</span></td><td><code>${esc(k)}</code></td><td>&mdash;</td><td>${esc(fmtVal(v))}</td></tr>`);
+    });
+    Object.entries(st.removed || {}).forEach(([k, v]) => {
+      diffRows.push(`<tr><td>${pairLabel}</td><td><span class="pill sig">state -</span></td><td><code>${esc(k)}</code></td><td>${esc(fmtVal(v))}</td><td>&mdash;</td></tr>`);
+    });
+    Object.entries(st.changed || {}).forEach(([k, ch]) => {
+      diffRows.push(`<tr><td>${pairLabel}</td><td><span class="pill warn">state ~</span></td><td><code>${esc(k)}</code></td><td>${esc(fmtVal(ch.old))}</td><td>${esc(fmtVal(ch.new))}</td></tr>`);
+    });
+    const ag = d.agents || {};
+    (ag.added || []).forEach(n => diffRows.push(`<tr><td>${pairLabel}</td><td><span class="pill good">agent +</span></td><td><code>${esc(n)}</code></td><td>&mdash;</td><td>added</td></tr>`));
+    (ag.removed || []).forEach(n => diffRows.push(`<tr><td>${pairLabel}</td><td><span class="pill sig">agent -</span></td><td><code>${esc(n)}</code></td><td>removed</td><td>&mdash;</td></tr>`));
+    Object.entries(ag.changed || {}).forEach(([n, fields]) => diffRows.push(`<tr><td>${pairLabel}</td><td><span class="pill warn">agent ~</span></td><td><code>${esc(n)}</code></td><td colspan="2">${esc(Object.keys(fields).join(', '))}</td></tr>`));
+    const wc = d.wildcards || {};
+    (wc.added || []).forEach(n => diffRows.push(`<tr><td>${pairLabel}</td><td><span class="pill good">wildcard +</span></td><td><code>${esc(n)}</code></td><td>&mdash;</td><td>added</td></tr>`));
+    (wc.removed || []).forEach(n => diffRows.push(`<tr><td>${pairLabel}</td><td><span class="pill sig">wildcard -</span></td><td><code>${esc(n)}</code></td><td>removed</td><td>&mdash;</td></tr>`));
+    Object.entries(wc.changed || {}).forEach(([n, fields]) => diffRows.push(`<tr><td>${pairLabel}</td><td><span class="pill warn">wildcard ~</span></td><td><code>${esc(n)}</code></td><td colspan="2">${esc(Object.keys(fields).join(', '))}</td></tr>`));
+    if (wc.order_changed) {
+      diffRows.push(`<tr><td>${pairLabel}</td><td><span class="pill warn">wildcard ~</span></td><td><code>order</code></td><td colspan="2">wildcard priority order changed</td></tr>`);
+    }
+    (d.termination || []).forEach(item => {
+      diffRows.push(`<tr><td>${pairLabel}</td><td><span class="pill warn">termination</span></td><td><code>${esc(item.field)}</code></td><td>${esc(fmtVal(item.old))}</td><td>${esc(fmtVal(item.new))}</td></tr>`);
+    });
+  });
+  document.getElementById('config-diff-table').innerHTML = diffRows.length
+    ? `<table><thead><tr><th>Pair</th><th>Section</th><th>Field / Entity</th><th>Base (A)</th><th>Target (B)</th></tr></thead><tbody>${diffRows.join('')}</tbody></table>`
+    : '<p style="color:var(--text-muted);font-size:0.82rem">No scenario or run config metadata available to diff.</p>';
 }
 
 function toggleTheme() {

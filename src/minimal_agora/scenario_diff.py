@@ -10,8 +10,43 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
+import yaml
+
 from minimal_agora.models import Scenario
 from minimal_agora.scenario import load_scenario
+
+_MAX_SCENARIO_YAML_BYTES = 512 * 1024
+_MAX_YAML_DEPTH = 32
+
+
+class _NoAliasSafeLoader(yaml.SafeLoader):
+    """YAML SafeLoader that blocks alias/anchor expansion and bounds nesting depth."""
+
+    def __init__(self, stream: Any) -> None:
+        super().__init__(stream)
+        self._depth = 0
+
+    def compose_node(self, parent: Any, index: Any) -> Any:
+        if self.check_event(yaml.AliasEvent):
+            raise yaml.YAMLError("YAML aliases are not allowed")
+        self._depth += 1
+        if self._depth > _MAX_YAML_DEPTH:
+            raise yaml.YAMLError(f"YAML nesting depth exceeds limit ({_MAX_YAML_DEPTH})")
+        try:
+            return super().compose_node(parent, index)
+        finally:
+            self._depth -= 1
+
+
+def _load_scenario_safe(path: Path) -> Scenario:
+    raw_bytes = path.read_bytes()
+    if len(raw_bytes) > _MAX_SCENARIO_YAML_BYTES:
+        raise ValueError("Scenario file exceeds maximum size limit")
+    parsed = yaml.load(raw_bytes.decode("utf-8"), Loader=_NoAliasSafeLoader)
+    if not isinstance(parsed, dict):
+        raise TypeError("Scenario file must be a YAML mapping")
+    return Scenario.model_validate(parsed)
+
 
 _DEDICATED_SECTIONS = frozenset(
     {"initial_state", "agents", "entities", "wildcards", "termination", "outcome"}
@@ -251,6 +286,227 @@ def diff_scenario_files(path_a: Path, path_b: Path) -> dict[str, Any]:
     scen_a = load_scenario(p_a)
     scen_b = load_scenario(p_b)
     return diff_scenarios(scen_a, scen_b, label_a=str(p_a), label_b=str(p_b))
+
+
+def _find_contained_scenario_file(run_dir: Path) -> Path | None:
+    """Return a non-symlink scenario/config YAML file directly inside ``run_dir``, if any."""
+    root_resolved = run_dir.resolve()
+    for name in ("scenario.yaml", "scenario.yml", "config.yaml", "config.yml"):
+        candidate = run_dir / name
+        if candidate.is_symlink():
+            continue
+        try:
+            resolved = candidate.resolve()
+        except OSError:
+            continue
+        if resolved.is_relative_to(root_resolved) and resolved.is_file():
+            return candidate
+    return None
+
+
+def _extract_inferred_run_config(run_dir: Path) -> dict[str, Any] | None:
+    """Extract lightweight run configuration from saved trajectory metadata when no YAML exists."""
+    import json
+
+    root_resolved = run_dir.resolve()
+    traj_files = sorted(run_dir.glob("trajectory_*/trajectory.json"))
+    valid_trajs: list[tuple[Path, dict[str, Any]]] = []
+    for tf in traj_files:
+        if tf.is_symlink() or tf.parent.is_symlink():
+            continue
+        try:
+            if not tf.resolve().is_relative_to(root_resolved):
+                continue
+            raw = json.loads(tf.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError, UnicodeDecodeError):
+            continue
+        if isinstance(raw, dict):
+            valid_trajs.append((tf.parent, raw))
+
+    if not valid_trajs:
+        return None
+
+    _, first = valid_trajs[0]
+    raw_meta = first.get("metadata")
+    meta: dict[str, Any] = raw_meta if isinstance(raw_meta, dict) else {}
+    raw_overrides = meta.get("sweep_overrides")
+    overrides: dict[str, Any] = raw_overrides if isinstance(raw_overrides, dict) else {}
+    models: set[str] = set()
+    wildcards: set[str] = set()
+    agents: set[str] = set()
+    has_cache = False
+    for traj_dir, traj in valid_trajs:
+        raw_tt = traj.get("total_tokens")
+        tt: dict[str, Any] = raw_tt if isinstance(raw_tt, dict) else {}
+        raw_models = tt.get("models")
+        if isinstance(raw_models, list):
+            for m in raw_models:
+                if isinstance(m, str):
+                    models.add(m)
+        raw_cache = tt.get("total_cache_read_tokens")
+        if (
+            isinstance(raw_cache, (int, float))
+            and not isinstance(raw_cache, bool)
+            and raw_cache > 0
+        ):
+            has_cache = True
+        raw_steps = traj.get("steps")
+        if isinstance(raw_steps, list):
+            for st in raw_steps:
+                if not isinstance(st, dict):
+                    continue
+                raw_props = st.get("proposals")
+                if isinstance(raw_props, list):
+                    for p in raw_props:
+                        if isinstance(p, dict) and isinstance(p.get("agent"), str):
+                            agents.add(p["agent"])
+        board_dir = traj_dir / "board"
+        if board_dir.is_dir() and not board_dir.is_symlink():
+            for wc_file in sorted(board_dir.glob("wildcard_step_*.json")):
+                if wc_file.is_symlink():
+                    continue
+                try:
+                    if not wc_file.resolve().is_relative_to(root_resolved):
+                        continue
+                    wc_raw = json.loads(wc_file.read_text(encoding="utf-8"))
+                except (OSError, json.JSONDecodeError, UnicodeDecodeError):
+                    continue
+                if isinstance(wc_raw, dict) and isinstance(wc_raw.get("name"), str):
+                    wildcards.add(wc_raw["name"])
+
+    raw_first_steps = first.get("steps")
+    first_steps: list[Any] = raw_first_steps if isinstance(raw_first_steps, list) else []
+    initial_state = (
+        first_steps[0].get("state_before")
+        if first_steps
+        and isinstance(first_steps[0], dict)
+        and isinstance(first_steps[0].get("state_before"), dict)
+        else {}
+    )
+    config: dict[str, Any] = {
+        "scenario_name": first.get("scenario_name"),
+        "n_trajectories": len(valid_trajs),
+        "steps": len(first_steps),
+        "models": sorted(models),
+        "prompt_caching_observed": has_cache,
+    }
+    for k, v in sorted(overrides.items()):
+        config[f"override.{k}"] = v
+
+    return {
+        "config": config,
+        "initial_state": initial_state,
+        "agents": sorted(agents),
+        "wildcards": sorted(wildcards),
+    }
+
+
+def diff_run_dirs(run_a: Path, run_b: Path) -> dict[str, Any]:
+    """Compute a config/scenario diff between two saved run directories.
+
+    Uses full ``scenario.yaml`` structural diff when both runs contain a
+    scenario file; otherwise falls back to comparing inferred trajectory
+    metadata (overrides, models, initial state, agents, observed wildcards).
+    """
+    dir_a = Path(run_a)
+    dir_b = Path(run_b)
+    if not dir_a.is_dir():
+        raise FileNotFoundError(f"Run directory not found: {dir_a}")
+    if not dir_b.is_dir():
+        raise FileNotFoundError(f"Run directory not found: {dir_b}")
+
+    scen_file_a = _find_contained_scenario_file(dir_a)
+    scen_file_b = _find_contained_scenario_file(dir_b)
+    if scen_file_a is not None and scen_file_b is not None:
+        scen_a = _load_scenario_safe(scen_file_a)
+        scen_b = _load_scenario_safe(scen_file_b)
+        diff = diff_scenarios(scen_a, scen_b, label_a=dir_a.name, label_b=dir_b.name)
+        diff["source"] = "scenario_yaml"
+        return diff
+
+    inf_a = _extract_inferred_run_config(dir_a)
+    inf_b = _extract_inferred_run_config(dir_b)
+    if inf_a is None or inf_b is None:
+        return {
+            "scenario_a": dir_a.name,
+            "scenario_b": dir_b.name,
+            "source": "unavailable",
+            "has_changes": False,
+            "change_count": 0,
+            "summary": {
+                "config": 0,
+                "initial_state": 0,
+                "agents": 0,
+                "wildcards": 0,
+                "termination": 0,
+            },
+            "config": [],
+            "initial_state": {"added": {}, "removed": {}, "changed": {}},
+            "agents": {"added": [], "removed": [], "changed": {}},
+            "wildcards": {"added": [], "removed": [], "changed": {}, "order_changed": False},
+            "termination": [],
+        }
+
+    cfg_a, cfg_b = inf_a["config"], inf_b["config"]
+    config_changes = [
+        {
+            "field": k,
+            "old": "<unset>" if cfg_a.get(k, _MISSING) is _MISSING else cfg_a[k],
+            "new": "<unset>" if cfg_b.get(k, _MISSING) is _MISSING else cfg_b[k],
+        }
+        for k in sorted(set(cfg_a) | set(cfg_b))
+        if not _values_equal(cfg_a.get(k, _MISSING), cfg_b.get(k, _MISSING))
+    ]
+
+    flat_a = _flatten_dict(inf_a["initial_state"])
+    flat_b = _flatten_dict(inf_b["initial_state"])
+    state_added = {k: flat_b[k] for k in sorted(flat_b) if k not in flat_a}
+    state_removed = {k: flat_a[k] for k in sorted(flat_a) if k not in flat_b}
+    state_changed = {
+        k: {"old": flat_a[k], "new": flat_b[k]}
+        for k in sorted(flat_a)
+        if k in flat_b and not _values_equal(flat_a[k], flat_b[k])
+    }
+
+    ag_a, ag_b = set(inf_a["agents"]), set(inf_b["agents"])
+    agents_diff: dict[str, Any] = {
+        "added": sorted(ag_b - ag_a),
+        "removed": sorted(ag_a - ag_b),
+        "changed": {},
+    }
+    wc_a, wc_b = set(inf_a["wildcards"]), set(inf_b["wildcards"])
+    wildcards_diff: dict[str, Any] = {
+        "added": sorted(wc_b - wc_a),
+        "removed": sorted(wc_a - wc_b),
+        "changed": {},
+        "order_changed": False,
+    }
+
+    section_counts = {
+        "config": len(config_changes),
+        "initial_state": len(state_added) + len(state_removed) + len(state_changed),
+        "agents": len(agents_diff["added"]) + len(agents_diff["removed"]),
+        "wildcards": len(wildcards_diff["added"]) + len(wildcards_diff["removed"]),
+        "termination": 0,
+    }
+    total_changes = sum(section_counts.values())
+    return {
+        "scenario_a": dir_a.name,
+        "scenario_b": dir_b.name,
+        "source": "inferred_metadata",
+        "has_changes": total_changes > 0,
+        "change_count": total_changes,
+        "summary": section_counts,
+        "config": config_changes,
+        "initial_state": {
+            "added": state_added,
+            "removed": state_removed,
+            "changed": state_changed,
+        },
+        "agents": agents_diff,
+        "wildcards": wildcards_diff,
+        "termination": [],
+    }
 
 
 def format_scenario_diff(diff: dict[str, Any]) -> str:
