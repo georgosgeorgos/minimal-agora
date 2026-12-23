@@ -124,18 +124,39 @@ CLI flags `--api-key` and `--api-base` override env vars.
 
 ---
 
-## Quick Start
+## Quick Start (Zero API Keys Required)
+
+Experience the full simulation engine, editorial dashboard, Agora Debate Replay,
+Side-by-Side Trajectory Divergence View, and 3D State-Space Explorer in seconds
+with **zero API keys**:
 
 ```bash
-# Run a simulation
+# 1. Generate a realistic 5-trajectory demo with dashboard + 3D explorer
+uv run minimal-agora demo --open
+
+# 2. Generate a multi-run comparison (DeepSeek cached vs Sonnet high-shock)
+uv run minimal-agora demo --compare --open
+
+# 3. Scaffold your own scenario and run pre-flight validation + cost/cache estimation
+uv run minimal-agora init my-world
+uv run minimal-agora validate my-world.yaml
+```
+
+### Running with a Live LLM Provider
+
+```bash
+# Run a simulation with schema enforcement, parse retries, and prompt caching
 uv run minimal-agora run scenarios/examples/intelligence.yaml \
-  -n 3 --steps 10 --provider anthropic
+  -n 3 --steps 10 --provider anthropic --parse-retries 1 --schema-policy reject_type_mismatch
 
 # View results
 uv run minimal-agora report
 
 # Open the live dashboard at http://127.0.0.1:8765
 uv run minimal-agora dashboard
+
+# Compare two or more runs in an editorial HTML comparator
+uv run minimal-agora compare runs/run-a runs/run-b --html comparison.html --open
 ```
 
 ---
@@ -209,9 +230,20 @@ Explore saved runs in the live dashboard, or export standalone HTML files to sha
 ### Dashboard
 
 The dashboard compares sibling simulation runs, summarizes their outcomes in
-plain language, and shows field timelines, wildcard impact, agent activity,
-token usage, and the event log. The live view updates as new steps are saved;
-the static export includes sibling runs in one HTML file.
+plain language, and includes:
+
+- **Agora Debate Replay** — scrub or play/pause (`1x`/`2x`/`4x`, `Space`, `←`/`→`)
+  step-by-step through any trajectory to inspect live **World State & Diffs**,
+  **Actor Debate Cards & Constraint Plausibility Bars**, **Wildcard Alert Banners**,
+  and the **Historical Chronicle**.
+- **Trajectory Divergence & Side-by-Side Comparison** — automatically highlights
+  exact **bifurcation steps**, compares any two trajectories side by side with
+  numeric deltas, and displays a clickable **Final Outcomes & Metrics Matrix**.
+- **Run Health & One-Click Export** — tracks proposal capture rate, fallback
+  resolutions, schema warnings, model-aware cost, and exports a standalone HTML
+  report in one click (`Export Report`).
+- **Live Log Search & Filters** — search (`/`), filter by trajectory or event type,
+  and click any event to jump straight to that step in Replay.
 
 ```bash
 uv run minimal-agora dashboard runs/my-batch/intelligence
@@ -219,6 +251,16 @@ uv run minimal-agora dashboard runs/my-batch/intelligence
 
 uv run minimal-agora dashboard runs/my-batch/intelligence --static
 # Open runs/my-batch/intelligence/dashboard.html to view a saved snapshot.
+```
+
+### Multi-Run Experiment Comparator
+
+Compare 2 or more runs across models or configurations (outcome distributions,
+state-space divergence over time, cost & prompt-cache savings, structured-output
+reliability, and pairwise statistical significance):
+
+```bash
+uv run minimal-agora compare runs/deepseek-cached runs/sonnet-baseline --html compare.html --open
 ```
 
 ![Dashboard showing the intelligence and Mediterranean simulation results, text summary, outcome chart, field timeline, and event log](assets/dashboard-results.png)
@@ -264,6 +306,9 @@ n_trajectories: 10
 step_budget: 200
 review_interval: 5              # constraint evaluation every N steps
 board_access: embedded           # embedded (all providers) | files (Claude CLI)
+prompt_caching: true            # split static system prefix for Anthropic & OpenRouter/DeepSeek caching
+schema_policy: reject_type_mismatch  # warn | reject_type_mismatch | strict
+max_parse_retries: 1            # bounded JSON repair retries on malformed output
 adaptive_steps:                 # optional performance policy
   reasoning_interval: 10        # always reason every 10th step
   change_threshold: 0.25        # reason early after 25% mean numeric drift
@@ -321,17 +366,23 @@ outcome:
 ## CLI Reference
 
 ```bash
-# Simulation
-minimal-agora run <scenario.yaml> [-n N] [--steps N] [-c N] [--provider ...] [--model ...]
-minimal-agora validate <scenario.yaml>
-minimal-agora init-scenario <name> [--mode ...]
+# Quick Demo (zero API keys)
+minimal-agora demo [-n N] [--steps N] [--compare] [--serve] [--open]
+
+# Authoring & Pre-Flight Validation
+minimal-agora init <name> [--mode ...] [-o PATH] [--force]
+minimal-agora validate <scenario.yaml> [--model ...] [--strict] [--format text|json]
 minimal-agora agents <scenario.yaml>
 
-# Analysis
+# Simulation
+minimal-agora run <scenario.yaml> [-n N] [--steps N] [-c N] [--provider ...] [--model ...] \
+  [--json-mode] [--parse-retries N] [--schema-policy warn|reject_type_mismatch|strict]
+
+# Analysis & Multi-Run Comparison
 minimal-agora report [run_dir] [--format text|json]
 minimal-agora calibration [run_dir] [--format text|json]
 minimal-agora coverage [run_dir] [--format text|json]
-minimal-agora compare <dir_a> <dir_b> [--alpha 0.05]
+minimal-agora compare <dir_a> <dir_b> [dir_c ...] [--alpha 0.05] [--html PATH] [--open]
 
 # Visualization
 minimal-agora dashboard [run_dir] [--static] [--open] [-p PORT]
@@ -344,19 +395,17 @@ minimal-agora visualize [run_dir] [--types ...] [--fields ...]
 
 ## Features
 
+- **Zero-key instant demo** — `minimal-agora demo` and `demo --compare` generate full trajectories, dashboards, and 3D explorations in seconds
+- **Pre-flight static validator & cost estimator** — `minimal-agora validate` checks actors, state schema field references, wildcards, and estimates token/USD costs with prompt-caching savings
+- **System/user prompt caching** — Anthropic `cache_control: ephemeral` and OpenRouter/DeepSeek prefix caching with 90% cache-read cost accounting
+- **Structured-output reliability & schema enforcement** — balanced JSON extraction, bounded parse-failure repair retries, optional native JSON mode, `StepQuality` telemetry, and configurable `schema_policy` (`warn` | `reject_type_mismatch` | `strict`)
 - **Three simulation modes** — counterfactual, population, open-ended
 - **Conflict-gated resolution** — auto-merge when actors agree, resolver when they conflict, full evaluation on review steps
-- **Pluggable LLM providers** — Anthropic API, LiteLLM (100+ models), Claude CLI subprocess
-- **Multi-model routing** — different models per agent role
-- **Temperature scheduling** — exploratory early, conservative late
-- **Adaptive review interval** — trigger evaluation when state changes significantly
-- **Atomic checkpointing** — crash-safe writes, resume from any step
-- **Particle filtering** — sequential importance resampling across trajectories
-- **Statistical analysis** — z-test, bootstrap CIs, Cohen's d, cross-run comparison
-- **Agent calibration tracking** — acceptance rates, confidence calibration, plausibility scores
-- **Outcome coverage metrics** — Shannon entropy, trajectory divergence, PCA projection
-- **Three visualization outputs** — Chart.js dashboard, Plotly interactive report, Three.js 3D explorer
-- **Structured logging** — structlog with JSON/console rendering
+- **Pluggable LLM providers** — Anthropic API, OpenRouter (DeepSeek V4.1 Flash default), LiteLLM (100+ models), Claude CLI subprocess
+- **Agora Debate Replay & Side-by-Side Divergence View** — step-by-step replay scrubber, bifurcation detection, paired trajectory diff, and one-click HTML export
+- **Multi-Run Experiment Comparator** — compare 2+ runs across outcomes, cost/cache savings, reliability, divergence, and pairwise statistical significance
+- **Atomic checkpointing & particle filtering** — crash-safe writes, contiguous resume validation, and ESS-triggered sequential importance resampling
+- **Three visualization outputs** — Chart.js editorial studio dashboard, Plotly interactive report, Three.js 3D ribbon explorer
 
 ---
 

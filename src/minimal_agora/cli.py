@@ -166,8 +166,30 @@ def main() -> int:
         help="Output path for static HTML",
     )
 
-    validate_parser = subparsers.add_parser("validate", help="Validate a scenario YAML/JSON file")
+    validate_parser = subparsers.add_parser(
+        "validate",
+        help="Validate a scenario YAML/JSON file and estimate pre-flight token/cost usage",
+    )
     validate_parser.add_argument("scenario", type=Path, help="Path to scenario YAML/JSON")
+    validate_parser.add_argument(
+        "--model",
+        action="append",
+        dest="models",
+        default=None,
+        help="Model(s) to estimate cost for (repeatable; defaults to Sonnet + DeepSeek Flash)",
+    )
+    validate_parser.add_argument(
+        "--format",
+        dest="output_format",
+        choices=["text", "json"],
+        default="text",
+        help="Output format",
+    )
+    validate_parser.add_argument(
+        "--strict",
+        action="store_true",
+        help="Fail with exit code 1 if any validation warnings are present",
+    )
 
     init_parser = subparsers.add_parser(
         "init-scenario", help="Generate a template scenario YAML file"
@@ -179,7 +201,25 @@ def main() -> int:
         default="counterfactual",
         help="Simulation mode",
     )
+    init_parser.add_argument(
+        "-o", "--output", type=Path, default=None, help="Output file or directory path"
+    )
     init_parser.add_argument("--force", action="store_true", help="Overwrite existing file")
+
+    init_short_parser = subparsers.add_parser(
+        "init", help="Scaffold a clean starter scenario YAML file in seconds"
+    )
+    init_short_parser.add_argument("name", help="Scenario name")
+    init_short_parser.add_argument(
+        "--mode",
+        choices=["counterfactual", "open_ended", "population"],
+        default="counterfactual",
+        help="Simulation mode",
+    )
+    init_short_parser.add_argument(
+        "-o", "--output", type=Path, default=None, help="Output file or directory path"
+    )
+    init_short_parser.add_argument("--force", action="store_true", help="Overwrite existing file")
 
     agents_parser = subparsers.add_parser("agents", help="List agents/entities from a scenario")
     agents_parser.add_argument("scenario", type=Path, help="Path to scenario YAML/JSON")
@@ -326,7 +366,7 @@ def main() -> int:
         return cmd_dashboard(args)
     elif args.command == "validate":
         return cmd_validate(args)
-    elif args.command == "init-scenario":
+    elif args.command in ("init", "init-scenario"):
         return cmd_init_scenario(args)
     elif args.command == "agents":
         return cmd_agents(args)
@@ -599,12 +639,14 @@ def cmd_dashboard(args) -> int:
 
 
 def cmd_validate(args) -> int:
+    import json
+
     from pydantic import ValidationError
 
+    from minimal_agora.validator import validate_scenario_file
+
     try:
-        load_scenario(args.scenario)
-        print("Valid")
-        return 0
+        report = validate_scenario_file(args.scenario, models=getattr(args, "models", None))
     except ValidationError as e:
         print("Invalid scenario:")
         for err in e.errors():
@@ -614,6 +656,52 @@ def cmd_validate(args) -> int:
     except (OSError, ValueError, KeyError) as e:
         print(f"Invalid: {e}")
         return 1
+
+    strict_fail = getattr(args, "strict", False) and any(
+        i.severity == "warning" for i in report.issues
+    )
+    passed = report.valid and not strict_fail
+
+    if getattr(args, "output_format", "text") == "json":
+        print(json.dumps(report.to_dict(), indent=2))
+        return 0 if passed else 1
+
+    status = "Valid" if passed else "Invalid"
+    print(f"{status}: {report.scenario_name} ({report.mode})")
+    print(
+        f"  Shape: {report.n_trajectories} trajectories x {report.step_budget} steps | "
+        f"{report.n_actors} actors, {report.n_evaluators} evaluators, {report.n_resolvers} resolvers | "
+        f"{report.n_state_fields} state fields"
+    )
+    print(
+        f"  Reliability: schema_policy={report.schema_policy}, "
+        f"prompt_caching={'on' if report.prompt_caching else 'off'}"
+    )
+
+    if report.issues:
+        print("\nChecks:")
+        for issue in report.issues:
+            mark = "✗" if issue.severity == "error" else "⚠"
+            print(f"  {mark} [{issue.category}] {issue.message}")
+    else:
+        print("\n  ✓ All static checks passed with 0 warnings.")
+
+    if report.cost_estimates:
+        print("\nPre-flight Cost & Prompt-Cache Estimate:")
+        for est in report.cost_estimates:
+            cache_note = (
+                f" -> ${est.cached_cost_usd:.4f} cached "
+                f"(saves ${est.cache_savings_usd:.4f} / {est.cache_savings_pct:.1f}%)"
+                if report.prompt_caching and est.estimated_cache_read_tokens > 0
+                else ""
+            )
+            print(
+                f"  - {est.model}: ~{est.estimated_calls} calls, "
+                f"{est.estimated_input_tokens:,} in / {est.estimated_output_tokens:,} out | "
+                f"${est.uncached_cost_usd:.4f} uncached{cache_note}"
+            )
+
+    return 0 if passed else 1
 
 
 def cmd_init_scenario(args) -> int:
@@ -627,13 +715,46 @@ def cmd_init_scenario(args) -> int:
         "mode": mode.value,
         "n_trajectories": 5,
         "step_budget": 20,
-        "description": f"Template scenario: {name}",
+        "review_interval": 5,
+        "prompt_caching": True,
+        "schema_policy": "reject_type_mismatch",
+        "max_parse_retries": 1,
+        "description": f"Starter scenario: {name}",
         "initial_state": {
-            "world": {"step": 0},
+            "world": {
+                "stability": 0.6,
+                "innovation": 0.25,
+                "breakthrough": False,
+            },
         },
-        "rules": [],
+        "rules": [
+            {
+                "name": "gradual_change",
+                "description": "State changes should be plausible within a single simulation step.",
+                "applies_to": ["actor"],
+            }
+        ],
+        "wildcards_enabled": True,
+        "wildcards": [
+            {
+                "name": "external_shock",
+                "probability": 1.0,
+                "description": "An unexpected external shock disrupts the current equilibrium.",
+                "state_impact": {"world": {"stability": 0.35}},
+            }
+        ],
         "termination": {
             "max_steps": 20,
+        },
+        "outcome": {
+            "question": f"Does {name} reach a breakthrough?",
+            "classifier": [
+                {
+                    "name": "breakthrough",
+                    "condition": {"field": "world.breakthrough", "equals": True},
+                },
+                {"name": "stagnation", "default": True},
+            ],
         },
     }
 
@@ -643,48 +764,85 @@ def cmd_init_scenario(args) -> int:
                 "name": "population_a",
                 "type": "population",
                 "state_prefix": "populations.population_a",
-                "initial_state": {"strength": 50},
+                "initial_state": {"strength": 50, "resources": 100},
                 "agents": [
                     {
                         "role": "actor",
-                        "name": f"{name}_actor",
-                        "perspective": "You represent population A.",
+                        "name": f"{name}_pop_a",
+                        "perspective": "You represent population A competing for influence and stability.",
                     }
                 ],
-                "can_interact_with": [],
-            }
+                "can_interact_with": ["population_b"],
+            },
+            {
+                "name": "population_b",
+                "type": "population",
+                "state_prefix": "populations.population_b",
+                "initial_state": {"strength": 50, "resources": 100},
+                "agents": [
+                    {
+                        "role": "actor",
+                        "name": f"{name}_pop_b",
+                        "perspective": "You represent population B pursuing innovation and trade.",
+                    }
+                ],
+                "can_interact_with": ["population_a"],
+            },
+            {
+                "name": "arbiter",
+                "type": "resolver",
+                "agents": [
+                    {
+                        "role": "resolver",
+                        "name": f"{name}_resolver",
+                        "perspective": "You synthesize competing proposals into a coherent step outcome.",
+                    }
+                ],
+            },
         ]
     else:
         template["agents"] = [
             {
                 "role": "actor",
-                "name": f"{name}_actor",
-                "perspective": "You propose changes to the world state.",
+                "name": f"{name}_catalyst",
+                "perspective": "You drive innovation, adaptation, and structural change.",
+            },
+            {
+                "role": "actor",
+                "name": f"{name}_stabilizer",
+                "perspective": "You represent institutional inertia, resource limits, and equilibrium.",
             },
             {
                 "role": "constraint_evaluator",
-                "name": f"{name}_constraint_evaluator",
-                "perspective": "You evaluate proposed changes for plausibility and constraint compliance.",
+                "name": f"{name}_evaluator",
+                "perspective": "You evaluate proposals for physical plausibility, pacing, and rule compliance.",
             },
             {
                 "role": "resolver",
                 "name": f"{name}_resolver",
-                "perspective": "You synthesize proposals and evaluations into a resolution.",
+                "perspective": "You synthesize proposals and evaluations into a coherent historical step.",
             },
         ]
 
     import yaml
 
-    filename = f"{name}.yaml"
-    filepath = Path(filename)
+    out_arg = getattr(args, "output", None)
+    if out_arg is not None:
+        out_path = Path(out_arg)
+        filepath = (out_path / f"{name}.yaml") if out_path.is_dir() else out_path
+    else:
+        filepath = Path(f"{name}.yaml")
+
     if filepath.exists() and not args.force:
         print(f"File already exists: {filepath}. Use --force to overwrite.")
         return 1
 
+    filepath.parent.mkdir(parents=True, exist_ok=True)
     with open(filepath, "w") as f:
         yaml.dump(template, f, default_flow_style=False, sort_keys=False)
 
-    print(f"Created scenario template: {filename}")
+    print(f"Created scenario template: {filepath}")
+    print(f"Next: minimal-agora validate {filepath}")
     return 0
 
 
