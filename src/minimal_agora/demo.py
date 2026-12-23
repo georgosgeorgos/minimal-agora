@@ -442,3 +442,60 @@ def generate_demo_comparison(
         "comparison_dashboard": str(comp_path),
         "runs_index": str(index_path),
     }
+
+
+def generate_demo_sweep(
+    output_dir: Path,
+    *,
+    n_trajectories: int = 3,
+    steps: int = 8,
+    seed: int = 42,
+    sweep_name: str = "demo-sweep",
+) -> dict[str, Any]:
+    """Generate a zero-key 2x2 mock parameter sweep with CIs, Comparator, and Runs Hub."""
+    import shutil
+
+    import yaml
+
+    from minimal_agora.models import Scenario
+    from minimal_agora.runs_index import generate_runs_index
+    from minimal_agora.sweep import run_parameter_sweep
+    from minimal_agora.templates import build_scenario_template
+
+    if n_trajectories < 1:
+        raise ValueError(f"n_trajectories must be >= 1, got {n_trajectories}")
+    if steps < 1:
+        raise ValueError(f"steps must be >= 1, got {steps}")
+
+    out_root = Path(output_dir)
+    sweep_dir = out_root / sweep_name
+    if sweep_dir.is_symlink():
+        raise ValueError(f"Refusing to overwrite symlink sweep directory: {sweep_dir}")
+    if sweep_dir.exists():
+        shutil.rmtree(sweep_dir)
+    sweep_dir.mkdir(parents=True, exist_ok=True)
+
+    cfg = build_scenario_template("demo-geopolitics-sweep", template="geopolitics")
+    cfg["n_trajectories"] = int(n_trajectories)
+    cfg["step_budget"] = int(steps)
+    cfg["termination"] = {"max_steps": int(steps)}
+    scenario = Scenario.model_validate(cfg)
+
+    (sweep_dir / "scenario.yaml").write_text(
+        yaml.dump(cfg, default_flow_style=False, sort_keys=False)
+    )
+
+    vary_specs: dict[str, list[Any]] = {
+        "prompt_caching": [True, False],
+        "temperature_start": [0.4, 1.2],
+    }
+    summary = run_parameter_sweep(
+        scenario,
+        vary_specs,
+        sweep_dir,
+        mock=True,
+        seed=seed,
+    )
+    parent_index = generate_runs_index(out_root, generate_briefs=False)
+    summary["parent_index"] = str(parent_index)
+    return summary

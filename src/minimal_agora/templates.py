@@ -15,6 +15,45 @@ TEMPLATE_NAMES = (
 )
 
 
+def list_scenario_templates() -> list[dict[str, Any]]:
+    """Return metadata and copyable quick-start CLI commands for all built-in templates."""
+    items: list[dict[str, Any]] = []
+    for tpl in TEMPLATE_NAMES:
+        sample_name = "starter" if tpl == "default" else tpl
+        cfg = build_scenario_template(sample_name, template=tpl)
+        agents = cfg.get("agents") or []
+        n_actors = sum(1 for a in agents if a.get("role") == "actor")
+        n_evaluators = sum(1 for a in agents if a.get("role") == "constraint_evaluator")
+        n_resolvers = sum(1 for a in agents if a.get("role") == "resolver")
+        outcome = cfg.get("outcome") or {}
+        yaml_file = f"{sample_name}.yaml"
+        items.append(
+            {
+                "name": tpl,
+                "title": tpl.replace("-", " ").title(),
+                "description": str(cfg.get("description") or ""),
+                "mode": str(cfg.get("mode") or "counterfactual"),
+                "step_budget": int(cfg.get("step_budget") or 20),
+                "n_agents": len(agents),
+                "n_actors": n_actors,
+                "n_evaluators": n_evaluators,
+                "n_resolvers": n_resolvers,
+                "n_wildcards": len(cfg.get("wildcards") or []),
+                "outcome_question": str(outcome.get("question") or ""),
+                "commands": {
+                    "init": f"minimal-agora init {sample_name} --template {tpl}",
+                    "validate": f"minimal-agora validate {yaml_file} --strict",
+                    "sweep": (
+                        f"minimal-agora sweep {yaml_file} "
+                        f"--vary prompt_caching=true,false --vary temperature_start=0.4,1.2 --mock"
+                    ),
+                    "run": f"minimal-agora run {yaml_file} -n 3 --steps 10 --provider openrouter",
+                },
+            }
+        )
+    return items
+
+
 def build_scenario_template(
     name: str,
     mode: SimMode = SimMode.COUNTERFACTUAL,

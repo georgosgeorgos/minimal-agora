@@ -23,6 +23,7 @@ from minimal_agora.runs_index import (
     collect_sweeps_index,
     generate_runs_index,
 )
+from minimal_agora.templates import list_scenario_templates
 
 _MAX_STUDIO_BUNDLE_BYTES = 100 * 1024 * 1024  # 100 MiB streaming cap
 _BUNDLE_STREAM_CHUNK = 65_536
@@ -185,6 +186,9 @@ def make_studio_handler(
             if path == "/api/sweeps":
                 self._serve_api_sweeps()
                 return
+            if path == "/api/templates":
+                self._serve_api_templates()
+                return
             if path == "/api/refresh":
                 self._serve_api_refresh()
                 return
@@ -245,6 +249,17 @@ def make_studio_handler(
             except ValueError:
                 self.send_error(404, "Runs directory not found")
                 return
+            body = json.dumps(data, default=str).encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.send_header("Cache-Control", "no-cache")
+            self.end_headers()
+            self.wfile.write(body)
+
+        def _serve_api_templates(self) -> None:
+            data = {"templates": list_scenario_templates()}
             body = json.dumps(data, default=str).encode("utf-8")
             self.send_response(200)
             self.send_header("Content-Type", "application/json; charset=utf-8")

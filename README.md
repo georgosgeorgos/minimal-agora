@@ -141,6 +141,9 @@ uv run minimal-agora demo --open
 # 2. Generate a multi-run comparison + Runs Hub and launch interactive Studio in one command
 uv run minimal-agora demo --studio --open
 
+# Or run a zero-key 2x2 parameter sensitivity sweep (with CIs, Comparator & Runs Hub) in one command
+uv run minimal-agora demo --sweep --open
+
 # Or generate static comparison + Runs Hub artifacts without starting the server
 uv run minimal-agora demo --compare --open
 
@@ -384,7 +387,7 @@ outcome:
 ```bash
 # Quick Demo & Environment Check (zero API keys)
 minimal-agora doctor [--format text|json]
-minimal-agora demo [-n N] [--steps N] [--compare] [--studio] [--serve] [-p PORT] [--open]
+minimal-agora demo [-n N] [--steps N] [--compare] [--sweep] [--studio] [--serve] [-p PORT] [--open]
 
 # Authoring & Pre-Flight Validation
 minimal-agora init <name> [--template default|geopolitics|market-shock|policy-debate|tech-adoption] \
@@ -429,7 +432,7 @@ minimal-agora visualize [run_dir] [--types ...] [--fields ...]
 - **Conflict-gated resolution** — auto-merge when actors agree, resolver when they conflict, full evaluation on review steps
 - **Pluggable LLM providers** — Anthropic API, OpenRouter (DeepSeek V4.1 Flash default), LiteLLM (100+ models), Claude CLI subprocess
 - **Agora Debate Replay & Side-by-Side Divergence View** — step-by-step replay scrubber, bifurcation detection, paired trajectory diff, and one-click HTML export
-- **Interactive Runs Hub, Local Studio & Experiment Comparator** — `minimal-agora studio` serves a searchable Runs Hub with strict path-traversal protection, auto-detected **Parameter Sensitivity & Cost-vs-Outcome** sweep panels (`/api/sweeps`), one-click **Download Bundle** export (`/api/bundle`), multi-run **Compare Selected** (`/api/compare`), live **Refresh Index** (`/api/refresh`), inline executive brief previews, and one-click links to every run's Dashboard, 3D Explorer, and Brief; `minimal-agora compare` compares 2+ runs across outcomes, cost/cache savings, reliability, divergence, and pairwise statistical significance
+- **Interactive Runs Hub, Local Studio & Experiment Comparator** — `minimal-agora studio` serves a searchable Runs Hub with strict path-traversal protection, auto-detected **Parameter Sensitivity & Cost-vs-Outcome** sweep panels (`/api/sweeps`), a **Scenario Templates & Quick-Start Commands** drawer (`/api/templates`), one-click **Download Bundle** export (`/api/bundle`), multi-run **Compare Selected** (`/api/compare`), live **Refresh Index** (`/api/refresh`), inline executive brief previews, and one-click links to every run's Dashboard, 3D Explorer, and Brief; `minimal-agora compare` compares 2+ runs across outcomes, cost/cache savings, reliability, divergence, and pairwise statistical significance
 - **Atomic checkpointing & particle filtering** — crash-safe writes, contiguous resume validation, and ESS-triggered sequential importance resampling
 - **Three visualization outputs** — Chart.js editorial studio dashboard, Plotly interactive report, Three.js 3D ribbon explorer
 

@@ -357,9 +357,14 @@ def main() -> int:
         help="Also generate a contrasting second run and multi-run comparison dashboard",
     )
     demo_parser.add_argument(
+        "--sweep",
+        action="store_true",
+        help="Run a zero-key 2x2 mock parameter sweep with CIs, Comparator, and Runs Hub",
+    )
+    demo_parser.add_argument(
         "--studio",
         action="store_true",
-        help="Generate the demo comparison + Runs Hub and launch minimal-agora studio",
+        help="Generate the demo comparison (or sweep) + Runs Hub and launch minimal-agora studio",
     )
     demo_parser.add_argument(
         "--open", action="store_true", help="Open generated dashboard or Studio in browser"
@@ -1439,7 +1444,65 @@ def cmd_doctor(args) -> int:
 
 
 def cmd_demo(args) -> int:
-    from minimal_agora.demo import generate_demo_comparison, generate_demo_run
+    from minimal_agora.demo import (
+        generate_demo_comparison,
+        generate_demo_run,
+        generate_demo_sweep,
+    )
+
+    if getattr(args, "sweep", False):
+        if getattr(args, "compare", False):
+            print("Error: --sweep already generates a comparison dashboard; omit --compare.")
+            return 1
+        try:
+            summary = generate_demo_sweep(
+                args.output,
+                n_trajectories=args.n_trajectories,
+                steps=args.steps,
+                seed=args.seed,
+            )
+        except ValueError as exc:
+            print(f"Error: {exc}")
+            return 1
+        print(f"Demo 2x2 parameter sweep ready ({len(summary['runs'])} grid points):")
+        for r in summary["runs"]:
+            ov = ", ".join(f"{k}={v}" for k, v in r["overrides"].items())
+            print(
+                f"  - {r['name']} ({ov}): {r['leading_outcome']} ({r['leading_rate']:.0%}) | "
+                f"cache {r['cache_hit_rate']:.0%} | est. ${r['estimated_cost_usd']:.4f}"
+            )
+        top_param = summary["sensitivity"].get("most_sensitive_parameter")
+        if top_param:
+            info = summary["sensitivity"]["parameters"][top_param]
+            adj_p = info.get("min_adjusted_p_value", info.get("min_p_value"))
+            p_txt = f"{adj_p:.4f}" if isinstance(adj_p, (int, float)) else "n/a"
+            print(
+                f"\n  Most sensitive: {top_param} "
+                f"(max swing {info['max_outcome_swing']:.1%}, exact min p (Holm) = {p_txt})"
+            )
+        if summary.get("comparison_dashboard"):
+            print(
+                f"  Comparison Dashboard: {Path(summary['comparison_dashboard']).resolve().as_uri()}"
+            )
+        sweep_idx = Path(summary["runs_index"]).resolve()
+        print(f"  Sweep Runs Hub:       {sweep_idx.as_uri()}")
+        if summary.get("parent_index"):
+            print(f"  Studio Runs Hub:      {Path(summary['parent_index']).resolve().as_uri()}")
+        if getattr(args, "studio", False) or getattr(args, "serve", False):
+            from minimal_agora.studio import start_studio
+
+            start_studio(
+                Path(summary["sweep_dir"]),
+                port=args.port,
+                generate_briefs=False,
+                open_browser=args.open,
+            )
+            return 0
+        if args.open:
+            import webbrowser
+
+            webbrowser.open(sweep_idx.as_uri())
+        return 0
 
     if getattr(args, "compare", False) or getattr(args, "studio", False):
         comp = generate_demo_comparison(

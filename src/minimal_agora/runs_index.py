@@ -10,6 +10,7 @@ from typing import Any
 from minimal_agora.brief import generate_executive_brief
 from minimal_agora.compare_dashboard import _collect_run_metrics
 from minimal_agora.dashboard import _load_dashboard_trajectories
+from minimal_agora.templates import list_scenario_templates
 
 
 def _load_sweep_entry(sweep_dir: Path, runs_root: Path) -> dict[str, Any] | None:
@@ -215,6 +216,7 @@ def collect_runs_index(
         "totals": totals,
         "runs": entries,
         "sweeps": sweeps,
+        "templates": list_scenario_templates(),
     }
 
 
@@ -415,6 +417,25 @@ _INDEX_HTML_TEMPLATE = """<!DOCTYPE html>
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     font-size: 0.79rem; white-space: pre-wrap; color: var(--text); line-height: 1.55;
   }
+  .tpl-list {
+    padding: 16px 18px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px;
+  }
+  .tpl-card {
+    background: var(--card-bg-alt); border: 1px solid var(--border);
+    border-radius: 10px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px;
+  }
+  .tpl-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .tpl-title { font-weight: 700; color: var(--text-heading); font-size: 0.92rem; }
+  .tpl-desc { font-size: 0.78rem; color: var(--text-secondary); }
+  .tpl-cmd-row {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--bg); border: 1px solid var(--border); border-radius: 7px; padding: 6px 9px;
+  }
+  .tpl-cmd-row code {
+    flex: 1; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.73rem; color: var(--text); overflow-x: auto; white-space: nowrap;
+  }
+  .tpl-copy { padding: 3px 8px; font-size: 0.7rem; flex-shrink: 0; }
   .footer { text-align: center; padding: 26px 0 6px; font-size: 0.73rem; color: var(--text-muted); }
 </style>
 </head>
@@ -423,6 +444,7 @@ _INDEX_HTML_TEMPLATE = """<!DOCTYPE html>
   <span class="brand">&#923;</span>
   <h1>minimal-agora Runs Hub</h1>
   <div class="header-actions">
+    <button class="btn" id="templates-btn" title="Scenario Templates &amp; Quick-Start Commands">Templates</button>
     <button class="btn" id="refresh-btn" style="display:none" title="Re-index runs directory">&#8635; Refresh Index</button>
     <a class="btn btn-accent" id="compare-link" style="display:none" href="#">Experiment Comparator &rarr;</a>
     <button class="btn" id="theme-btn" title="Toggle theme (T)">&#9790;</button>
@@ -480,6 +502,16 @@ _INDEX_HTML_TEMPLATE = """<!DOCTYPE html>
   </div>
 </div>
 
+<div class="modal-backdrop" id="templates-modal" role="dialog" aria-modal="true" aria-label="Scenario Templates and Quick-Start Commands">
+  <div class="modal">
+    <div class="modal-head">
+      <strong style="color:var(--text-heading)">Scenario Templates &amp; Quick-Start Commands</strong>
+      <button class="btn" id="close-templates-btn">Close</button>
+    </div>
+    <div class="tpl-list" id="templates-list"></div>
+  </div>
+</div>
+
 <div class="footer">minimal-agora Runs Hub &bull; press / to search &bull; press T for theme</div>
 
 <script>
@@ -511,7 +543,7 @@ function renderHeaderAndKpis() {
   document.getElementById('subtitle').textContent =
     `${t.n_runs || 0} runs indexed in ${DATA.runs_dir || 'runs'} · updated ${DATA.generated_at || ''}`;
 
-  if (IS_STUDIO_SERVER) {
+  if (IS_STUDIO_SERVER && !NESTED_HUB_DIR) {
     document.getElementById('refresh-btn').style.display = '';
   }
 
@@ -731,7 +763,7 @@ document.getElementById('runs-grid').addEventListener('change', (e) => {
 document.getElementById('compare-selected-btn').addEventListener('click', () => {
   const names = [...selectedRuns];
   if (names.length < 2) return;
-  if (IS_STUDIO_SERVER) {
+  if (IS_STUDIO_SERVER && !NESTED_HUB_DIR) {
     const url = '/api/compare?runs=' + names.map(encodeURIComponent).join(',');
     window.open(url, '_blank');
     return;
@@ -791,6 +823,83 @@ document.getElementById('copy-brief-btn').addEventListener('click', (e) => {
   setTimeout(() => { e.target.textContent = 'Copy Markdown'; }, 1400);
 });
 
+let cachedTemplates = Array.isArray(DATA.templates) ? DATA.templates : [];
+function renderTemplatesDrawer(templates) {
+  const list = document.getElementById('templates-list');
+  if (!templates || !templates.length) {
+    list.innerHTML = '<div class="empty">No scenario templates available.</div>';
+    return;
+  }
+  list.innerHTML = templates.map((t, idx) => {
+    const cmds = t.commands || {};
+    const cmdRows = [
+      ['Init', cmds.init],
+      ['Sweep', cmds.sweep],
+      ['Run', cmds.run],
+    ].filter(([, c]) => Boolean(c)).map(([lbl, cmd]) => `
+      <div class="tpl-cmd-row">
+        <span class="pill pill-outcome">${esc(lbl)}</span>
+        <code>${esc(cmd)}</code>
+        <button type="button" class="btn tpl-copy" data-tpl-idx="${idx}" data-cmd-key="${esc(lbl.toLowerCase())}">Copy</button>
+      </div>
+    `).join('');
+    return `<div class="tpl-card">
+      <div class="tpl-head">
+        <span class="tpl-title">${esc(t.title || t.name)}</span>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <span class="pill pill-outcome">${esc(t.mode || 'counterfactual')}</span>
+          <span class="pill pill-good">${Number(t.n_agents || 0)} agents (${Number(t.n_actors || 0)} actors)</span>
+        </div>
+      </div>
+      <div class="tpl-desc">${esc(t.description || '')}</div>
+      ${cmdRows}
+    </div>`;
+  }).join('');
+}
+
+document.getElementById('templates-btn').addEventListener('click', () => {
+  renderTemplatesDrawer(cachedTemplates);
+  document.getElementById('templates-modal').classList.add('open');
+  if (IS_STUDIO_SERVER) {
+    fetch('/api/templates')
+      .then(r => r.ok ? r.json() : null)
+      .then(payload => {
+        if (payload && Array.isArray(payload.templates)) {
+          cachedTemplates = payload.templates;
+          renderTemplatesDrawer(cachedTemplates);
+        }
+      })
+      .catch(() => {});
+  }
+});
+document.getElementById('close-templates-btn').addEventListener('click', () => {
+  document.getElementById('templates-modal').classList.remove('open');
+});
+document.getElementById('templates-modal').addEventListener('click', (e) => {
+  if (e.target.id === 'templates-modal') e.target.classList.remove('open');
+});
+document.getElementById('templates-list').addEventListener('click', (e) => {
+  const btn = e.target.closest('.tpl-copy');
+  if (!btn) return;
+  const tpl = cachedTemplates[Number(btn.dataset.tplIdx)];
+  const cmd = tpl && tpl.commands ? tpl.commands[btn.dataset.cmdKey] : '';
+  if (!cmd) return;
+  if (!navigator.clipboard || !navigator.clipboard.writeText) {
+    btn.textContent = 'Unavailable';
+    setTimeout(() => { btn.textContent = 'Copy'; }, 1200);
+    return;
+  }
+  navigator.clipboard.writeText(cmd)
+    .then(() => {
+      btn.textContent = 'Copied!';
+      setTimeout(() => { btn.textContent = 'Copy'; }, 1200);
+    })
+    .catch(() => {
+      btn.textContent = 'Copy failed';
+      setTimeout(() => { btn.textContent = 'Copy'; }, 1200);
+    });
+});
+
 document.getElementById('search-input').addEventListener('input', renderGrid);
 document.getElementById('sort-select').addEventListener('change', renderGrid);
 
@@ -808,7 +917,10 @@ document.addEventListener('keydown', (e) => {
   }
   if (e.key === '/') { e.preventDefault(); document.getElementById('search-input').focus(); }
   else if (e.key === 't' || e.key === 'T') toggleTheme();
-  else if (e.key === 'Escape') document.getElementById('brief-modal').classList.remove('open');
+  else if (e.key === 'Escape') {
+    document.getElementById('brief-modal').classList.remove('open');
+    document.getElementById('templates-modal').classList.remove('open');
+  }
 });
 
 renderHeaderAndKpis();
