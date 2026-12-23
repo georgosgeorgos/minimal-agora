@@ -126,9 +126,9 @@ CLI flags `--api-key` and `--api-base` override env vars.
 
 ## Quick Start (Zero API Keys Required)
 
-Experience the full simulation engine, editorial dashboard, Agora Debate Replay,
-Side-by-Side Trajectory Divergence View, and 3D State-Space Explorer in seconds
-with **zero API keys**:
+Experience the full simulation engine, editorial dashboard, Runs Hub (`index.html`),
+Agora Debate Replay, Side-by-Side Trajectory Divergence View, and 3D State-Space
+Explorer in seconds with **zero API keys**:
 
 ```bash
 # 0. Verify your local environment and providers in < 1 second
@@ -137,7 +137,7 @@ uv run minimal-agora doctor
 # 1. Generate a realistic 5-trajectory demo with dashboard + 3D explorer
 uv run minimal-agora demo --open
 
-# 2. Generate a multi-run comparison (DeepSeek cached vs Sonnet high-shock)
+# 2. Generate a multi-run comparison + Runs Hub (DeepSeek cached vs Sonnet high-shock)
 uv run minimal-agora demo --compare --open
 
 # 3. Scaffold a curated scenario preset and run pre-flight validation + cost/cache estimation
@@ -160,6 +160,9 @@ uv run minimal-agora dashboard
 
 # Compare two or more runs in an editorial HTML comparator
 uv run minimal-agora compare runs/run-a runs/run-b --html comparison.html --open
+
+# Build an editorial Runs Hub (runs/index.html) with executive briefs across all runs
+uv run minimal-agora index runs --with-briefs --open
 ```
 
 ---
@@ -391,6 +394,7 @@ minimal-agora coverage [run_dir] [--format text|json]
 minimal-agora compare <dir_a> <dir_b> [dir_c ...] [--alpha 0.05] [--html PATH] [--open]
 
 # Visualization
+minimal-agora index [runs_dir] [--with-briefs] [--open]
 minimal-agora dashboard [run_dir] [--static] [--open] [-p PORT]
 minimal-agora explore [run_dir] [--fields ...] [--open]
 minimal-agora explore-3d [run_dir] [--open]
@@ -401,7 +405,7 @@ minimal-agora visualize [run_dir] [--types ...] [--fields ...]
 
 ## Features
 
-- **Zero-key instant demo** — `minimal-agora demo` and `demo --compare` generate full trajectories, dashboards, and 3D explorations in seconds
+- **Zero-key instant demo** — `minimal-agora demo` and `demo --compare` generate full trajectories, dashboards, Runs Hub, and 3D explorations in seconds
 - **Pre-flight static validator & cost estimator** — `minimal-agora validate` checks actors, state schema field references, wildcards, and estimates token/USD costs with prompt-caching savings
 - **System/user prompt caching** — Anthropic `cache_control: ephemeral` and OpenRouter/DeepSeek prefix caching with 90% cache-read cost accounting
 - **Structured-output reliability & schema enforcement** — balanced JSON extraction, bounded parse-failure repair retries, optional native JSON mode, `StepQuality` telemetry, and configurable `schema_policy` (`warn` | `reject_type_mismatch` | `strict`)
@@ -409,7 +413,7 @@ minimal-agora visualize [run_dir] [--types ...] [--fields ...]
 - **Conflict-gated resolution** — auto-merge when actors agree, resolver when they conflict, full evaluation on review steps
 - **Pluggable LLM providers** — Anthropic API, OpenRouter (DeepSeek V4.1 Flash default), LiteLLM (100+ models), Claude CLI subprocess
 - **Agora Debate Replay & Side-by-Side Divergence View** — step-by-step replay scrubber, bifurcation detection, paired trajectory diff, and one-click HTML export
-- **Multi-Run Experiment Comparator** — compare 2+ runs across outcomes, cost/cache savings, reliability, divergence, and pairwise statistical significance
+- **Runs Hub & Multi-Run Experiment Comparator** — `minimal-agora index` builds a searchable `index.html` hub across all runs with executive briefs, and `minimal-agora compare` compares 2+ runs across outcomes, cost/cache savings, reliability, divergence, and pairwise statistical significance
 - **Atomic checkpointing & particle filtering** — crash-safe writes, contiguous resume validation, and ESS-triggered sequential importance resampling
 - **Three visualization outputs** — Chart.js editorial studio dashboard, Plotly interactive report, Three.js 3D ribbon explorer
 

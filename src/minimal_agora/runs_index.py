@@ -1,0 +1,469 @@
+"""Editorial HTML Runs Hub (index.html) generator for minimal-agora."""
+
+from __future__ import annotations
+
+import json
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
+
+from minimal_agora.brief import generate_executive_brief
+from minimal_agora.compare_dashboard import _collect_run_metrics
+from minimal_agora.dashboard import _load_dashboard_trajectories
+
+
+def collect_runs_index(
+    runs_dir: Path,
+    *,
+    generate_briefs: bool = False,
+) -> dict[str, Any]:
+    """Scan ``runs_dir`` and collect summary metrics and artifact links for every run."""
+    runs_dir = Path(runs_dir)
+    if not runs_dir.is_dir():
+        raise ValueError(f"Runs directory not found: {runs_dir}")
+
+    entries: list[dict[str, Any]] = []
+    for child in sorted(runs_dir.iterdir(), key=lambda p: p.stat().st_mtime, reverse=True):
+        if not child.is_dir():
+            continue
+        trajectories = _load_dashboard_trajectories(child)
+        if not trajectories:
+            continue
+
+        metrics = _collect_run_metrics(child)
+        outcomes = metrics["outcomes"]
+        if outcomes:
+            lead_name, lead_info = next(iter(outcomes.items()))
+            leading_outcome = lead_name
+            leading_rate = lead_info["rate"]
+        else:
+            leading_outcome = "unclassified"
+            leading_rate = 0.0
+
+        brief_path = child / "brief.md"
+        brief_text = ""
+        if generate_briefs and not brief_path.is_file():
+            brief_text = generate_executive_brief(child)
+            brief_path.write_text(brief_text)
+        elif brief_path.is_file():
+            try:
+                brief_text = brief_path.read_text()
+            except OSError:
+                brief_text = ""
+
+        dash_rel = f"{child.name}/dashboard.html" if (child / "dashboard.html").is_file() else None
+        exp_rel = f"{child.name}/explorer.html" if (child / "explorer.html").is_file() else None
+        brief_rel = f"{child.name}/brief.md" if brief_path.is_file() else None
+        report_rel = f"{child.name}/report.json" if (child / "report.json").is_file() else None
+
+        updated_iso = datetime.fromtimestamp(child.stat().st_mtime, tz=UTC).strftime(
+            "%Y-%m-%d %H:%M UTC"
+        )
+
+        entries.append(
+            {
+                "dirname": child.name,
+                "scenario": metrics["scenario"],
+                "n_trajectories": metrics["n_trajectories"],
+                "mean_steps": metrics["mean_steps"],
+                "total_steps": metrics["total_steps"],
+                "updated_at": updated_iso,
+                "mtime": child.stat().st_mtime,
+                "leading_outcome": leading_outcome,
+                "leading_rate": leading_rate,
+                "outcomes": outcomes,
+                "models": metrics["tokens"]["models"],
+                "total_tokens": metrics["tokens"]["total_tokens"],
+                "cache_hit_rate": metrics["tokens"]["cache_hit_rate"],
+                "estimated_cost_usd": metrics["tokens"]["estimated_cost_usd"],
+                "cache_savings_usd": metrics["tokens"]["cache_savings_usd"],
+                "proposal_capture_rate": metrics["quality"]["proposal_capture_rate"],
+                "peak_divergence": metrics["divergence"]["peak_spread"],
+                "links": {
+                    "dashboard": dash_rel,
+                    "explorer": exp_rel,
+                    "brief": brief_rel,
+                    "report": report_rel,
+                },
+                "brief_markdown": brief_text[:6000] if brief_text else "",
+            }
+        )
+
+    comparison_rel = (
+        "comparison_dashboard.html" if (runs_dir / "comparison_dashboard.html").is_file() else None
+    )
+
+    totals = {
+        "n_runs": len(entries),
+        "total_trajectories": sum(e["n_trajectories"] for e in entries),
+        "total_tokens": sum(e["total_tokens"] for e in entries),
+        "total_cost_usd": round(sum(e["estimated_cost_usd"] for e in entries), 4),
+        "total_cache_savings_usd": round(sum(e["cache_savings_usd"] for e in entries), 4),
+    }
+
+    return {
+        "runs_dir": runs_dir.name,
+        "generated_at": datetime.now(UTC).strftime("%Y-%m-%d %H:%M UTC"),
+        "comparison_dashboard": comparison_rel,
+        "totals": totals,
+        "runs": entries,
+    }
+
+
+_INDEX_HTML_TEMPLATE = """<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>minimal-agora — Runs Hub</title>
+<style>
+  :root[data-theme="dark"] {
+    --bg: #080a0f;
+    --bg-glow: radial-gradient(ellipse 80% 45% at 50% -10%, rgba(229, 184, 75, 0.09), transparent 65%);
+    --card-bg: #10141d;
+    --card-bg-alt: #161c28;
+    --text: #dce3ee;
+    --text-heading: #f8fafc;
+    --text-muted: #7c89a0;
+    --text-secondary: #9fb0c8;
+    --border: rgba(255, 255, 255, 0.07);
+    --border-light: rgba(255, 255, 255, 0.14);
+    --accent: #e5b84b;
+    --accent-soft: rgba(229, 184, 75, 0.14);
+    --teal: #38bdf8;
+    --emerald: #34d399;
+    --rose: #fb7185;
+    --shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+  }
+  :root[data-theme="light"] {
+    --bg: #f6f5f0;
+    --bg-glow: radial-gradient(ellipse 80% 45% at 50% -10%, rgba(180, 130, 30, 0.07), transparent 65%);
+    --card-bg: #ffffff;
+    --card-bg-alt: #f1f0ea;
+    --text: #1f2937;
+    --text-heading: #0f172a;
+    --text-muted: #64748b;
+    --text-secondary: #475569;
+    --border: rgba(15, 23, 42, 0.08);
+    --border-light: rgba(15, 23, 42, 0.14);
+    --accent: #b47b12;
+    --accent-soft: rgba(180, 123, 18, 0.12);
+    --teal: #0284c7;
+    --emerald: #059669;
+    --rose: #e11d48;
+    --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', 'Segoe UI', system-ui, sans-serif;
+    background: var(--bg);
+    background-image: var(--bg-glow);
+    background-attachment: fixed;
+    color: var(--text);
+    padding: 28px 34px;
+    line-height: 1.5;
+    max-width: 1380px;
+    margin: 0 auto;
+    -webkit-font-smoothing: antialiased;
+  }
+  .header { display: flex; align-items: center; gap: 12px; margin-bottom: 6px; flex-wrap: wrap; }
+  .brand {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 32px; height: 32px; border-radius: 9px;
+    background: var(--accent-soft); border: 1px solid var(--accent);
+    color: var(--accent); font-weight: 700;
+  }
+  h1 { font-size: 1.65rem; font-weight: 750; letter-spacing: -0.025em; color: var(--text-heading); }
+  .subtitle { color: var(--text-muted); font-size: 0.86rem; margin-bottom: 22px; }
+  .header-actions { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+  .btn, .input, .select {
+    background: var(--card-bg-alt); color: var(--text);
+    border: 1px solid var(--border-light); border-radius: 8px;
+    padding: 7px 11px; font-size: 0.82rem; font-family: inherit;
+  }
+  .btn, .select { cursor: pointer; }
+  .btn:hover, .select:hover { border-color: var(--accent); color: var(--accent); }
+  .btn-accent {
+    background: var(--accent-soft); color: var(--accent);
+    border-color: rgba(229, 184, 75, 0.45); font-weight: 650; text-decoration: none;
+  }
+  .kpis {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    gap: 12px; margin-bottom: 20px;
+  }
+  .kpi {
+    background: var(--card-bg); border: 1px solid var(--border);
+    border-top: 2px solid var(--accent); border-radius: 12px;
+    padding: 14px 16px; box-shadow: var(--shadow);
+    font-variant-numeric: tabular-nums;
+  }
+  .kpi-val { font-size: 1.55rem; font-weight: 750; color: var(--text-heading); }
+  .kpi-lbl { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); margin-top: 2px; }
+  .toolbar {
+    display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 18px;
+  }
+  .toolbar .input { flex: 1; min-width: 220px; }
+  .toolbar .input:focus { outline: none; border-color: var(--accent); }
+  .runs-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+    gap: 16px;
+  }
+  @media (max-width: 520px) { .runs-grid { grid-template-columns: 1fr; } }
+  .run-card {
+    background: var(--card-bg); border: 1px solid var(--border);
+    border-radius: 14px; padding: 18px 20px; box-shadow: var(--shadow);
+    display: flex; flex-direction: column; gap: 12px;
+    transition: transform 0.15s ease, border-color 0.15s ease;
+  }
+  .run-card:hover { transform: translateY(-2px); border-color: var(--border-light); }
+  .run-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+  .run-title { font-size: 1.02rem; font-weight: 700; color: var(--text-heading); overflow-wrap: anywhere; }
+  .run-sub { font-size: 0.74rem; color: var(--text-muted); margin-top: 2px; }
+  .pill {
+    display: inline-block; padding: 2px 9px; border-radius: 999px;
+    font-size: 0.7rem; font-weight: 650; white-space: nowrap;
+  }
+  .pill-outcome { background: rgba(56, 189, 248, 0.14); color: var(--teal); }
+  .pill-good { background: rgba(52, 211, 153, 0.14); color: var(--emerald); }
+  .pill-warn { background: var(--accent-soft); color: var(--accent); }
+  .meta-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+    padding: 10px 12px; border-radius: 10px; background: var(--card-bg-alt);
+    font-variant-numeric: tabular-nums;
+  }
+  .meta-item span { display: block; font-size: 0.66rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); }
+  .meta-item strong { font-size: 0.86rem; color: var(--text-heading); }
+  .models-row { font-size: 0.74rem; color: var(--text-secondary); overflow-wrap: anywhere; }
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: auto; padding-top: 4px; }
+  .action-link {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 5px 10px; border-radius: 7px; font-size: 0.76rem; font-weight: 600;
+    text-decoration: none; border: 1px solid var(--border-light);
+    background: var(--card-bg-alt); color: var(--text); cursor: pointer;
+  }
+  .action-link:hover { border-color: var(--accent); color: var(--accent); }
+  .action-link.primary { background: var(--accent-soft); color: var(--accent); border-color: rgba(229, 184, 75, 0.45); }
+  .empty { text-align: center; padding: 48px 20px; color: var(--text-muted); font-style: italic; }
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.68);
+    display: none; align-items: center; justify-content: center; padding: 24px; z-index: 50;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: var(--card-bg); border: 1px solid var(--border-light);
+    border-radius: 14px; max-width: 780px; width: 100%; max-height: 82vh;
+    display: flex; flex-direction: column; box-shadow: var(--shadow);
+  }
+  .modal-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 18px; border-bottom: 1px solid var(--border);
+  }
+  .modal-body {
+    padding: 16px 18px; overflow-y: auto;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.79rem; white-space: pre-wrap; color: var(--text); line-height: 1.55;
+  }
+  .footer { text-align: center; padding: 26px 0 6px; font-size: 0.73rem; color: var(--text-muted); }
+</style>
+</head>
+<body>
+<div class="header">
+  <span class="brand">&#923;</span>
+  <h1>minimal-agora Runs Hub</h1>
+  <div class="header-actions">
+    <a class="btn btn-accent" id="compare-link" style="display:none" href="#">Experiment Comparator &rarr;</a>
+    <button class="btn" id="theme-btn" title="Toggle theme (T)">&#9790;</button>
+  </div>
+</div>
+<p class="subtitle" id="subtitle"></p>
+
+<section class="kpis" id="kpis"></section>
+
+<div class="toolbar">
+  <input class="input" id="search-input" type="search" placeholder="Filter by scenario, model, or outcome... (/)" aria-label="Filter runs">
+  <select class="select" id="sort-select" aria-label="Sort runs">
+    <option value="recent">Sort: Most Recent</option>
+    <option value="cost">Sort: Lowest Cost</option>
+    <option value="cache">Sort: Highest Cache Hit</option>
+    <option value="trajectories">Sort: Most Trajectories</option>
+  </select>
+</div>
+
+<section class="runs-grid" id="runs-grid"></section>
+
+<div class="modal-backdrop" id="brief-modal" role="dialog" aria-modal="true">
+  <div class="modal">
+    <div class="modal-head">
+      <strong id="modal-title" style="color:var(--text-heading)">Executive Brief</strong>
+      <div style="display:flex;gap:8px">
+        <button class="btn" id="copy-brief-btn">Copy Markdown</button>
+        <button class="btn" id="close-modal-btn">Close</button>
+      </div>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+  </div>
+</div>
+
+<div class="footer">minimal-agora Runs Hub &bull; press / to search &bull; press T for theme</div>
+
+<script>
+const DATA = __DATA_PLACEHOLDER__;
+
+function esc(s) {
+  const d = document.createElement('div');
+  d.textContent = s == null ? '' : String(s);
+  return d.innerHTML;
+}
+
+function fmtTokens(n) {
+  if (n >= 1e6) return (n / 1e6).toFixed(2) + 'M';
+  if (n >= 1e3) return (n / 1e3).toFixed(1) + 'K';
+  return String(n);
+}
+
+function renderHeaderAndKpis() {
+  const t = DATA.totals || {};
+  document.getElementById('subtitle').textContent =
+    `${t.n_runs || 0} runs indexed in ${DATA.runs_dir || 'runs'} · updated ${DATA.generated_at || ''}`;
+
+  if (DATA.comparison_dashboard) {
+    const link = document.getElementById('compare-link');
+    link.href = DATA.comparison_dashboard;
+    link.style.display = '';
+  }
+
+  document.getElementById('kpis').innerHTML = `
+    <div class="kpi"><div class="kpi-val">${t.n_runs || 0}</div><div class="kpi-lbl">Saved Runs</div></div>
+    <div class="kpi"><div class="kpi-val">${t.total_trajectories || 0}</div><div class="kpi-lbl">Total Trajectories</div></div>
+    <div class="kpi"><div class="kpi-val">${fmtTokens(t.total_tokens || 0)}</div><div class="kpi-lbl">Total Tokens</div></div>
+    <div class="kpi"><div class="kpi-val">$${Number(t.total_cost_usd || 0).toFixed(4)}</div><div class="kpi-lbl">Est. Total Cost</div></div>
+    <div class="kpi"><div class="kpi-val" style="color:var(--emerald)">$${Number(t.total_cache_savings_usd || 0).toFixed(4)}</div><div class="kpi-lbl">Prompt-Cache Savings</div></div>
+  `;
+}
+
+function renderGrid() {
+  const query = (document.getElementById('search-input').value || '').trim().toLowerCase();
+  const sortMode = document.getElementById('sort-select').value;
+  let runs = [...(DATA.runs || [])];
+
+  if (query) {
+    runs = runs.filter(r => {
+      const hay = `${r.dirname} ${r.scenario} ${r.leading_outcome} ${(r.models || []).join(' ')}`.toLowerCase();
+      return hay.includes(query);
+    });
+  }
+
+  if (sortMode === 'cost') runs.sort((a, b) => a.estimated_cost_usd - b.estimated_cost_usd);
+  else if (sortMode === 'cache') runs.sort((a, b) => b.cache_hit_rate - a.cache_hit_rate);
+  else if (sortMode === 'trajectories') runs.sort((a, b) => b.n_trajectories - a.n_trajectories);
+  else runs.sort((a, b) => (b.mtime || 0) - (a.mtime || 0));
+
+  const grid = document.getElementById('runs-grid');
+  if (!runs.length) {
+    grid.innerHTML = '<div class="empty">No matching simulation runs found.</div>';
+    return;
+  }
+
+  grid.innerHTML = runs.map(r => {
+    const leadLabel = `${r.leading_outcome.replaceAll('_', ' ')} (${Math.round(r.leading_rate * 100)}%)`;
+    const capPct = Math.round((r.proposal_capture_rate ?? 1) * 100);
+    const capClass = capPct >= 95 ? 'pill-good' : 'pill-warn';
+    const modelsText = (r.models && r.models.length) ? r.models.join(', ') : 'local / unspecified';
+    const links = r.links || {};
+    const btns = [];
+    if (links.dashboard) btns.push(`<a class="action-link primary" href="${esc(links.dashboard)}">Dashboard</a>`);
+    if (links.explorer) btns.push(`<a class="action-link" href="${esc(links.explorer)}">3D Explorer</a>`);
+    if (r.brief_markdown) {
+      btns.push(`<button type="button" class="action-link brief-btn" data-run="${esc(r.dirname)}">Brief</button>`);
+    } else if (links.brief) {
+      btns.push(`<a class="action-link" href="${esc(links.brief)}">Brief</a>`);
+    }
+
+    return `<article class="run-card">
+      <div class="run-head">
+        <div>
+          <div class="run-title">${esc(r.scenario)}</div>
+          <div class="run-sub">${esc(r.dirname)} &middot; ${esc(r.updated_at)}</div>
+        </div>
+        <span class="pill pill-outcome">${esc(leadLabel)}</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-item"><span>Trajectories</span><strong>${r.n_trajectories} &times; ${r.mean_steps.toFixed(0)}</strong></div>
+        <div class="meta-item"><span>Cache Hit</span><strong>${Math.round(r.cache_hit_rate * 100)}%</strong></div>
+        <div class="meta-item"><span>Est. Cost</span><strong>$${Number(r.estimated_cost_usd).toFixed(4)}</strong></div>
+      </div>
+      <div class="models-row">
+        Models: <code>${esc(modelsText)}</code> &middot;
+        <span class="pill ${capClass}">Capture ${capPct}%</span>
+      </div>
+      <div class="actions">${btns.join('') || '<span class="run-sub">Run dashboard/brief to generate HTML artifacts</span>'}</div>
+    </article>`;
+  }).join('');
+}
+
+let activeBriefText = '';
+document.getElementById('runs-grid').addEventListener('click', (e) => {
+  const btn = e.target.closest('.brief-btn');
+  if (!btn) return;
+  const run = (DATA.runs || []).find(r => r.dirname === btn.dataset.run);
+  if (!run || !run.brief_markdown) return;
+  activeBriefText = run.brief_markdown;
+  document.getElementById('modal-title').textContent = `Executive Brief — ${run.scenario}`;
+  document.getElementById('modal-body').textContent = activeBriefText;
+  document.getElementById('brief-modal').classList.add('open');
+});
+document.getElementById('close-modal-btn').addEventListener('click', () => {
+  document.getElementById('brief-modal').classList.remove('open');
+});
+document.getElementById('brief-modal').addEventListener('click', (e) => {
+  if (e.target.id === 'brief-modal') e.target.classList.remove('open');
+});
+document.getElementById('copy-brief-btn').addEventListener('click', (e) => {
+  if (!activeBriefText) return;
+  if (navigator.clipboard) navigator.clipboard.writeText(activeBriefText).catch(() => {});
+  e.target.textContent = 'Copied!';
+  setTimeout(() => { e.target.textContent = 'Copy Markdown'; }, 1400);
+});
+
+document.getElementById('search-input').addEventListener('input', renderGrid);
+document.getElementById('sort-select').addEventListener('change', renderGrid);
+
+function toggleTheme() {
+  const cur = document.documentElement.getAttribute('data-theme');
+  const next = cur === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', next);
+  document.getElementById('theme-btn').textContent = next === 'dark' ? '\\u263e' : '\\u2600';
+}
+document.getElementById('theme-btn').addEventListener('click', toggleTheme);
+document.addEventListener('keydown', (e) => {
+  if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT')) {
+    if (e.key === 'Escape') e.target.blur();
+    return;
+  }
+  if (e.key === '/') { e.preventDefault(); document.getElementById('search-input').focus(); }
+  else if (e.key === 't' || e.key === 'T') toggleTheme();
+  else if (e.key === 'Escape') document.getElementById('brief-modal').classList.remove('open');
+});
+
+renderHeaderAndKpis();
+renderGrid();
+</script>
+</body>
+</html>"""
+
+
+def generate_runs_index(
+    runs_dir: Path,
+    output_path: Path | None = None,
+    *,
+    generate_briefs: bool = False,
+) -> Path:
+    """Generate a standalone editorial Runs Hub HTML page at ``<runs_dir>/index.html``."""
+    runs_dir = Path(runs_dir)
+    data = collect_runs_index(runs_dir, generate_briefs=generate_briefs)
+    payload = json.dumps(data, default=str).replace("<", "\\u003c")
+    html = _INDEX_HTML_TEMPLATE.replace("__DATA_PLACEHOLDER__", payload)
+    out = output_path or (runs_dir / "index.html")
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(html)
+    return out

@@ -387,6 +387,33 @@ def main() -> int:
         help="Maximum actor perspective quotes to include",
     )
 
+    index_parser = subparsers.add_parser(
+        "index",
+        help="Generate an editorial HTML Runs Hub (index.html) for all saved runs",
+    )
+    index_parser.add_argument(
+        "runs_dir",
+        nargs="?",
+        type=Path,
+        default=Path("runs"),
+        help="Directory containing simulation run subdirectories (default: runs/)",
+    )
+    index_parser.add_argument(
+        "-o",
+        "--output",
+        type=Path,
+        default=None,
+        help="Output HTML path (default: <runs_dir>/index.html)",
+    )
+    index_parser.add_argument(
+        "--with-briefs",
+        action="store_true",
+        help="Generate missing brief.md files for every indexed run",
+    )
+    index_parser.add_argument(
+        "--open", action="store_true", help="Open generated Runs Hub in browser"
+    )
+
     subparsers.add_parser("version", help="Show version info")
 
     args = parser.parse_args()
@@ -422,6 +449,8 @@ def main() -> int:
         return cmd_doctor(args)
     elif args.command == "brief":
         return cmd_brief(args)
+    elif args.command == "index":
+        return cmd_index(args)
     elif args.command == "version":
         return cmd_version()
     else:
@@ -1098,6 +1127,27 @@ def _print_run_telemetry_summary(trajectories: list, output_dir: Path) -> None:
     )
 
 
+def cmd_index(args) -> int:
+    from minimal_agora.runs_index import generate_runs_index
+
+    try:
+        out = generate_runs_index(
+            args.runs_dir,
+            output_path=args.output,
+            generate_briefs=getattr(args, "with_briefs", False),
+        )
+    except ValueError as exc:
+        print(str(exc))
+        return 1
+
+    print(f"Runs Hub generated: file://{out.resolve()}")
+    if getattr(args, "open", False):
+        import webbrowser
+
+        webbrowser.open(f"file://{out.resolve()}")
+    return 0
+
+
 def cmd_brief(args) -> int:
     from minimal_agora.brief import generate_executive_brief
 
@@ -1152,6 +1202,9 @@ def cmd_demo(args) -> int:
             )
         comp_path = Path(comp["comparison_dashboard"]).resolve()
         print(f"\n  Comparison Dashboard: file://{comp_path}")
+        if comp.get("runs_index"):
+            idx_path = Path(comp["runs_index"]).resolve()
+            print(f"  Runs Hub Index:       file://{idx_path}")
         if args.open:
             import webbrowser
 

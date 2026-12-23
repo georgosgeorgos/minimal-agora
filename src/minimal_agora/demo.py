@@ -410,6 +410,7 @@ def generate_demo_comparison(
 ) -> dict[str, Any]:
     """Generate two contrasting demo runs and a multi-run comparison HTML dashboard."""
     from minimal_agora.compare_dashboard import generate_comparison_dashboard
+    from minimal_agora.runs_index import generate_runs_index
 
     run_a = generate_demo_run(
         output_dir,
@@ -435,7 +436,9 @@ def generate_demo_comparison(
         [Path(run_a["run_dir"]), Path(run_b["run_dir"])],
         output_path=Path(output_dir) / "comparison_dashboard.html",
     )
+    index_path = generate_runs_index(Path(output_dir), generate_briefs=True)
     return {
         "runs": [run_a, run_b],
         "comparison_dashboard": str(comp_path),
+        "runs_index": str(index_path),
     }
