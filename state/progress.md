@@ -7,7 +7,7 @@
 - Standard verification path: `uv run pytest tests/ -v && uv run ruff check src/ tests/`
 - All roadmap features through feat-012 passing; feat-004 validated with both API and Claude CLI providers
 - Current blocker: None
-- Test count: 544 tests, all green
+- Test count: 560 tests, all green
 - Lint & types: clean (`ruff check`, `ruff format --check`, `mypy`)
 - Simulation validated: all 8 scenarios completed 50-step runs via RITS GLM-5.2; all 8 completed three-step, one-trajectory runs via OpenRouter DeepSeek V4.1 Flash; intelligence and Mediterranean additionally completed three trajectories × 20 steps each on 2026-09-23 (see `docs/openrouter-deepseek-3x20-2026-09-23.md` for output quality)
 - Latest review: `docs/code-review-2026-09-23.md`; issues #68–#71 closed by merged PR #72
@@ -249,8 +249,9 @@
   - Wired Studio & Runs Hub (`runs_index.py`, `studio.py`) to auto-detect `sweep_summary.json` directories, added `/api/sweeps` + interactive **Parameter Sensitivity & Cost-vs-Outcome** view, ran independent read-only Codex QA audit (`gpt-6.3-astra`), and fixed all 7 findings (attribute-safe `esc()` XSS fix, symlink containment in `runs_index.py`, sweep `index.html` ordering in `sweep.py`, malformed summary guards, duplicate `--vary`/non-finite float/destructive dotted-override guards, and removing `/api/compare` path disclosure) with regression tests
   - Added deterministic statistical rigor (`stats_utils.py`: Wilson 95% CIs, seeded bootstrap CIs, exact two-sided Fisher's exact test, and Holm-Bonferroni multiple-testing adjustment) across `sweep.py` (`compute_sweep_sensitivity` + `sweep_summary.md`), `compare_dashboard.py` (`comparison_dashboard.html` CI tooltips & Fisher exact significance), and `runs_index.py` (Runs Hub sensitivity CI bands & exact p badges), verified by a read-only Codex QA audit (`gpt-6.3-astra`) with all 9 statistical & edge-case findings resolved
   - Added reproducible, self-verifying research bundles (`bundle.py`, `minimal-agora bundle` & `minimal-agora verify-bundle`) with `O_NOFOLLOW` / open-fd streaming, strict path/symlink containment, `repro_manifest.json` (timestamps, versions, scenario SHA-256, per-file SHA-256 checksums), and bounded offline verification, verified by a read-only Codex QA audit (`gpt-6.3-astra`) with all 10 security & edge-case findings resolved
+  - Wired Studio `GET /api/bundle` (`studio.py`) with strict symlink/path containment, no double-decoding, header-safe `Content-Disposition` sanitization, pre-compression uncompressed byte cap (`BundleSizeLimitError` -> 413) + streaming download, and Studio-only **Download Bundle** buttons on Run & Sweep cards (`runs_index.py`), verified by a read-only Codex QA audit (`gpt-6.3-astra`) and 16 HTTP/security/JS tests (`tests/test_studio_bundle.py`)
   - Updated `docs/quality.md` and `session/handoff.md`
-- Verification run: `ruff check`, `ruff format --check`, `mypy`, and full `pytest` suite (544 passed)
+- Verification run: `ruff check`, `ruff format --check`, `mypy`, and full `pytest` suite (560 passed)
 
 ## Roadmap (priority order)
 

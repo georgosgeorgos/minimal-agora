@@ -48,6 +48,10 @@ _CURATED_FILENAMES = frozenset(
 _PLOT_SUFFIXES = frozenset({".png", ".svg"})
 
 
+class BundleSizeLimitError(ValueError):
+    """Raised when bundle source inputs exceed the configured uncompressed byte cap."""
+
+
 def _get_package_version() -> str:
     try:
         return version("minimal-agora")
@@ -191,6 +195,8 @@ def _stream_file_into_zip(
     zf: zipfile.ZipFile,
     arcname: str,
     file_path: Path,
+    *,
+    remaining_bytes: int | None = None,
 ) -> tuple[int, str]:
     """Open ``file_path`` with ``O_NOFOLLOW``, stream into ``zf``, and return ``(size, sha256)``."""
     flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0)
@@ -199,6 +205,8 @@ def _stream_file_into_zip(
         st = os.fstat(fd)
         if not stat.S_ISREG(st.st_mode):
             raise ValueError(f"Refusing to bundle non-regular file: {file_path}")
+        if remaining_bytes is not None and st.st_size > remaining_bytes:
+            raise BundleSizeLimitError("Bundle input exceeds maximum size limit")
         info = zipfile.ZipInfo(filename=arcname, date_time=_FIXED_ZIP_TIME)
         info.compress_type = zipfile.ZIP_DEFLATED
         info.external_attr = 0o644 << 16
@@ -212,6 +220,8 @@ def _stream_file_into_zip(
                     if not chunk:
                         break
                     total_size += len(chunk)
+                    if remaining_bytes is not None and total_size > remaining_bytes:
+                        raise BundleSizeLimitError("Bundle input exceeds maximum size limit")
                     hasher.update(chunk)
                     dst.write(chunk)
         return total_size, hasher.hexdigest()
@@ -225,6 +235,7 @@ def create_research_bundle(
     output_path: Path | None = None,
     *,
     include_trajectories: bool = False,
+    max_uncompressed_bytes: int | None = None,
 ) -> dict[str, Any]:
     """Package ``source_dir`` into a verified ZIP archive with ``repro_manifest.json``."""
     source_dir = Path(source_dir)
@@ -264,8 +275,20 @@ def create_research_bundle(
         with os.fdopen(fd, "wb") as tmp_file:
             fd = -1  # ownership transferred to tmp_file
             with zipfile.ZipFile(tmp_file, mode="w", compression=zipfile.ZIP_DEFLATED) as zf:
+                cumulative_bytes = 0
                 for arcname, file_path in discovered:
-                    size, digest = _stream_file_into_zip(zf, arcname, file_path)
+                    remaining = (
+                        max_uncompressed_bytes - cumulative_bytes
+                        if max_uncompressed_bytes is not None
+                        else None
+                    )
+                    size, digest = _stream_file_into_zip(
+                        zf,
+                        arcname,
+                        file_path,
+                        remaining_bytes=remaining,
+                    )
+                    cumulative_bytes += size
                     manifest_files.append(
                         {
                             "path": arcname,

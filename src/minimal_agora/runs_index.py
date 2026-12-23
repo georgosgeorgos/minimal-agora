@@ -99,7 +99,7 @@ def collect_sweeps_index(runs_dir: Path) -> dict[str, Any]:
         sweeps.append(root_sweep)
 
     for child in sorted(runs_dir.iterdir(), key=lambda p: p.stat().st_mtime, reverse=True):
-        if child.name.startswith(".") or not child.is_dir():
+        if child.name.startswith(".") or child.is_symlink() or not child.is_dir():
             continue
         if not child.resolve().is_relative_to(root_resolved):
             continue
@@ -127,7 +127,7 @@ def collect_runs_index(
     root_resolved = runs_dir.resolve()
     entries: list[dict[str, Any]] = []
     for child in sorted(runs_dir.iterdir(), key=lambda p: p.stat().st_mtime, reverse=True):
-        if child.name.startswith(".") or not child.is_dir():
+        if child.name.startswith(".") or child.is_symlink() or not child.is_dir():
             continue
         if not child.resolve().is_relative_to(root_resolved):
             continue
@@ -439,6 +439,7 @@ _INDEX_HTML_TEMPLATE = """<!DOCTYPE html>
       <select class="select" id="sweep-select" style="display:none" aria-label="Select parameter sweep"></select>
       <a class="action-link primary" id="sweep-compare-link" style="display:none" href="#">Sweep Comparator</a>
       <a class="action-link" id="sweep-hub-link" style="display:none" href="#">Open Sweep Hub</a>
+      <a class="action-link" id="sweep-bundle-link" style="display:none" href="#" download>Download Bundle</a>
     </div>
   </div>
   <div class="sweep-grid">
@@ -484,6 +485,10 @@ _INDEX_HTML_TEMPLATE = """<!DOCTYPE html>
 <script>
 let DATA = __DATA_PLACEHOLDER__;
 const IS_STUDIO_SERVER = window.location.protocol === 'http:' || window.location.protocol === 'https:';
+const HUB_PATH_PARTS = window.location.pathname.split('/').filter(Boolean);
+const NESTED_HUB_DIR = HUB_PATH_PARTS.length >= 2 && HUB_PATH_PARTS[HUB_PATH_PARTS.length - 1] === 'index.html'
+  ? HUB_PATH_PARTS.slice(0, -1).join('/')
+  : (HUB_PATH_PARTS.length >= 1 && HUB_PATH_PARTS[0] !== 'index.html' ? HUB_PATH_PARTS.join('/') : '');
 const selectedRuns = new Set();
 
 function esc(s) {
@@ -570,6 +575,16 @@ function renderSweeps() {
   } else {
     hubLink.href = '#';
     hubLink.style.display = 'none';
+  }
+
+  const bundleLink = document.getElementById('sweep-bundle-link');
+  const sweepBundleTarget = active.dirname === '.' && NESTED_HUB_DIR ? NESTED_HUB_DIR : active.dirname;
+  if (IS_STUDIO_SERVER && sweepBundleTarget && !sweepBundleTarget.includes('/')) {
+    bundleLink.href = '/api/bundle?target=' + encodeURIComponent(sweepBundleTarget);
+    bundleLink.style.display = '';
+  } else {
+    bundleLink.href = '#';
+    bundleLink.style.display = 'none';
   }
 
   // Sensitivity table
@@ -664,6 +679,9 @@ function renderGrid() {
       btns.push(`<button type="button" class="action-link brief-btn" data-run="${esc(r.dirname)}">Brief</button>`);
     } else if (links.brief) {
       btns.push(`<a class="action-link" href="${esc(links.brief)}">Brief</a>`);
+    }
+    if (IS_STUDIO_SERVER && !NESTED_HUB_DIR) {
+      btns.push(`<a class="action-link bundle-btn" href="/api/bundle?target=${esc(encodeURIComponent(r.dirname))}" download>Download Bundle</a>`);
     }
 
     const isSelected = selectedRuns.has(r.dirname);

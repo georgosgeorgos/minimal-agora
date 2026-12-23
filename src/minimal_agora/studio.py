@@ -10,16 +10,22 @@ from __future__ import annotations
 
 import json
 import mimetypes
+import re
+import tempfile
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlparse
 
+from minimal_agora.bundle import BundleSizeLimitError, create_research_bundle
 from minimal_agora.compare_dashboard import render_comparison_html
 from minimal_agora.runs_index import (
     collect_runs_index,
     collect_sweeps_index,
     generate_runs_index,
 )
+
+_MAX_STUDIO_BUNDLE_BYTES = 100 * 1024 * 1024  # 100 MiB streaming cap
+_BUNDLE_STREAM_CHUNK = 65_536
 
 _ALLOWED_SUFFIXES = frozenset({".html", ".md", ".json", ".png", ".svg", ".css", ".js", ".txt"})
 
@@ -37,6 +43,55 @@ _CONTENT_TYPES = {
 
 class PathTraversalError(PermissionError):
     """Raised when a requested path escapes the studio root or violates allowlist rules."""
+
+
+def _sanitize_download_stem(name: str) -> str:
+    """Return an ASCII header-safe filename stem for Content-Disposition."""
+    cleaned = re.sub(r"[^A-Za-z0-9._-]+", "-", name).strip(".-")
+    return cleaned[:96] or "research-bundle"
+
+
+def resolve_studio_bundle_target(runs_root: Path, raw_target: str) -> Path:
+    """Safely resolve a run or sweep directory for ``/api/bundle``.
+
+    Expects an already URL-decoded query value (from ``parse_qs``) to avoid
+    double-decoding ambiguity. Allows ``"."`` to bundle ``runs_root`` itself
+    (e.g. when Studio serves a sweep directory directly), or a single direct
+    non-symlink child directory. Rejects symlinks, overlong names, and
+    traversal attempts.
+    """
+    if not raw_target or len(raw_target) > 255 or "\x00" in raw_target:
+        raise PathTraversalError("Invalid bundle target name")
+    if raw_target == ".":
+        if runs_root.is_symlink():
+            raise PathTraversalError("Refusing to bundle symlink studio root")
+        resolved = runs_root.resolve()
+        if not resolved.is_dir():
+            raise FileNotFoundError("Studio root directory not found")
+        return resolved
+
+    if (
+        "/" in raw_target
+        or "\\" in raw_target
+        or raw_target in (".", "..")
+        or raw_target.startswith(".")
+    ):
+        raise PathTraversalError("Invalid bundle target name")
+
+    root_resolved = runs_root.resolve()
+    raw_child = root_resolved / raw_target
+    try:
+        if raw_child.is_symlink():
+            raise PathTraversalError("Refusing to bundle symlink directory")
+        candidate = raw_child.resolve()
+    except OSError as exc:
+        raise PathTraversalError("Invalid bundle target path") from exc
+
+    if not candidate.is_relative_to(root_resolved) or candidate == root_resolved:
+        raise PathTraversalError("Bundle target escapes studio root")
+    if not candidate.is_dir():
+        raise FileNotFoundError("Target directory not found")
+    return candidate
 
 
 def resolve_studio_run_dir(runs_root: Path, raw_run_name: str) -> Path:
@@ -135,6 +190,9 @@ def make_studio_handler(
                 return
             if path == "/api/compare":
                 self._serve_api_compare(parsed.query)
+                return
+            if path == "/api/bundle":
+                self._serve_api_bundle(parsed.query)
                 return
 
             try:
@@ -249,6 +307,73 @@ def make_studio_handler(
             self.send_header("Cache-Control", "no-cache")
             self.end_headers()
             self.wfile.write(body)
+
+        def _serve_api_bundle(self, query: str) -> None:
+            params = parse_qs(query, keep_blank_values=False)
+            raw_targets = params.get("target") or params.get("run") or []
+            if len(raw_targets) != 1 or not raw_targets[0].strip():
+                self.send_error(400, "Specify a single target directory to bundle")
+                return
+
+            raw_target = raw_targets[0]
+            try:
+                target_dir = resolve_studio_bundle_target(runs_root, raw_target)
+            except PathTraversalError:
+                self.send_error(403, "Forbidden")
+                return
+            except FileNotFoundError:
+                self.send_error(404, "Target directory not found")
+                return
+
+            inc_vals = params.get("include_trajectories", [])
+            include_traj = bool(inc_vals and inc_vals[0].strip().lower() in ("1", "true", "yes"))
+            safe_stem = _sanitize_download_stem(target_dir.name)
+
+            with tempfile.TemporaryDirectory(prefix="agora-studio-bundle-") as tmp_dir:
+                out_zip = Path(tmp_dir) / f"{safe_stem}.zip"
+                try:
+                    create_research_bundle(
+                        target_dir,
+                        output_path=out_zip,
+                        include_trajectories=include_traj,
+                        max_uncompressed_bytes=_MAX_STUDIO_BUNDLE_BYTES * 4,
+                    )
+                except BundleSizeLimitError:
+                    self.send_error(413, "Research bundle exceeds size limit")
+                    return
+                except ValueError:
+                    self.send_error(400, "No bundleable research artifacts found")
+                    return
+                except OSError:
+                    self.send_error(500, "Failed to build research bundle")
+                    return
+
+                try:
+                    size = out_zip.stat().st_size
+                except OSError:
+                    self.send_error(500, "Failed to read research bundle")
+                    return
+
+                if size > _MAX_STUDIO_BUNDLE_BYTES:
+                    self.send_error(413, "Research bundle exceeds size limit")
+                    return
+
+                self.send_response(200)
+                self.send_header("Content-Type", "application/zip")
+                self.send_header(
+                    "Content-Disposition",
+                    f'attachment; filename="{safe_stem}.zip"',
+                )
+                self.send_header("Content-Length", str(size))
+                self.send_header("X-Content-Type-Options", "nosniff")
+                self.send_header("Cache-Control", "no-store")
+                self.end_headers()
+                with out_zip.open("rb") as fh:
+                    while True:
+                        chunk = fh.read(_BUNDLE_STREAM_CHUNK)
+                        if not chunk:
+                            break
+                        self.wfile.write(chunk)
 
         def log_message(self, format: str, *args: object) -> None:
             pass
