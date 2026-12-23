@@ -452,6 +452,67 @@ def main() -> int:
         "--open", action="store_true", help="Open Studio in browser after starting"
     )
 
+    sweep_parser = subparsers.add_parser(
+        "sweep",
+        help="Run a parameter sensitivity sweep across scenario variations",
+    )
+    sweep_parser.add_argument("scenario", type=Path, help="Path to base scenario YAML/JSON")
+    sweep_parser.add_argument(
+        "--vary",
+        action="append",
+        required=True,
+        metavar="KEY=V1,V2",
+        help="Parameter variation spec (repeatable for Cartesian grid, e.g. --vary review_interval=1,5)",
+    )
+    sweep_parser.add_argument(
+        "-o",
+        "--output",
+        type=Path,
+        default=None,
+        help="Sweep output directory (default: runs/sweep-<scenario>)",
+    )
+    sweep_parser.add_argument(
+        "-n",
+        "--n-trajectories",
+        type=int,
+        default=None,
+        help="Override trajectories per grid point",
+    )
+    sweep_parser.add_argument("--steps", type=int, default=None, help="Override step budget")
+    sweep_parser.add_argument(
+        "-c", "--concurrency", type=int, default=2, help="Max parallel trajectories (default: 2)"
+    )
+    sweep_parser.add_argument(
+        "--timeout", type=int, default=300, help="Agent timeout in seconds (default: 300)"
+    )
+    sweep_parser.add_argument(
+        "--provider",
+        choices=["subprocess", "anthropic", "litellm", "openrouter"],
+        default=None,
+        help="LLM provider backend (ignored when --mock is set)",
+    )
+    sweep_parser.add_argument("--model", default=None, help="Model name (provider-specific)")
+    sweep_parser.add_argument("--disable-reasoning", action="store_true")
+    sweep_parser.add_argument("--json-mode", action="store_true")
+    sweep_parser.add_argument("--api-base", default=None)
+    sweep_parser.add_argument("--api-key", default=None)
+    sweep_parser.add_argument(
+        "--mock",
+        action="store_true",
+        help="Run fast zero-key deterministic mock sweep for offline testing",
+    )
+    sweep_parser.add_argument("--seed", type=int, default=42, help="Random seed for --mock")
+    sweep_parser.add_argument(
+        "--format",
+        dest="output_format",
+        choices=["text", "json"],
+        default="text",
+        help="Output format",
+    )
+    sweep_parser.add_argument(
+        "--open", action="store_true", help="Open generated Runs Hub index in browser"
+    )
+
     subparsers.add_parser("version", help="Show version info")
 
     args = parser.parse_args()
@@ -491,6 +552,8 @@ def main() -> int:
         return cmd_index(args)
     elif args.command == "studio":
         return cmd_studio(args)
+    elif args.command == "sweep":
+        return cmd_sweep(args)
     elif args.command == "version":
         return cmd_version()
     else:
@@ -1178,6 +1241,79 @@ def _print_run_telemetry_summary(trajectories: list, output_dir: Path) -> None:
     print(
         f"  Next:    minimal-agora dashboard {output_dir}  |  minimal-agora explore-3d {output_dir} --open"
     )
+
+
+def cmd_sweep(args) -> int:
+    import json
+
+    from minimal_agora.scenario import load_scenario
+    from minimal_agora.sweep import parse_vary_specs, run_parameter_sweep
+
+    if not args.scenario.exists():
+        print(f"Scenario file not found: {args.scenario}")
+        return 1
+
+    try:
+        vary_specs = parse_vary_specs(args.vary)
+    except ValueError as exc:
+        print(f"Invalid --vary specification: {exc}")
+        return 1
+
+    scenario = load_scenario(args.scenario)
+    if args.n_trajectories is not None:
+        scenario.n_trajectories = args.n_trajectories
+    if args.steps is not None:
+        scenario.step_budget = args.steps
+        scenario.termination["max_steps"] = args.steps
+
+    if not args.mock and args.provider:
+        from minimal_agora.agents import set_default_provider
+
+        set_default_provider(_create_provider(args))
+
+    output_dir = args.output or (Path("runs") / f"sweep-{scenario.name}")
+
+    try:
+        summary = run_parameter_sweep(
+            scenario,
+            vary_specs,
+            output_dir,
+            concurrency=args.concurrency,
+            agent_timeout=args.timeout,
+            mock=args.mock,
+            seed=args.seed,
+        )
+    except ValueError as exc:
+        print(f"Sweep failed: {exc}")
+        return 1
+
+    if args.output_format == "json":
+        print(json.dumps(summary, indent=2, default=str))
+    else:
+        print(f"=== Parameter Sweep Complete: {summary['scenario']} ===")
+        print(f"Grid points: {len(summary['runs'])} ({'mock' if args.mock else 'live'})")
+        top_param = summary["sensitivity"].get("most_sensitive_parameter")
+        if top_param:
+            swing = summary["sensitivity"]["parameters"][top_param]["max_outcome_swing"]
+            print(f"Most sensitive parameter: {top_param} (max outcome swing: {swing:.1%})")
+        print()
+        for r in summary["runs"]:
+            ov = ", ".join(f"{k}={v}" for k, v in r["overrides"].items())
+            print(
+                f"  - {r['name']} ({ov}): {r['leading_outcome']} ({r['leading_rate']:.0%}) | "
+                f"cache {r['cache_hit_rate']:.0%} | ${r['estimated_cost_usd']:.4f}"
+            )
+        if summary.get("comparison_dashboard"):
+            print(
+                f"\n  Comparison Dashboard: file://{Path(summary['comparison_dashboard']).resolve()}"
+            )
+        print(f"  Runs Hub Index:       file://{Path(summary['runs_index']).resolve()}")
+
+    if getattr(args, "open", False):
+        import webbrowser
+
+        webbrowser.open(f"file://{Path(summary['runs_index']).resolve()}")
+    return 0
 
 
 def cmd_studio(args) -> int:

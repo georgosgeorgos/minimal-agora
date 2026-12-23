@@ -147,6 +147,9 @@ uv run minimal-agora demo --compare --open
 # 3. Scaffold a curated scenario preset and run pre-flight validation + cost/cache estimation
 uv run minimal-agora init crisis --template geopolitics
 uv run minimal-agora validate crisis.yaml --strict
+
+# 4. Run an offline parameter sensitivity sweep with comparison dashboard + Runs Hub
+uv run minimal-agora sweep scenarios/examples/intelligence.yaml --vary prompt_caching=true,false --mock -o runs/sweep-demo
 ```
 
 ### Running with a Live LLM Provider
@@ -392,6 +395,7 @@ minimal-agora agents <scenario.yaml>
 # Simulation
 minimal-agora run <scenario.yaml> [-n N] [--steps N] [-c N] [--provider ...] [--model ...] \
   [--json-mode] [--parse-retries N] [--schema-policy warn|reject_type_mismatch|strict]
+minimal-agora sweep <scenario.yaml> --vary key=v1,v2 [--mock] [-o DIR] [-n N] [--steps N] [--format text|json] [--open]
 
 # Analysis, Executive Briefs & Multi-Run Comparison
 minimal-agora report [run_dir] [--format text|json]
@@ -414,6 +418,7 @@ minimal-agora visualize [run_dir] [--types ...] [--fields ...]
 ## Features
 
 - **Zero-key instant demo** — `minimal-agora demo` and `demo --compare` generate full trajectories, dashboards, Runs Hub, and 3D explorations in seconds
+- **Parameter sweep & sensitivity analysis** — `minimal-agora sweep <scenario.yaml> --vary key=v1,v2 [--mock] [-o DIR]` runs Cartesian parameter grids (live or offline `--mock`), ranks outcome sensitivity, and generates a Comparison Dashboard + Runs Hub
 - **Pre-flight static validator & cost estimator** — `minimal-agora validate` checks actors, state schema field references, wildcards, and estimates token/USD costs with prompt-caching savings
 - **System/user prompt caching** — Anthropic `cache_control: ephemeral` and OpenRouter/DeepSeek prefix caching with 90% cache-read cost accounting
 - **Structured-output reliability & schema enforcement** — balanced JSON extraction, bounded parse-failure repair retries, optional native JSON mode, `StepQuality` telemetry, and configurable `schema_policy` (`warn` | `reject_type_mismatch` | `strict`)
