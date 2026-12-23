@@ -31,10 +31,12 @@ def main() -> int:
         help="Override simulation mode",
     )
     run_parser.add_argument(
-        "-c", "--concurrency", type=int, default=2, help="Max parallel trajectories"
+        "-c", "--concurrency", type=int, default=2, help="Max parallel trajectories (default: 2)"
     )
     run_parser.add_argument("--steps", type=int, default=None, help="Override step budget")
-    run_parser.add_argument("--timeout", type=int, default=300, help="Agent timeout in seconds")
+    run_parser.add_argument(
+        "--timeout", type=int, default=300, help="Agent timeout in seconds (default: 300)"
+    )
     run_parser.add_argument(
         "--dry-run", action="store_true", help="Validate and summarize scenario without running"
     )
@@ -234,7 +236,9 @@ def main() -> int:
         type=Path,
         help="Optional additional run directories for multi-run comparison",
     )
-    compare_parser.add_argument("--alpha", type=float, default=0.05, help="Significance level")
+    compare_parser.add_argument(
+        "--alpha", type=float, default=0.05, help="Significance level (default: 0.05)"
+    )
     compare_parser.add_argument(
         "--format",
         dest="output_format",
@@ -340,14 +344,25 @@ def main() -> int:
     demo_parser.add_argument(
         "--serve", action="store_true", help="Launch live dashboard server after generating"
     )
-    demo_parser.add_argument("-p", "--port", type=int, default=8765, help="Dashboard port")
+    demo_parser.add_argument(
+        "-p",
+        "--port",
+        type=int,
+        default=8765,
+        help="Server port for --serve or --studio (default: 8765)",
+    )
     demo_parser.add_argument(
         "--compare",
         action="store_true",
         help="Also generate a contrasting second run and multi-run comparison dashboard",
     )
     demo_parser.add_argument(
-        "--open", action="store_true", help="Open generated dashboard in browser"
+        "--studio",
+        action="store_true",
+        help="Generate the demo comparison + Runs Hub and launch minimal-agora studio",
+    )
+    demo_parser.add_argument(
+        "--open", action="store_true", help="Open generated dashboard or Studio in browser"
     )
 
     doctor_parser = subparsers.add_parser(
@@ -384,7 +399,7 @@ def main() -> int:
         "--max-quotes",
         type=int,
         default=4,
-        help="Maximum actor perspective quotes to include",
+        help="Maximum actor perspective quotes to include (default: 4)",
     )
 
     index_parser = subparsers.add_parser(
@@ -768,12 +783,22 @@ def cmd_validate(args) -> int:
     try:
         report = validate_scenario_file(args.scenario, models=getattr(args, "models", None))
     except ValidationError as e:
+        if getattr(args, "output_format", "text") == "json":
+            errs = [
+                {"loc": " → ".join(str(loc_part) for loc_part in err["loc"]), "msg": err["msg"]}
+                for err in e.errors()
+            ]
+            print(json.dumps({"valid": False, "errors": errs}, indent=2))
+            return 1
         print("Invalid scenario:")
         for err in e.errors():
             loc = " → ".join(str(l) for l in err["loc"])
             print(f"  {loc}: {err['msg']}")
         return 1
     except (OSError, ValueError, KeyError) as e:
+        if getattr(args, "output_format", "text") == "json":
+            print(json.dumps({"valid": False, "errors": [{"loc": "", "msg": str(e)}]}, indent=2))
+            return 1
         print(f"Invalid: {e}")
         return 1
 
@@ -916,7 +941,8 @@ def cmd_compare(args) -> int:
 
         if getattr(args, "html", None) is not None:
             out = generate_comparison_dashboard(run_dirs, output_path=args.html, alpha=args.alpha)
-            print(f"\nComparison dashboard: {out}")
+            dest = sys.stderr if args.output_format == "json" else sys.stdout
+            print(f"\nComparison dashboard: {out}", file=dest)
             if getattr(args, "open", False):
                 import webbrowser
 
@@ -974,15 +1000,17 @@ def cmd_compare(args) -> int:
         from minimal_agora.visualize_comparison import generate_comparison_plots
 
         paths = generate_comparison_plots(result, traj_a, traj_b, args.plots)
-        print()
+        dest = sys.stderr if args.output_format == "json" else sys.stdout
+        print(file=dest)
         for p in paths:
-            print(f"  Plot saved: {p}")
+            print(f"  Plot saved: {p}", file=dest)
 
     if getattr(args, "html", None) is not None:
         from minimal_agora.compare_dashboard import generate_comparison_dashboard
 
         out = generate_comparison_dashboard(run_dirs, output_path=args.html, alpha=args.alpha)
-        print(f"\nComparison dashboard: {out}")
+        dest = sys.stderr if args.output_format == "json" else sys.stdout
+        print(f"\nComparison dashboard: {out}", file=dest)
         if getattr(args, "open", False):
             import webbrowser
 
@@ -1227,7 +1255,7 @@ def cmd_doctor(args) -> int:
 def cmd_demo(args) -> int:
     from minimal_agora.demo import generate_demo_comparison, generate_demo_run
 
-    if getattr(args, "compare", False):
+    if getattr(args, "compare", False) or getattr(args, "studio", False):
         comp = generate_demo_comparison(
             args.output,
             n_trajectories=args.n_trajectories,
@@ -1246,6 +1274,16 @@ def cmd_demo(args) -> int:
         if comp.get("runs_index"):
             idx_path = Path(comp["runs_index"]).resolve()
             print(f"  Runs Hub Index:       file://{idx_path}")
+        if getattr(args, "studio", False):
+            from minimal_agora.studio import start_studio
+
+            start_studio(
+                args.output,
+                port=args.port,
+                generate_briefs=True,
+                open_browser=args.open,
+            )
+            return 0
         if args.open:
             import webbrowser
 

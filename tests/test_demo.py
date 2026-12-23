@@ -55,3 +55,51 @@ def test_cli_demo_command(tmp_path: Path) -> None:
     assert "Demo run ready:" in proc.stdout
     assert "Dashboard:" in proc.stdout
     assert "3D Explorer:" in proc.stdout
+
+
+def test_demo_studio_flag_generates_hub_and_launches_studio(tmp_path: Path) -> None:
+    import argparse
+    from unittest.mock import patch
+
+    from minimal_agora.cli import cmd_demo
+
+    args = argparse.Namespace(
+        output=tmp_path,
+        n_trajectories=2,
+        steps=4,
+        seed=5,
+        compare=False,
+        studio=True,
+        serve=False,
+        port=9876,
+        open=True,
+    )
+    with patch("minimal_agora.studio.start_studio") as mock_studio:
+        rc = cmd_demo(args)
+
+    assert rc == 0
+    assert (tmp_path / "index.html").is_file()
+    assert (tmp_path / "comparison_dashboard.html").is_file()
+    mock_studio.assert_called_once_with(
+        tmp_path,
+        port=9876,
+        generate_briefs=True,
+        open_browser=True,
+    )
+
+
+def test_validate_invalid_scenario_json_format_is_valid_json(tmp_path: Path) -> None:
+    import json
+
+    bad = tmp_path / "bad.yaml"
+    bad.write_text("name: broken\n")
+    proc = subprocess.run(
+        [sys.executable, "-m", "minimal_agora.cli", "validate", str(bad), "--format", "json"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert proc.returncode == 1
+    payload = json.loads(proc.stdout)
+    assert payload["valid"] is False
+    assert payload["errors"]
