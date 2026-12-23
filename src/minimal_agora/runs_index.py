@@ -34,10 +34,16 @@ def _load_sweep_entry(sweep_dir: Path, runs_root: Path) -> dict[str, Any] | None
     params_map = raw_params if isinstance(raw_params, dict) else {}
     top_param = sensitivity.get("most_sensitive_parameter")
     top_swing = 0.0
+    top_min_p: float | None = None
+    top_significant = False
     if isinstance(top_param, str) and top_param in params_map:
         param_info = params_map[top_param]
         if isinstance(param_info, dict):
-            top_swing = float(param_info.get("max_outcome_swing", 0.0))
+            top_swing = float(param_info.get("max_outcome_swing") or 0.0)
+            raw_min_p = param_info.get("min_adjusted_p_value", param_info.get("min_p_value"))
+            if isinstance(raw_min_p, (int, float)) and not isinstance(raw_min_p, bool):
+                top_min_p = round(float(raw_min_p), 6)
+            top_significant = bool(param_info.get("significant", False))
 
     raw_runs = raw.get("runs")
     run_items = [r for r in raw_runs if isinstance(r, dict)] if isinstance(raw_runs, list) else []
@@ -50,6 +56,8 @@ def _load_sweep_entry(sweep_dir: Path, runs_root: Path) -> dict[str, Any] | None
         "grid": raw.get("grid") if isinstance(raw.get("grid"), dict) else {},
         "most_sensitive_parameter": top_param if isinstance(top_param, str) else None,
         "max_outcome_swing": round(top_swing, 4),
+        "min_p_value": top_min_p,
+        "significant": top_significant,
         "sensitivity": sensitivity,
         "runs": [
             {
@@ -569,13 +577,28 @@ function renderSweeps() {
   const sensRows = [];
   for (const [param, info] of Object.entries(params)) {
     const swingPct = Math.round((info.max_outcome_swing || 0) * 100);
+    const rawP = info.min_adjusted_p_value != null ? info.min_adjusted_p_value : info.min_p_value;
+    const minP = rawP != null && Number.isFinite(Number(rawP)) ? Number(rawP) : null;
+    const sigPill = minP == null
+      ? '—'
+      : (info.significant
+        ? `<span class="pill pill-good">p=${minP.toFixed(4)} *</span>`
+        : `<span class="pill pill-warn">p=${minP.toFixed(4)} n.s.</span>`);
     for (const [val, stats] of Object.entries(info.values || {})) {
+      const cis = stats.outcome_cis || {};
       const ratesStr = Object.entries(stats.outcome_rates || {})
-        .map(([k, r]) => `${k.replaceAll('_', ' ')} ${Math.round(r * 100)}%`)
+        .map(([k, r]) => {
+          const ci = cis[k];
+          const ciTxt = Array.isArray(ci) && ci.length === 2
+            ? ` [${Math.round(ci[0] * 100)}%–${Math.round(ci[1] * 100)}%]`
+            : '';
+          return `${k.replaceAll('_', ' ')} ${Math.round(r * 100)}%${ciTxt}`;
+        })
         .join(' · ');
       sensRows.push(`<tr>
         <td><strong>${esc(param)}</strong>=${esc(val)}</td>
         <td><span class="pill pill-outcome">${swingPct}% swing</span></td>
+        <td>${sigPill}</td>
         <td>${esc(ratesStr || '—')}</td>
         <td>${Math.round((stats.mean_cache_hit_rate || 0) * 100)}%</td>
         <td>$${Number(stats.mean_cost_usd || 0).toFixed(4)}</td>
@@ -583,7 +606,7 @@ function renderSweeps() {
     }
   }
   document.getElementById('sweep-sensitivity-table').innerHTML = sensRows.length
-    ? `<table class="sweep-table"><thead><tr><th>Parameter = Value</th><th>Max Swing</th><th>Mean Outcomes</th><th>Cache</th><th>Mean Cost</th></tr></thead><tbody>${sensRows.join('')}</tbody></table>`
+    ? `<table class="sweep-table"><thead><tr><th>Parameter = Value</th><th>Max Swing</th><th>Exact p</th><th>Mean Outcomes (95% CI)</th><th>Cache</th><th>Mean Cost</th></tr></thead><tbody>${sensRows.join('')}</tbody></table>`
     : '<div class="empty">No sensitivity rows available.</div>';
 
   // Cost vs Outcome grid table

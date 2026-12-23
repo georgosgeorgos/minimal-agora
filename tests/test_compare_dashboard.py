@@ -7,6 +7,7 @@ from pathlib import Path
 from minimal_agora.compare_dashboard import (
     collect_experiment_comparison,
     generate_comparison_dashboard,
+    render_comparison_html,
 )
 from minimal_agora.demo import generate_demo_comparison, generate_demo_run
 
@@ -60,6 +61,48 @@ def test_collect_and_render_multi_run_comparison(tmp_path: Path) -> None:
     assert "Experiment Comparator" in html
     assert "run-deepseek-cached" in html
     assert "run-haiku-cached" in html
+
+
+def test_comparison_statistical_rigor_cis_and_fisher_html(tmp_path: Path) -> None:
+    run_a = generate_demo_run(
+        tmp_path,
+        n_trajectories=4,
+        steps=5,
+        seed=10,
+        run_name="run-alpha",
+        prompt_caching=True,
+    )
+    run_b = generate_demo_run(
+        tmp_path,
+        n_trajectories=4,
+        steps=5,
+        seed=20,
+        run_name="run-beta",
+        prompt_caching=False,
+    )
+    dirs = [Path(run_a["run_dir"]), Path(run_b["run_dir"])]
+
+    comp = collect_experiment_comparison(dirs)
+    for run in comp["runs"]:
+        assert run["outcomes"]
+        for cls_info in run["outcomes"].values():
+            ci = cls_info["ci_95"]
+            assert isinstance(ci, list) and len(ci) == 2
+            assert 0.0 <= ci[0] <= cls_info["rate"] <= ci[1] <= 1.0
+
+    assert len(comp["pairwise"]) == 1
+    outcome_comps = comp["pairwise"][0]["outcome_comparisons"]
+    assert outcome_comps
+    for oc in outcome_comps:
+        assert isinstance(oc["ci_a"], list) and len(oc["ci_a"]) == 2
+        assert isinstance(oc["ci_b"], list) and len(oc["ci_b"]) == 2
+        assert isinstance(oc["exact_p_value"], float)
+        assert 0.0 <= oc["exact_p_value"] <= 1.0
+        assert isinstance(oc["exact_significant"], bool)
+
+    html = render_comparison_html(dirs)
+    assert "Rates (95% Wilson CI)" in html
+    assert "Exact p (Fisher)" in html
 
 
 def test_cli_compare_multi_run_html_and_demo_compare(tmp_path: Path) -> None:

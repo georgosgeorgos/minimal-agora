@@ -21,6 +21,7 @@ from minimal_agora.dashboard import (
     _load_dashboard_trajectories,
 )
 from minimal_agora.loop import estimate_token_cost
+from minimal_agora.stats_utils import fisher_exact_two_sided, wilson_ci
 
 
 def _collect_run_metrics(run_dir: Path) -> dict[str, Any]:
@@ -38,7 +39,11 @@ def _collect_run_metrics(run_dir: Path) -> dict[str, Any]:
         cls = t.outcome.classification if t.outcome else "unclassified"
         outcome_counts[cls] = outcome_counts.get(cls, 0) + 1
     outcomes = {
-        k: {"count": v, "rate": round(v / n, 4)}
+        k: {
+            "count": v,
+            "rate": round(v / n, 4),
+            "ci_95": list(wilson_ci(v, n)),
+        }
         for k, v in sorted(outcome_counts.items(), key=lambda kv: (-kv[1], kv[0]))
     }
 
@@ -161,14 +166,28 @@ def collect_experiment_comparison(
     pairwise: list[dict[str, Any]] = []
     for i in range(len(raw_runs)):
         for j in range(i + 1, len(raw_runs)):
+            run_a = raw_runs[i]
+            run_b = raw_runs[j]
             comp = compare_runs(
-                raw_runs[i]["_trajectories"],
-                raw_runs[j]["_trajectories"],
-                name_a=raw_runs[i]["name"],
-                name_b=raw_runs[j]["name"],
+                run_a["_trajectories"],
+                run_b["_trajectories"],
+                name_a=run_a["name"],
+                name_b=run_b["name"],
                 alpha=alpha,
             )
-            pairwise.append(comp.model_dump())
+            dumped = comp.model_dump()
+            n_a = int(run_a["n_trajectories"])
+            n_b = int(run_b["n_trajectories"])
+            for oc in dumped.get("outcome_comparisons", []):
+                cat = oc["category"]
+                ka = int(run_a["outcomes"].get(cat, {}).get("count", 0))
+                kb = int(run_b["outcomes"].get(cat, {}).get("count", 0))
+                exact_p = fisher_exact_two_sided(ka, n_a, kb, n_b)
+                oc["ci_a"] = list(wilson_ci(ka, n_a))
+                oc["ci_b"] = list(wilson_ci(kb, n_b))
+                oc["exact_p_value"] = exact_p
+                oc["exact_significant"] = exact_p < alpha
+            pairwise.append(dumped)
 
     runs = [{k: v for k, v in r.items() if k != "_trajectories"} for r in raw_runs]
 
@@ -435,9 +454,12 @@ const COLORS = ['#38bdf8', '#e5b84b', '#34d399', '#fb7185', '#a78bfa', '#f97316'
 const charts = {};
 
 function esc(s) {
-  const d = document.createElement('div');
-  d.textContent = s == null ? '' : String(s);
-  return d.innerHTML;
+  return String(s == null ? '' : s)
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;');
 }
 
 function fmtTokens(n) {
@@ -496,7 +518,20 @@ function renderAll() {
         x: { grid: { color: tc.grid }, ticks: { color: tc.text } },
         y: { min: 0, max: 100, grid: { color: tc.grid }, ticks: { color: tc.muted, callback: v => v + '%' } },
       },
-      plugins: { legend: { labels: { color: tc.text } } },
+      plugins: {
+        legend: { labels: { color: tc.text } },
+        tooltip: {
+          callbacks: {
+            label: (ctx) => {
+              const r = runs[ctx.datasetIndex];
+              const key = outcomes[ctx.dataIndex];
+              const info = r && r.outcomes ? r.outcomes[key] : null;
+              const ci = info && info.ci_95 ? ` [95% CI ${(info.ci_95[0] * 100).toFixed(1)}%–${(info.ci_95[1] * 100).toFixed(1)}%]` : '';
+              return `${ctx.dataset.label}: ${ctx.parsed.y.toFixed(1)}%${ci}`;
+            },
+          },
+        },
+      },
     },
   });
 
@@ -618,18 +653,30 @@ function renderAll() {
   const pairRows = [];
   (DATA.pairwise || []).forEach(p => {
     (p.outcome_comparisons || []).forEach(c => {
-      const sigPill = c.significant ? '<span class="pill sig">significant *</span>' : '<span class="pill good">n.s.</span>';
+      const isSig = c.exact_significant != null
+        ? Boolean(c.exact_significant)
+        : Boolean(c.significant);
+      const sigPill = isSig
+        ? '<span class="pill sig">significant *</span>'
+        : '<span class="pill good">n.s. (small-n)</span>';
+      const ciA = c.ci_a ? ` [${(c.ci_a[0] * 100).toFixed(0)}%–${(c.ci_a[1] * 100).toFixed(0)}%]` : '';
+      const ciB = c.ci_b ? ` [${(c.ci_b[0] * 100).toFixed(0)}%–${(c.ci_b[1] * 100).toFixed(0)}%]` : '';
+      const exactNum = Number(c.exact_p_value);
+      const exactP = c.exact_p_value != null && Number.isFinite(exactNum) ? `p = ${exactNum.toFixed(4)}` : '—';
+      const zNum = Number(c.p_value);
+      const zP = c.p_value != null && Number.isFinite(zNum) ? `p = ${zNum.toFixed(4)}` : '—';
       pairRows.push(`<tr>
         <td><strong>${esc(p.run_a_name)}</strong> vs <strong>${esc(p.run_b_name)}</strong></td>
         <td>${esc(c.category.replaceAll('_', ' '))}</td>
-        <td>${(c.rate_a * 100).toFixed(1)}% vs ${(c.rate_b * 100).toFixed(1)}%</td>
-        <td>p = ${Number(c.p_value).toFixed(4)}</td>
+        <td>${(c.rate_a * 100).toFixed(1)}%${ciA} vs ${(c.rate_b * 100).toFixed(1)}%${ciB}</td>
+        <td>${exactP}</td>
+        <td>${zP}</td>
         <td>${sigPill}</td>
       </tr>`);
     });
   });
   document.getElementById('pairwise-table').innerHTML = pairRows.length
-    ? `<table><thead><tr><th>Pair</th><th>Outcome</th><th>Rates</th><th>z-test</th><th>Significance</th></tr></thead><tbody>${pairRows.join('')}</tbody></table>`
+    ? `<table><thead><tr><th>Pair</th><th>Outcome</th><th>Rates (95% Wilson CI)</th><th>Exact p (Fisher)</th><th>z-test p</th><th>Significance</th></tr></thead><tbody>${pairRows.join('')}</tbody></table>`
     : '<p style="color:var(--text-muted);font-size:0.82rem">No pairwise comparisons available.</p>';
 }
 

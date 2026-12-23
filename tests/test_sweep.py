@@ -9,6 +9,7 @@ import pytest
 
 from minimal_agora.scenario import load_scenario
 from minimal_agora.sweep import (
+    _format_sweep_markdown,
     apply_scenario_overrides,
     compute_sweep_sensitivity,
     parse_sweep_value,
@@ -120,6 +121,93 @@ def test_compute_sweep_sensitivity_empty_grid() -> None:
     assert result["most_sensitive_parameter"] is None
     assert result["parameters"] == {}
     assert result["all_outcomes"] == []
+
+
+def test_compute_sweep_sensitivity_cis_and_fisher_significance() -> None:
+    sig_grid = [
+        {
+            "name": "r_high",
+            "overrides": {"mode": "fast"},
+            "n_trajectories": 10,
+            "outcomes": {
+                "success": {"count": 9, "rate": 0.9},
+                "failure": {"count": 1, "rate": 0.1},
+            },
+            "leading_outcome": "success",
+            "leading_rate": 0.9,
+            "estimated_cost_usd": 0.12,
+            "cache_hit_rate": 0.5,
+        },
+        {
+            "name": "r_low",
+            "overrides": {"mode": "slow"},
+            "n_trajectories": 10,
+            "outcomes": {
+                "success": {"count": 1, "rate": 0.1},
+                "failure": {"count": 9, "rate": 0.9},
+            },
+            "leading_outcome": "failure",
+            "leading_rate": 0.9,
+            "estimated_cost_usd": 0.25,
+            "cache_hit_rate": 0.1,
+        },
+    ]
+    sig_res = compute_sweep_sensitivity(sig_grid, ["mode"])
+    param_sig = sig_res["parameters"]["mode"]
+    assert param_sig["significant"] is True
+    assert param_sig["min_p_value"] < 0.01
+    assert len(param_sig["pairwise_tests"]) == 2
+    for val in ("fast", "slow"):
+        vstats = param_sig["values"][val]
+        assert set(vstats["outcome_cis"]) == {"success", "failure"}
+        assert len(vstats["cost_ci_95"]) == 2
+        assert vstats["cost_ci_95"][0] <= vstats["mean_cost_usd"] <= vstats["cost_ci_95"][1]
+
+    # Small-n noise shift (1/2 vs 0/2) should not be significant
+    noise_grid = [
+        {
+            "name": "n_a",
+            "overrides": {"mode": "a"},
+            "n_trajectories": 2,
+            "outcomes": {
+                "success": {"count": 1, "rate": 0.5},
+                "failure": {"count": 1, "rate": 0.5},
+            },
+            "leading_outcome": "success",
+            "leading_rate": 0.5,
+            "estimated_cost_usd": 0.05,
+            "cache_hit_rate": 0.0,
+        },
+        {
+            "name": "n_b",
+            "overrides": {"mode": "b"},
+            "n_trajectories": 2,
+            "outcomes": {
+                "success": {"count": 0, "rate": 0.0},
+                "failure": {"count": 2, "rate": 1.0},
+            },
+            "leading_outcome": "failure",
+            "leading_rate": 1.0,
+            "estimated_cost_usd": 0.06,
+            "cache_hit_rate": 0.0,
+        },
+    ]
+    noise_res = compute_sweep_sensitivity(noise_grid, ["mode"])
+    param_noise = noise_res["parameters"]["mode"]
+    assert param_noise["significant"] is False
+    assert param_noise["min_p_value"] > 0.05
+
+    md = _format_sweep_markdown(
+        {
+            "scenario": "test_scenario",
+            "runs": sig_grid,
+            "grid": {"mode": ["fast", "slow"]},
+            "sensitivity": sig_res,
+        }
+    )
+    assert "Parameter Sensitivity & 95% Wilson CIs" in md
+    assert "exact min p" in md
+    assert "[" in md and "]" in md
 
 
 def test_run_parameter_sweep_mock_2x2_grid(tmp_path: Path) -> None:

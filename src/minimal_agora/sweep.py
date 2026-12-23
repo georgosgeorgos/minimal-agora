@@ -39,6 +39,12 @@ from minimal_agora.models import (
 )
 from minimal_agora.runner import run_batch, run_particle_filter
 from minimal_agora.runs_index import generate_runs_index
+from minimal_agora.stats_utils import (
+    bootstrap_mean_ci,
+    fisher_exact_two_sided,
+    holm_bonferroni_adjust,
+    wilson_ci,
+)
 from minimal_agora.termination import classify_outcome
 
 
@@ -256,16 +262,24 @@ def _run_mock_grid_point(
 def compute_sweep_sensitivity(
     grid_results: list[dict[str, Any]],
     param_names: list[str],
+    *,
+    alpha: float = 0.05,
 ) -> dict[str, Any]:
-    """Compute per-parameter outcome sensitivity (rate swing) and cost/cache efficiency."""
+    """Compute per-parameter outcome sensitivity, 95% Wilson/bootstrap CIs, and exact p-values."""
     if not grid_results:
         return {
             "all_outcomes": [],
             "parameters": {},
             "most_sensitive_parameter": None,
+            "alpha": alpha,
         }
     all_outcomes = sorted({cls for r in grid_results for cls in r["outcomes"]})
     by_param: dict[str, dict[str, Any]] = {}
+
+    def _run_n(run: dict[str, Any]) -> int:
+        if "n_trajectories" in run and run["n_trajectories"] is not None:
+            return int(run["n_trajectories"])
+        return sum(int(o.get("count", 0)) for o in run["outcomes"].values())
 
     for param in param_names:
         grouped: dict[str, list[dict[str, Any]]] = {}
@@ -276,18 +290,45 @@ def compute_sweep_sensitivity(
         value_stats: dict[str, dict[str, Any]] = {}
         for val_key, runs in grouped.items():
             n_runs = len(runs)
+            total_n = sum(_run_n(run) for run in runs)
+            outcome_counts = {
+                cls: sum(int(run["outcomes"].get(cls, {}).get("count", 0)) for run in runs)
+                for cls in all_outcomes
+            }
             mean_outcomes = {
-                cls: round(
-                    sum(run["outcomes"].get(cls, {}).get("rate", 0.0) for run in runs) / n_runs, 4
+                cls: (
+                    round(outcome_counts[cls] / total_n, 4)
+                    if total_n > 0
+                    else round(
+                        sum(run["outcomes"].get(cls, {}).get("rate", 0.0) for run in runs) / n_runs,
+                        4,
+                    )
                 )
                 for cls in all_outcomes
             }
-            mean_cost = round(sum(run["estimated_cost_usd"] for run in runs) / n_runs, 4)
+            outcome_cis = {
+                cls: (
+                    list(wilson_ci(outcome_counts[cls], total_n))
+                    if total_n > 0
+                    else list(
+                        bootstrap_mean_ci(
+                            [float(run["outcomes"].get(cls, {}).get("rate", 0.0)) for run in runs]
+                        )
+                    )
+                )
+                for cls in all_outcomes
+            }
+            costs = [float(run["estimated_cost_usd"]) for run in runs]
+            mean_cost = round(sum(costs) / n_runs, 4)
             mean_cache = round(sum(run["cache_hit_rate"] for run in runs) / n_runs, 4)
             value_stats[val_key] = {
                 "n_grid_points": n_runs,
+                "total_trajectories": total_n,
+                "outcome_counts": outcome_counts,
                 "outcome_rates": mean_outcomes,
+                "outcome_cis": outcome_cis,
                 "mean_cost_usd": mean_cost,
+                "cost_ci_95": list(bootstrap_mean_ci(costs)),
                 "mean_cache_hit_rate": mean_cache,
             }
 
@@ -296,22 +337,76 @@ def compute_sweep_sensitivity(
             rates = [vs["outcome_rates"][cls] for vs in value_stats.values()]
             outcome_swings[cls] = round(max(rates) - min(rates), 4) if rates else 0.0
 
+        pairwise_tests: list[dict[str, Any]] = []
+        val_keys = list(value_stats.keys())
+        for i in range(len(val_keys)):
+            for j in range(i + 1, len(val_keys)):
+                va, vb = val_keys[i], val_keys[j]
+                sa, sb = value_stats[va], value_stats[vb]
+                na, nb = sa["total_trajectories"], sb["total_trajectories"]
+                if na <= 0 or nb <= 0:
+                    continue
+                for cls in all_outcomes:
+                    ka = sa["outcome_counts"][cls]
+                    kb = sb["outcome_counts"][cls]
+                    p_val = fisher_exact_two_sided(ka, na, kb, nb)
+                    ra = sa["outcome_rates"][cls]
+                    rb = sb["outcome_rates"][cls]
+                    pairwise_tests.append(
+                        {
+                            "val_a": va,
+                            "val_b": vb,
+                            "outcome": cls,
+                            "rate_a": ra,
+                            "rate_b": rb,
+                            "ci_a": sa["outcome_cis"][cls],
+                            "ci_b": sb["outcome_cis"][cls],
+                            "rate_diff": round(rb - ra, 4),
+                            "p_value": p_val,
+                            "p_adjusted": p_val,
+                            "significant": False,
+                        }
+                    )
+
+        if pairwise_tests:
+            adjusted_ps = holm_bonferroni_adjust([t["p_value"] for t in pairwise_tests])
+            for test_entry, adj_p in zip(pairwise_tests, adjusted_ps, strict=True):
+                test_entry["p_adjusted"] = adj_p
+                test_entry["significant"] = adj_p < alpha
+
+        min_p: float | None = min(t["p_value"] for t in pairwise_tests) if pairwise_tests else None
+        min_adj_p: float | None = (
+            min(t["p_adjusted"] for t in pairwise_tests) if pairwise_tests else None
+        )
         max_swing = max(outcome_swings.values()) if outcome_swings else 0.0
         by_param[param] = {
             "values": value_stats,
             "outcome_swings": outcome_swings,
             "max_outcome_swing": round(max_swing, 4),
+            "pairwise_tests": pairwise_tests,
+            "min_p_value": min_p,
+            "min_adjusted_p_value": min_adj_p,
+            "significant": bool(min_adj_p is not None and min_adj_p < alpha),
         }
 
     ranked_params = sorted(
         by_param.items(),
-        key=lambda kv: (-kv[1]["max_outcome_swing"], kv[0]),
+        key=lambda kv: (
+            -kv[1]["max_outcome_swing"],
+            kv[1]["min_adjusted_p_value"] if kv[1]["min_adjusted_p_value"] is not None else 1.0,
+            kv[0],
+        ),
     )
     return {
         "all_outcomes": all_outcomes,
         "parameters": by_param,
         "most_sensitive_parameter": ranked_params[0][0] if ranked_params else None,
+        "alpha": alpha,
     }
+
+
+def _md_cell(text: object) -> str:
+    return str(text).replace("|", "\\|").replace("\n", " ").replace("\r", " ")
 
 
 def _format_sweep_markdown(summary: dict[str, Any]) -> str:
@@ -323,18 +418,54 @@ def _format_sweep_markdown(summary: dict[str, Any]) -> str:
     ]
     top_param = summary["sensitivity"].get("most_sensitive_parameter")
     if top_param:
-        swing = summary["sensitivity"]["parameters"][top_param]["max_outcome_swing"]
+        top_info = summary["sensitivity"]["parameters"][top_param]
+        swing = top_info["max_outcome_swing"]
+        adj_p = top_info.get("min_adjusted_p_value", top_info.get("min_p_value"))
+        p_txt = f"`{adj_p:.4f}`" if isinstance(adj_p, (int, float)) else "`n/a`"
+        sig_label = "statistically significant" if top_info.get("significant") else "n.s. / small-n"
         lines.append(
-            f"- **Most Sensitive Parameter:** `{top_param}` (max outcome swing: **{swing:.1%}**)"
+            f"- **Most Sensitive Parameter:** `{top_param}` "
+            f"(max outcome swing: **{swing:.1%}**, exact min p (Holm) = {p_txt}, {sig_label})"
         )
+
+    params = summary["sensitivity"].get("parameters", {})
+    if params:
+        lines.extend(["", "## Parameter Sensitivity & 95% Wilson CIs", ""])
+        lines.append(
+            "| Parameter = Value | Outcome Rates (95% CI) | Max Swing | Exact Min p (Holm) | Mean Cost | Cache Hit |"
+        )
+        lines.append("|---|---|---:|---:|---:|---:|")
+        for param, info in params.items():
+            swing_pct = f"{info['max_outcome_swing']:.1%}"
+            p_val = info.get("min_adjusted_p_value", info.get("min_p_value"))
+            if isinstance(p_val, (int, float)):
+                p_cell = f"{p_val:.4f} *" if info.get("significant") else f"{p_val:.4f}"
+            else:
+                p_cell = "n/a"
+            for val, stats in info.get("values", {}).items():
+                cis = stats.get("outcome_cis", {})
+                parts = []
+                for cls, rate in stats.get("outcome_rates", {}).items():
+                    ci = cis.get(cls)
+                    cls_txt = _md_cell(cls.replace("_", " "))
+                    if ci:
+                        parts.append(f"{cls_txt} {rate:.0%} [{ci[0]:.0%}–{ci[1]:.0%}]")
+                    else:
+                        parts.append(f"{cls_txt} {rate:.0%}")
+                rates_str = "; ".join(parts) or "—"
+                lines.append(
+                    f"| `{_md_cell(param)}={_md_cell(val)}` | {rates_str} | {swing_pct} | {p_cell} "
+                    f"| ${stats['mean_cost_usd']:.4f} | {stats['mean_cache_hit_rate']:.0%} |"
+                )
+
     lines.extend(["", "## Grid Results", ""])
     lines.append("| Run | Overrides | Leading Outcome | Est. Cost | Cache Hit |")
     lines.append("|---|---|---|---:|---:|")
     for r in summary["runs"]:
-        ov = ", ".join(f"{k}={v}" for k, v in r["overrides"].items())
-        lead = f"{r['leading_outcome'].replace('_', ' ')} ({r['leading_rate']:.0%})"
+        ov = _md_cell(", ".join(f"{k}={v}" for k, v in r["overrides"].items()))
+        lead = _md_cell(f"{r['leading_outcome'].replace('_', ' ')} ({r['leading_rate']:.0%})")
         lines.append(
-            f"| `{r['name']}` | `{ov}` | {lead} | ${r['estimated_cost_usd']:.4f} | {r['cache_hit_rate']:.0%} |"
+            f"| `{_md_cell(r['name'])}` | `{ov}` | {lead} | ${r['estimated_cost_usd']:.4f} | {r['cache_hit_rate']:.0%} |"
         )
     lines.append("")
     return "\n".join(lines)

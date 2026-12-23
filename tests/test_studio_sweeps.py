@@ -46,6 +46,10 @@ def test_collect_sweeps_index_nested_and_root(sweep_workspace: Path) -> None:
     assert sweep["dirname"] == "sweep-alpha"
     assert sweep["n_grid_points"] == 2
     assert sweep["links"]["comparison"] == "sweep-alpha/comparison_dashboard.html"
+    assert "min_p_value" in sweep
+    assert isinstance(sweep["min_p_value"], float)
+    assert "significant" in sweep
+    assert isinstance(sweep["significant"], bool)
 
     root = collect_sweeps_index(sweep_workspace / "sweep-alpha")
     assert root["n_sweeps"] == 1
@@ -66,6 +70,8 @@ def test_collect_runs_index_and_sensitivity_ui(sweep_workspace: Path) -> None:
     assert "sweep-sensitivity-table" in html
     assert "sweep-cost-table" in html
     assert "Parameter Sensitivity" in html
+    assert "Mean Outcomes (95% CI)" in html
+    assert "Exact p" in html
 
 
 def test_studio_server_sweeps_endpoints(sweep_workspace: Path) -> None:
