@@ -163,6 +163,9 @@ uv run minimal-agora compare runs/run-a runs/run-b --html comparison.html --open
 
 # Build an editorial Runs Hub (runs/index.html) with executive briefs across all runs
 uv run minimal-agora index runs --with-briefs --open
+
+# Launch the local Studio server at http://127.0.0.1:8765 (Runs Hub, dashboards, 3D explorers, and briefs)
+uv run minimal-agora studio runs -p 8765 --with-briefs --open
 ```
 
 ---
@@ -395,6 +398,7 @@ minimal-agora compare <dir_a> <dir_b> [dir_c ...] [--alpha 0.05] [--html PATH] [
 
 # Visualization
 minimal-agora index [runs_dir] [--with-briefs] [--open]
+minimal-agora studio [runs_dir] [-p PORT] [--with-briefs] [--open]
 minimal-agora dashboard [run_dir] [--static] [--open] [-p PORT]
 minimal-agora explore [run_dir] [--fields ...] [--open]
 minimal-agora explore-3d [run_dir] [--open]

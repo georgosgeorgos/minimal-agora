@@ -414,6 +414,29 @@ def main() -> int:
         "--open", action="store_true", help="Open generated Runs Hub in browser"
     )
 
+    studio_parser = subparsers.add_parser(
+        "studio",
+        help="Regenerate Runs Hub and serve all dashboards, 3D explorers, and briefs locally",
+    )
+    studio_parser.add_argument(
+        "runs_dir",
+        nargs="?",
+        type=Path,
+        default=Path("runs"),
+        help="Directory containing simulation run subdirectories (default: runs/)",
+    )
+    studio_parser.add_argument(
+        "-p", "--port", type=int, default=8765, help="Local server port (default: 8765)"
+    )
+    studio_parser.add_argument(
+        "--with-briefs",
+        action="store_true",
+        help="Generate missing brief.md files for every indexed run before serving",
+    )
+    studio_parser.add_argument(
+        "--open", action="store_true", help="Open Studio in browser after starting"
+    )
+
     subparsers.add_parser("version", help="Show version info")
 
     args = parser.parse_args()
@@ -451,6 +474,8 @@ def main() -> int:
         return cmd_brief(args)
     elif args.command == "index":
         return cmd_index(args)
+    elif args.command == "studio":
+        return cmd_studio(args)
     elif args.command == "version":
         return cmd_version()
     else:
@@ -1125,6 +1150,22 @@ def _print_run_telemetry_summary(trajectories: list, output_dir: Path) -> None:
     print(
         f"  Next:    minimal-agora dashboard {output_dir}  |  minimal-agora explore-3d {output_dir} --open"
     )
+
+
+def cmd_studio(args) -> int:
+    from minimal_agora.studio import start_studio
+
+    try:
+        start_studio(
+            args.runs_dir,
+            port=args.port,
+            generate_briefs=getattr(args, "with_briefs", False),
+            open_browser=getattr(args, "open", False),
+        )
+    except ValueError as exc:
+        print(str(exc))
+        return 1
+    return 0
 
 
 def cmd_index(args) -> int:
