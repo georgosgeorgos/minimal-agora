@@ -513,6 +513,52 @@ def main() -> int:
         "--open", action="store_true", help="Open generated Runs Hub index in browser"
     )
 
+    bundle_parser = subparsers.add_parser(
+        "bundle",
+        help="Package a run or sweep into a reproducible ZIP bundle with SHA-256 manifest",
+    )
+    bundle_parser.add_argument(
+        "source_dir",
+        type=Path,
+        help="Run or parameter sweep directory to package",
+    )
+    bundle_parser.add_argument(
+        "-o",
+        "--out",
+        type=Path,
+        default=None,
+        help="Output ZIP archive path (default: <source_dir_name>.zip)",
+    )
+    bundle_parser.add_argument(
+        "--include-trajectories",
+        action="store_true",
+        help="Also include raw trajectory_*/trajectory.json files",
+    )
+    bundle_parser.add_argument(
+        "--format",
+        dest="output_format",
+        choices=["text", "json"],
+        default="text",
+        help="Output format",
+    )
+
+    verify_bundle_parser = subparsers.add_parser(
+        "verify-bundle",
+        help="Verify integrity and SHA-256 checksums of a research bundle ZIP",
+    )
+    verify_bundle_parser.add_argument(
+        "archive",
+        type=Path,
+        help="Path to the research bundle .zip archive",
+    )
+    verify_bundle_parser.add_argument(
+        "--format",
+        dest="output_format",
+        choices=["text", "json"],
+        default="text",
+        help="Output format",
+    )
+
     subparsers.add_parser("version", help="Show version info")
 
     args = parser.parse_args()
@@ -554,6 +600,10 @@ def main() -> int:
         return cmd_studio(args)
     elif args.command == "sweep":
         return cmd_sweep(args)
+    elif args.command == "bundle":
+        return cmd_bundle(args)
+    elif args.command == "verify-bundle":
+        return cmd_verify_bundle(args)
     elif args.command == "version":
         return cmd_version()
     else:
@@ -1458,6 +1508,74 @@ def cmd_demo(args) -> int:
 
         webbrowser.open(f"file://{Path(manifest['dashboard']).resolve()}")
     return 0
+
+
+def cmd_bundle(args) -> int:
+    import json
+
+    from minimal_agora.bundle import create_research_bundle
+
+    try:
+        result = create_research_bundle(
+            args.source_dir,
+            output_path=args.out,
+            include_trajectories=args.include_trajectories,
+        )
+    except (ValueError, OSError) as exc:
+        if getattr(args, "output_format", "text") == "json":
+            print(json.dumps({"error": str(exc)}, indent=2))
+        else:
+            print(f"Error: {exc}")
+        return 1
+
+    if getattr(args, "output_format", "text") == "json":
+        print(json.dumps(result, indent=2, default=str))
+        return 0
+
+    archive_resolved = Path(result["archive"]).resolve()
+    print(f"Research bundle created: file://{archive_resolved}")
+    print(
+        f"  Type: {result['bundle_type']} | Files: {result['file_count']} | "
+        f"Size: {result['archive_size_bytes']:,} bytes"
+    )
+    if result.get("scenario_sha256"):
+        print(
+            f"  Scenario SHA-256 ({result['scenario_file']}): {result['scenario_sha256'][:16]}..."
+        )
+    print(f"  Verify: minimal-agora verify-bundle {result['archive']}")
+    return 0
+
+
+def cmd_verify_bundle(args) -> int:
+    import json
+
+    from minimal_agora.bundle import verify_research_bundle
+
+    report = verify_research_bundle(args.archive)
+    if getattr(args, "output_format", "text") == "json":
+        print(json.dumps(report, indent=2, default=str))
+        return 0 if report["valid"] else 1
+
+    if report["valid"]:
+        manifest = report.get("manifest") or {}
+        print(f"Verified OK: {report['archive']}")
+        print(
+            f"  Type: {manifest.get('bundle_type', 'unknown')} | "
+            f"Files verified: {report['checked_files']} | "
+            f"minimal-agora {manifest.get('minimal_agora_version', '?')} "
+            f"(Python {manifest.get('python_version', '?')})"
+        )
+        if manifest.get("scenario_sha256"):
+            print(
+                f"  Scenario SHA-256 ({manifest.get('scenario_file')}): "
+                f"{str(manifest['scenario_sha256'])[:16]}..."
+            )
+        return 0
+
+    print(f"Verification FAILED: {report['archive']}")
+    for err in report["errors"]:
+        print(f"  - {err}")
+    return 1
 
 
 def cmd_version() -> int:

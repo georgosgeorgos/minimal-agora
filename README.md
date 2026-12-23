@@ -403,6 +403,8 @@ minimal-agora brief [run_dir] [-o brief.md] [--max-quotes 4]
 minimal-agora calibration [run_dir] [--format text|json]
 minimal-agora coverage [run_dir] [--format text|json]
 minimal-agora compare <dir_a> <dir_b> [dir_c ...] [--alpha 0.05] [--html PATH] [--open]
+minimal-agora bundle <run_or_sweep_dir> [-o archive.zip] [--include-trajectories] [--format text|json]
+minimal-agora verify-bundle <archive.zip> [--format text|json]
 
 # Visualization
 minimal-agora index [runs_dir] [--with-briefs] [--open]
@@ -418,6 +420,7 @@ minimal-agora visualize [run_dir] [--types ...] [--fields ...]
 ## Features
 
 - **Zero-key instant demo** — `minimal-agora demo` and `demo --compare` generate full trajectories, dashboards, Runs Hub, and 3D explorations in seconds
+- **Reproducible research bundles** — `minimal-agora bundle` packages a run or sweep with strict path/symlink containment and a cryptographic `repro_manifest.json` (versions, timestamps, scenario SHA-256, per-file SHA-256 checksums), verified offline via `minimal-agora verify-bundle`
 - **Parameter sweep & sensitivity analysis** — `minimal-agora sweep <scenario.yaml> --vary key=v1,v2 [--mock] [-o DIR]` runs Cartesian parameter grids (live or offline `--mock`), ranks outcome sensitivity, and generates a Comparison Dashboard + Runs Hub
 - **Pre-flight static validator & cost estimator** — `minimal-agora validate` checks actors, state schema field references, wildcards, and estimates token/USD costs with prompt-caching savings
 - **System/user prompt caching** — Anthropic `cache_control: ephemeral` and OpenRouter/DeepSeek prefix caching with 90% cache-read cost accounting
