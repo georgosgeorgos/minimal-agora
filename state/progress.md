@@ -7,7 +7,7 @@
 - Standard verification path: `uv run pytest tests/ -v && uv run ruff check src/ tests/`
 - All roadmap features through feat-012 passing; feat-004 validated with both API and Claude CLI providers
 - Current blocker: None
-- Test count: 508 tests, all green
+- Test count: 514 tests, all green
 - Lint & types: clean (`ruff check`, `ruff format --check`, `mypy`)
 - Simulation validated: all 8 scenarios completed 50-step runs via RITS GLM-5.2; all 8 completed three-step, one-trajectory runs via OpenRouter DeepSeek V4.1 Flash; intelligence and Mediterranean additionally completed three trajectories × 20 steps each on 2026-09-23 (see `docs/openrouter-deepseek-3x20-2026-09-23.md` for output quality)
 - Latest review: `docs/code-review-2026-09-23.md`; issues #68–#71 closed by merged PR #72
@@ -244,8 +244,10 @@
   - Added zero-dependency `minimal-agora studio [runs_dir] [-p PORT] [--with-briefs] [--open]` (`studio.py`) local multi-run server regenerating `index.html` and serving all run artifacts + `/api/index` with strict path-traversal, dotfile, extension-allowlist, and symlink-escape protection
   - Upgraded Studio & Runs Hub with multi-run selection checkboxes, live `Compare Selected` (`/api/compare?runs=...` with strict `resolve_studio_run_dir` validation), and live `Refresh Index` (`POST`/`GET /api/refresh`) without restarting the server
   - Added `minimal-agora demo --studio` one-command launch, fixed CLI `--format json` error/artifact stdout purity (`validate`, `compare`), unified CLI `--help` defaults, and updated `README.md` (4 providers, `OPENROUTER_API_KEY`, Pass 9/10 Studio features)
+  - Fixed two Codex QA findings in `runs_index.py` (stale comparator link on refresh + custom runs dir prefix in standalone Compare Selected)
+  - Added researcher-grade `minimal-agora sweep <scenario> --vary key=v1,v2 [--mock]` (`sweep.py`) Cartesian grid runner with outcome sensitivity analysis, cost/cache efficiency stats, and automatic Comparison Dashboard + Runs Hub generation
   - Updated `docs/quality.md` and `session/handoff.md`
-- Verification run: `ruff check`, `ruff format --check`, `mypy`, and full `pytest` suite (508 passed)
+- Verification run: `ruff check`, `ruff format --check`, `mypy`, and full `pytest` suite (514 passed)
 
 ## Roadmap (priority order)
 
