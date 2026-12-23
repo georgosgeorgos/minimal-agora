@@ -189,6 +189,12 @@ def main() -> int:
         help="Simulation mode",
     )
     init_parser.add_argument(
+        "--template",
+        choices=["default", "geopolitics", "market-shock", "policy-debate", "tech-adoption"],
+        default="default",
+        help="Curated scenario preset",
+    )
+    init_parser.add_argument(
         "-o", "--output", type=Path, default=None, help="Output file or directory path"
     )
     init_parser.add_argument("--force", action="store_true", help="Overwrite existing file")
@@ -202,6 +208,12 @@ def main() -> int:
         choices=["counterfactual", "open_ended", "population"],
         default="counterfactual",
         help="Simulation mode",
+    )
+    init_short_parser.add_argument(
+        "--template",
+        choices=["default", "geopolitics", "market-shock", "policy-debate", "tech-adoption"],
+        default="default",
+        help="Curated scenario preset",
     )
     init_short_parser.add_argument(
         "-o", "--output", type=Path, default=None, help="Output file or directory path"
@@ -350,6 +362,31 @@ def main() -> int:
         help="Output format",
     )
 
+    brief_parser = subparsers.add_parser(
+        "brief",
+        help="Generate a publication-ready Markdown executive brief from a saved run",
+    )
+    brief_parser.add_argument(
+        "run_dir",
+        nargs="?",
+        type=Path,
+        default=None,
+        help="Path to run output directory (default: latest in runs/)",
+    )
+    brief_parser.add_argument(
+        "-o",
+        "--output",
+        type=Path,
+        default=None,
+        help="Optional Markdown output file path (prints to stdout if omitted)",
+    )
+    brief_parser.add_argument(
+        "--max-quotes",
+        type=int,
+        default=4,
+        help="Maximum actor perspective quotes to include",
+    )
+
     subparsers.add_parser("version", help="Show version info")
 
     args = parser.parse_args()
@@ -383,6 +420,8 @@ def main() -> int:
         return cmd_demo(args)
     elif args.command == "doctor":
         return cmd_doctor(args)
+    elif args.command == "brief":
+        return cmd_brief(args)
     elif args.command == "version":
         return cmd_version()
     else:
@@ -732,126 +771,15 @@ def cmd_validate(args) -> int:
 
 
 def cmd_init_scenario(args) -> int:
+    import yaml
+
     from minimal_agora.models import SimMode
+    from minimal_agora.templates import build_scenario_template
 
     mode = SimMode(args.mode)
     name = args.name
-
-    template: dict = {
-        "name": name,
-        "mode": mode.value,
-        "n_trajectories": 5,
-        "step_budget": 20,
-        "review_interval": 5,
-        "prompt_caching": True,
-        "schema_policy": "reject_type_mismatch",
-        "max_parse_retries": 1,
-        "description": f"Starter scenario: {name}",
-        "initial_state": {
-            "world": {
-                "stability": 0.6,
-                "innovation": 0.25,
-                "breakthrough": False,
-            },
-        },
-        "rules": [
-            {
-                "name": "gradual_change",
-                "description": "State changes should be plausible within a single simulation step.",
-                "applies_to": ["actor"],
-            }
-        ],
-        "wildcards_enabled": True,
-        "wildcards": [
-            {
-                "name": "external_shock",
-                "probability": 1.0,
-                "description": "An unexpected external shock disrupts the current equilibrium.",
-                "state_impact": {"world": {"stability": 0.35}},
-            }
-        ],
-        "termination": {
-            "max_steps": 20,
-        },
-        "outcome": {
-            "question": f"Does {name} reach a breakthrough?",
-            "classifier": [
-                {
-                    "name": "breakthrough",
-                    "condition": {"field": "world.breakthrough", "equals": True},
-                },
-                {"name": "stagnation", "default": True},
-            ],
-        },
-    }
-
-    if mode == SimMode.POPULATION:
-        template["entities"] = [
-            {
-                "name": "population_a",
-                "type": "population",
-                "state_prefix": "populations.population_a",
-                "initial_state": {"strength": 50, "resources": 100},
-                "agents": [
-                    {
-                        "role": "actor",
-                        "name": f"{name}_pop_a",
-                        "perspective": "You represent population A competing for influence and stability.",
-                    }
-                ],
-                "can_interact_with": ["population_b"],
-            },
-            {
-                "name": "population_b",
-                "type": "population",
-                "state_prefix": "populations.population_b",
-                "initial_state": {"strength": 50, "resources": 100},
-                "agents": [
-                    {
-                        "role": "actor",
-                        "name": f"{name}_pop_b",
-                        "perspective": "You represent population B pursuing innovation and trade.",
-                    }
-                ],
-                "can_interact_with": ["population_a"],
-            },
-            {
-                "name": "arbiter",
-                "type": "resolver",
-                "agents": [
-                    {
-                        "role": "resolver",
-                        "name": f"{name}_resolver",
-                        "perspective": "You synthesize competing proposals into a coherent step outcome.",
-                    }
-                ],
-            },
-        ]
-    else:
-        template["agents"] = [
-            {
-                "role": "actor",
-                "name": f"{name}_catalyst",
-                "perspective": "You drive innovation, adaptation, and structural change.",
-            },
-            {
-                "role": "actor",
-                "name": f"{name}_stabilizer",
-                "perspective": "You represent institutional inertia, resource limits, and equilibrium.",
-            },
-            {
-                "role": "constraint_evaluator",
-                "name": f"{name}_evaluator",
-                "perspective": "You evaluate proposals for physical plausibility, pacing, and rule compliance.",
-            },
-            {
-                "role": "resolver",
-                "name": f"{name}_resolver",
-                "perspective": "You synthesize proposals and evaluations into a coherent historical step.",
-            },
-        ]
-
-    import yaml
+    preset = getattr(args, "template", "default")
+    template = build_scenario_template(name, mode=mode, template=preset)
 
     out_arg = getattr(args, "output", None)
     if out_arg is not None:
@@ -868,7 +796,7 @@ def cmd_init_scenario(args) -> int:
     with open(filepath, "w") as f:
         yaml.dump(template, f, default_flow_style=False, sort_keys=False)
 
-    print(f"Created scenario template: {filepath}")
+    print(f"Created scenario template ({preset}): {filepath}")
     print(f"Next: minimal-agora validate {filepath}")
     return 0
 
@@ -1168,6 +1096,28 @@ def _print_run_telemetry_summary(trajectories: list, output_dir: Path) -> None:
     print(
         f"  Next:    minimal-agora dashboard {output_dir}  |  minimal-agora explore-3d {output_dir} --open"
     )
+
+
+def cmd_brief(args) -> int:
+    from minimal_agora.brief import generate_executive_brief
+
+    err = _resolve_run_dir(args)
+    if err is not None:
+        return err
+
+    try:
+        md = generate_executive_brief(args.run_dir, max_quotes=args.max_quotes)
+    except ValueError as exc:
+        print(str(exc))
+        return 1
+
+    if args.output is not None:
+        args.output.parent.mkdir(parents=True, exist_ok=True)
+        args.output.write_text(md)
+        print(f"Executive brief saved: file://{args.output.resolve()}")
+    else:
+        print(md)
+    return 0
 
 
 def cmd_doctor(args) -> int:

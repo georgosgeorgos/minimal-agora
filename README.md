@@ -140,9 +140,9 @@ uv run minimal-agora demo --open
 # 2. Generate a multi-run comparison (DeepSeek cached vs Sonnet high-shock)
 uv run minimal-agora demo --compare --open
 
-# 3. Scaffold your own scenario and run pre-flight validation + cost/cache estimation
-uv run minimal-agora init my-world
-uv run minimal-agora validate my-world.yaml
+# 3. Scaffold a curated scenario preset and run pre-flight validation + cost/cache estimation
+uv run minimal-agora init crisis --template geopolitics
+uv run minimal-agora validate crisis.yaml --strict
 ```
 
 ### Running with a Live LLM Provider
@@ -374,7 +374,8 @@ minimal-agora doctor [--format text|json]
 minimal-agora demo [-n N] [--steps N] [--compare] [--serve] [--open]
 
 # Authoring & Pre-Flight Validation
-minimal-agora init <name> [--mode ...] [-o PATH] [--force]
+minimal-agora init <name> [--template default|geopolitics|market-shock|policy-debate|tech-adoption] \
+  [--mode ...] [-o PATH] [--force]
 minimal-agora validate <scenario.yaml> [--model ...] [--strict] [--format text|json]
 minimal-agora agents <scenario.yaml>
 
@@ -382,8 +383,9 @@ minimal-agora agents <scenario.yaml>
 minimal-agora run <scenario.yaml> [-n N] [--steps N] [-c N] [--provider ...] [--model ...] \
   [--json-mode] [--parse-retries N] [--schema-policy warn|reject_type_mismatch|strict]
 
-# Analysis & Multi-Run Comparison
+# Analysis, Executive Briefs & Multi-Run Comparison
 minimal-agora report [run_dir] [--format text|json]
+minimal-agora brief [run_dir] [-o brief.md] [--max-quotes 4]
 minimal-agora calibration [run_dir] [--format text|json]
 minimal-agora coverage [run_dir] [--format text|json]
 minimal-agora compare <dir_a> <dir_b> [dir_c ...] [--alpha 0.05] [--html PATH] [--open]
