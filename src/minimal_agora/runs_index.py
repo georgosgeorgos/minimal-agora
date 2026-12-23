@@ -216,6 +216,11 @@ _INDEX_HTML_TEMPLATE = """<!DOCTYPE html>
     transition: transform 0.15s ease, border-color 0.15s ease;
   }
   .run-card:hover { transform: translateY(-2px); border-color: var(--border-light); }
+  .run-card.selected { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent), var(--shadow); }
+  .run-select-wrap { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
+  .run-check { width: 16px; height: 16px; accent-color: var(--accent); cursor: pointer; flex-shrink: 0; }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn:disabled:hover { border-color: var(--border-light); color: var(--text); }
   .run-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
   .run-title { font-size: 1.02rem; font-weight: 700; color: var(--text-heading); overflow-wrap: anywhere; }
   .run-sub { font-size: 0.74rem; color: var(--text-muted); margin-top: 2px; }
@@ -271,6 +276,7 @@ _INDEX_HTML_TEMPLATE = """<!DOCTYPE html>
   <span class="brand">&#923;</span>
   <h1>minimal-agora Runs Hub</h1>
   <div class="header-actions">
+    <button class="btn" id="refresh-btn" style="display:none" title="Re-index runs directory">&#8635; Refresh Index</button>
     <a class="btn btn-accent" id="compare-link" style="display:none" href="#">Experiment Comparator &rarr;</a>
     <button class="btn" id="theme-btn" title="Toggle theme (T)">&#9790;</button>
   </div>
@@ -287,6 +293,7 @@ _INDEX_HTML_TEMPLATE = """<!DOCTYPE html>
     <option value="cache">Sort: Highest Cache Hit</option>
     <option value="trajectories">Sort: Most Trajectories</option>
   </select>
+  <button class="btn btn-accent" id="compare-selected-btn" disabled title="Select 2 or more runs to compare">Compare Selected (0)</button>
 </div>
 
 <section class="runs-grid" id="runs-grid"></section>
@@ -307,7 +314,9 @@ _INDEX_HTML_TEMPLATE = """<!DOCTYPE html>
 <div class="footer">minimal-agora Runs Hub &bull; press / to search &bull; press T for theme</div>
 
 <script>
-const DATA = __DATA_PLACEHOLDER__;
+let DATA = __DATA_PLACEHOLDER__;
+const IS_STUDIO_SERVER = window.location.protocol === 'http:' || window.location.protocol === 'https:';
+const selectedRuns = new Set();
 
 function esc(s) {
   const d = document.createElement('div');
@@ -325,6 +334,10 @@ function renderHeaderAndKpis() {
   const t = DATA.totals || {};
   document.getElementById('subtitle').textContent =
     `${t.n_runs || 0} runs indexed in ${DATA.runs_dir || 'runs'} · updated ${DATA.generated_at || ''}`;
+
+  if (IS_STUDIO_SERVER) {
+    document.getElementById('refresh-btn').style.display = '';
+  }
 
   if (DATA.comparison_dashboard) {
     const link = document.getElementById('compare-link');
@@ -379,12 +392,16 @@ function renderGrid() {
       btns.push(`<a class="action-link" href="${esc(links.brief)}">Brief</a>`);
     }
 
-    return `<article class="run-card">
+    const isSelected = selectedRuns.has(r.dirname);
+    return `<article class="run-card${isSelected ? ' selected' : ''}" data-run-card="${esc(r.dirname)}">
       <div class="run-head">
-        <div>
-          <div class="run-title">${esc(r.scenario)}</div>
-          <div class="run-sub">${esc(r.dirname)} &middot; ${esc(r.updated_at)}</div>
-        </div>
+        <label class="run-select-wrap">
+          <input type="checkbox" class="run-check" data-run="${esc(r.dirname)}"${isSelected ? ' checked' : ''} aria-label="Select ${esc(r.dirname)} for comparison">
+          <div>
+            <div class="run-title">${esc(r.scenario)}</div>
+            <div class="run-sub">${esc(r.dirname)} &middot; ${esc(r.updated_at)}</div>
+          </div>
+        </label>
         <span class="pill pill-outcome">${esc(leadLabel)}</span>
       </div>
       <div class="meta-grid">
@@ -400,6 +417,61 @@ function renderGrid() {
     </article>`;
   }).join('');
 }
+
+function updateCompareButton() {
+  const btn = document.getElementById('compare-selected-btn');
+  const count = selectedRuns.size;
+  btn.textContent = `Compare Selected (${count})`;
+  btn.disabled = count < 2;
+}
+
+document.getElementById('runs-grid').addEventListener('change', (e) => {
+  const cb = e.target.closest('.run-check');
+  if (!cb) return;
+  const name = cb.dataset.run;
+  if (cb.checked) selectedRuns.add(name);
+  else selectedRuns.delete(name);
+  const card = cb.closest('.run-card');
+  if (card) card.classList.toggle('selected', cb.checked);
+  updateCompareButton();
+});
+
+document.getElementById('compare-selected-btn').addEventListener('click', () => {
+  const names = [...selectedRuns];
+  if (names.length < 2) return;
+  if (IS_STUDIO_SERVER) {
+    const url = '/api/compare?runs=' + names.map(encodeURIComponent).join(',');
+    window.open(url, '_blank');
+    return;
+  }
+  const cmd = 'minimal-agora compare ' + names.map(n => `runs/${n}`).join(' ') + ' --html comparison.html --open';
+  activeBriefText = '# Compare Selected Runs\\n\\nRun in terminal (or launch `minimal-agora studio` for one-click live comparison):\\n\\n```bash\\n' + cmd + '\\n```\\n';
+  document.getElementById('modal-title').textContent = 'Compare Selected Runs';
+  document.getElementById('modal-body').textContent = activeBriefText;
+  document.getElementById('brief-modal').classList.add('open');
+});
+
+document.getElementById('refresh-btn').addEventListener('click', (e) => {
+  const btn = e.currentTarget;
+  btn.disabled = true;
+  btn.textContent = 'Refreshing...';
+  fetch('/api/refresh', { method: 'POST' })
+    .then(r => r.json())
+    .then(fresh => {
+      DATA = fresh;
+      const valid = new Set((DATA.runs || []).map(r => r.dirname));
+      [...selectedRuns].forEach(n => { if (!valid.has(n)) selectedRuns.delete(n); });
+      renderHeaderAndKpis();
+      renderGrid();
+      updateCompareButton();
+      btn.textContent = 'Refreshed!';
+      setTimeout(() => { btn.textContent = '\\u21bb Refresh Index'; btn.disabled = false; }, 1200);
+    })
+    .catch(() => {
+      btn.textContent = 'Refresh failed';
+      setTimeout(() => { btn.textContent = '\\u21bb Refresh Index'; btn.disabled = false; }, 1400);
+    });
+});
 
 let activeBriefText = '';
 document.getElementById('runs-grid').addEventListener('click', (e) => {

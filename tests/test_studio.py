@@ -7,8 +7,13 @@ from pathlib import Path
 
 import pytest
 
-from minimal_agora.demo import generate_demo_comparison
-from minimal_agora.studio import PathTraversalError, create_studio_server, resolve_studio_path
+from minimal_agora.demo import generate_demo_comparison, generate_demo_run
+from minimal_agora.studio import (
+    PathTraversalError,
+    create_studio_server,
+    resolve_studio_path,
+    resolve_studio_run_dir,
+)
 
 
 def test_resolve_studio_path_valid_targets(tmp_path: Path) -> None:
@@ -134,6 +139,133 @@ def test_studio_server_routes_and_security(tmp_path: Path) -> None:
             resp = conn.getresponse()
             resp.read()
             assert resp.status == 404
+        finally:
+            conn.close()
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=5)
+
+
+def test_resolve_studio_run_dir_valid(tmp_path: Path) -> None:
+    runs_root = tmp_path / "runs"
+    run_dir = runs_root / "my-run"
+    run_dir.mkdir(parents=True)
+
+    assert resolve_studio_run_dir(runs_root, "my-run") == run_dir.resolve()
+
+
+@pytest.mark.parametrize(
+    "raw_run_name",
+    [
+        "../etc",
+        "a/b",
+        "a\\b",
+        ".hidden",
+        "..",
+        "",
+        "run\x00",
+        "%2e%2e",
+        ".",
+    ],
+)
+def test_resolve_studio_run_dir_rejects_invalid_and_traversal_names(
+    tmp_path: Path, raw_run_name: str
+) -> None:
+    runs_root = tmp_path / "runs"
+    (runs_root / ".hidden").mkdir(parents=True)
+
+    with pytest.raises(PathTraversalError):
+        resolve_studio_run_dir(runs_root, raw_run_name)
+
+
+def test_resolve_studio_run_dir_rejects_symlink_escaping_root(tmp_path: Path) -> None:
+    runs_root = tmp_path / "runs"
+    runs_root.mkdir()
+    outside_dir = tmp_path / "outside-run"
+    outside_dir.mkdir()
+
+    escaping_link = runs_root / "escape-run"
+    escaping_link.symlink_to(outside_dir)
+
+    with pytest.raises(PathTraversalError):
+        resolve_studio_run_dir(runs_root, "escape-run")
+
+
+def test_resolve_studio_run_dir_missing_raises_not_found(tmp_path: Path) -> None:
+    runs_root = tmp_path / "runs"
+    runs_root.mkdir()
+
+    with pytest.raises(FileNotFoundError):
+        resolve_studio_run_dir(runs_root, "nonexistent-run")
+
+
+def test_studio_server_compare_and_refresh_endpoints(tmp_path: Path) -> None:
+    generate_demo_comparison(tmp_path, n_trajectories=2, steps=4, seed=13)
+    server, _ = create_studio_server(tmp_path, port=0, generate_briefs=True)
+    port = server.server_address[1]
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+
+    try:
+        conn = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
+        try:
+            conn.request(
+                "GET",
+                "/api/compare?runs=demo-deepseek-cached,demo-sonnet-high-shock",
+            )
+            resp = conn.getresponse()
+            body = resp.read().decode("utf-8")
+            assert resp.status == 200
+            assert resp.getheader("Content-Type", "").startswith("text/html")
+            assert resp.getheader("X-Content-Type-Options") == "nosniff"
+            assert "Experiment Comparator" in body
+            assert "demo-deepseek-cached" in body
+            assert "demo-sonnet-high-shock" in body
+
+            conn.request("GET", "/api/compare?runs=demo-deepseek-cached")
+            resp = conn.getresponse()
+            resp.read()
+            assert resp.status == 400
+
+            for forbidden_query in [
+                "/api/compare?runs=demo-deepseek-cached,../etc",
+                "/api/compare?runs=demo-deepseek-cached,.env",
+            ]:
+                conn.request("GET", forbidden_query)
+                resp = conn.getresponse()
+                resp.read()
+                assert resp.status == 403
+
+            conn.request("GET", "/api/compare?runs=demo-deepseek-cached,nonexistent-run")
+            resp = conn.getresponse()
+            resp.read()
+            assert resp.status == 404
+
+            generate_demo_run(
+                tmp_path,
+                n_trajectories=2,
+                steps=4,
+                seed=99,
+                run_name="demo-newly-added",
+            )
+
+            conn.request("POST", "/api/refresh")
+            resp = conn.getresponse()
+            payload = json.loads(resp.read().decode("utf-8"))
+            assert resp.status == 200
+            assert resp.getheader("Content-Type", "").startswith("application/json")
+            assert resp.getheader("X-Content-Type-Options") == "nosniff"
+            assert payload["totals"]["n_runs"] == 3
+
+            conn.request("GET", "/")
+            resp = conn.getresponse()
+            hub_body = resp.read().decode("utf-8")
+            assert resp.status == 200
+            assert "demo-newly-added" in hub_body
+            assert "compare-selected-btn" in hub_body
+            assert "refresh-btn" in hub_body
+            assert "run-check" in hub_body
         finally:
             conn.close()
     finally:

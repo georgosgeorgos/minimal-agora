@@ -652,6 +652,17 @@ renderAll();
 </html>"""
 
 
+def render_comparison_html(
+    run_dirs: list[Path],
+    *,
+    alpha: float = 0.05,
+) -> str:
+    """Render standalone editorial HTML comparison dashboard for 2+ runs as a string."""
+    data = collect_experiment_comparison(run_dirs, alpha=alpha)
+    payload = json.dumps(data, default=str).replace("<", "\\u003c")
+    return _COMPARE_HTML_TEMPLATE.replace("__DATA_PLACEHOLDER__", payload)
+
+
 def generate_comparison_dashboard(
     run_dirs: list[Path],
     output_path: Path | None = None,
@@ -659,9 +670,7 @@ def generate_comparison_dashboard(
     alpha: float = 0.05,
 ) -> Path:
     """Generate a standalone editorial HTML comparison dashboard for 2+ runs."""
-    data = collect_experiment_comparison(run_dirs, alpha=alpha)
-    payload = json.dumps(data, default=str).replace("<", "\\u003c")
-    html = _COMPARE_HTML_TEMPLATE.replace("__DATA_PLACEHOLDER__", payload)
+    html = render_comparison_html(run_dirs, alpha=alpha)
     out = output_path or (Path(run_dirs[0]).parent / "comparison_dashboard.html")
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(html)

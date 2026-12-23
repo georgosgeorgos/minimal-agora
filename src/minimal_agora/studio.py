@@ -12,8 +12,9 @@ import json
 import mimetypes
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import unquote, urlparse
+from urllib.parse import parse_qs, unquote, urlparse
 
+from minimal_agora.compare_dashboard import render_comparison_html
 from minimal_agora.runs_index import collect_runs_index, generate_runs_index
 
 _ALLOWED_SUFFIXES = frozenset({".html", ".md", ".json", ".png", ".svg", ".css", ".js", ".txt"})
@@ -32,6 +33,32 @@ _CONTENT_TYPES = {
 
 class PathTraversalError(PermissionError):
     """Raised when a requested path escapes the studio root or violates allowlist rules."""
+
+
+def resolve_studio_run_dir(runs_root: Path, raw_run_name: str) -> Path:
+    """Safely resolve a single run subdirectory name inside ``runs_root``.
+
+    Rejects path separators, traversal segments, hidden dotfiles, or symlinks
+    escaping ``runs_root``.
+    """
+    decoded = unquote(raw_run_name).strip()
+    if (
+        not decoded
+        or "\x00" in decoded
+        or "/" in decoded
+        or "\\" in decoded
+        or decoded in (".", "..")
+        or decoded.startswith(".")
+    ):
+        raise PathTraversalError(f"Invalid run name: {raw_run_name!r}")
+
+    root_resolved = runs_root.resolve()
+    candidate = (root_resolved / decoded).resolve()
+    if not candidate.is_relative_to(root_resolved) or candidate == root_resolved:
+        raise PathTraversalError(f"Run path escapes studio root: {raw_run_name!r}")
+    if not candidate.is_dir():
+        raise FileNotFoundError(str(candidate))
+    return candidate
 
 
 def resolve_studio_path(runs_root: Path, raw_url_path: str) -> Path:
@@ -96,6 +123,12 @@ def make_studio_handler(
             if path == "/api/index":
                 self._serve_api_index()
                 return
+            if path == "/api/refresh":
+                self._serve_api_refresh()
+                return
+            if path == "/api/compare":
+                self._serve_api_compare(parsed.query)
+                return
 
             try:
                 target = resolve_studio_path(runs_root, path)
@@ -120,6 +153,13 @@ def make_studio_handler(
             self.end_headers()
             self.wfile.write(body)
 
+        def do_POST(self) -> None:
+            parsed = urlparse(self.path)
+            if parsed.path == "/api/refresh":
+                self._serve_api_refresh()
+                return
+            self.send_error(404, "Not Found")
+
         def _serve_api_index(self) -> None:
             try:
                 data = collect_runs_index(runs_root, generate_briefs=generate_briefs)
@@ -131,6 +171,60 @@ def make_studio_handler(
             self.send_header("Content-Type", "application/json; charset=utf-8")
             self.send_header("Content-Length", str(len(body)))
             self.send_header("X-Content-Type-Options", "nosniff")
+            self.end_headers()
+            self.wfile.write(body)
+
+        def _serve_api_refresh(self) -> None:
+            try:
+                generate_runs_index(runs_root, generate_briefs=generate_briefs)
+                data = collect_runs_index(runs_root, generate_briefs=generate_briefs)
+            except ValueError:
+                self.send_error(404, "Runs directory not found")
+                return
+            body = json.dumps(data, default=str).encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.send_header("Cache-Control", "no-cache")
+            self.end_headers()
+            self.wfile.write(body)
+
+        def _serve_api_compare(self, query: str) -> None:
+            params = parse_qs(query, keep_blank_values=False)
+            raw_items: list[str] = []
+            for val in params.get("runs", []):
+                raw_items.extend(part.strip() for part in val.split(",") if part.strip())
+
+            # Deduplicate while preserving order
+            unique_names = list(dict.fromkeys(raw_items))
+            if len(unique_names) < 2:
+                self.send_error(400, "Select at least two runs to compare")
+                return
+
+            selected_dirs: list[Path] = []
+            try:
+                for name in unique_names:
+                    selected_dirs.append(resolve_studio_run_dir(runs_root, name))
+            except PathTraversalError:
+                self.send_error(403, "Forbidden")
+                return
+            except FileNotFoundError:
+                self.send_error(404, "Run not found")
+                return
+
+            try:
+                html = render_comparison_html(selected_dirs)
+            except ValueError as exc:
+                self.send_error(400, str(exc))
+                return
+
+            body = html.encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.send_header("Cache-Control", "no-cache")
             self.end_headers()
             self.wfile.write(body)
 
