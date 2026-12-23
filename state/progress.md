@@ -7,7 +7,7 @@
 - Standard verification path: `uv run pytest tests/ -v && uv run ruff check src/ tests/`
 - All roadmap features through feat-012 passing; feat-004 validated with both API and Claude CLI providers
 - Current blocker: None
-- Test count: 462 tests, all green
+- Test count: 467 tests, all green
 - Lint & types: clean (`ruff check`, `ruff format --check`, `mypy`)
 - Simulation validated: all 8 scenarios completed 50-step runs via RITS GLM-5.2; all 8 completed three-step, one-trajectory runs via OpenRouter DeepSeek V4.1 Flash; intelligence and Mediterranean additionally completed three trajectories × 20 steps each on 2026-09-23 (see `docs/openrouter-deepseek-3x20-2026-09-23.md` for output quality)
 - Latest review: `docs/code-review-2026-09-23.md`; issues #68–#71 closed by merged PR #72
@@ -237,8 +237,9 @@
   - Added Side-by-Side Trajectory Divergence & Comparison studio card (bifurcation chips, spread timeline, paired step diff/chronicle, final outcomes & metrics matrix) plus one-click standalone HTML report export (`/api/export` + client-side snapshot export)
   - Modularized `loop.py` by extracting `checkpoint.py` and `termination.py` with full backward-compatible re-exports
   - Added Multi-Run Experiment Comparator (`compare_dashboard.py`, `minimal-agora compare runA runB [runC ...] --html`, and `minimal-agora demo --compare`) comparing outcome distributions, cost & prompt-cache savings, parse-reliability health, divergence timelines, and pairwise statistical significance
+  - Added `minimal-agora init` starter scaffolder, static pre-flight scenario validator (`validator.py`) with actors/schema/wildcard/termination checks and pre-flight token/USD/prompt-cache cost estimation (`minimal-agora validate [--model ...] [--strict] [--format json]`), and refreshed `README.md`
   - Updated `docs/quality.md`
-- Verification run: `ruff check`, `ruff format --check`, `mypy`, and full `pytest` suite (462 passed)
+- Verification run: `ruff check`, `ruff format --check`, `mypy`, and full `pytest` suite (467 passed)
 
 ## Roadmap (priority order)
 
