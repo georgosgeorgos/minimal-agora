@@ -10,6 +10,7 @@ from __future__ import annotations
 import asyncio
 import itertools
 import json
+import math
 import random
 import re
 from copy import deepcopy
@@ -54,10 +55,12 @@ def parse_sweep_value(raw: str) -> Any:
     except ValueError:
         pass
     try:
-        return float(text)
+        parsed_float = float(text)
     except ValueError:
-        pass
-    return text
+        return text
+    if not math.isfinite(parsed_float):
+        raise ValueError(f"Non-finite float value not allowed: {raw!r}")
+    return parsed_float
 
 
 def parse_vary_specs(vary_args: list[str]) -> dict[str, list[Any]]:
@@ -73,6 +76,8 @@ def parse_vary_specs(vary_args: list[str]) -> dict[str, list[Any]]:
         key = key.strip()
         if not key:
             raise ValueError(f"Empty parameter key in --vary spec {spec!r}")
+        if key in grid:
+            raise ValueError(f"Duplicate --vary parameter key: {key!r}")
         vals = [parse_sweep_value(v) for v in raw_vals.split(",") if v.strip()]
         if not vals:
             raise ValueError(f"No values provided for parameter {key!r}")
@@ -90,12 +95,16 @@ def apply_scenario_overrides(scenario: Scenario, overrides: dict[str, Any]) -> S
     for key, value in overrides.items():
         if "." in key:
             parts = key.split(".")
+            if any(not p for p in parts):
+                raise ValueError(f"Invalid dotted override path: {key!r}")
             cur: Any = data
             for part in parts[:-1]:
                 if not isinstance(cur, dict):
                     raise TypeError(f"Cannot traverse non-dict path at {part!r} in {key!r}")
-                if part not in cur or not isinstance(cur[part], dict):
+                if part not in cur:
                     cur[part] = {}
+                elif not isinstance(cur[part], dict):
+                    raise TypeError(f"Cannot traverse non-dict path at {part!r} in {key!r}")
                 cur = cur[part]
             cur[parts[-1]] = value
         else:
@@ -249,6 +258,12 @@ def compute_sweep_sensitivity(
     param_names: list[str],
 ) -> dict[str, Any]:
     """Compute per-parameter outcome sensitivity (rate swing) and cost/cache efficiency."""
+    if not grid_results:
+        return {
+            "all_outcomes": [],
+            "parameters": {},
+            "most_sensitive_parameter": None,
+        }
     all_outcomes = sorted({cls for r in grid_results for cls in r["outcomes"]})
     by_param: dict[str, dict[str, Any]] = {}
 
@@ -418,8 +433,7 @@ def run_parameter_sweep(
         )
         comparison_highlights = collect_experiment_comparison(run_dirs).get("highlights", {})
 
-    index_path = generate_runs_index(sweep_dir, generate_briefs=True)
-
+    index_path = sweep_dir / "index.html"
     summary: dict[str, Any] = {
         "scenario": scenario.name,
         "sweep_dir": str(sweep_dir),
@@ -433,4 +447,5 @@ def run_parameter_sweep(
     }
     (sweep_dir / "sweep_summary.json").write_text(json.dumps(summary, indent=2, default=str))
     (sweep_dir / "sweep_summary.md").write_text(_format_sweep_markdown(summary))
+    generate_runs_index(sweep_dir, output_path=index_path, generate_briefs=True)
     return summary

@@ -12,6 +12,100 @@ from minimal_agora.compare_dashboard import _collect_run_metrics
 from minimal_agora.dashboard import _load_dashboard_trajectories
 
 
+def _load_sweep_entry(sweep_dir: Path, runs_root: Path) -> dict[str, Any] | None:
+    root_resolved = runs_root.resolve()
+    sweep_resolved = sweep_dir.resolve()
+    if not sweep_resolved.is_relative_to(root_resolved):
+        return None
+    summary_path = sweep_dir / "sweep_summary.json"
+    if not summary_path.is_file() or not summary_path.resolve().is_relative_to(root_resolved):
+        return None
+    try:
+        raw = json.loads(summary_path.read_text())
+    except (OSError, json.JSONDecodeError):
+        return None
+    if not isinstance(raw, dict):
+        return None
+
+    rel_prefix = "" if sweep_resolved == root_resolved else f"{sweep_dir.name}/"
+    raw_sensitivity = raw.get("sensitivity")
+    sensitivity = raw_sensitivity if isinstance(raw_sensitivity, dict) else {}
+    raw_params = sensitivity.get("parameters")
+    params_map = raw_params if isinstance(raw_params, dict) else {}
+    top_param = sensitivity.get("most_sensitive_parameter")
+    top_swing = 0.0
+    if isinstance(top_param, str) and top_param in params_map:
+        param_info = params_map[top_param]
+        if isinstance(param_info, dict):
+            top_swing = float(param_info.get("max_outcome_swing", 0.0))
+
+    raw_runs = raw.get("runs")
+    run_items = [r for r in raw_runs if isinstance(r, dict)] if isinstance(raw_runs, list) else []
+
+    return {
+        "dirname": "." if not rel_prefix else sweep_dir.name,
+        "scenario": str(raw.get("scenario") or sweep_dir.name),
+        "mock": bool(raw.get("mock", False)),
+        "n_grid_points": len(run_items),
+        "grid": raw.get("grid") if isinstance(raw.get("grid"), dict) else {},
+        "most_sensitive_parameter": top_param if isinstance(top_param, str) else None,
+        "max_outcome_swing": round(top_swing, 4),
+        "sensitivity": sensitivity,
+        "runs": [
+            {
+                "name": str(r.get("name") or ""),
+                "overrides": r.get("overrides") if isinstance(r.get("overrides"), dict) else {},
+                "leading_outcome": str(r.get("leading_outcome") or "unclassified"),
+                "leading_rate": float(r.get("leading_rate") or 0.0),
+                "estimated_cost_usd": float(r.get("estimated_cost_usd") or 0.0),
+                "cache_hit_rate": float(r.get("cache_hit_rate") or 0.0),
+            }
+            for r in run_items
+        ],
+        "links": {
+            "index": f"{rel_prefix}index.html" if (sweep_dir / "index.html").is_file() else None,
+            "comparison": (
+                f"{rel_prefix}comparison_dashboard.html"
+                if (sweep_dir / "comparison_dashboard.html").is_file()
+                else None
+            ),
+            "summary_md": (
+                f"{rel_prefix}sweep_summary.md"
+                if (sweep_dir / "sweep_summary.md").is_file()
+                else None
+            ),
+        },
+    }
+
+
+def collect_sweeps_index(runs_dir: Path) -> dict[str, Any]:
+    """Discover all ``sweep_summary.json`` directories at or directly under ``runs_dir``."""
+    runs_dir = Path(runs_dir)
+    if not runs_dir.is_dir():
+        raise ValueError(f"Runs directory not found: {runs_dir}")
+
+    root_resolved = runs_dir.resolve()
+    sweeps: list[dict[str, Any]] = []
+    root_sweep = _load_sweep_entry(runs_dir, runs_dir)
+    if root_sweep is not None:
+        sweeps.append(root_sweep)
+
+    for child in sorted(runs_dir.iterdir(), key=lambda p: p.stat().st_mtime, reverse=True):
+        if child.name.startswith(".") or not child.is_dir():
+            continue
+        if not child.resolve().is_relative_to(root_resolved):
+            continue
+        entry = _load_sweep_entry(child, runs_dir)
+        if entry is not None:
+            sweeps.append(entry)
+
+    return {
+        "runs_dir": runs_dir.name,
+        "n_sweeps": len(sweeps),
+        "sweeps": sweeps,
+    }
+
+
 def collect_runs_index(
     runs_dir: Path,
     *,
@@ -22,9 +116,12 @@ def collect_runs_index(
     if not runs_dir.is_dir():
         raise ValueError(f"Runs directory not found: {runs_dir}")
 
+    root_resolved = runs_dir.resolve()
     entries: list[dict[str, Any]] = []
     for child in sorted(runs_dir.iterdir(), key=lambda p: p.stat().st_mtime, reverse=True):
-        if not child.is_dir():
+        if child.name.startswith(".") or not child.is_dir():
+            continue
+        if not child.resolve().is_relative_to(root_resolved):
             continue
         trajectories = _load_dashboard_trajectories(child)
         if not trajectories:
@@ -101,12 +198,15 @@ def collect_runs_index(
         "total_cache_savings_usd": round(sum(e["cache_savings_usd"] for e in entries), 4),
     }
 
+    sweeps = collect_sweeps_index(runs_dir)["sweeps"]
+
     return {
         "runs_dir": runs_dir.name,
         "generated_at": datetime.now(UTC).strftime("%Y-%m-%d %H:%M UTC"),
         "comparison_dashboard": comparison_rel,
         "totals": totals,
         "runs": entries,
+        "sweeps": sweeps,
     }
 
 
@@ -221,6 +321,45 @@ _INDEX_HTML_TEMPLATE = """<!DOCTYPE html>
   .run-check { width: 16px; height: 16px; accent-color: var(--accent); cursor: pointer; flex-shrink: 0; }
   .btn:disabled { opacity: 0.45; cursor: not-allowed; }
   .btn:disabled:hover { border-color: var(--border-light); color: var(--text); }
+  .sweep-section {
+    background: var(--card-bg); border: 1px solid var(--border-light);
+    border-top: 2px solid var(--teal); border-radius: 14px;
+    padding: 18px 20px; margin-bottom: 20px; box-shadow: var(--shadow);
+  }
+  .sweep-head {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; flex-wrap: wrap; margin-bottom: 14px;
+  }
+  .sweep-head h2 {
+    font-size: 0.96rem; font-weight: 700; color: var(--text-heading); letter-spacing: -0.01em;
+  }
+  .sweep-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .sweep-grid {
+    display: grid; grid-template-columns: 1.1fr 1fr; gap: 16px;
+  }
+  @media (max-width: 900px) { .sweep-grid { grid-template-columns: 1fr; } }
+  .sweep-pane {
+    background: var(--card-bg-alt); border: 1px solid var(--border);
+    border-radius: 10px; padding: 12px 14px; overflow-x: auto;
+  }
+  .sweep-pane h3 {
+    font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.08em;
+    color: var(--text-muted); margin-bottom: 10px;
+  }
+  .sweep-table {
+    width: 100%; border-collapse: collapse; font-size: 0.76rem; font-variant-numeric: tabular-nums;
+  }
+  .sweep-table th, .sweep-table td {
+    padding: 6px 8px; text-align: left; border-bottom: 1px solid var(--border); white-space: nowrap;
+  }
+  .sweep-table th {
+    font-size: 0.67rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted);
+  }
+  .rate-bar {
+    display: inline-block; width: 54px; height: 6px; border-radius: 999px;
+    background: var(--bg); overflow: hidden; vertical-align: middle; margin-right: 6px;
+  }
+  .rate-bar-fill { display: block; height: 100%; background: var(--teal); border-radius: 999px; }
   .run-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
   .run-title { font-size: 1.02rem; font-weight: 700; color: var(--text-heading); overflow-wrap: anywhere; }
   .run-sub { font-size: 0.74rem; color: var(--text-muted); margin-top: 2px; }
@@ -285,6 +424,27 @@ _INDEX_HTML_TEMPLATE = """<!DOCTYPE html>
 
 <section class="kpis" id="kpis"></section>
 
+<section class="sweep-section" id="sweep-section" style="display:none" aria-label="Parameter Sweeps and Sensitivity">
+  <div class="sweep-head">
+    <h2 id="sweep-title">Parameter Sensitivity &amp; Cost-vs-Outcome</h2>
+    <div class="sweep-controls">
+      <select class="select" id="sweep-select" style="display:none" aria-label="Select parameter sweep"></select>
+      <a class="action-link primary" id="sweep-compare-link" style="display:none" href="#">Sweep Comparator</a>
+      <a class="action-link" id="sweep-hub-link" style="display:none" href="#">Open Sweep Hub</a>
+    </div>
+  </div>
+  <div class="sweep-grid">
+    <div class="sweep-pane">
+      <h3>Parameter Sensitivity (Outcome Swing &amp; Efficiency)</h3>
+      <div id="sweep-sensitivity-table"></div>
+    </div>
+    <div class="sweep-pane">
+      <h3>Cost vs. Outcome Grid</h3>
+      <div id="sweep-cost-table"></div>
+    </div>
+  </div>
+</section>
+
 <div class="toolbar">
   <input class="input" id="search-input" type="search" placeholder="Filter by scenario, model, or outcome... (/)" aria-label="Filter runs">
   <select class="select" id="sort-select" aria-label="Sort runs">
@@ -319,9 +479,12 @@ const IS_STUDIO_SERVER = window.location.protocol === 'http:' || window.location
 const selectedRuns = new Set();
 
 function esc(s) {
-  const d = document.createElement('div');
-  d.textContent = s == null ? '' : String(s);
-  return d.innerHTML;
+  return String(s == null ? '' : s)
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;');
 }
 
 function fmtTokens(n) {
@@ -356,6 +519,91 @@ function renderHeaderAndKpis() {
     <div class="kpi"><div class="kpi-val" style="color:var(--emerald)">$${Number(t.total_cache_savings_usd || 0).toFixed(4)}</div><div class="kpi-lbl">Prompt-Cache Savings</div></div>
   `;
 }
+
+function renderSweeps() {
+  const sweeps = DATA.sweeps || [];
+  const section = document.getElementById('sweep-section');
+  if (!sweeps.length) {
+    section.style.display = 'none';
+    return;
+  }
+  section.style.display = '';
+  const sel = document.getElementById('sweep-select');
+  const prev = sel.value;
+  sel.replaceChildren(...sweeps.map((s, idx) => new Option(
+    `${s.scenario} (${s.dirname === '.' ? 'current dir' : s.dirname} · ${s.n_grid_points} pts)`,
+    String(idx),
+    String(idx) === prev,
+    String(idx) === prev
+  )));
+  sel.style.display = sweeps.length > 1 ? '' : 'none';
+  const active = sweeps[Number(sel.value) || 0] || sweeps[0];
+
+  const topParam = active.most_sensitive_parameter;
+  const topNote = topParam
+    ? ` · Most sensitive: ${topParam} (${Math.round((active.max_outcome_swing || 0) * 100)}% swing)`
+    : '';
+  document.getElementById('sweep-title').textContent =
+    `Parameter Sweep: ${active.scenario}${topNote}`;
+
+  const cmpLink = document.getElementById('sweep-compare-link');
+  if (active.links && active.links.comparison) {
+    cmpLink.href = active.links.comparison;
+    cmpLink.style.display = '';
+  } else {
+    cmpLink.href = '#';
+    cmpLink.style.display = 'none';
+  }
+
+  const hubLink = document.getElementById('sweep-hub-link');
+  if (active.links && active.links.index && active.dirname !== '.') {
+    hubLink.href = active.links.index;
+    hubLink.style.display = '';
+  } else {
+    hubLink.href = '#';
+    hubLink.style.display = 'none';
+  }
+
+  // Sensitivity table
+  const params = (active.sensitivity && active.sensitivity.parameters) || {};
+  const sensRows = [];
+  for (const [param, info] of Object.entries(params)) {
+    const swingPct = Math.round((info.max_outcome_swing || 0) * 100);
+    for (const [val, stats] of Object.entries(info.values || {})) {
+      const ratesStr = Object.entries(stats.outcome_rates || {})
+        .map(([k, r]) => `${k.replaceAll('_', ' ')} ${Math.round(r * 100)}%`)
+        .join(' · ');
+      sensRows.push(`<tr>
+        <td><strong>${esc(param)}</strong>=${esc(val)}</td>
+        <td><span class="pill pill-outcome">${swingPct}% swing</span></td>
+        <td>${esc(ratesStr || '—')}</td>
+        <td>${Math.round((stats.mean_cache_hit_rate || 0) * 100)}%</td>
+        <td>$${Number(stats.mean_cost_usd || 0).toFixed(4)}</td>
+      </tr>`);
+    }
+  }
+  document.getElementById('sweep-sensitivity-table').innerHTML = sensRows.length
+    ? `<table class="sweep-table"><thead><tr><th>Parameter = Value</th><th>Max Swing</th><th>Mean Outcomes</th><th>Cache</th><th>Mean Cost</th></tr></thead><tbody>${sensRows.join('')}</tbody></table>`
+    : '<div class="empty">No sensitivity rows available.</div>';
+
+  // Cost vs Outcome grid table
+  const costRows = (active.runs || []).map(r => {
+    const ov = Object.entries(r.overrides || {}).map(([k, v]) => `${k.split('.').pop()}=${v}`).join(', ');
+    const pct = Math.round((r.leading_rate || 0) * 100);
+    const outcomeText = String(r.leading_outcome || 'unclassified').replaceAll('_', ' ');
+    return `<tr>
+      <td><code>${esc(ov || r.name)}</code></td>
+      <td><span class="rate-bar"><span class="rate-bar-fill" style="width:${pct}%"></span></span>${esc(outcomeText)} (${pct}%)</td>
+      <td>${Math.round((r.cache_hit_rate || 0) * 100)}%</td>
+      <td>$${Number(r.estimated_cost_usd || 0).toFixed(4)}</td>
+    </tr>`;
+  }).join('');
+  document.getElementById('sweep-cost-table').innerHTML = costRows
+    ? `<table class="sweep-table"><thead><tr><th>Overrides</th><th>Leading Outcome</th><th>Cache</th><th>Est. Cost</th></tr></thead><tbody>${costRows}</tbody></table>`
+    : '<div class="empty">No grid runs available.</div>';
+}
+
+document.getElementById('sweep-select').addEventListener('change', renderSweeps);
 
 function renderGrid() {
   const query = (document.getElementById('search-input').value || '').trim().toLowerCase();
@@ -466,6 +714,7 @@ document.getElementById('refresh-btn').addEventListener('click', (e) => {
       const valid = new Set((DATA.runs || []).map(r => r.dirname));
       [...selectedRuns].forEach(n => { if (!valid.has(n)) selectedRuns.delete(n); });
       renderHeaderAndKpis();
+      renderSweeps();
       renderGrid();
       updateCompareButton();
       btn.textContent = 'Refreshed!';
@@ -522,6 +771,7 @@ document.addEventListener('keydown', (e) => {
 });
 
 renderHeaderAndKpis();
+renderSweeps();
 renderGrid();
 </script>
 </body>

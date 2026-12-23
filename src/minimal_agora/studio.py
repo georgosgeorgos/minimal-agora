@@ -15,7 +15,11 @@ from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlparse
 
 from minimal_agora.compare_dashboard import render_comparison_html
-from minimal_agora.runs_index import collect_runs_index, generate_runs_index
+from minimal_agora.runs_index import (
+    collect_runs_index,
+    collect_sweeps_index,
+    generate_runs_index,
+)
 
 _ALLOWED_SUFFIXES = frozenset({".html", ".md", ".json", ".png", ".svg", ".css", ".js", ".txt"})
 
@@ -123,6 +127,9 @@ def make_studio_handler(
             if path == "/api/index":
                 self._serve_api_index()
                 return
+            if path == "/api/sweeps":
+                self._serve_api_sweeps()
+                return
             if path == "/api/refresh":
                 self._serve_api_refresh()
                 return
@@ -174,6 +181,21 @@ def make_studio_handler(
             self.end_headers()
             self.wfile.write(body)
 
+        def _serve_api_sweeps(self) -> None:
+            try:
+                data = collect_sweeps_index(runs_root)
+            except ValueError:
+                self.send_error(404, "Runs directory not found")
+                return
+            body = json.dumps(data, default=str).encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.send_header("Cache-Control", "no-cache")
+            self.end_headers()
+            self.wfile.write(body)
+
         def _serve_api_refresh(self) -> None:
             try:
                 generate_runs_index(runs_root, generate_briefs=generate_briefs)
@@ -215,8 +237,8 @@ def make_studio_handler(
 
             try:
                 html = render_comparison_html(selected_dirs)
-            except ValueError as exc:
-                self.send_error(400, str(exc))
+            except ValueError:
+                self.send_error(400, "Unable to compare selected runs")
                 return
 
             body = html.encode("utf-8")

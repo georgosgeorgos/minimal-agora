@@ -10,6 +10,7 @@ import pytest
 from minimal_agora.scenario import load_scenario
 from minimal_agora.sweep import (
     apply_scenario_overrides,
+    compute_sweep_sensitivity,
     parse_sweep_value,
     parse_vary_specs,
     run_parameter_sweep,
@@ -68,6 +69,15 @@ def test_parse_vary_specs_valid_and_invalid() -> None:
     with pytest.raises(ValueError):
         parse_vary_specs(["review_interval= , "])
 
+    with pytest.raises(ValueError, match="Duplicate"):
+        parse_vary_specs(["review_interval=1,2", "review_interval=3,4"])
+
+
+@pytest.mark.parametrize("raw", ["nan", "NaN", "inf", "-inf", "Infinity"])
+def test_parse_sweep_value_rejects_non_finite(raw: str) -> None:
+    with pytest.raises(ValueError, match="Non-finite"):
+        parse_sweep_value(raw)
+
 
 def test_apply_scenario_overrides() -> None:
     base = load_scenario(INTELLIGENCE_SCENARIO)
@@ -97,6 +107,19 @@ def test_apply_scenario_overrides() -> None:
 
     with pytest.raises(ValueError, match="Unknown scenario field"):
         apply_scenario_overrides(base, {"nonexistent_field": 1})
+
+    with pytest.raises(ValueError, match="Invalid dotted override path"):
+        apply_scenario_overrides(base, {"initial_state..x": 1})
+
+    with pytest.raises(TypeError, match="Cannot traverse non-dict"):
+        apply_scenario_overrides(base, {"initial_state.planet.climate.sub": "x"})
+
+
+def test_compute_sweep_sensitivity_empty_grid() -> None:
+    result = compute_sweep_sensitivity([], ["x"])
+    assert result["most_sensitive_parameter"] is None
+    assert result["parameters"] == {}
+    assert result["all_outcomes"] == []
 
 
 def test_run_parameter_sweep_mock_2x2_grid(tmp_path: Path) -> None:
