@@ -339,10 +339,13 @@ function renderHeaderAndKpis() {
     document.getElementById('refresh-btn').style.display = '';
   }
 
+  const link = document.getElementById('compare-link');
   if (DATA.comparison_dashboard) {
-    const link = document.getElementById('compare-link');
     link.href = DATA.comparison_dashboard;
     link.style.display = '';
+  } else {
+    link.href = '#';
+    link.style.display = 'none';
   }
 
   document.getElementById('kpis').innerHTML = `
@@ -444,7 +447,8 @@ document.getElementById('compare-selected-btn').addEventListener('click', () => 
     window.open(url, '_blank');
     return;
   }
-  const cmd = 'minimal-agora compare ' + names.map(n => `runs/${n}`).join(' ') + ' --html comparison.html --open';
+  const baseDir = DATA.runs_dir || 'runs';
+  const cmd = 'minimal-agora compare ' + names.map(n => `${baseDir}/${n}`).join(' ') + ' --html comparison.html --open';
   activeBriefText = '# Compare Selected Runs\\n\\nRun in terminal (or launch `minimal-agora studio` for one-click live comparison):\\n\\n```bash\\n' + cmd + '\\n```\\n';
   document.getElementById('modal-title').textContent = 'Compare Selected Runs';
   document.getElementById('modal-body').textContent = activeBriefText;
