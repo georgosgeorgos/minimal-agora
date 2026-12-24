@@ -403,11 +403,12 @@ minimal-agora diff <scenario_a.yaml> <scenario_b.yaml> [--format text|json]
 minimal-agora agents <scenario.yaml>
 
 # Simulation
-minimal-agora run <scenario.yaml> [-n N] [--steps N] [-c N] [--provider ...] [--model ...] \
+minimal-agora run <scenario.yaml> [-n N] [--steps N] [-c N] [--max-cost-usd USD] [--provider ...] [--model ...] \
   [--json-mode] [--parse-retries N] [--schema-policy warn|reject_type_mismatch|strict]
 minimal-agora sweep <scenario.yaml> --vary key=v1,v2 [--mock] [-o DIR] [-n N] [--steps N] [--format text|json] [--open]
 minimal-agora benchmark [--mock] [-o runs/benchmark] [-n N] [--steps N] [--templates t1,t2] [--format text|json] [--open]
 minimal-agora counterfactual <scenario.yaml> --treat key=val [--mock] [-o DIR] [-n N] [--steps N] [--seed 42] [--format text|json] [--open]
+minimal-agora backtest <backtest.yaml> [--mock] [-o DIR] [-n N] [--steps N] [--max-cost-usd USD] [--format text|json]
 
 # Analysis, Executive Briefs & Multi-Run Comparison
 minimal-agora report [run_dir] [--format text|json]
@@ -432,6 +433,7 @@ minimal-agora visualize [run_dir] [--types ...] [--fields ...]
 ## Features
 
 - **Zero-key instant demo** — `minimal-agora demo` and `demo --compare` generate full trajectories, dashboards, Runs Hub, and 3D explorations in seconds
+- **Historical backtesting & cost circuit-breaker** — `minimal-agora backtest scenarios/examples/historical_backtest.yaml --mock` scores predicted outcome distributions against ground-truth historical outcomes using proper scoring rules (Brier score, log-loss, ECE) and writes `backtest_report.md`; `--max-cost-usd` enforces a hard cumulative USD budget circuit-breaker across `run` and `backtest` with clear `budget_status` in `report.json`
 - **Paired counterfactuals & seeded RNG reproducibility** — `minimal-agora counterfactual <scenario.yaml> --treat key=val [--mock]` runs paired control vs. treatment trajectories under identical external wildcard shocks/seeds (Common Random Numbers) with exact McNemar p-values, Holm adjustment, and Wilson/paired 95% CIs; checkpoint resumes persist and restore RNG state cleanly
 - **Multi-scenario benchmark suite** — `minimal-agora benchmark --mock --out runs/benchmark` runs all 5 built-in scenario templates in <5s (or live LLM mode), computes dominant outcomes with Wilson 95% CIs, cache hit rates, and costs, and writes `benchmark_report.md`, `benchmark_summary.json`, and a Studio-ready `index.html`
 - **Reproducible research bundles** — `minimal-agora bundle` packages a run or sweep with strict path/symlink containment and a cryptographic `repro_manifest.json` (versions, timestamps, scenario SHA-256, per-file SHA-256 checksums), verified offline via `minimal-agora verify-bundle`

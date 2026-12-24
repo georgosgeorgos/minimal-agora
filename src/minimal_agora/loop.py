@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import asyncio
 import inspect
+import math
 import random
 import time
 from copy import deepcopy
@@ -159,12 +160,77 @@ async def _invoke_with_semaphore(
         )
 
 
+@dataclass
+class CostBudgetTracker:
+    """Shared cumulative USD cost circuit-breaker across trajectories and steps."""
+
+    max_cost_usd: float | None = None
+    spent_usd: float = 0.0
+    exceeded: bool = False
+    halted_trajectories: int = 0
+    skipped_trajectories: int = 0
+
+    def __post_init__(self) -> None:
+        if self.max_cost_usd is not None and (
+            not math.isfinite(self.max_cost_usd) or self.max_cost_usd <= 0
+        ):
+            raise ValueError(
+                f"max_cost_usd must be a positive finite number, got {self.max_cost_usd}"
+            )
+
+    @property
+    def is_exceeded(self) -> bool:
+        if self.max_cost_usd is None:
+            return False
+        if self.spent_usd >= self.max_cost_usd or math.isclose(
+            self.spent_usd, self.max_cost_usd, rel_tol=1e-9, abs_tol=1e-12
+        ):
+            self.exceeded = True
+        return self.exceeded
+
+    def add_cost(self, usd: float) -> bool:
+        if usd > 0 and math.isfinite(usd):
+            self.spent_usd += usd
+        return self.is_exceeded
+
+    def record_step(self, step: Step) -> bool:
+        if step.token_usage is None:
+            return self.is_exceeded
+        if step.token_usage.agent_calls:
+            step_usd = sum(
+                estimate_token_cost(
+                    c.input_tokens,
+                    c.output_tokens,
+                    c.model,
+                    cache_read_tokens=c.cache_read_tokens,
+                )
+                for c in step.token_usage.agent_calls
+            )
+        else:
+            step_usd = estimate_token_cost(
+                step.token_usage.total_input_tokens,
+                step.token_usage.total_output_tokens,
+                None,
+            )
+        return self.add_cost(step_usd)
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "max_cost_usd": self.max_cost_usd,
+            "spent_usd": round(self.spent_usd, 6),
+            "budget_exceeded": self.is_exceeded,
+            "halted_trajectories": self.halted_trajectories,
+            "skipped_trajectories": self.skipped_trajectories,
+        }
+
+
 async def run_trajectory(
     scenario: Scenario,
     workspace: Path,
     trajectory_id: int = 0,
     agent_timeout: int = 300,
     seed: int | None = None,
+    budget: CostBudgetTracker | None = None,
 ) -> Trajectory:
     """Run a single simulation trajectory, returning the completed Trajectory with outcome."""
     board = Board(workspace)
@@ -239,6 +305,17 @@ async def run_trajectory(
 
     step_num = resume_from
     while step_num < max_steps:
+        if budget is not None and budget.is_exceeded:
+            tlog.warning(
+                "trajectory.budget_halted",
+                step=step_num,
+                spent_usd=round(budget.spent_usd, 6),
+                max_cost_usd=budget.max_cost_usd,
+            )
+            trajectory.metadata["budget_halted"] = True
+            trajectory.metadata["budget_spent_usd"] = round(budget.spent_usd, 6)
+            budget.halted_trajectories += 1
+            break
         if scenario.step_batching is not None:
             batch_end = min(step_num + scenario.step_batching.batch_size, max_steps)
             planned_steps = await _plan_flat_batch(
@@ -250,6 +327,18 @@ async def run_trajectory(
                 agent_semaphore,
                 max_steps,
             )
+            # Charge full planned batch cost upfront (LLM calls already occurred)
+            if budget is not None:
+                for ps in planned_steps:
+                    if ps.token_usage is not None:
+                        budget.record_step(
+                            Step(
+                                step_number=ps.step_number,
+                                state_before={},
+                                state_after={},
+                                token_usage=ps.token_usage,
+                            )
+                        )
             terminated = False
             for planned_step in planned_steps:
                 slog = tlog.bind(step=planned_step.step_number, max_steps=max_steps)
@@ -262,6 +351,22 @@ async def run_trajectory(
                     schema_policy=scenario.schema_policy,
                 )
                 if record_step(step, slog):
+                    terminated = True
+                    break
+                if (
+                    budget is not None
+                    and budget.is_exceeded
+                    and planned_step.step_number + 1 < max_steps
+                ):
+                    tlog.warning(
+                        "trajectory.budget_halted",
+                        step=planned_step.step_number + 1,
+                        spent_usd=round(budget.spent_usd, 6),
+                        max_cost_usd=budget.max_cost_usd,
+                    )
+                    trajectory.metadata["budget_halted"] = True
+                    trajectory.metadata["budget_spent_usd"] = round(budget.spent_usd, 6)
+                    budget.halted_trajectories += 1
                     terminated = True
                     break
             if terminated:
@@ -307,7 +412,20 @@ async def run_trajectory(
             max_steps,
             state_schema,
         )
+        if budget is not None:
+            budget.record_step(step)
         if record_step(step, slog):
+            break
+        if budget is not None and budget.is_exceeded and step_num + 1 < max_steps:
+            tlog.warning(
+                "trajectory.budget_halted",
+                step=step_num + 1,
+                spent_usd=round(budget.spent_usd, 6),
+                max_cost_usd=budget.max_cost_usd,
+            )
+            trajectory.metadata["budget_halted"] = True
+            trajectory.metadata["budget_spent_usd"] = round(budget.spent_usd, 6)
+            budget.halted_trajectories += 1
             break
         step_num += 1
 

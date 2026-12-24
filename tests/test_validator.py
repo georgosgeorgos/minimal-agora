@@ -121,8 +121,14 @@ class TestScenarioValidator:
         assert est.cached_cost_usd == est.uncached_cost_usd
 
     def test_example_scenarios_validate_without_errors(self) -> None:
+        from minimal_agora.backtest import load_backtest_config
+
         examples_dir = Path(__file__).parent.parent / "scenarios" / "examples"
         for yaml_file in sorted(examples_dir.glob("*.yaml")):
+            if yaml_file.name.endswith("_backtest.yaml"):
+                cfg = load_backtest_config(yaml_file)
+                assert cfg.cases
+                continue
             report = validate_scenario_file(yaml_file)
             assert report.valid is True, f"{yaml_file.name} failed validation: {report.issues}"
 

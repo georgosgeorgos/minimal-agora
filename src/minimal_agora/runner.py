@@ -10,6 +10,7 @@ import structlog
 
 from minimal_agora.board import Board, _deep_merge
 from minimal_agora.loop import (
+    CostBudgetTracker,
     _aggregate_trajectory_quality,
     _aggregate_trajectory_tokens,
     _check_termination,
@@ -60,27 +61,53 @@ async def run_batch(
     concurrency: int = 4,
     agent_timeout: int = 300,
     seed: int | None = None,
+    max_cost_usd: float | None = None,
+    budget: CostBudgetTracker | None = None,
 ) -> list[Trajectory]:
     """Run multiple trajectories in parallel with bounded concurrency."""
     output_dir.mkdir(parents=True, exist_ok=True)
     n = scenario.n_trajectories
     concurrency = max(1, concurrency)
+    tracker = budget or (
+        CostBudgetTracker(max_cost_usd=max_cost_usd) if max_cost_usd is not None else None
+    )
 
     semaphore = asyncio.Semaphore(concurrency)
     results: list[Trajectory] = []
     completed: list[Trajectory | BaseException | None] = [None] * n
     done_count = 0
 
-    logger.info("batch.start", n_trajectories=n, concurrency=concurrency)
+    logger.info(
+        "batch.start",
+        n_trajectories=n,
+        concurrency=concurrency,
+        max_cost_usd=tracker.max_cost_usd if tracker else None,
+    )
     t0 = time.monotonic()
 
     async def _safe_run_one(tid: int) -> None:
         nonlocal done_count
         try:
             async with semaphore:
+                if tracker is not None and tracker.is_exceeded:
+                    tracker.skipped_trajectories += 1
+                    logger.warning(
+                        "batch.trajectory_budget_skipped",
+                        trajectory_id=tid,
+                        spent_usd=round(tracker.spent_usd, 6),
+                        max_cost_usd=tracker.max_cost_usd,
+                    )
+                    return
                 workspace = setup_workspace(scenario, output_dir, tid)
                 print(f"[batch] starting trajectory {tid}/{n}")
-                traj = await run_trajectory(scenario, workspace, tid, agent_timeout, seed=seed)
+                traj = await run_trajectory(
+                    scenario,
+                    workspace,
+                    tid,
+                    agent_timeout,
+                    seed=seed,
+                    budget=tracker,
+                )
                 completed[tid] = traj
                 done_count += 1
                 print(_format_trajectory_progress(done_count, n, traj))
@@ -126,13 +153,25 @@ async def run_particle_filter(
     concurrency: int = 4,
     agent_timeout: int = 300,
     seed: int | None = None,
+    max_cost_usd: float | None = None,
+    budget: CostBudgetTracker | None = None,
 ) -> list[Trajectory]:
     output_dir.mkdir(parents=True, exist_ok=True)
     n = scenario.n_trajectories
     concurrency = max(1, concurrency)
+    tracker = budget or (
+        CostBudgetTracker(max_cost_usd=max_cost_usd) if max_cost_usd is not None else None
+    )
     resample_cfg = scenario.resampling
     if resample_cfg is None:
-        return await run_batch(scenario, output_dir, concurrency, agent_timeout, seed=seed)
+        return await run_batch(
+            scenario,
+            output_dir,
+            concurrency,
+            agent_timeout,
+            seed=seed,
+            budget=tracker,
+        )
 
     logger.info("filter.start", n_trajectories=n, concurrency=concurrency)
     t0 = time.monotonic()
@@ -152,8 +191,19 @@ async def run_particle_filter(
     ]
     ess_history: list[float] = []
     ess_thresh = resample_cfg.ess_threshold
+    filter_budget_halted = False
 
     for step_num in range(max_steps):
+        if tracker is not None and tracker.is_exceeded:
+            logger.warning(
+                "filter.budget_halted",
+                step=step_num,
+                spent_usd=round(tracker.spent_usd, 6),
+                max_cost_usd=tracker.max_cost_usd,
+            )
+            tracker.halted_trajectories += n
+            filter_budget_halted = True
+            break
         for i in range(n):
             if scenario.wildcards_enabled:
                 current_state = boards[i].read_state()
@@ -179,6 +229,8 @@ async def run_particle_filter(
         async def _safe_run_step(idx: int, _boards=boards, _step_num=step_num) -> None:
             try:
                 async with semaphore:
+                    if tracker is not None and tracker.is_exceeded:
+                        return
                     step = await _run_step(
                         scenario,
                         _boards[idx],
@@ -190,6 +242,8 @@ async def run_particle_filter(
                         state_schema=state_schema,
                     )
                     all_steps[idx].append(step)
+                    if tracker is not None:
+                        tracker.record_step(step)
             except Exception as e:  # noqa: BLE001
                 logger.warning(
                     "particle.step_failed",
@@ -209,6 +263,7 @@ async def run_particle_filter(
         if (
             step_num > 0
             and not is_last
+            and not (tracker is not None and tracker.is_exceeded)
             and n > resample_cfg.min_particles
             and (step_num + 1) % resample_cfg.interval == 0
         ):
@@ -262,6 +317,8 @@ async def run_particle_filter(
         quality_summary = _aggregate_trajectory_quality(all_steps[i])
         if quality_summary is not None:
             metadata["quality"] = quality_summary
+        if filter_budget_halted:
+            metadata["budget_halted"] = True
         traj = Trajectory(
             scenario_name=scenario.name,
             trajectory_id=i,

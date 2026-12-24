@@ -79,6 +79,12 @@ def main() -> int:
         default=None,
         help="API key (overrides ANTHROPIC_API_KEY / provider env vars).",
     )
+    run_parser.add_argument(
+        "--max-cost-usd",
+        type=float,
+        default=None,
+        help="Hard cumulative USD budget circuit-breaker (halts remaining steps/trajectories when reached)",
+    )
 
     report_parser = subparsers.add_parser("report", help="Generate report from completed run")
     report_parser.add_argument(
@@ -719,6 +725,60 @@ def main() -> int:
         "--open", action="store_true", help="Open generated Comparison Dashboard in browser"
     )
 
+    bt_parser = subparsers.add_parser(
+        "backtest",
+        help="Score predicted outcome distributions against known historical outcomes (Brier, log-loss, ECE)",
+    )
+    bt_parser.add_argument("backtest_file", type=Path, help="Path to backtest YAML/JSON suite")
+    bt_parser.add_argument(
+        "--mock",
+        action="store_true",
+        help="Run fast deterministic offline mock backtest",
+    )
+    bt_parser.add_argument(
+        "-o",
+        "--out",
+        type=Path,
+        default=None,
+        help="Output directory (default: runs/backtest-<name>)",
+    )
+    bt_parser.add_argument(
+        "-n", "--n-trajectories", type=int, default=None, help="Trajectories per case"
+    )
+    bt_parser.add_argument("--steps", type=int, default=None, help="Steps per trajectory")
+    bt_parser.add_argument(
+        "-c", "--concurrency", type=int, default=2, help="Concurrent trajectories"
+    )
+    bt_parser.add_argument("--timeout", type=int, default=300, help="Per-agent timeout (seconds)")
+    bt_parser.add_argument(
+        "--max-cost-usd",
+        type=float,
+        default=None,
+        help="Hard cumulative USD budget circuit-breaker across all backtest cases",
+    )
+    bt_parser.add_argument(
+        "--provider",
+        choices=["subprocess", "anthropic", "litellm", "openrouter"],
+        default="subprocess",
+        help="LLM provider backend for live mode (ignored with --mock)",
+    )
+    bt_parser.add_argument("--model", type=str, default=None, help="Override LLM model")
+    bt_parser.add_argument("--api-key", type=str, default=None, help="API key override")
+    bt_parser.add_argument("--api-base", type=str, default=None, help="API base URL override")
+    bt_parser.add_argument(
+        "--disable-reasoning",
+        action="store_true",
+        help="Disable provider reasoning tokens (useful for LiteLLM/OpenRouter)",
+    )
+    bt_parser.add_argument("--seed", type=int, default=42, help="Random seed (default: 42)")
+    bt_parser.add_argument(
+        "--format",
+        dest="output_format",
+        choices=["text", "json"],
+        default="text",
+        help="Output format",
+    )
+
     subparsers.add_parser("version", help="Show version info")
 
     args = parser.parse_args()
@@ -770,6 +830,8 @@ def main() -> int:
         return cmd_benchmark(args)
     elif args.command == "counterfactual":
         return cmd_counterfactual(args)
+    elif args.command == "backtest":
+        return cmd_backtest(args)
     elif args.command == "version":
         return cmd_version()
     else:
@@ -928,19 +990,48 @@ def cmd_run(args) -> int:
 
         set_default_provider(_create_provider(args))
 
+    from minimal_agora.loop import CostBudgetTracker
+
+    max_cost_usd = getattr(args, "max_cost_usd", None)
+    budget_tracker: CostBudgetTracker | None = None
+    if max_cost_usd is not None:
+        try:
+            budget_tracker = CostBudgetTracker(max_cost_usd=max_cost_usd)
+        except ValueError as exc:
+            print(f"Error: {exc}")
+            return 1
+
     if scenario.resampling:
         trajectories = asyncio.run(
-            run_particle_filter(scenario, output_dir, args.concurrency, args.timeout)
+            run_particle_filter(
+                scenario,
+                output_dir,
+                args.concurrency,
+                args.timeout,
+                budget=budget_tracker,
+            )
         )
     else:
-        trajectories = asyncio.run(run_batch(scenario, output_dir, args.concurrency, args.timeout))
+        trajectories = asyncio.run(
+            run_batch(
+                scenario,
+                output_dir,
+                args.concurrency,
+                args.timeout,
+                budget=budget_tracker,
+            )
+        )
 
     if not trajectories:
         print("Error: all trajectories failed; no report generated.")
         return 1
 
     question = scenario.outcome.question if scenario.outcome else ""
-    result = aggregate_outcomes(trajectories, question)
+    result = aggregate_outcomes(
+        trajectories,
+        question,
+        budget_status=budget_tracker.to_dict() if budget_tracker else None,
+    )
     save_report(result, output_dir)
     save_artifacts(trajectories, output_dir)
 
@@ -1999,6 +2090,85 @@ def cmd_counterfactual(args) -> int:
         import webbrowser
 
         webbrowser.open(comp_path.as_uri())
+    return 0
+
+
+def cmd_backtest(args) -> int:
+    import contextlib
+    import io
+    import json
+
+    import structlog
+    import yaml
+
+    from minimal_agora.backtest import run_backtest_suite
+
+    is_json = getattr(args, "output_format", "text") == "json"
+
+    def _fail(msg: str) -> int:
+        if is_json:
+            print(json.dumps({"error": msg}, indent=2))
+        else:
+            print(f"Error: {msg}")
+        return 1
+
+    if not args.backtest_file.is_file():
+        return _fail(f"Backtest file not found: {args.backtest_file}")
+
+    try:
+        with contextlib.ExitStack() as stack:
+            if is_json:
+                stack.enter_context(structlog.testing.capture_logs())
+                stack.enter_context(contextlib.redirect_stdout(io.StringIO()))
+                stack.enter_context(contextlib.redirect_stderr(io.StringIO()))
+            if not args.mock:
+                from minimal_agora.agents import set_default_provider
+
+                set_default_provider(_create_provider(args))
+            summary = run_backtest_suite(
+                args.backtest_file,
+                output_dir=args.out,
+                n_trajectories=args.n_trajectories,
+                steps=args.steps,
+                concurrency=args.concurrency,
+                agent_timeout=args.timeout,
+                max_cost_usd=args.max_cost_usd,
+                mock=args.mock,
+                seed=args.seed,
+            )
+    except (
+        FileNotFoundError,
+        ValueError,
+        TypeError,
+        OverflowError,
+        OSError,
+        RuntimeError,
+        ImportError,
+        yaml.YAMLError,
+    ) as exc:
+        return _fail(str(exc))
+
+    if is_json:
+        print(json.dumps(summary, indent=2, default=str))
+        return 0
+
+    m = summary["metrics"]
+    print(f"Historical Backtest Complete: {summary['name']} ({m['n_cases']} cases)")
+    print(
+        f"  Mean Brier: {m['mean_brier_score']:.4f} | "
+        f"Mean Log-Loss: {m['mean_log_loss']:.4f} | "
+        f"ECE: {m['expected_calibration_error']:.4f} | "
+        f"Top-1 Hit: {m['top1_hit_rate']:.1%} ({m['top1_hits']}/{m['n_cases']})"
+    )
+    for c in summary["cases"]:
+        mark = "✓" if c["top_hit"] else "✗"
+        print(
+            f"  - {c['name']:<28} actual={c['actual_outcome']:<20} "
+            f"P(actual)={c['p_actual']:.0%} | {mark} Brier={c['brier_score']:.4f} "
+            f"LogLoss={c['log_loss']:.4f}"
+        )
+    print(f"\n  Report MD:    {Path(summary['backtest_report']).resolve().as_uri()}")
+    print(f"  Summary JSON: {Path(summary['backtest_summary']).resolve().as_uri()}")
     return 0
 
 

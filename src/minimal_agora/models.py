@@ -424,6 +424,7 @@ class AggregateResult(BaseModel):
     mean_steps_per_outcome: dict[str, float] = Field(default_factory=dict)
     outcome_rates_ci: dict[str, tuple[float, float]] | None = None
     monte_carlo_se: dict[str, float] | None = None
+    budget_status: dict[str, Any] | None = None
 
 
 class CrossRunComparison(BaseModel):

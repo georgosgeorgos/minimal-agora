@@ -1,0 +1,28 @@
+name: "historical-calibration-suite"
+description: "Curated multi-domain historical backtest suite for scoring simulation calibration (Brier score, log-loss, ECE)."
+n_trajectories: 5
+steps: 6
+cases:
+  - name: "cuban-missile-deescalation"
+    template: "geopolitics"
+    actual_outcome: "diplomatic_treaty"
+    overrides:
+      initial_state.diplomacy.alliance_cohesion: 0.78
+      initial_state.diplomacy.escalation_risk: 0.55
+    notes: "High crisis tension resolved through back-channel treaty de-escalation."
+
+  - name: "2008-liquidity-contagion"
+    template: "market-shock"
+    actual_outcome: "prolonged_volatility"
+    overrides:
+      initial_state.market.liquidity_index: 0.42
+      initial_state.market.credit_spread_bps: 310.0
+    notes: "Interbank liquidity stress followed by prolonged macroeconomic volatility."
+
+  - name: "open-web-standard-diffusion"
+    template: "tech-adoption"
+    actual_outcome: "dominant_standard"
+    overrides:
+      initial_state.ecosystem.adoption_pct: 28.0
+      initial_state.ecosystem.switching_cost: 0.35
+    notes: "Open interoperable protocols cross the chasm to become the dominant standard."

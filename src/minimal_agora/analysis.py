@@ -17,7 +17,12 @@ from minimal_agora.models import AggregateResult, CrossRunComparison, Trajectory
 logger = structlog.stdlib.get_logger(__name__)
 
 
-def aggregate_outcomes(trajectories: list[Trajectory], question: str = "") -> AggregateResult:
+def aggregate_outcomes(
+    trajectories: list[Trajectory],
+    question: str = "",
+    *,
+    budget_status: dict[str, Any] | None = None,
+) -> AggregateResult:
     logger.info("analysis.aggregate_outcomes", n_trajectories=len(trajectories))
     counts: dict[str, int] = defaultdict(int)
     steps_per_outcome: dict[str, list[int]] = defaultdict(list)
@@ -50,6 +55,19 @@ def aggregate_outcomes(trajectories: list[Trajectory], question: str = "") -> Ag
         outcome_rates_ci = cis
         monte_carlo_se = ses
 
+    resolved_budget = budget_status
+    if resolved_budget is None:
+        halted = sum(1 for t in trajectories if (t.metadata or {}).get("budget_halted"))
+        if halted > 0:
+            total_cost = sum(
+                float((t.total_tokens or {}).get("estimated_cost_usd", 0.0)) for t in trajectories
+            )
+            resolved_budget = {
+                "budget_exceeded": True,
+                "halted_trajectories": halted,
+                "spent_usd": round(total_cost, 6),
+            }
+
     result = AggregateResult(
         scenario_name=scenario_name,
         question=question,
@@ -59,6 +77,7 @@ def aggregate_outcomes(trajectories: list[Trajectory], question: str = "") -> Ag
         mean_steps_per_outcome=mean_steps,
         outcome_rates_ci=outcome_rates_ci,
         monte_carlo_se=monte_carlo_se,
+        budget_status=resolved_budget,
     )
     logger.info("analysis.aggregate_outcomes.done", outcomes=dict(counts))
     return result
@@ -116,6 +135,18 @@ def format_report(result: AggregateResult) -> str:
         mean_s = result.mean_steps_per_outcome.get(name)
         step_info = f"  mean steps: {mean_s:.1f}" if mean_s is not None else ""
         lines.append(f"  {name}: {count}/{result.n_trajectories} ({rate:.1%}){step_info}")
+
+    if result.budget_status and result.budget_status.get("budget_exceeded"):
+        cap = result.budget_status.get("max_cost_usd")
+        spent = result.budget_status.get("spent_usd", 0.0)
+        halted = result.budget_status.get("halted_trajectories", 0)
+        skipped = result.budget_status.get("skipped_trajectories", 0)
+        cap_txt = f"${cap:.4f}" if isinstance(cap, (int, float)) else "configured cap"
+        lines.append("")
+        lines.append(
+            f"Budget circuit-breaker triggered: spent ${spent:.4f} >= {cap_txt} "
+            f"({halted} halted, {skipped} skipped)"
+        )
 
     return "\n".join(lines)
 
