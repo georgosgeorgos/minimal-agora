@@ -12,13 +12,14 @@ from __future__ import annotations
 import asyncio
 import json
 import math
+import re
 import shutil
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import Any
 
 import yaml
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from minimal_agora.analysis import aggregate_outcomes, save_artifacts, save_report
 from minimal_agora.loop import CostBudgetTracker
@@ -35,6 +36,132 @@ from minimal_agora.sweep import (
 from minimal_agora.templates import TEMPLATE_NAMES, build_scenario_template
 
 _LOG_LOSS_EPS = 1e-6
+_ISO_DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+
+# Built-in knowledge cutoff registry (YYYY-MM-DD) for modern & vintage LLMs.
+# Uses conservative end-of-month dates when only month-level precision is published.
+# Researchers can always override via --model-cutoff YYYY-MM-DD.
+MODEL_CUTOFF_REGISTRY: dict[str, str] = {
+    "timecapsule-1913": "1913-12-31",
+    "timecapsule-1950": "1950-12-31",
+    "vintage-1999": "1999-12-31",
+    "vintage-2007": "2007-12-31",
+    "gpt-3.5-turbo": "2021-09-30",
+    "gpt-4-0613": "2021-09-30",
+    "llama-2": "2022-09-30",
+    "llama-2-7b": "2022-09-30",
+    "llama-2-13b": "2022-09-30",
+    "llama-2-70b": "2022-09-30",
+    "llama-3-8b": "2023-03-31",
+    "meta-llama-3-8b": "2023-03-31",
+    "llama-3-70b": "2023-12-31",
+    "meta-llama-3-70b": "2023-12-31",
+    "gpt-4o": "2023-10-31",
+    "claude-3-5-sonnet": "2024-04-30",
+    "claude-sonnet-4": "2025-03-31",
+    "claude-haiku-4": "2025-03-31",
+    "claude-sonnet-4-6": "2025-08-31",
+    "deepseek-v4.1-flash": "2025-07-31",
+}
+
+# Only allow dated snapshot or serving-variant suffixes after "<reg_key>-",
+# never version bumps (e.g. claude-sonnet-4-6) or arbitrary words (gpt-4oops).
+_SUPPORTED_SUFFIX_RE = re.compile(
+    r"^(?:20\d{6}|20\d{2}-\d{2}-\d{2}|instruct|chat|base|hf)(?:-(?:instruct|chat|base|hf))?$"
+)
+
+LEAKAGE_CATEGORIES = (
+    "clean_out_of_sample",
+    "potential_hindsight_leakage",
+    "unknown_cutoff",
+)
+
+
+def parse_iso_date(raw: str) -> date:
+    """Strictly parse a ``YYYY-MM-DD`` calendar date."""
+    if not isinstance(raw, str) or not _ISO_DATE_RE.match(raw):
+        raise ValueError(f"Invalid date {raw!r}; expected strict YYYY-MM-DD format")
+    try:
+        return date.fromisoformat(raw)
+    except ValueError as exc:
+        raise ValueError(f"Invalid calendar date {raw!r}: {exc}") from exc
+
+
+def resolve_model_cutoff(
+    model: str | None = None,
+    explicit_cutoff: str | None = None,
+) -> tuple[str | None, str]:
+    """Resolve effective ``(cutoff_iso, source)`` from explicit override or registry."""
+    if explicit_cutoff is not None:
+        parsed = parse_iso_date(explicit_cutoff.strip())
+        return parsed.isoformat(), "explicit_override"
+
+    if not model or not model.strip():
+        return None, "unspecified"
+
+    # Only match the final model identifier segment (never provider namespaces)
+    # and strip OpenRouter routing tags like ":free".
+    leaf = model.strip().lower().split("/")[-1].split(":", 1)[0]
+    if not leaf:
+        return None, "unspecified"
+
+    if leaf in MODEL_CUTOFF_REGISTRY:
+        return MODEL_CUTOFF_REGISTRY[leaf], "registry"
+
+    best_key = ""
+    best_cutoff: str | None = None
+    for reg_key, cutoff in MODEL_CUTOFF_REGISTRY.items():
+        prefix = f"{reg_key}-"
+        if leaf.startswith(prefix):
+            suffix = leaf[len(prefix) :]
+            if _SUPPORTED_SUFFIX_RE.match(suffix) and len(reg_key) > len(best_key):
+                best_key = reg_key
+                best_cutoff = cutoff
+
+    if best_cutoff is not None:
+        return best_cutoff, "registry"
+    return None, "unspecified"
+
+
+def _resolve_effective_cutoff_for_models(
+    models: list[str | None],
+    explicit_cutoff: str | None = None,
+) -> tuple[str | None, str]:
+    """Conservatively resolve a single cutoff across one or more participating models.
+
+    If ``explicit_cutoff`` is provided, it always wins. Otherwise, if any
+    participating model has an unknown cutoff, return ``(None, "unspecified")``;
+    if all are known, return the *latest* cutoff (most conservative for leakage).
+    """
+    if explicit_cutoff is not None:
+        return resolve_model_cutoff(explicit_cutoff=explicit_cutoff)
+    if not models:
+        return None, "unspecified"
+
+    resolved_dates: list[str] = []
+    for m in models:
+        co, _src = resolve_model_cutoff(model=m)
+        if co is None:
+            return None, "unspecified"
+        resolved_dates.append(co)
+    return max(resolved_dates), "registry"
+
+
+def classify_leakage_risk(
+    event_date: str | None,
+    model_cutoff: str | None,
+) -> str:
+    """Classify temporal leakage risk for a backtest case.
+
+    - ``clean_out_of_sample``: ``event_date > model_cutoff``
+    - ``potential_hindsight_leakage``: ``event_date <= model_cutoff``
+    - ``unknown_cutoff``: either date is missing
+    """
+    if event_date is None or model_cutoff is None:
+        return "unknown_cutoff"
+    ev = parse_iso_date(event_date)
+    co = parse_iso_date(model_cutoff)
+    return "clean_out_of_sample" if ev > co else "potential_hindsight_leakage"
 
 
 class BacktestCase(BaseModel):
@@ -42,12 +169,24 @@ class BacktestCase(BaseModel):
 
     name: str
     actual_outcome: str
+    event_date: str | None = None
     template: str | None = None
     scenario: str | None = None
     overrides: dict[str, Any] = Field(default_factory=dict)
     n_trajectories: int | None = Field(default=None, ge=1)
     steps: int | None = Field(default=None, ge=1)
     notes: str = ""
+
+    @field_validator("event_date", mode="before")
+    @classmethod
+    def _validate_event_date(cls, value: Any) -> str | None:
+        if value is None:
+            return None
+        if isinstance(value, date) and not isinstance(value, datetime):
+            return value.isoformat()
+        if not isinstance(value, str):
+            raise TypeError(f"event_date must be a YYYY-MM-DD string, got {type(value).__name__}")
+        return parse_iso_date(value.strip()).isoformat()
 
 
 class BacktestSuiteConfig(BaseModel):
@@ -135,7 +274,10 @@ def load_backtest_config(path: Path) -> BacktestSuiteConfig:
     p = Path(path)
     if not p.is_file():
         raise FileNotFoundError(f"Backtest file not found: {p}")
-    raw = yaml.load(p.read_text(encoding="utf-8"), Loader=_NoAliasSafeLoader)
+    try:
+        raw = yaml.load(p.read_text(encoding="utf-8"), Loader=_NoAliasSafeLoader)
+    except (yaml.YAMLError, AttributeError, ValueError, TypeError) as exc:
+        raise ValueError(f"Invalid YAML in backtest file {p}: {exc}") from exc
     if not isinstance(raw, dict):
         raise TypeError("Backtest configuration must be a YAML/JSON mapping")
     cfg = BacktestSuiteConfig.model_validate(raw)
@@ -199,30 +341,75 @@ def _load_case_scenario(
     return base_scen
 
 
+def _summarize_case_bucket(cases: list[dict[str, Any]]) -> dict[str, Any]:
+    n = len(cases)
+    hits = sum(1 for c in cases if c["top_hit"])
+    return {
+        "n_cases": n,
+        "top1_hits": hits,
+        "top1_hit_rate": round(hits / n, 4) if n else 0.0,
+        "mean_brier_score": round(sum(c["brier_score"] for c in cases) / n, 4) if n else 0.0,
+        "mean_log_loss": round(sum(c["log_loss"] for c in cases) / n, 4) if n else 0.0,
+        "mean_calibration_error": (
+            round(sum(c["calibration_error"] for c in cases) / n, 4) if n else 0.0
+        ),
+        "expected_calibration_error": compute_expected_calibration_error(cases),
+    }
+
+
 def _format_backtest_markdown(summary: dict[str, Any]) -> str:
     agg = summary["metrics"]
+    ta = summary.get("temporal_audit") or {}
+    cutoff_txt = (
+        f"`{ta['model_cutoff']}` ({ta.get('cutoff_source', 'unspecified')})"
+        if ta.get("model_cutoff")
+        else "`unspecified`"
+    )
     mode_str = "mock (offline deterministic)" if summary["mock"] else "live LLM"
     lines = [
         f"# Historical Backtest Calibration Report: `{summary['name']}`",
         "",
         f"- **Generated:** {summary['generated_at']}",
         f"- **Execution Mode:** {mode_str}",
+        f"- **Model Cutoff:** {cutoff_txt}",
         f"- **Cases Evaluated:** {agg['n_cases']}",
         f"- **Mean Brier Score:** `{agg['mean_brier_score']:.4f}` (0.0 = perfect, lower is better)",
         f"- **Mean Log-Loss:** `{agg['mean_log_loss']:.4f}` (lower is better)",
         f"- **Expected Calibration Error (ECE):** `{agg['expected_calibration_error']:.4f}`",
         f"- **Top-1 Hit Rate:** {agg['top1_hit_rate']:.1%} ({agg['top1_hits']}/{agg['n_cases']})",
         "",
-        "## Per-Case Calibration Scores",
+        "## Clean Out-of-Sample vs. Post-Cutoff Breakdown",
         "",
-        "| Case | Ground Truth | P(Actual) [95% Wilson CI] | Top Prediction | Brier | Log-Loss | Cal. Err |",
-        "|---|---|---|---|---:|---:|---:|",
+        "| Leakage Bucket | Cases | Top-1 Hit | Mean Brier | Mean Log-Loss | ECE |",
+        "|---|---:|---:|---:|---:|---:|",
     ]
+    breakdown = ta.get("breakdown") or {}
+    for bucket_name in LEAKAGE_CATEGORIES:
+        b = breakdown.get(bucket_name) or _summarize_case_bucket([])
+        lines.append(
+            f"| `{bucket_name}` | {b['n_cases']} | {b['top1_hit_rate']:.1%} "
+            f"({b['top1_hits']}/{b['n_cases']}) | {b['mean_brier_score']:.4f} "
+            f"| {b['mean_log_loss']:.4f} | {b['expected_calibration_error']:.4f} |"
+        )
+
+    lines.extend(
+        [
+            "",
+            "## Per-Case Calibration Scores",
+            "",
+            "| Case | Event Date | Leakage Risk | Ground Truth | P(Actual) [95% Wilson CI] | Top Prediction | Brier | Log-Loss | Cal. Err |",
+            "|---|---|---|---|---|---|---:|---:|---:|",
+        ]
+    )
     for c in summary["cases"]:
         ci = c["actual_ci_95"]
         hit_mark = "✓" if c["top_hit"] else "✗"
+        ev_date = c.get("event_date") or "—"
+        risk = c.get("leakage_risk") or "unknown_cutoff"
         lines.append(
             f"| `{_md_cell(c['name'])}` "
+            f"| `{_md_cell(ev_date)}` "
+            f"| `{_md_cell(risk)}` "
             f"| `{_md_cell(c['actual_outcome'].replace('_', ' '))}` "
             f"| {c['p_actual']:.0%} [{ci[0]:.0%}–{ci[1]:.0%}] "
             f"| {hit_mark} `{_md_cell(c['top_outcome'].replace('_', ' '))}` ({c['top_prob']:.0%}) "
@@ -241,6 +428,8 @@ def run_backtest_suite(
     concurrency: int = 2,
     agent_timeout: int = 300,
     max_cost_usd: float | None = None,
+    model: str | None = None,
+    model_cutoff: str | None = None,
     mock: bool = False,
     seed: int = 42,
 ) -> dict[str, Any]:
@@ -253,6 +442,11 @@ def run_backtest_suite(
         raise ValueError(f"n_trajectories must be >= 1, got {n_trajectories}")
     if steps is not None and steps < 1:
         raise ValueError(f"steps must be >= 1, got {steps}")
+
+    resolved_cutoff, cutoff_source = resolve_model_cutoff(
+        model=model,
+        explicit_cutoff=model_cutoff,
+    )
 
     bt_path = Path(backtest_path)
     suite = load_backtest_config(bt_path)
@@ -281,6 +475,7 @@ def run_backtest_suite(
 
     # Pre-load and validate ALL case scenarios before any destructive directory cleanup
     prepared_cases: list[tuple[int, BacktestCase, Path, Scenario]] = []
+    participating_models: list[str | None] = [model]
     for idx, case in enumerate(suite.cases):
         case_slug = _sanitize_slug(case.name)
         case_dir = bt_dir / f"case_{idx:02d}_{case_slug}"
@@ -294,7 +489,16 @@ def run_backtest_suite(
             default_n=default_n,
             default_steps=default_steps,
         )
+        if not mock:
+            for agent in scenario.agents:
+                if agent.model:
+                    participating_models.append(agent.model)
         prepared_cases.append((idx, case, case_dir, scenario))
+
+    resolved_cutoff, cutoff_source = _resolve_effective_cutoff_for_models(
+        participating_models,
+        explicit_cutoff=model_cutoff,
+    )
 
     case_results: list[dict[str, Any]] = []
     for idx, case, case_dir, scenario in prepared_cases:
@@ -360,9 +564,13 @@ def run_backtest_suite(
         predicted_probs = {cls: round(p, 4) for cls, p in exact_probs.items()}
         actual_count = int(agg.outcomes.get(case.actual_outcome, 0))
         scored = score_prediction(exact_probs, case.actual_outcome)
+        risk = classify_leakage_risk(case.event_date, resolved_cutoff)
         case_results.append(
             {
                 "name": case.name,
+                "event_date": case.event_date,
+                "model_cutoff": resolved_cutoff,
+                "leakage_risk": risk,
                 "notes": case.notes,
                 "run_dir": str(case_dir),
                 "n_trajectories": n_traj,
@@ -373,24 +581,10 @@ def run_backtest_suite(
             }
         )
 
-    n_cases = len(case_results)
-    top1_hits = sum(1 for c in case_results if c["top_hit"])
-    metrics = {
-        "n_cases": n_cases,
-        "top1_hits": top1_hits,
-        "top1_hit_rate": round(top1_hits / n_cases, 4) if n_cases else 0.0,
-        "mean_brier_score": (
-            round(sum(c["brier_score"] for c in case_results) / n_cases, 4) if n_cases else 0.0
-        ),
-        "mean_log_loss": (
-            round(sum(c["log_loss"] for c in case_results) / n_cases, 4) if n_cases else 0.0
-        ),
-        "mean_calibration_error": (
-            round(sum(c["calibration_error"] for c in case_results) / n_cases, 4)
-            if n_cases
-            else 0.0
-        ),
-        "expected_calibration_error": compute_expected_calibration_error(case_results),
+    metrics = _summarize_case_bucket(case_results)
+    leakage_breakdown = {
+        cat: _summarize_case_bucket([c for c in case_results if c["leakage_risk"] == cat])
+        for cat in LEAKAGE_CATEGORIES
     }
 
     summary: dict[str, Any] = {
@@ -402,6 +596,12 @@ def run_backtest_suite(
         "mock": mock,
         "seed": seed,
         "budget_status": budget_tracker.to_dict() if budget_tracker else None,
+        "temporal_audit": {
+            "model": model,
+            "model_cutoff": resolved_cutoff,
+            "cutoff_source": cutoff_source,
+            "breakdown": leakage_breakdown,
+        },
         "metrics": metrics,
         "cases": case_results,
         "backtest_report": str(report_md_path),

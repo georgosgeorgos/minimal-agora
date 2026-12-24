@@ -2,16 +2,36 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import json as _json
+import logging
 import sys
 from pathlib import Path
+from typing import NoReturn
 
 from minimal_agora.env import load_env
 from minimal_agora.logging_config import configure_logging
 
 
+def _argv_wants_json(argv: list[str]) -> bool:
+    for idx, tok in enumerate(argv):
+        if tok == "--format=json":
+            return True
+        if tok == "--format" and idx + 1 < len(argv) and argv[idx + 1] == "json":
+            return True
+    return False
+
+
+class _JSONAwareArgumentParser(argparse.ArgumentParser):
+    def error(self, message: str) -> NoReturn:
+        if _argv_wants_json(sys.argv[1:]):
+            print(_json.dumps({"error": message}, indent=2))
+            self.exit(1)
+        super().error(message)
+
+
 def main() -> int:
     load_env()
-    parser = argparse.ArgumentParser(description="minimal-agora — counterfactual world simulation")
+    parser = _JSONAwareArgumentParser(description="minimal-agora — counterfactual world simulation")
     parser.add_argument("-v", "--verbose", action="store_true", help="Enable DEBUG level logging")
     subparsers = parser.add_subparsers(dest="command")
 
@@ -763,6 +783,12 @@ def main() -> int:
         help="LLM provider backend for live mode (ignored with --mock)",
     )
     bt_parser.add_argument("--model", type=str, default=None, help="Override LLM model")
+    bt_parser.add_argument(
+        "--model-cutoff",
+        type=str,
+        default=None,
+        help="Model knowledge cutoff date (YYYY-MM-DD) for temporal leakage classification",
+    )
     bt_parser.add_argument("--api-key", type=str, default=None, help="API key override")
     bt_parser.add_argument("--api-base", type=str, default=None, help="API base URL override")
     bt_parser.add_argument(
@@ -2194,13 +2220,27 @@ def cmd_backtest(args) -> int:
     try:
         with contextlib.ExitStack() as stack:
             if is_json:
+                prev_disable = logging.root.manager.disable
+                logging.disable(logging.CRITICAL)
+                stack.callback(logging.disable, prev_disable)
                 stack.enter_context(structlog.testing.capture_logs())
                 stack.enter_context(contextlib.redirect_stdout(io.StringIO()))
                 stack.enter_context(contextlib.redirect_stderr(io.StringIO()))
+            effective_model = args.model
             if not args.mock:
                 from minimal_agora.agents import set_default_provider
 
-                set_default_provider(_create_provider(args))
+                provider = _create_provider(args)
+                set_default_provider(provider)
+                if args.provider == "subprocess":
+                    # ClaudeSubprocessProvider ignores --model; do not trust --model for leakage audit.
+                    effective_model = None
+                else:
+                    effective_model = (
+                        getattr(provider, "default_model", None)
+                        or getattr(provider, "model", None)
+                        or args.model
+                    )
             summary = run_backtest_suite(
                 args.backtest_file,
                 output_dir=args.out,
@@ -2209,6 +2249,8 @@ def cmd_backtest(args) -> int:
                 concurrency=args.concurrency,
                 agent_timeout=args.timeout,
                 max_cost_usd=args.max_cost_usd,
+                model=effective_model,
+                model_cutoff=args.model_cutoff,
                 mock=args.mock,
                 seed=args.seed,
             )
@@ -2229,17 +2271,34 @@ def cmd_backtest(args) -> int:
         return 0
 
     m = summary["metrics"]
-    print(f"Historical Backtest Complete: {summary['name']} ({m['n_cases']} cases)")
+    ta = summary.get("temporal_audit") or {}
+    cutoff_note = (
+        f" | cutoff={ta['model_cutoff']} ({ta.get('cutoff_source')})"
+        if ta.get("model_cutoff")
+        else " | cutoff=unspecified"
+    )
+    print(f"Historical Backtest Complete: {summary['name']} ({m['n_cases']} cases{cutoff_note})")
     print(
         f"  Mean Brier: {m['mean_brier_score']:.4f} | "
         f"Mean Log-Loss: {m['mean_log_loss']:.4f} | "
         f"ECE: {m['expected_calibration_error']:.4f} | "
         f"Top-1 Hit: {m['top1_hit_rate']:.1%} ({m['top1_hits']}/{m['n_cases']})"
     )
+    breakdown = ta.get("breakdown") or {}
+    clean_b = breakdown.get("clean_out_of_sample") or {}
+    leak_b = breakdown.get("potential_hindsight_leakage") or {}
+    if clean_b.get("n_cases") or leak_b.get("n_cases"):
+        print(
+            f"  Temporal Audit: clean_out_of_sample={clean_b.get('n_cases', 0)} "
+            f"(Brier {clean_b.get('mean_brier_score', 0.0):.4f}) | "
+            f"potential_hindsight_leakage={leak_b.get('n_cases', 0)} "
+            f"(Brier {leak_b.get('mean_brier_score', 0.0):.4f})"
+        )
     for c in summary["cases"]:
         mark = "✓" if c["top_hit"] else "✗"
+        risk = c.get("leakage_risk", "unknown_cutoff")
         print(
-            f"  - {c['name']:<28} actual={c['actual_outcome']:<20} "
+            f"  - {c['name']:<28} [{risk}] actual={c['actual_outcome']:<20} "
             f"P(actual)={c['p_actual']:.0%} | {mark} Brier={c['brier_score']:.4f} "
             f"LogLoss={c['log_loss']:.4f}"
         )
@@ -2260,17 +2319,9 @@ def cmd_export_cases(args) -> int:
 
     try:
         payload = export_decision_cases(args.source_dir, output_path=out_path)
-    except (ValueError, OSError, RecursionError, OverflowError) as exc:
         if is_json:
-            print(json.dumps({"error": str(exc)}, indent=2))
-        else:
-            print(f"Error: {exc}")
-        return 1
-
-    if is_json:
-        if out_path is not None:
-            print(
-                json.dumps(
+            if out_path is not None:
+                rendered = json.dumps(
                     {
                         "schema_version": payload["schema_version"],
                         "output": str(out_path),
@@ -2278,11 +2329,18 @@ def cmd_export_cases(args) -> int:
                         "case_count": payload["case_count"],
                     },
                     indent=2,
+                    allow_nan=False,
                 )
-            )
+            else:
+                rendered = json.dumps(payload, indent=2, default=str, allow_nan=False)
+            print(rendered)
+            return 0
+    except (ValueError, TypeError, OSError, RecursionError, OverflowError) as exc:
+        if is_json:
+            print(json.dumps({"error": str(exc)}, indent=2))
         else:
-            print(json.dumps(payload, indent=2, default=str))
-        return 0
+            print(f"Error: {exc}")
+        return 1
 
     assert out_path is not None
     print(f"Exported {payload['case_count']} decision case(s) ({payload['schema_version']}):")

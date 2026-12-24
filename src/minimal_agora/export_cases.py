@@ -20,6 +20,12 @@ from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
 from typing import Any
 
+from minimal_agora.backtest import (
+    LEAKAGE_CATEGORIES,
+    _summarize_case_bucket,
+    classify_leakage_risk,
+    parse_iso_date,
+)
 from minimal_agora.stats_utils import wilson_ci
 
 SCHEMA_VERSION = "minimal-agora.decision-cases/v1"
@@ -239,6 +245,11 @@ def _extract_run_case(
         "question": question,
         "n_trajectories": n_traj,
         "mean_steps": mean_steps,
+        "leakage_risk": (
+            str(ground_truth.get("leakage_risk") or "unknown_cutoff")
+            if isinstance(ground_truth, dict)
+            else "unknown_cutoff"
+        ),
         "scenario_evidence": {
             "initial_state": initial_state,
             "wildcards_observed": sorted(wildcards_observed),
@@ -250,6 +261,25 @@ def _extract_run_case(
         "leading_probability": leading_info["probability"],
         "ground_truth": ground_truth,
     }
+
+
+def _validate_optional_iso_date(value: Any, field_name: str) -> str | None:
+    if value is None:
+        return None
+    if not isinstance(value, str):
+        raise TypeError(f"Invalid {field_name} in backtest_summary.json: expected YYYY-MM-DD")
+    return parse_iso_date(value).isoformat()
+
+
+def _validate_optional_finite_float(value: Any, field_name: str) -> float | None:
+    if value is None:
+        return None
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise TypeError(f"Invalid numeric field {field_name} in backtest_summary.json")
+    fv = float(value)
+    if not math.isfinite(fv):
+        raise ValueError(f"Non-finite numeric field {field_name} in backtest_summary.json")
+    return fv
 
 
 def export_decision_cases(
@@ -267,6 +297,7 @@ def export_decision_cases(
     cases: list[dict[str, Any]] = []
     source_type = "run"
 
+    temporal_audit: dict[str, Any] | None = None
     bt_summary_path = src / "backtest_summary.json"
     if bt_summary_path.exists() or bt_summary_path.is_symlink():
         bt_summary_raw = _read_json_contained(bt_summary_path, root_resolved)
@@ -275,16 +306,61 @@ def export_decision_cases(
         ):
             raise ValueError(f"Invalid or unreadable backtest_summary.json in {src}")
         source_type = "backtest"
+        raw_ta = bt_summary_raw.get("temporal_audit")
+        suite_cutoff: str | None = None
+        if raw_ta is not None:
+            if not isinstance(raw_ta, dict):
+                raise ValueError("Invalid temporal_audit in backtest_summary.json")
+            suite_cutoff = _validate_optional_iso_date(
+                raw_ta.get("model_cutoff"), "temporal_audit.model_cutoff"
+            )
+
+        exported_bt_rows: list[dict[str, Any]] = []
         for idx, c in enumerate(bt_summary_raw["cases"]):
             if not isinstance(c, dict):
                 continue
             cname = str(c.get("name") or f"case_{idx:02d}")
+            event_date = _validate_optional_iso_date(c.get("event_date"), f"{cname}.event_date")
+            case_cutoff = _validate_optional_iso_date(
+                c.get("model_cutoff"), f"{cname}.model_cutoff"
+            )
+            if suite_cutoff is not None and case_cutoff is not None and case_cutoff != suite_cutoff:
+                raise ValueError(
+                    f"Contradictory model_cutoff in backtest_summary.json for {cname!r}: "
+                    f"{case_cutoff} != {suite_cutoff}"
+                )
+            effective_cutoff = case_cutoff if case_cutoff is not None else suite_cutoff
+            expected_risk = classify_leakage_risk(event_date, effective_cutoff)
+            raw_risk = c.get("leakage_risk")
+            if raw_risk is not None:
+                if not isinstance(raw_risk, str) or raw_risk not in LEAKAGE_CATEGORIES:
+                    raise ValueError(
+                        f"Invalid leakage_risk {raw_risk!r} in backtest_summary.json for {cname!r}"
+                    )
+                if raw_risk != expected_risk:
+                    raise ValueError(
+                        f"Inconsistent leakage_risk {raw_risk!r} for {cname!r} "
+                        f"(expected {expected_risk!r} from event_date={event_date!r}, "
+                        f"model_cutoff={effective_cutoff!r})"
+                    )
+
+            p_actual = _validate_optional_finite_float(c.get("p_actual"), f"{cname}.p_actual")
+            brier = _validate_optional_finite_float(c.get("brier_score"), f"{cname}.brier_score")
+            log_loss = _validate_optional_finite_float(c.get("log_loss"), f"{cname}.log_loss")
+            cal_err = _validate_optional_finite_float(
+                c.get("calibration_error"), f"{cname}.calibration_error"
+            )
+            top_prob = _validate_optional_finite_float(c.get("top_prob"), f"{cname}.top_prob")
+
             gt = {
                 "actual_outcome": c.get("actual_outcome"),
-                "p_actual": c.get("p_actual"),
-                "brier_score": c.get("brier_score"),
-                "log_loss": c.get("log_loss"),
-                "calibration_error": c.get("calibration_error"),
+                "event_date": event_date,
+                "model_cutoff": effective_cutoff,
+                "leakage_risk": expected_risk,
+                "p_actual": p_actual,
+                "brier_score": brier,
+                "log_loss": log_loss,
+                "calibration_error": cal_err,
                 "top_hit": c.get("top_hit"),
                 "notes": str(c.get("notes") or ""),
             }
@@ -299,6 +375,33 @@ def export_decision_cases(
                 rec = _extract_run_case(case_dir, root_resolved, case_id=cname, ground_truth=gt)
                 if rec is not None:
                     cases.append(rec)
+                    exported_bt_rows.append(
+                        {
+                            "leakage_risk": expected_risk,
+                            "top_hit": bool(c.get("top_hit")),
+                            "top_prob": top_prob if top_prob is not None else 0.0,
+                            "brier_score": brier if brier is not None else 0.0,
+                            "log_loss": log_loss if log_loss is not None else 0.0,
+                            "calibration_error": cal_err if cal_err is not None else 0.0,
+                        }
+                    )
+
+        if raw_ta is not None:
+            temporal_audit = {
+                "model": raw_ta.get("model") if isinstance(raw_ta.get("model"), str) else None,
+                "model_cutoff": suite_cutoff,
+                "cutoff_source": (
+                    str(raw_ta.get("cutoff_source"))
+                    if isinstance(raw_ta.get("cutoff_source"), str)
+                    else "unspecified"
+                ),
+                "breakdown": {
+                    cat: _summarize_case_bucket(
+                        [r for r in exported_bt_rows if r["leakage_risk"] == cat]
+                    )
+                    for cat in LEAKAGE_CATEGORIES
+                },
+            }
     else:
         single = _extract_run_case(src, root_resolved, case_id=root_resolved.name or "run")
         if single is not None:
@@ -322,6 +425,7 @@ def export_decision_cases(
         "source_name": root_resolved.name or "run",
         "source_type": source_type,
         "minimal_agora_version": _pkg_version(),
+        "temporal_audit": temporal_audit,
         "case_count": len(cases),
         "cases": cases,
     }
