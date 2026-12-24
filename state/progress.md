@@ -7,7 +7,7 @@
 - Standard verification path: `uv run pytest tests/ -v && uv run ruff check src/ tests/`
 - All roadmap features through feat-012 passing; feat-004 validated with both API and Claude CLI providers
 - Current blocker: None
-- Test count: 582 tests, all green
+- Test count: 587 tests, all green
 - Lint & types: clean (`ruff check`, `ruff format --check`, `mypy`)
 - Simulation validated: all 8 scenarios completed 50-step runs via RITS GLM-5.2; all 8 completed three-step, one-trajectory runs via OpenRouter DeepSeek V4.1 Flash; intelligence and Mediterranean additionally completed three trajectories × 20 steps each on 2026-09-23 (see `docs/openrouter-deepseek-3x20-2026-09-23.md` for output quality)
 - Latest review: `docs/code-review-2026-09-23.md`; issues #68–#71 closed by merged PR #72
@@ -256,8 +256,9 @@
   - Added `minimal-agora diff <scenario_a> <scenario_b> [--format text|json]` (`scenario_diff.py`, `cli.py`) structural diff across all top-level config/rules/entities, flattened initial_state, agents, wildcards (including order sensitivity), and termination/outcome rules, wired `minimal-agora doctor --self-test --format json` into `.github/workflows/ci.yml` on Python 3.12 & 3.13, and resolved all 8 read-only Codex QA audit findings (`gpt-6.3-astra`)
   - Wired run-to-run config diff (`diff_run_dirs` with `_NoAliasSafeLoader` + `board/wildcard_step_*.json` inference) into `compare_dashboard.py` (automatic **Scenario & Config Diff** card alongside outcome distributions and Fisher exact p-values) and `studio.py` (`GET /api/diff?a=...&b=...` with strict path/symlink containment), verified by a read-only Codex QA audit (`gpt-6.3-astra`) with all findings resolved
   - Added `minimal-agora benchmark [--mock] [--out runs/benchmark] [--format text|json]` (`benchmark.py`, `cli.py`) multi-scenario benchmark suite running all 5 built-in templates (<5s in deterministic `--mock` mode or live LLM mode) with Wilson 95% CIs, cross-scenario cost/cache/capture metrics, `benchmark_report.md`, `benchmark_summary.json`, and a unified Studio-ready `index.html`, verified by a read-only Codex QA audit (`gpt-6.3-astra`) with all findings resolved
+  - Added seeded RNG reproducibility (`termination.py` explicit `rng: random.Random`, `checkpoint.py` atomic `save_rng_state`/`load_rng_state`, crash-safe pre-step RNG persistence in `loop.py` & `runner.py`) and paired counterfactuals (`counterfactual.py`, `minimal-agora counterfactual <scenario.yaml> --treat key=val [--mock]`, `stats_utils.exact_mcnemar_two_sided` using overflow-safe `Fraction`, Wilson + paired bootstrap 95% CIs, Holm-Bonferroni adjustment, `counterfactual_report.md`, `counterfactual_summary.json`), verified by a read-only Codex QA audit (`gpt-6.3-astra`) with all findings resolved
   - Updated `docs/quality.md` and `session/handoff.md`
-- Verification run: `ruff check`, `ruff format --check`, `mypy`, and full `pytest` suite (582 passed)
+- Verification run: `ruff check`, `ruff format --check`, `mypy`, and full `pytest` suite (587 passed)
 
 ## Roadmap (priority order)
 

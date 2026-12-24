@@ -641,6 +641,11 @@ def main() -> int:
     bench_parser.add_argument("--api-key", type=str, default=None, help="API key override")
     bench_parser.add_argument("--api-base", type=str, default=None, help="API base URL override")
     bench_parser.add_argument(
+        "--disable-reasoning",
+        action="store_true",
+        help="Disable provider reasoning tokens (useful for LiteLLM/OpenRouter)",
+    )
+    bench_parser.add_argument(
         "--seed", type=int, default=42, help="Random seed for --mock (default: 42)"
     )
     bench_parser.add_argument(
@@ -652,6 +657,66 @@ def main() -> int:
     )
     bench_parser.add_argument(
         "--open", action="store_true", help="Open generated Studio Runs Hub index in browser"
+    )
+
+    cf_parser = subparsers.add_parser(
+        "counterfactual",
+        help="Run paired control vs. treatment trajectories under identical wildcard shocks/seeds",
+    )
+    cf_parser.add_argument("scenario", type=Path, help="Base scenario YAML/JSON file")
+    cf_parser.add_argument(
+        "--treat",
+        action="append",
+        required=True,
+        help="Treatment override key=val (repeatable, supports dotted paths)",
+    )
+    cf_parser.add_argument(
+        "--mock",
+        action="store_true",
+        help="Run fast deterministic offline paired mock counterfactual",
+    )
+    cf_parser.add_argument(
+        "-o",
+        "--out",
+        type=Path,
+        default=None,
+        help="Output directory (default: runs/counterfactual-<scenario>)",
+    )
+    cf_parser.add_argument(
+        "-n", "--n-trajectories", type=int, default=None, help="Paired trajectories"
+    )
+    cf_parser.add_argument("--steps", type=int, default=None, help="Override step budget")
+    cf_parser.add_argument(
+        "-c", "--concurrency", type=int, default=2, help="Concurrent trajectories"
+    )
+    cf_parser.add_argument("--timeout", type=int, default=300, help="Per-agent timeout (seconds)")
+    cf_parser.add_argument(
+        "--provider",
+        choices=["subprocess", "anthropic", "litellm", "openrouter"],
+        default="subprocess",
+        help="LLM provider backend for live mode (ignored with --mock)",
+    )
+    cf_parser.add_argument("--model", type=str, default=None, help="Override LLM model")
+    cf_parser.add_argument("--api-key", type=str, default=None, help="API key override")
+    cf_parser.add_argument("--api-base", type=str, default=None, help="API base URL override")
+    cf_parser.add_argument(
+        "--disable-reasoning",
+        action="store_true",
+        help="Disable provider reasoning tokens (useful for LiteLLM/OpenRouter)",
+    )
+    cf_parser.add_argument("--seed", type=int, default=42, help="Shared base seed (default: 42)")
+    cf_parser.add_argument(
+        "--alpha", type=float, default=0.05, help="Significance level (default: 0.05)"
+    )
+    cf_parser.add_argument(
+        "--format",
+        dest="output_format",
+        choices=["text", "json"],
+        default="text",
+        help="Output format",
+    )
+    cf_parser.add_argument(
+        "--open", action="store_true", help="Open generated Comparison Dashboard in browser"
     )
 
     subparsers.add_parser("version", help="Show version info")
@@ -703,6 +768,8 @@ def main() -> int:
         return cmd_diff(args)
     elif args.command == "benchmark":
         return cmd_benchmark(args)
+    elif args.command == "counterfactual":
+        return cmd_counterfactual(args)
     elif args.command == "version":
         return cmd_version()
     else:
@@ -1850,6 +1917,88 @@ def cmd_benchmark(args) -> int:
         import webbrowser
 
         webbrowser.open(idx_path.as_uri())
+    return 0
+
+
+def cmd_counterfactual(args) -> int:
+    import contextlib
+    import io
+    import json
+
+    import structlog
+    import yaml
+
+    from minimal_agora.counterfactual import parse_treat_specs, run_paired_counterfactual
+    from minimal_agora.scenario import load_scenario
+
+    is_json = getattr(args, "output_format", "text") == "json"
+
+    def _fail(msg: str) -> int:
+        if is_json:
+            print(json.dumps({"error": msg}, indent=2))
+        else:
+            print(f"Error: {msg}")
+        return 1
+
+    if not args.scenario.is_file():
+        return _fail(f"Scenario file not found: {args.scenario}")
+
+    try:
+        with contextlib.ExitStack() as stack:
+            if is_json:
+                stack.enter_context(structlog.testing.capture_logs())
+                stack.enter_context(contextlib.redirect_stdout(io.StringIO()))
+                stack.enter_context(contextlib.redirect_stderr(io.StringIO()))
+            treatment_overrides = parse_treat_specs(args.treat)
+            scenario = load_scenario(args.scenario)
+            if not args.mock:
+                from minimal_agora.agents import set_default_provider
+
+                set_default_provider(_create_provider(args))
+            from minimal_agora.sweep import _sanitize_slug
+
+            output_dir = args.out or (
+                Path("runs") / f"counterfactual-{_sanitize_slug(scenario.name)}"
+            )
+            summary = run_paired_counterfactual(
+                scenario,
+                treatment_overrides,
+                output_dir,
+                n_trajectories=args.n_trajectories,
+                steps=args.steps,
+                concurrency=args.concurrency,
+                agent_timeout=args.timeout,
+                mock=args.mock,
+                seed=args.seed,
+                alpha=args.alpha,
+            )
+    except (ValueError, TypeError, OSError, RuntimeError, ImportError, yaml.YAMLError) as exc:
+        return _fail(str(exc))
+
+    if is_json:
+        print(json.dumps(summary, indent=2, default=str))
+        return 0
+
+    stats = summary["paired_stats"]
+    treat_str = ", ".join(f"{k}={v}" for k, v in summary["treatment_overrides"].items())
+    print(f"Paired Counterfactual Complete: {summary['scenario']} (n={stats['n_pairs']} pairs)")
+    print(f"  Treatment: {treat_str} | seed={summary['seed']}")
+    for cls, r in stats["outcomes"].items():
+        d_ci = r["paired_delta_ci_95"]
+        sig = "significant *" if r["significant"] else "n.s."
+        print(
+            f"  - {cls:<22} ctrl {r['control_rate']:>4.0%} -> trt {r['treatment_rate']:>4.0%} "
+            f"(delta {r['rate_delta']:+.0%} [{d_ci[0]:+.0%}, {d_ci[1]:+.0%}], "
+            f"McNemar p={r['paired_p_adjusted']:.4f} {sig})"
+        )
+    print(f"\n  Report MD:            {Path(summary['counterfactual_report']).resolve().as_uri()}")
+    comp_path = Path(summary["comparison_dashboard"]).resolve()
+    print(f"  Comparison Dashboard: {comp_path.as_uri()}")
+    print(f"  Runs Hub:             {Path(summary['runs_index']).resolve().as_uri()}")
+    if args.open:
+        import webbrowser
+
+        webbrowser.open(comp_path.as_uri())
     return 0
 
 

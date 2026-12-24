@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import asyncio
 import inspect
+import random
 import time
 from copy import deepcopy
 from dataclasses import dataclass
@@ -46,7 +47,13 @@ from minimal_agora.checkpoint import (
     load_last_reasoned_step as _load_last_reasoned_step,
 )
 from minimal_agora.checkpoint import (
+    load_rng_state as _load_rng_state,
+)
+from minimal_agora.checkpoint import (
     restore_checkpoint as _restore_checkpoint,
+)
+from minimal_agora.checkpoint import (
+    save_rng_state as _save_rng_state,
 )
 from minimal_agora.checkpoint import (
     save_trajectory as _save_trajectory,
@@ -157,6 +164,7 @@ async def run_trajectory(
     workspace: Path,
     trajectory_id: int = 0,
     agent_timeout: int = 300,
+    seed: int | None = None,
 ) -> Trajectory:
     """Run a single simulation trajectory, returning the completed Trajectory with outcome."""
     board = Board(workspace)
@@ -176,12 +184,22 @@ async def run_trajectory(
         trajectory_id=trajectory_id,
     )
 
+    rng: random.Random | None = None
     if resume_from > 0:
         tlog.info("trajectory.resume", from_step=resume_from)
         trajectory.steps = _restore_checkpoint(workspace, resume_from, board)
+        rng = _load_rng_state(workspace, resume_from)
         trajectory.metadata["resumed"] = True
         trajectory.metadata["resume_from_step"] = resume_from
         trajectory.metadata["resume_timestamp"] = datetime.now(UTC).isoformat()
+
+    if rng is None and seed is not None:
+        rng = random.Random(seed + trajectory_id)
+        if resume_from == 0:
+            _save_rng_state(workspace, 0, rng)
+            trajectory.metadata["seed"] = seed + trajectory_id
+    elif resume_from == 0 and seed is not None:
+        trajectory.metadata["seed"] = seed + trajectory_id
 
     state_schema = infer_schema(board.read_state())
     if state_schema:
@@ -260,6 +278,7 @@ async def run_trajectory(
                 current_state,
                 step_num=step_num,
                 warmup=scenario.wildcard_warmup,
+                rng=rng,
             )
         else:
             wildcard = None
@@ -273,6 +292,10 @@ async def run_trajectory(
         else:
             slog.info("step.start")
             board.clear_wildcard(step_num)
+
+        if rng is not None:
+            # Persist post-roll RNG state before saving step_N_full.json so resume never misses it
+            _save_rng_state(workspace, step_num + 1, rng)
 
         step = await _run_step(
             scenario,

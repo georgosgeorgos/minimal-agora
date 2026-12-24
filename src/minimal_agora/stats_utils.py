@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import math
 import random
+from fractions import Fraction
 
 _Z_95 = 1.959963984540054
 
@@ -108,3 +109,20 @@ def holm_bonferroni_adjust(p_values: list[float]) -> list[float]:
         running_max = max(running_max, adj)
         adjusted[orig_idx] = min(1.0, running_max)
     return adjusted
+
+
+def exact_mcnemar_two_sided(gained: int, lost: int) -> float:
+    """Return the exact two-sided McNemar (binomial sign test) p-value on discordant pairs.
+
+    Tests ``H0: P(0->1) == P(1->0)`` given ``gained`` (control=0, treatment=1)
+    and ``lost`` (control=1, treatment=0) paired transitions.
+    """
+    b = max(0, int(gained))
+    c = max(0, int(lost))
+    m = b + c
+    if m == 0:
+        return 1.0
+    k = min(b, c)
+    tail = sum(math.comb(m, i) for i in range(k + 1))
+    p_val = float(Fraction(2 * tail, 1 << m))
+    return min(1.0, max(0.0, p_val))

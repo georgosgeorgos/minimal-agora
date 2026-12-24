@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import random
 from pathlib import Path
 
 from minimal_agora.board import Board, _atomic_write
@@ -70,6 +71,45 @@ def load_last_reasoned_step(board: Board, step_num: int) -> Step | None:
         if step.execution_mode == StepExecutionMode.REASONED:
             return step
     return None
+
+
+def save_rng_state(workspace: Path, step_num: int, rng: random.Random) -> Path:
+    """Atomically persist a ``random.Random`` state snapshot for deterministic resume."""
+    version, internal_state, gauss_next = rng.getstate()
+    payload = {
+        "version": version,
+        "state": list(internal_state),
+        "gauss_next": gauss_next,
+    }
+    history_dir = workspace / "history"
+    history_dir.mkdir(parents=True, exist_ok=True)
+    path = history_dir / f"step_{step_num:03d}_rng.json"
+    with _atomic_write(path) as f:
+        json.dump(payload, f)
+    return path
+
+
+def load_rng_state(workspace: Path, step_num: int) -> random.Random | None:
+    """Restore a ``random.Random`` instance from ``step_<N>_rng.json``, or None if absent."""
+    path = workspace / "history" / f"step_{step_num:03d}_rng.json"
+    if not path.is_file():
+        return None
+    with open(path) as f:
+        payload = json.load(f)
+    if (
+        not isinstance(payload, dict)
+        or payload.get("version") != 3
+        or not isinstance(payload.get("state"), list)
+        or len(payload["state"]) != 625
+        or not all(isinstance(x, int) and not isinstance(x, bool) for x in payload["state"])
+    ):
+        raise ValueError(f"Invalid RNG checkpoint state: {path}")
+    gauss_next = payload.get("gauss_next")
+    if gauss_next is not None and not isinstance(gauss_next, (int, float)):
+        raise ValueError(f"Invalid RNG checkpoint gauss_next: {path}")
+    rng = random.Random()
+    rng.setstate((3, tuple(payload["state"]), gauss_next))
+    return rng
 
 
 def save_trajectory(trajectory: Trajectory, workspace: Path) -> None:

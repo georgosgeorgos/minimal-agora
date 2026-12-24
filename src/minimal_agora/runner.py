@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+import random
 import time
 from pathlib import Path
 from typing import Any
@@ -58,6 +59,7 @@ async def run_batch(
     output_dir: Path,
     concurrency: int = 4,
     agent_timeout: int = 300,
+    seed: int | None = None,
 ) -> list[Trajectory]:
     """Run multiple trajectories in parallel with bounded concurrency."""
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -78,7 +80,7 @@ async def run_batch(
             async with semaphore:
                 workspace = setup_workspace(scenario, output_dir, tid)
                 print(f"[batch] starting trajectory {tid}/{n}")
-                traj = await run_trajectory(scenario, workspace, tid, agent_timeout)
+                traj = await run_trajectory(scenario, workspace, tid, agent_timeout, seed=seed)
                 completed[tid] = traj
                 done_count += 1
                 print(_format_trajectory_progress(done_count, n, traj))
@@ -123,13 +125,14 @@ async def run_particle_filter(
     output_dir: Path,
     concurrency: int = 4,
     agent_timeout: int = 300,
+    seed: int | None = None,
 ) -> list[Trajectory]:
     output_dir.mkdir(parents=True, exist_ok=True)
     n = scenario.n_trajectories
     concurrency = max(1, concurrency)
     resample_cfg = scenario.resampling
     if resample_cfg is None:
-        return await run_batch(scenario, output_dir, concurrency, agent_timeout)
+        return await run_batch(scenario, output_dir, concurrency, agent_timeout, seed=seed)
 
     logger.info("filter.start", n_trajectories=n, concurrency=concurrency)
     t0 = time.monotonic()
@@ -144,6 +147,9 @@ async def run_particle_filter(
     boards = [Board(ws) for ws in workspaces]
     state_schema = infer_schema(boards[0].read_state()) if boards else None
     all_steps: list[list[Step]] = [[] for _ in range(n)]
+    particle_rngs: list[random.Random | None] = [
+        random.Random(seed + i) if seed is not None else None for i in range(n)
+    ]
     ess_history: list[float] = []
     ess_thresh = resample_cfg.ess_threshold
 
@@ -152,7 +158,12 @@ async def run_particle_filter(
             if scenario.wildcards_enabled:
                 current_state = boards[i].read_state()
                 wildcard = _roll_wildcard(
-                    scenario.wildcards, max_steps, current_state, step_num, scenario.wildcard_warmup
+                    scenario.wildcards,
+                    max_steps,
+                    current_state,
+                    step_num,
+                    scenario.wildcard_warmup,
+                    rng=particle_rngs[i],
                 )
                 if wildcard:
                     boards[i].write_wildcard(wildcard, step_num)

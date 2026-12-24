@@ -106,17 +106,23 @@ def roll_wildcard(
     state: dict[str, Any] | None = None,
     step_num: int = 0,
     warmup: float = 0.05,
+    rng: random.Random | None = None,
 ) -> WildcardEvent | None:
-    """Roll stochastic/conditional wildcards for the current step."""
+    """Roll stochastic/conditional wildcards for the current step.
+
+    Pass an explicit ``rng`` (``random.Random``) for isolated, deterministic
+    reproducibility; defaults to the module-level ``random`` generator when omitted.
+    """
     if step_num < int(max_steps * warmup):
         logger.debug("wildcard.warmup_suppressed", step=step_num)
         return None
+    rand_fn = rng.random if rng is not None else random.random
     for event in wildcards:
         per_step = min(event.probability / max_steps, 1.0)
         effective_prob = evaluate_wildcard_mode(event, per_step, state)
         if effective_prob is None:
             continue
-        if random.random() < effective_prob:
+        if rand_fn() < effective_prob:
             return event
     return None
 
