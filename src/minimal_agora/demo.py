@@ -468,6 +468,11 @@ def generate_demo_sweep(
         raise ValueError(f"steps must be >= 1, got {steps}")
 
     out_root = Path(output_dir)
+    if out_root.is_symlink():
+        raise ValueError(f"Refusing to write demo sweep into symlink directory: {out_root}")
+    parent_idx_candidate = out_root / "index.html"
+    if parent_idx_candidate.is_symlink():
+        raise ValueError(f"Refusing to overwrite symlink index file: {parent_idx_candidate}")
     sweep_dir = out_root / sweep_name
     if sweep_dir.is_symlink():
         raise ValueError(f"Refusing to overwrite symlink sweep directory: {sweep_dir}")

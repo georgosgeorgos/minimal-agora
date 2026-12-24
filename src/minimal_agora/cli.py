@@ -779,6 +779,78 @@ def main() -> int:
         help="Output format",
     )
 
+    export_parser = subparsers.add_parser(
+        "export-cases",
+        help="Export runs or backtests to portable minimal-agora.decision-cases/v1 JSON",
+    )
+    export_parser.add_argument(
+        "source_dir",
+        type=Path,
+        help="Run, backtest, or multi-run hub directory to export",
+    )
+    export_parser.add_argument(
+        "-o",
+        "--out",
+        type=Path,
+        default=None,
+        help="Output JSON file path (writes to stdout if omitted with --format json)",
+    )
+    export_parser.add_argument(
+        "--format",
+        dest="output_format",
+        choices=["text", "json"],
+        default="text",
+        help="Output format",
+    )
+
+    qs_parser = subparsers.add_parser(
+        "quickstart",
+        help="First-60s zero-key demo sweep + Studio URL in under 5 seconds",
+    )
+    qs_parser.add_argument(
+        "--mock",
+        action="store_true",
+        default=True,
+        help="Run zero-key deterministic offline demo sweep (default: true)",
+    )
+    qs_parser.add_argument(
+        "-o",
+        "--out",
+        type=Path,
+        default=Path("runs/quickstart"),
+        help="Output directory (default: runs/quickstart)",
+    )
+    qs_parser.add_argument(
+        "-p",
+        "--port",
+        type=int,
+        default=8765,
+        help="Studio server port (default: 8765)",
+    )
+    qs_parser.add_argument(
+        "--serve",
+        action="store_true",
+        help="Immediately launch minimal-agora studio after generating",
+    )
+    qs_parser.add_argument(
+        "--open",
+        action="store_true",
+        help="Open generated Runs Hub (or Studio with --serve) in browser",
+    )
+    qs_parser.add_argument(
+        "--seed",
+        type=int,
+        default=42,
+        help="Random seed (default: 42)",
+    )
+    qs_parser.add_argument(
+        "--format",
+        dest="output_format",
+        choices=["text", "json"],
+        default="text",
+        help="Output format",
+    )
+
     subparsers.add_parser("version", help="Show version info")
 
     args = parser.parse_args()
@@ -832,6 +904,10 @@ def main() -> int:
         return cmd_counterfactual(args)
     elif args.command == "backtest":
         return cmd_backtest(args)
+    elif args.command == "export-cases":
+        return cmd_export_cases(args)
+    elif args.command == "quickstart":
+        return cmd_quickstart(args)
     elif args.command == "version":
         return cmd_version()
     else:
@@ -2169,6 +2245,130 @@ def cmd_backtest(args) -> int:
         )
     print(f"\n  Report MD:    {Path(summary['backtest_report']).resolve().as_uri()}")
     print(f"  Summary JSON: {Path(summary['backtest_summary']).resolve().as_uri()}")
+    return 0
+
+
+def cmd_export_cases(args) -> int:
+    import json
+
+    from minimal_agora.export_cases import export_decision_cases
+
+    is_json = getattr(args, "output_format", "text") == "json"
+    out_path = args.out
+    if out_path is None and not is_json:
+        out_path = Path(f"{args.source_dir.resolve().name or 'cases'}_decision_cases.json")
+
+    try:
+        payload = export_decision_cases(args.source_dir, output_path=out_path)
+    except (ValueError, OSError, RecursionError, OverflowError) as exc:
+        if is_json:
+            print(json.dumps({"error": str(exc)}, indent=2))
+        else:
+            print(f"Error: {exc}")
+        return 1
+
+    if is_json:
+        if out_path is not None:
+            print(
+                json.dumps(
+                    {
+                        "schema_version": payload["schema_version"],
+                        "output": str(out_path),
+                        "source_type": payload["source_type"],
+                        "case_count": payload["case_count"],
+                    },
+                    indent=2,
+                )
+            )
+        else:
+            print(json.dumps(payload, indent=2, default=str))
+        return 0
+
+    assert out_path is not None
+    print(f"Exported {payload['case_count']} decision case(s) ({payload['schema_version']}):")
+    print(f"  Source type: {payload['source_type']}")
+    print(f"  Output:      {out_path.resolve().as_uri()}")
+    return 0
+
+
+def cmd_quickstart(args) -> int:
+    import contextlib
+    import io
+    import json
+    import shlex
+
+    import structlog
+
+    from minimal_agora.demo import generate_demo_sweep
+
+    is_json = getattr(args, "output_format", "text") == "json"
+
+    def _fail(msg: str) -> int:
+        if is_json:
+            print(json.dumps({"error": msg}, indent=2))
+        else:
+            print(f"Error: {msg}")
+        return 1
+
+    if not (1 <= args.port <= 65535):
+        return _fail(f"Port must be between 1 and 65535, got {args.port}")
+    if is_json and args.serve:
+        return _fail("--serve cannot be combined with --format json")
+
+    try:
+        with contextlib.ExitStack() as stack:
+            if is_json:
+                stack.enter_context(structlog.testing.capture_logs())
+                stack.enter_context(contextlib.redirect_stdout(io.StringIO()))
+                stack.enter_context(contextlib.redirect_stderr(io.StringIO()))
+            summary = generate_demo_sweep(
+                args.out,
+                n_trajectories=2,
+                steps=5,
+                seed=args.seed,
+                sweep_name="quickstart-sweep",
+            )
+    except (ValueError, OSError) as exc:
+        return _fail(str(exc))
+
+    sweep_dir = Path(summary["sweep_dir"])
+    studio_url = f"http://127.0.0.1:{args.port}/"
+    result = {
+        "sweep_dir": str(sweep_dir),
+        "n_grid_points": len(summary["runs"]),
+        "runs_index": summary["runs_index"],
+        "comparison_dashboard": summary.get("comparison_dashboard"),
+        "studio_url": studio_url,
+        "studio_command": f"minimal-agora studio {shlex.quote(str(sweep_dir))} -p {args.port} --open",
+    }
+
+    if is_json:
+        print(json.dumps(result, indent=2))
+        return 0
+
+    print(f"Quickstart ready ({result['n_grid_points']} grid points, zero API keys):")
+    print(f"  Runs Hub:             {Path(summary['runs_index']).resolve().as_uri()}")
+    if summary.get("comparison_dashboard"):
+        print(f"  Comparison Dashboard: {Path(summary['comparison_dashboard']).resolve().as_uri()}")
+    print(f"  Studio URL:           {studio_url}")
+    print(f"  Launch Studio:        {result['studio_command']}")
+
+    if args.serve:
+        from minimal_agora.studio import start_studio
+
+        try:
+            start_studio(
+                sweep_dir,
+                port=args.port,
+                generate_briefs=False,
+                open_browser=args.open,
+            )
+        except OSError as exc:
+            return _fail(f"Failed to start Studio on port {args.port}: {exc}")
+    elif args.open:
+        import webbrowser
+
+        webbrowser.open(Path(summary["runs_index"]).resolve().as_uri())
     return 0
 
 

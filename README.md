@@ -132,7 +132,10 @@ Agora Debate Replay, Side-by-Side Trajectory Divergence View, and 3D State-Space
 Explorer in seconds with **zero API keys**:
 
 ```bash
-# 0. Verify your local environment, providers, and end-to-end pipeline in seconds
+# 0. Instant 5-second zero-key quickstart (2x2 demo sweep + Runs Hub + Studio URL)
+uv run minimal-agora quickstart --open
+
+# Or verify your local environment, providers, and end-to-end pipeline in seconds
 uv run minimal-agora doctor
 uv run minimal-agora doctor --self-test --format json
 
@@ -392,6 +395,7 @@ outcome:
 
 ```bash
 # Quick Demo & Environment Check (zero API keys)
+minimal-agora quickstart [--mock] [-o runs/quickstart] [-p PORT] [--serve] [--open] [--format text|json]
 minimal-agora doctor [--self-test] [--format text|json]
 minimal-agora demo [-n N] [--steps N] [--compare] [--sweep] [--studio] [--serve] [-p PORT] [--open]
 
@@ -418,6 +422,7 @@ minimal-agora coverage [run_dir] [--format text|json]
 minimal-agora compare <dir_a> <dir_b> [dir_c ...] [--alpha 0.05] [--html PATH] [--open]
 minimal-agora bundle <run_or_sweep_dir> [-o archive.zip] [--include-trajectories] [--format text|json]
 minimal-agora verify-bundle <archive.zip> [--format text|json]
+minimal-agora export-cases <run_or_backtest_dir> [-o cases.json] [--format text|json]
 
 # Visualization
 minimal-agora index [runs_dir] [--with-briefs] [--open]
@@ -433,6 +438,7 @@ minimal-agora visualize [run_dir] [--types ...] [--fields ...]
 ## Features
 
 - **Zero-key instant demo** — `minimal-agora demo` and `demo --compare` generate full trajectories, dashboards, Runs Hub, and 3D explorations in seconds
+- **First-60s quickstart & Decision-Making Academy export** — `minimal-agora quickstart` delivers a zero-key 2×2 demo sweep, Runs Hub, Comparison Dashboard, and Studio URL in under 5s; `minimal-agora export-cases` exports runs or backtests into the portable `minimal-agora.decision-cases/v1` JSON schema with actor positions, Wilson 95% CIs, and Brier/log-loss ground-truth metadata
 - **Historical backtesting & cost circuit-breaker** — `minimal-agora backtest scenarios/examples/historical_backtest.yaml --mock` scores predicted outcome distributions against ground-truth historical outcomes using proper scoring rules (Brier score, log-loss, ECE) and writes `backtest_report.md`; `--max-cost-usd` enforces a hard cumulative USD budget circuit-breaker across `run` and `backtest` with clear `budget_status` in `report.json`
 - **Paired counterfactuals & seeded RNG reproducibility** — `minimal-agora counterfactual <scenario.yaml> --treat key=val [--mock]` runs paired control vs. treatment trajectories under identical external wildcard shocks/seeds (Common Random Numbers) with exact McNemar p-values, Holm adjustment, and Wilson/paired 95% CIs; checkpoint resumes persist and restore RNG state cleanly
 - **Multi-scenario benchmark suite** — `minimal-agora benchmark --mock --out runs/benchmark` runs all 5 built-in scenario templates in <5s (or live LLM mode), computes dominant outcomes with Wilson 95% CIs, cache hit rates, and costs, and writes `benchmark_report.md`, `benchmark_summary.json`, and a Studio-ready `index.html`

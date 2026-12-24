@@ -7,7 +7,7 @@
 - Standard verification path: `uv run pytest tests/ -v && uv run ruff check src/ tests/`
 - All roadmap features through feat-012 passing; feat-004 validated with both API and Claude CLI providers
 - Current blocker: None
-- Test count: 591 tests, all green
+- Test count: 595 tests, all green
 - Lint & types: clean (`ruff check`, `ruff format --check`, `mypy`)
 - Simulation validated: all 8 scenarios completed 50-step runs via RITS GLM-5.2; all 8 completed three-step, one-trajectory runs via OpenRouter DeepSeek V4.1 Flash; intelligence and Mediterranean additionally completed three trajectories × 20 steps each on 2026-09-23 (see `docs/openrouter-deepseek-3x20-2026-09-23.md` for output quality)
 - Latest review: `docs/code-review-2026-09-23.md`; issues #68–#71 closed by merged PR #72
@@ -258,8 +258,9 @@
   - Added `minimal-agora benchmark [--mock] [--out runs/benchmark] [--format text|json]` (`benchmark.py`, `cli.py`) multi-scenario benchmark suite running all 5 built-in templates (<5s in deterministic `--mock` mode or live LLM mode) with Wilson 95% CIs, cross-scenario cost/cache/capture metrics, `benchmark_report.md`, `benchmark_summary.json`, and a unified Studio-ready `index.html`, verified by a read-only Codex QA audit (`gpt-6.3-astra`) with all findings resolved
   - Added seeded RNG reproducibility (`termination.py` explicit `rng: random.Random`, `checkpoint.py` atomic `save_rng_state`/`load_rng_state`, crash-safe pre-step RNG persistence in `loop.py` & `runner.py`) and paired counterfactuals (`counterfactual.py`, `minimal-agora counterfactual <scenario.yaml> --treat key=val [--mock]`, `stats_utils.exact_mcnemar_two_sided` using overflow-safe `Fraction`, Wilson + paired bootstrap 95% CIs, Holm-Bonferroni adjustment, `counterfactual_report.md`, `counterfactual_summary.json`), verified by a read-only Codex QA audit (`gpt-6.3-astra`) with all findings resolved
   - Added hard `--max-cost-usd` budget circuit-breaker (`CostBudgetTracker` in `loop.py`, `runner.py`, `analysis.py`, `models.py`, `cli.py` with `budget_status` in `report.json`) and historical backtesting (`backtest.py`, `minimal-agora backtest <backtest.yaml> [--mock]`, curated `scenarios/examples/historical_backtest.yaml`, proper scoring rules: multi-class Brier score, log-loss, ECE, Wilson 95% CIs, `backtest_report.md`, `backtest_summary.json`), verified by a read-only Codex QA audit (`gpt-6.3-astra`) with all findings resolved
+  - Added Decision-Making Academy case exporter (`export_cases.py`, `minimal-agora export-cases <dir> --out <cases.json>`, portable `minimal-agora.decision-cases/v1` schema with `O_NOFOLLOW` open-fd reads, strict containment, actor positions, Wilson 95% CIs, and ground-truth Brier/log-loss metadata) and first-60s `minimal-agora quickstart [--mock] [--open]` entry point (<5s 2×2 demo sweep + Studio URL), verified by a read-only Codex QA audit (`gpt-6.3-astra`) with all findings resolved
   - Updated `docs/quality.md` and `session/handoff.md`
-- Verification run: `ruff check`, `ruff format --check`, `mypy`, and full `pytest` suite (591 passed)
+- Verification run: `ruff check`, `ruff format --check`, `mypy`, and full `pytest` suite (595 passed)
 
 ## Roadmap (priority order)
 
