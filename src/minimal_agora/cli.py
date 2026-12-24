@@ -583,6 +583,77 @@ def main() -> int:
         help="Output format",
     )
 
+    bench_parser = subparsers.add_parser(
+        "benchmark",
+        help="Run all built-in scenario templates and generate a cross-scenario benchmark report",
+    )
+    bench_parser.add_argument(
+        "--mock",
+        action="store_true",
+        help="Run fast deterministic offline mock benchmark (<5s for CI)",
+    )
+    bench_parser.add_argument(
+        "-o",
+        "--out",
+        type=Path,
+        default=Path("runs/benchmark"),
+        help="Benchmark output directory (default: runs/benchmark)",
+    )
+    bench_parser.add_argument(
+        "-n",
+        "--n-trajectories",
+        type=int,
+        default=3,
+        help="Trajectories per template (default: 3)",
+    )
+    bench_parser.add_argument(
+        "--steps",
+        type=int,
+        default=6,
+        help="Steps per trajectory (default: 6)",
+    )
+    bench_parser.add_argument(
+        "--templates",
+        type=str,
+        default=None,
+        help="Optional comma-separated subset of templates to run",
+    )
+    bench_parser.add_argument(
+        "-c",
+        "--concurrency",
+        type=int,
+        default=2,
+        help="Concurrent trajectories in live LLM mode (default: 2)",
+    )
+    bench_parser.add_argument(
+        "--timeout",
+        type=int,
+        default=300,
+        help="Per-agent timeout in seconds for live LLM mode (default: 300)",
+    )
+    bench_parser.add_argument(
+        "--provider",
+        choices=["subprocess", "anthropic", "litellm", "openrouter"],
+        default="subprocess",
+        help="LLM provider backend for live mode (ignored with --mock)",
+    )
+    bench_parser.add_argument("--model", type=str, default=None, help="Override LLM model")
+    bench_parser.add_argument("--api-key", type=str, default=None, help="API key override")
+    bench_parser.add_argument("--api-base", type=str, default=None, help="API base URL override")
+    bench_parser.add_argument(
+        "--seed", type=int, default=42, help="Random seed for --mock (default: 42)"
+    )
+    bench_parser.add_argument(
+        "--format",
+        dest="output_format",
+        choices=["text", "json"],
+        default="text",
+        help="Output format",
+    )
+    bench_parser.add_argument(
+        "--open", action="store_true", help="Open generated Studio Runs Hub index in browser"
+    )
+
     subparsers.add_parser("version", help="Show version info")
 
     args = parser.parse_args()
@@ -630,6 +701,8 @@ def main() -> int:
         return cmd_verify_bundle(args)
     elif args.command == "diff":
         return cmd_diff(args)
+    elif args.command == "benchmark":
+        return cmd_benchmark(args)
     elif args.command == "version":
         return cmd_version()
     else:
@@ -1682,6 +1755,101 @@ def cmd_diff(args) -> int:
         print(json.dumps(diff, indent=2, default=str))
     else:
         print(format_scenario_diff(diff))
+    return 0
+
+
+def cmd_benchmark(args) -> int:
+    import contextlib
+    import io
+    import json
+
+    import structlog
+
+    from minimal_agora.benchmark import run_benchmark_suite
+
+    selected_templates: list[str] | None = None
+    if args.templates is not None:
+        selected_templates = [t.strip() for t in args.templates.split(",") if t.strip()]
+
+    is_json = getattr(args, "output_format", "text") == "json"
+
+    if not args.mock:
+        try:
+            from minimal_agora.agents import set_default_provider
+
+            set_default_provider(_create_provider(args))
+        except (ValueError, ImportError) as exc:
+            if is_json:
+                print(json.dumps({"error": str(exc)}, indent=2))
+            else:
+                print(f"Error: {exc}")
+            return 1
+
+    try:
+        if is_json:
+            with (
+                structlog.testing.capture_logs(),
+                contextlib.redirect_stdout(io.StringIO()),
+                contextlib.redirect_stderr(io.StringIO()),
+            ):
+                summary = run_benchmark_suite(
+                    output_dir=args.out,
+                    templates=selected_templates,
+                    n_trajectories=args.n_trajectories,
+                    steps=args.steps,
+                    concurrency=args.concurrency,
+                    agent_timeout=args.timeout,
+                    mock=args.mock,
+                    seed=args.seed,
+                )
+        else:
+            summary = run_benchmark_suite(
+                output_dir=args.out,
+                templates=selected_templates,
+                n_trajectories=args.n_trajectories,
+                steps=args.steps,
+                concurrency=args.concurrency,
+                agent_timeout=args.timeout,
+                mock=args.mock,
+                seed=args.seed,
+            )
+    except (ValueError, OSError, RuntimeError) as exc:
+        if is_json:
+            print(json.dumps({"error": str(exc)}, indent=2))
+        else:
+            print(f"Error: {exc}")
+        return 1
+
+    if is_json:
+        print(json.dumps(summary, indent=2, default=str))
+        return 0
+
+    totals = summary["totals"]
+    mode_tag = "mock" if summary["mock"] else "live"
+    print(
+        f"Benchmark complete ({totals['n_scenarios']} scenarios, "
+        f"{totals['total_trajectories']} trajectories, {mode_tag}, {totals['elapsed_seconds']:.2f}s):"
+    )
+    for r in summary["scenarios"]:
+        ci = r["dominant_ci_95"]
+        print(
+            f"  - {r['template']:<14} {r['dominant_outcome']:<20} "
+            f"{r['dominant_rate']:>4.0%} [{ci[0]:.0%}–{ci[1]:.0%}] | "
+            f"steps {r['mean_steps']:.1f} | cache {r['cache_hit_rate']:.0%} | "
+            f"${r['estimated_cost_usd']:.4f}"
+        )
+    print(
+        f"\n  Totals: mean cache {totals['mean_cache_hit_rate']:.1%} | "
+        f"est. cost ${totals['total_estimated_cost_usd']:.4f}"
+    )
+    print(f"  Report MD:    {Path(summary['benchmark_report']).resolve().as_uri()}")
+    print(f"  Summary JSON: {Path(summary['benchmark_summary']).resolve().as_uri()}")
+    idx_path = Path(summary["runs_index"]).resolve()
+    print(f"  Runs Hub:     {idx_path.as_uri()}")
+    if args.open:
+        import webbrowser
+
+        webbrowser.open(idx_path.as_uri())
     return 0
 
 

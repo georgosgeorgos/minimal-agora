@@ -156,6 +156,9 @@ uv run minimal-agora validate crisis.yaml --strict
 uv run minimal-agora sweep scenarios/examples/intelligence.yaml --vary prompt_caching=true,false --mock -o runs/sweep-demo
 uv run minimal-agora bundle runs/sweep-demo -o sweep-demo.zip
 uv run minimal-agora verify-bundle sweep-demo.zip
+
+# 5. Run the 5-template offline benchmark suite (<5s) with Markdown report, JSON summary & Studio Hub
+uv run minimal-agora benchmark --mock --out runs/benchmark
 ```
 
 ### Running with a Live LLM Provider
@@ -403,6 +406,7 @@ minimal-agora agents <scenario.yaml>
 minimal-agora run <scenario.yaml> [-n N] [--steps N] [-c N] [--provider ...] [--model ...] \
   [--json-mode] [--parse-retries N] [--schema-policy warn|reject_type_mismatch|strict]
 minimal-agora sweep <scenario.yaml> --vary key=v1,v2 [--mock] [-o DIR] [-n N] [--steps N] [--format text|json] [--open]
+minimal-agora benchmark [--mock] [-o runs/benchmark] [-n N] [--steps N] [--templates t1,t2] [--format text|json] [--open]
 
 # Analysis, Executive Briefs & Multi-Run Comparison
 minimal-agora report [run_dir] [--format text|json]
@@ -427,6 +431,7 @@ minimal-agora visualize [run_dir] [--types ...] [--fields ...]
 ## Features
 
 - **Zero-key instant demo** — `minimal-agora demo` and `demo --compare` generate full trajectories, dashboards, Runs Hub, and 3D explorations in seconds
+- **Multi-scenario benchmark suite** — `minimal-agora benchmark --mock --out runs/benchmark` runs all 5 built-in scenario templates in <5s (or live LLM mode), computes dominant outcomes with Wilson 95% CIs, cache hit rates, and costs, and writes `benchmark_report.md`, `benchmark_summary.json`, and a Studio-ready `index.html`
 - **Reproducible research bundles** — `minimal-agora bundle` packages a run or sweep with strict path/symlink containment and a cryptographic `repro_manifest.json` (versions, timestamps, scenario SHA-256, per-file SHA-256 checksums), verified offline via `minimal-agora verify-bundle`
 - **Parameter sweep & sensitivity analysis** — `minimal-agora sweep <scenario.yaml> --vary key=v1,v2 [--mock] [-o DIR]` runs Cartesian parameter grids (live or offline `--mock`), ranks outcome sensitivity, and generates a Comparison Dashboard + Runs Hub
 - **Pre-flight static validator, cost estimator & scenario diff** — `minimal-agora validate` checks actors, state schema field references, wildcards, and estimates token/USD costs with prompt-caching savings; `minimal-agora diff` shows structural changes across config, initial state, agents, wildcards, and termination rules before launching a sweep
