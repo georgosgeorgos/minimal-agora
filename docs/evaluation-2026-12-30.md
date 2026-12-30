@@ -74,3 +74,18 @@ decisive events. The judge stays off by default.
    instructions in the prompts, or the lack of any deadline or forcing event.
    Changing this changes what the simulation measures: the owner's call.
 2. Then build a case set dated after the model's cutoff and rerun.
+
+## Rerun with briefed agents
+
+Same three cases, `--baseline --judge -n 3 --steps 4`, estimated $1.15.
+
+| Arm | Brier (lower is better) |
+|---|---|
+| Simulation | 1.33 |
+| Simulation, judged by a model | 1.33 |
+| One model call | 0.77 |
+| Uniform guess | 0.67 |
+
+Briefing the agents changed nothing at this length: all nine runs still met no
+outcome condition and took the fallback class, which was right in one case of
+three. The cases still use generic templates, so this is a weak test.
