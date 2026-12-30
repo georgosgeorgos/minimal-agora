@@ -9,10 +9,10 @@ from typing import Any
 
 import numpy as np
 import structlog
-from scipy import stats as scipy_stats  # type: ignore[import-untyped]
 from statsmodels.stats.proportion import proportions_ztest  # type: ignore[import-untyped]
 
 from minimal_agora.models import AggregateResult, CrossRunComparison, Trajectory
+from minimal_agora.stats_utils import wilson_ci
 
 logger = structlog.stdlib.get_logger(__name__)
 
@@ -261,33 +261,12 @@ def compare_outcome_proportions(
 def outcome_rate_with_ci(
     trajectories: list[Trajectory],
     category: str,
-    confidence: float = 0.95,
-    n_bootstrap: int = 9999,
 ) -> dict[str, float]:
-    hits = np.array(
-        [1.0 if (t.outcome and t.outcome.classification == category) else 0.0 for t in trajectories]
-    )
-    point_estimate = float(hits.mean())
-
-    if len(hits) < 2:
-        return {
-            "rate": point_estimate,
-            "ci_lower": point_estimate,
-            "ci_upper": point_estimate,
-        }
-
-    result = scipy_stats.bootstrap(
-        (hits,),
-        np.mean,
-        confidence_level=confidence,
-        n_resamples=n_bootstrap,
-        random_state=42,
-    )
-    return {
-        "rate": point_estimate,
-        "ci_lower": float(result.confidence_interval.low),
-        "ci_upper": float(result.confidence_interval.high),
-    }
+    """Outcome rate with a Wilson 95% interval, which stays defined at 0% and 100%."""
+    n = len(trajectories)
+    hits = sum(1 for t in trajectories if t.outcome and t.outcome.classification == category)
+    ci_lower, ci_upper = wilson_ci(hits, n)
+    return {"rate": hits / n if n else 0.0, "ci_lower": ci_lower, "ci_upper": ci_upper}
 
 
 def _interpret_cohens_d(d: float) -> str:

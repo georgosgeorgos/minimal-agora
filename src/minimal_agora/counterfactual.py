@@ -20,7 +20,7 @@ from typing import Any
 import yaml
 
 from minimal_agora.analysis import aggregate_outcomes, save_artifacts, save_report
-from minimal_agora.board import Board, _deep_merge
+from minimal_agora.board import Board, apply_state_impact
 from minimal_agora.compare_dashboard import generate_comparison_dashboard
 from minimal_agora.dashboard import generate_static_dashboard
 from minimal_agora.loop import _aggregate_trajectory_quality, _aggregate_trajectory_tokens
@@ -142,7 +142,7 @@ def _run_paired_mock_arm(
             if wc is not None:
                 board.write_wildcard(wc, step_num)
                 if wc.state_impact:
-                    _deep_merge(state, wc.state_impact)
+                    apply_state_impact(state, wc.state_impact)
                     board.write_state(state)
             else:
                 board.clear_wildcard(step_num)

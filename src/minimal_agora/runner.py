@@ -8,7 +8,7 @@ from typing import Any
 
 import structlog
 
-from minimal_agora.board import Board, _deep_merge
+from minimal_agora.board import Board, apply_state_impact
 from minimal_agora.loop import (
     CostBudgetTracker,
     _aggregate_trajectory_quality,
@@ -204,7 +204,18 @@ async def run_particle_filter(
             tracker.halted_trajectories += n
             filter_budget_halted = True
             break
-        for i in range(n):
+        # A particle that met a termination condition is frozen. Recomputed each step
+        # because resampling can copy a finished parent over a running particle.
+        frozen = {
+            i
+            for i in range(n)
+            if all_steps[i]
+            and conditions
+            and _check_termination(boards[i].read_state(), conditions)
+        }
+        active = [i for i in range(n) if i not in frozen]
+
+        for i in active:
             if scenario.wildcards_enabled:
                 current_state = boards[i].read_state()
                 wildcard = _roll_wildcard(
@@ -219,7 +230,7 @@ async def run_particle_filter(
                     boards[i].write_wildcard(wildcard, step_num)
                     if wildcard.state_impact:
                         state = boards[i].read_state()
-                        _deep_merge(state, wildcard.state_impact)
+                        apply_state_impact(state, wildcard.state_impact)
                         boards[i].write_state(state)
                 else:
                     boards[i].clear_wildcard(step_num)
@@ -254,7 +265,7 @@ async def run_particle_filter(
 
         try:
             async with asyncio.TaskGroup() as tg:
-                for i in range(n):
+                for i in active:
                     tg.create_task(_safe_run_step(i))
         except ExceptionGroup as eg:
             for exc in eg.exceptions:

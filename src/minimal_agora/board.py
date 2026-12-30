@@ -237,6 +237,32 @@ def _deep_merge(base: dict, overlay: dict) -> None:
             base[key] = value
 
 
+_INCREMENT_RE = re.compile(r"^[+-]\d+(\.\d+)?$")
+
+
+def apply_state_impact(state: dict, impact: dict) -> None:
+    """Merge a wildcard's ``state_impact`` into ``state``.
+
+    A signed-number string such as ``"+1"`` or ``"-0.5"`` adds to an existing
+    numeric field (or starts it from zero); every other value overwrites.
+    """
+    for key, value in impact.items():
+        current = state.get(key)
+        if isinstance(value, dict):
+            if not isinstance(current, dict):
+                current = state[key] = {}
+            apply_state_impact(current, value)
+            continue
+        numeric = key not in state or (
+            isinstance(current, (int, float)) and not isinstance(current, bool)
+        )
+        if isinstance(value, str) and numeric and _INCREMENT_RE.match(value):
+            delta = float(value) if "." in value else int(value)
+            state[key] = (current or 0) + delta
+        else:
+            state[key] = value
+
+
 def _get_nested(d: dict, path: str):
     keys = path.split(".")
     current = d

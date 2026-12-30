@@ -29,6 +29,7 @@ from minimal_agora.board import (
     Board,
     _deep_merge,
     _expand_dotted_keys,
+    apply_state_impact,
     compress_narrative,
 )
 from minimal_agora.board_access import (
@@ -392,7 +393,7 @@ async def run_trajectory(
             board.write_wildcard(wildcard, step_num)
             if wildcard.state_impact:
                 state = board.read_state()
-                _deep_merge(state, wildcard.state_impact)
+                apply_state_impact(state, wildcard.state_impact)
                 board.write_state(state)
         else:
             slog.info("step.start")
