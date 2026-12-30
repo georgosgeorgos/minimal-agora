@@ -143,7 +143,7 @@ def build(index: int, case: dict) -> dict:
         "name": f"forecast-{index:02d}",
         "description": case["description"],
         "mode": "counterfactual",
-        "n_trajectories": 3,
+        "n_trajectories": 2,
         "step_budget": steps,
         "review_interval": 1,
         "stepping": {"default_scale": case["step"]},
@@ -167,7 +167,8 @@ def build(index: int, case: dict) -> dict:
                 {
                     "name": "undecided"
                     if len(flags) == len(case["outcomes"])
-                    else case["outcomes"][-1]
+                    else case["outcomes"][-1],
+                    "default": True,
                 }
             ],
         },

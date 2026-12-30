@@ -4,7 +4,7 @@ description: Today is 30 December 2026. On 9 December the FOMC voted 12-0 to rai
   for end-2027 is 4.6%. It meets again 26-27 January, after the jobs report (about 8 January) and
   inflation report (about 13 January).
 mode: counterfactual
-n_trajectories: 3
+n_trajectories: 2
 step_budget: 10
 review_interval: 1
 stepping:
@@ -69,3 +69,4 @@ outcome:
       field: outcome.cut
       equals: true
   - name: undecided
+    default: true

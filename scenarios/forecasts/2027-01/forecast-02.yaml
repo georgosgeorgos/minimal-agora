@@ -4,7 +4,7 @@ description: Today is 30 December 2026. On 18 December the Bank of Japan voted 7
   It sees moderate recovery with some weakness linked to the Middle East conflict, and a risk that
   underlying inflation overshoots 2%. It meets again 21-22 January.
 mode: counterfactual
-n_trajectories: 3
+n_trajectories: 2
 step_budget: 8
 review_interval: 1
 stepping:
@@ -66,3 +66,4 @@ outcome:
       field: outcome.cut
       equals: true
   - name: undecided
+    default: true

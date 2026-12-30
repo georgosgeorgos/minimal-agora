@@ -3,7 +3,7 @@ description: Today is 30 December 2026. On 9 December the Bank of Canada raised 
   to 2.75%, the second rise in a row, saying the economy is resilient while inflation is too high
   and cost pressures elevated. It announces again on 27 January with a new Monetary Policy Report.
 mode: counterfactual
-n_trajectories: 3
+n_trajectories: 2
 step_budget: 10
 review_interval: 1
 stepping:
@@ -65,3 +65,4 @@ outcome:
       field: outcome.cut
       equals: true
   - name: undecided
+    default: true

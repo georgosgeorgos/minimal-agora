@@ -4,7 +4,7 @@ description: Today is 30 December 2026. The Federal Convention (1,260 members) m
   by CDU/CSU and is backed by the SPD and Greens. Thomas Berthold was nominated by the AfD, Seda
   Basay-Yildiz stands for the Left and Harald Kujat for the BSW.
 mode: counterfactual
-n_trajectories: 3
+n_trajectories: 2
 step_budget: 8
 review_interval: 1
 stepping:
@@ -59,3 +59,4 @@ outcome:
       field: outcome.other_elected
       equals: true
   - name: undecided
+    default: true
