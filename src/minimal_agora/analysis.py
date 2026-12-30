@@ -11,7 +11,7 @@ import numpy as np
 import structlog
 from statsmodels.stats.proportion import proportions_ztest  # type: ignore[import-untyped]
 
-from minimal_agora.models import AggregateResult, CrossRunComparison, Trajectory
+from minimal_agora.models import AggregateResult, CrossRunComparison, Scenario, Trajectory
 from minimal_agora.stats_utils import wilson_ci
 
 logger = structlog.stdlib.get_logger(__name__)
@@ -57,6 +57,19 @@ def _total_quality(trajectories: list[Trajectory]) -> dict[str, int] | None:
     if not counted:
         return None
     return {key: sum(int(q.get(key, 0)) for q in counted) for key in _QUALITY_KEYS}
+
+
+def fallback_note(scenario: Scenario, outcomes: dict[str, int]) -> str | None:
+    """Say how many runs landed on the unconditional class rather than a met condition."""
+    classifier = scenario.outcome.classifier if scenario.outcome else []
+    name = next((c.name for c in classifier if c.condition is None), None)
+    count = outcomes.get(name, 0) if name else 0
+    if not count:
+        return None
+    return (
+        f"{count}/{sum(outcomes.values())} runs met no outcome condition and fell back to "
+        f"'{name}'. That is an absence of events, not a prediction of them."
+    )
 
 
 def aggregate_outcomes(

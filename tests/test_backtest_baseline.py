@@ -54,3 +54,16 @@ def test_agents_never_see_case_names_and_baselines_are_scored(tmp_path: Path):
 def test_mock_backtest_reports_only_the_uniform_baseline(tmp_path: Path):
     summary = run_backtest_suite(SUITE, tmp_path, n_trajectories=1, steps=1, mock=True)
     assert set(summary["baseline_metrics"]) == {"uniform"}
+
+
+def test_runs_that_meet_no_condition_are_flagged(tmp_path: Path):
+    """A run where nothing happens must not read as a confident forecast."""
+    recorder, previous = Recorder(), get_default_provider()
+    set_default_provider(recorder)
+    try:
+        summary = run_backtest_suite(SUITE, tmp_path, n_trajectories=1, steps=1)
+    finally:
+        set_default_provider(previous)
+
+    assert all("1/1 runs met no outcome condition" in c["fallback_note"] for c in summary["cases"])
+    assert "## Fallback outcomes" in (tmp_path / "backtest_report.md").read_text()

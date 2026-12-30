@@ -771,6 +771,7 @@ def cmd_run(args) -> int:
     from minimal_agora.analysis import (
         aggregate_outcomes,
         detect_convergence,
+        fallback_note,
         format_report,
         save_artifacts,
         save_report,
@@ -880,6 +881,9 @@ def cmd_run(args) -> int:
 
     print()
     print(format_report(result))
+    note = fallback_note(scenario, result.outcomes)
+    if note:
+        print(f"\nNote: {note}")
 
     if scenario.branching:
         from minimal_agora.branching import run_branches
@@ -909,7 +913,11 @@ def cmd_run(args) -> int:
 def cmd_report(args) -> int:
     import json
 
-    from minimal_agora.analysis import aggregate_outcomes, format_report, load_trajectories
+    from minimal_agora.analysis import (
+        aggregate_outcomes,
+        format_report,
+        load_trajectories,
+    )
 
     err = _resolve_run_dir(args)
     if err is not None:
