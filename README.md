@@ -103,6 +103,17 @@ uv run minimal-agora run scenarios/examples/intelligence.yaml \
   --model openrouter/deepseek/deepseek-v4.1-flash --disable-reasoning
 ```
 
+### Local models (Ollama, vLLM, llama.cpp)
+
+Any OpenAI-compatible server works, with no extra dependencies. Ollama's address
+is the default; point `--api-base` elsewhere for vLLM (`:8000/v1`) or llama.cpp
+(`:8080/v1`).
+
+```bash
+uv run minimal-agora run scenarios/examples/pandemic.yaml -n 3 --steps 10 \
+  --provider local --model llama3.1 --json-mode
+```
+
 ### Claude CLI subprocess (default)
 
 ```bash
@@ -292,6 +303,14 @@ adaptive_steps:                 # optional performance policy
 # Alternative for flat scenarios without wildcards/resampling:
 # step_batching:
 #   batch_size: 10              # one call per agent for 10 simulated steps
+stepping:                        # variable time span per step
+  default_scale: "10M years"
+  zoom_in: {field: life.complexity, scale: "1M years", duration: 10}
+  zoom_out: {consecutive_no_change: 5, scale: "50M years"}
+branching:                       # what-if forks, reported outside outcome rates
+  at_steps: [50, 100]
+  branches_per_point: 2
+  max_tree_depth: 1
 temperature_start: 1.0          # exploratory early...
 temperature_end: 0.5            # ...conservative late
 

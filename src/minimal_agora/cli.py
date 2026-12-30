@@ -62,7 +62,7 @@ def main() -> int:
     )
     run_parser.add_argument(
         "--provider",
-        choices=["subprocess", "anthropic", "litellm", "openrouter"],
+        choices=["subprocess", "anthropic", "litellm", "openrouter", "local"],
         default=None,
         help="LLM provider backend (default: subprocess)",
     )
@@ -318,7 +318,7 @@ def main() -> int:
     )
     sweep_parser.add_argument(
         "--provider",
-        choices=["subprocess", "anthropic", "litellm", "openrouter"],
+        choices=["subprocess", "anthropic", "litellm", "openrouter", "local"],
         default=None,
         help="LLM provider backend (ignored when --mock is set)",
     )
@@ -451,7 +451,7 @@ def main() -> int:
     )
     bench_parser.add_argument(
         "--provider",
-        choices=["subprocess", "anthropic", "litellm", "openrouter"],
+        choices=["subprocess", "anthropic", "litellm", "openrouter", "local"],
         default="subprocess",
         help="LLM provider backend for live mode (ignored with --mock)",
     )
@@ -507,7 +507,7 @@ def main() -> int:
     cf_parser.add_argument("--timeout", type=int, default=300, help="Per-agent timeout (seconds)")
     cf_parser.add_argument(
         "--provider",
-        choices=["subprocess", "anthropic", "litellm", "openrouter"],
+        choices=["subprocess", "anthropic", "litellm", "openrouter", "local"],
         default="subprocess",
         help="LLM provider backend for live mode (ignored with --mock)",
     )
@@ -569,7 +569,7 @@ def main() -> int:
     )
     bt_parser.add_argument(
         "--provider",
-        choices=["subprocess", "anthropic", "litellm", "openrouter"],
+        choices=["subprocess", "anthropic", "litellm", "openrouter", "local"],
         default="subprocess",
         help="LLM provider backend for live mode (ignored with --mock)",
     )
@@ -736,6 +736,20 @@ def _create_provider(args):
             kwargs["json_mode"] = True
         return LiteLLMProvider(**kwargs)
 
+    if provider_type == "local":
+        from minimal_agora.providers.local_provider import LocalModelProvider
+
+        kwargs = {}
+        if args.model:
+            kwargs["model"] = args.model
+        if getattr(args, "api_base", None):
+            kwargs["base_url"] = args.api_base
+        if getattr(args, "api_key", None):
+            kwargs["api_key"] = args.api_key
+        if getattr(args, "json_mode", False):
+            kwargs["json_mode"] = True
+        return LocalModelProvider(**kwargs)
+
     if provider_type == "anthropic":
         from minimal_agora.providers.api_provider import AnthropicAPIProvider
 
@@ -866,6 +880,23 @@ def cmd_run(args) -> int:
 
     print()
     print(format_report(result))
+
+    if scenario.branching:
+        from minimal_agora.branching import run_branches
+
+        branches = asyncio.run(
+            run_branches(
+                scenario,
+                output_dir,
+                trajectories,
+                agent_timeout=args.timeout,
+                budget=budget_tracker,
+            )
+        )
+        print(f"\nWhat-if branches (not counted in the rates above): {len(branches)}")
+        for b in branches:
+            print(f"  {b['branch']} from {b['parent']} at step {b['at_step']}: {b['outcome']}")
+
     _print_run_telemetry_summary(trajectories, output_dir)
 
     warnings = detect_convergence(trajectories)

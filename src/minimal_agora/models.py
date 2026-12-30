@@ -188,6 +188,43 @@ DEFAULT_RESAMPLING_CRITERIA = [
 ]
 
 
+class ZoomInConfig(BaseModel):
+    """Use a finer scale for ``duration`` steps after ``field`` changes."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    field: str
+    scale: str
+    duration: int = Field(default=10, ge=1)
+
+
+class ZoomOutConfig(BaseModel):
+    """Use a coarser scale after this many steps without any state change."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    consecutive_no_change: int = Field(ge=1)
+    scale: str
+
+
+class SteppingConfig(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    default_scale: str
+    zoom_in: ZoomInConfig | None = None
+    zoom_out: ZoomOutConfig | None = None
+
+
+class BranchingConfig(BaseModel):
+    """Fork what-if trajectories at chosen steps."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    at_steps: list[int] = Field(min_length=1)
+    branches_per_point: int = Field(default=2, ge=2, le=4)  # includes the original
+    max_tree_depth: int = Field(default=1, ge=1, le=3)
+
+
 class AdaptiveStepConfig(BaseModel):
     """Policy for replacing routine LLM steps with deterministic extrapolation."""
 
@@ -231,6 +268,8 @@ class Scenario(BaseModel):
     review_interval: int = Field(default=1, ge=1)
     review_threshold: float | None = None
     adaptive_steps: AdaptiveStepConfig | None = None
+    stepping: SteppingConfig | None = None
+    branching: BranchingConfig | None = None
     step_batching: StepBatchingConfig | None = None
     diversity_lenses: list[str] = Field(default_factory=list)
     resampling: ResamplingConfig | None = None
@@ -239,6 +278,19 @@ class Scenario(BaseModel):
     max_parse_retries: int = Field(default=1, ge=0, le=3)
     schema_policy: SchemaPolicy = SchemaPolicy.REJECT_TYPE_MISMATCH
     prompt_caching: bool = True
+
+    @model_validator(mode="after")
+    def _validate_branching_compatibility(self) -> Scenario:
+        if self.branching is not None and (self.resampling or self.step_batching):
+            raise ValueError("branching cannot be combined with resampling or step_batching")
+        return self
+
+    @model_validator(mode="after")
+    def _validate_stepping_compatibility(self) -> Scenario:
+        # Batched and extrapolated steps assume every step spans the same time.
+        if self.stepping is not None and (self.step_batching or self.adaptive_steps):
+            raise ValueError("stepping cannot be combined with step_batching or adaptive_steps")
+        return self
 
     @model_validator(mode="after")
     def _validate_step_batching_compatibility(self) -> Scenario:
@@ -386,6 +438,7 @@ class Step(BaseModel):
     resolution: Resolution | None = None
     state_before: dict[str, Any] = Field(default_factory=dict)
     state_after: dict[str, Any] = Field(default_factory=dict)
+    step_scale: str | None = None
     token_usage: StepTokenUsage | None = None
     execution_mode: StepExecutionMode = StepExecutionMode.REASONED
     batch_start_step: int | None = None
