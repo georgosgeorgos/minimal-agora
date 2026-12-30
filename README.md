@@ -359,7 +359,7 @@ minimal-agora run <scenario.yaml> [-n N] [--steps N] [-c N] [--max-cost-usd USD]
 minimal-agora sweep <scenario.yaml> --vary key=v1,v2 [--mock] [-o DIR] [-n N] [--steps N] [--format text|json]
 minimal-agora benchmark [--mock] [-o runs/benchmark] [-n N] [--steps N] [--templates t1,t2] [--format text|json]
 minimal-agora counterfactual <scenario.yaml> --treat key=val [--mock] [-o DIR] [-n N] [--steps N] [--seed 42] [--format text|json]
-minimal-agora backtest <backtest.yaml> [--mock] [--model-cutoff YYYY-MM-DD] [-o DIR] [-n N] [--steps N] [--max-cost-usd USD] [--format text|json]
+minimal-agora backtest <backtest.yaml> [--baseline] [--mock] [--model-cutoff YYYY-MM-DD] [-o DIR] [-n N] [--steps N] [--max-cost-usd USD] [--format text|json]
 
 # Analysis & Comparison
 minimal-agora report [run_dir] [--format text|json]

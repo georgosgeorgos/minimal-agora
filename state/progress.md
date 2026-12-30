@@ -2,15 +2,13 @@
 
 ## Current Verified State
 
-- Repository root: `/Users/ggiannon/Documents/gcg/minimal-harness/minimal-agora`
 - Standard startup path: `./init.sh` (runs `uv sync`, `ruff check`, `pytest`)
-- Standard verification path: `uv run pytest tests/ -v && uv run ruff check src/ tests/`
-- All roadmap features through feat-012 passing; feat-004 validated with both API and Claude CLI providers
-- Current blocker: None
-- Test count: 595 tests, all green
-- Lint & types: clean (`ruff check`, `ruff format --check`, `mypy`)
-- Simulation validated: all 8 scenarios completed 50-step runs via RITS GLM-5.2; all 8 completed three-step, one-trajectory runs via OpenRouter DeepSeek V4.1 Flash; intelligence and Mediterranean additionally completed three trajectories × 20 steps each on 2026-09-23 (see `docs/openrouter-deepseek-3x20-2026-09-23.md` for output quality)
-- Latest review: `docs/code-review-2026-09-23.md`; issues #68–#71 closed by merged PR #72
+- Standard verification path: `./init.sh`, `uv run ruff format --check src/ tests/`, `uv run mypy src/minimal_agora/ --ignore-missing-imports`
+- Tests: 532 passing (2026-12-30); ruff and mypy clean
+- Live check 2026-12-30: one intelligence trajectory x 2 steps through the Claude CLI captured 8/8 proposals with no retries or fallbacks
+- Older multi-step live runs (`docs/openrouter-*.md`) predate the 2026-12-30 correctness fixes; do not quote their outcome counts
+- One viewer: `minimal-agora dashboard`
+- Open: #86 (publish real-model scores against the baselines), #42, #39, #37
 
 ## Session Log
 
@@ -287,3 +285,11 @@
 | feat-011 | performance | Step batching (multi-step per LLM call) | passing |
 | feat-012 | architecture | State-in-prompt vs. file-based board | passing |
 | feat-013 | visualization | Cross-run dashboard and text summaries | passing |
+
+### 2026-12-30 — correctness and cleanup
+
+- Goal: fix the review findings and remove dashboard sprawl
+- Fixed: wildcard increments (#79), intervals when runs agree (#80), terminated particles (#81), resampling bias (#82), CLI agent isolation (#83), mock runs bypassing the engine (#84), schema policy and quality reporting (#73, #76), case-name leakage in backtests (#91)
+- Removed: studio, runs hub, 3D explorer, Plotly report, comparison dashboard, static plots, brief, demo, quickstart (#85)
+- Added: `backtest --baseline` and a uniform baseline (#86, partly)
+- Known limits: the historical suite has three famous cases with hand-picked state values, so any modern model has likely seen the outcomes; it cannot show forecasting skill. The offline provider produces noise by design.

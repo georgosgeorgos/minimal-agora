@@ -22,6 +22,7 @@ import yaml
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from minimal_agora.analysis import aggregate_outcomes, save_artifacts, save_report
+from minimal_agora.baseline import single_model_distribution, uniform_distribution
 from minimal_agora.loop import CostBudgetTracker
 from minimal_agora.models import Scenario
 from minimal_agora.providers.offline import run_offline
@@ -303,11 +304,10 @@ def _load_case_scenario(
     base_dir: Path,
     default_n: int,
     default_steps: int,
+    neutral_name: str,
 ) -> Scenario:
     if case.template is not None:
-        cfg_dict = build_scenario_template(
-            f"bt-{_sanitize_slug(case.name)}", template=case.template
-        )
+        cfg_dict = build_scenario_template(neutral_name, template=case.template)
         scenario = Scenario.model_validate(cfg_dict)
     else:
         assert case.scenario is not None
@@ -328,6 +328,7 @@ def _load_case_scenario(
         scenario = Scenario.model_validate(raw_scen)
 
     data = scenario.model_dump()
+    data["name"] = neutral_name  # case names often state the outcome
     n_traj = case.n_trajectories if case.n_trajectories is not None else default_n
     steps = case.steps if case.steps is not None else default_steps
     data["n_trajectories"] = int(n_traj)
@@ -339,6 +340,38 @@ def _load_case_scenario(
     if case.overrides:
         return apply_scenario_overrides(base_scen, case.overrides)
     return base_scen
+
+
+def _format_baselines(metrics: dict[str, Any]) -> str:
+    lines = [
+        "",
+        "## Baselines",
+        "",
+        "Brier score, lower is better, on the cases each baseline covered.",
+        "",
+        "| Baseline | Cases | Baseline Brier | Simulation Brier |",
+        "|---|---:|---:|---:|",
+    ]
+    lines += [
+        f"| {name} | {m['n_cases']} | {m['brier_score']} | {m['simulation_brier_score']} |"
+        for name, m in metrics.items()
+    ]
+    return "\n".join(lines) + "\n"
+
+
+def _summarize_baselines(cases: list[dict[str, Any]]) -> dict[str, Any]:
+    """Mean scores per baseline, with the simulation's score on the same cases."""
+    names = sorted({name for c in cases for name in c["baselines"]})
+    summary: dict[str, Any] = {}
+    for name in names:
+        covered = [c for c in cases if name in c["baselines"]]
+        n = len(covered)
+        summary[name] = {
+            "n_cases": n,
+            "brier_score": round(sum(c["baselines"][name]["brier_score"] for c in covered) / n, 4),
+            "simulation_brier_score": round(sum(c["brier_score"] for c in covered) / n, 4),
+        }
+    return summary
 
 
 def _summarize_case_bucket(cases: list[dict[str, Any]]) -> dict[str, Any]:
@@ -432,6 +465,7 @@ def run_backtest_suite(
     model_cutoff: str | None = None,
     mock: bool = False,
     seed: int = 42,
+    baseline: bool = False,
 ) -> dict[str, Any]:
     """Run a historical backtest suite and score predicted vs. ground-truth outcomes."""
     if concurrency < 1:
@@ -477,8 +511,7 @@ def run_backtest_suite(
     prepared_cases: list[tuple[int, BacktestCase, Path, Scenario]] = []
     participating_models: list[str | None] = [model]
     for idx, case in enumerate(suite.cases):
-        case_slug = _sanitize_slug(case.name)
-        case_dir = bt_dir / f"case_{idx:02d}_{case_slug}"
+        case_dir = bt_dir / f"case_{idx:02d}"
         if case_dir.is_symlink():
             raise ValueError(f"Refusing to overwrite symlink directory: {case_dir}")
         if case_dir.exists() and not case_dir.resolve().is_relative_to(bt_resolved):
@@ -488,6 +521,7 @@ def run_backtest_suite(
             base_dir=bt_path.parent,
             default_n=default_n,
             default_steps=default_steps,
+            neutral_name=f"backtest-case-{idx:02d}",
         )
         if not mock:
             for agent in scenario.agents:
@@ -549,8 +583,18 @@ def run_backtest_suite(
         actual_count = int(agg.outcomes.get(case.actual_outcome, 0))
         scored = score_prediction(exact_probs, case.actual_outcome)
         risk = classify_leakage_risk(case.event_date, resolved_cutoff)
+        baselines = {
+            "uniform": score_prediction(uniform_distribution(scenario), case.actual_outcome)
+        }
+        if baseline and not mock:
+            guess = single_model_distribution(
+                scenario, case_dir / "baseline", timeout=agent_timeout
+            )
+            if guess is not None:
+                baselines["single_model"] = score_prediction(guess, case.actual_outcome)
         case_results.append(
             {
+                "baselines": baselines,
                 "name": case.name,
                 "event_date": case.event_date,
                 "model_cutoff": resolved_cutoff,
@@ -587,10 +631,12 @@ def run_backtest_suite(
             "breakdown": leakage_breakdown,
         },
         "metrics": metrics,
+        "baseline_metrics": _summarize_baselines(case_results),
         "cases": case_results,
         "backtest_report": str(report_md_path),
         "backtest_summary": str(summary_json_path),
     }
     summary_json_path.write_text(json.dumps(summary, indent=2, default=str), encoding="utf-8")
-    report_md_path.write_text(_format_backtest_markdown(summary), encoding="utf-8")
+    report = _format_backtest_markdown(summary) + _format_baselines(summary["baseline_metrics"])
+    report_md_path.write_text(report, encoding="utf-8")
     return summary

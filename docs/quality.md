@@ -22,12 +22,12 @@ phase of work.
 |--------|-------|-------------|-----------------|---------------|----------|-------------|
 | Models & Validation | A | Full strict Pydantic v2 + schema policy | Clean enums, `SchemaPolicy`, `StepQuality` | Stable | Optional runtime range constraints | 2026-12-22 |
 | Board Management | A | Atomic writes, snapshots, wildcards | Clear Board class API | Stable | None major | 2026-12-22 |
-| Agent Prompts & Invocation | A- | Robust JSON extraction, parse retries, JSON mode | Readable prompt builders & lazy providers | Stable | System/user prompt caching split | 2026-12-22 |
+| Agent Prompts & Invocation | A- | Robust JSON extraction, parse retries, JSON mode, isolated CLI agents | Readable prompt builders & lazy providers | Stable | System/user prompt caching split | 2026-12-30 |
 | Simulation Loop | A | Shared resolution pipeline + extracted `checkpoint.py` & `termination.py` | Deduplicated `_resolve_and_apply_step` | Stable | None major | 2026-12-23 |
 | Scenario Config | A | Strict YAML/JSON validation + compatibility checks | Self-documenting YAML | Stable | None major | 2026-12-22 |
-| Analysis & Reporting | A | Aggregation, bootstrap CIs, calibration, coverage | Pure functions | Stable | 5 benign degenerate-data scipy warnings in tests | 2026-12-22 |
-| Dashboard & Visualizations | A | Editorial dashboard + Agora Debate Replay + 3D Explorer | Modular `dashboard.py` + `dashboard_template.py` | Stable | Live browser screenshot automation | 2026-12-22 |
-| CLI & Onboarding | A | `doctor`, `demo`, `init`, `validate`, `run`, `compare --html`, `dashboard`, `explore-3d` | Fast lazy-loaded CLI (< 0.4s) + zero-key `demo` | Stable | None major | 2026-12-23 |
+| Analysis & Reporting | B | Weighted rates, Wilson intervals, quality counters, baselines | Pure functions | Stable | No evidence yet that outcomes forecast anything (#86) | 2026-12-30 |
+| Dashboard | B | One viewer (`dashboard`) | `dashboard.py` + a 2,300-line template | Stable | Template is large; raw counts shown for resampled runs | 2026-12-30 |
+| CLI & Onboarding | B | `doctor`, `init`, `validate`, `run`, `compare`, `sweep`, `backtest` | `cli.py` is still very large | Stable | Split `cli.py` | 2026-12-30 |
 
 ## Architectural Layers
 
@@ -38,10 +38,15 @@ phase of work.
 | Board (`board.py`) | A | Atomic file-based interface | Clear read/write/snapshot pattern | None major | 2026-12-22 |
 | Agents (`agents.py`) | A- | Provider protocol + balanced JSON extraction | Clear prompt & conflict logic | Prompt caching prefix split | 2026-12-22 |
 | Loop (`loop.py`) | A- | Unified Path A/B/C + parse retries + quality metrics | Much cleaner after deduplication | Legacy retry helpers kept for test compatibility | 2026-12-22 |
-| Runner (`runner.py`) | A | Semaphore concurrency + particle filter schema/tokens | Focused batch & particle orchestration | Per-particle early stop vs all-particle stop | 2026-12-22 |
-| Visualization (`dashboard.py`, `explorer_3d.py`) | A | Separated template, hardware-conscious WebGL | Clean data/UI split | None major | 2026-12-22 |
+| Runner (`runner.py`) | B | Semaphore concurrency + weighted particle filter | Focused batch & particle orchestration | Particle filter has no resume | 2026-12-30 |
+| Visualization (`dashboard.py`) | B | Separated template | Clean data/UI split | Large template | 2026-12-30 |
 
 ## Change History
+
+### 2026-12-30
+
+- Fixed correctness bugs that had passed an all-A review; removed all viewers but `dashboard`.
+- Grades lowered where claims were not backed by evidence.
 
 ### 2026-12-22
 
