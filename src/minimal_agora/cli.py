@@ -1289,16 +1289,25 @@ def cmd_sweep(args) -> int:
 
     output_dir = args.output or (Path("runs") / f"sweep-{scenario.name}")
 
+    import contextlib
+    import io
+
+    import structlog
+
     try:
-        summary = run_parameter_sweep(
-            scenario,
-            vary_specs,
-            output_dir,
-            concurrency=args.concurrency,
-            agent_timeout=args.timeout,
-            mock=args.mock,
-            seed=args.seed,
-        )
+        with contextlib.ExitStack() as stack:
+            if args.output_format == "json":
+                stack.enter_context(structlog.testing.capture_logs())
+                stack.enter_context(contextlib.redirect_stdout(io.StringIO()))
+            summary = run_parameter_sweep(
+                scenario,
+                vary_specs,
+                output_dir,
+                concurrency=args.concurrency,
+                agent_timeout=args.timeout,
+                mock=args.mock,
+                seed=args.seed,
+            )
     except ValueError as exc:
         print(f"Sweep failed: {exc}")
         return 1

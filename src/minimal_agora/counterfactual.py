@@ -10,9 +10,7 @@ from __future__ import annotations
 
 import asyncio
 import json
-import random
 import shutil
-from copy import deepcopy
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -20,21 +18,11 @@ from typing import Any
 import yaml
 
 from minimal_agora.analysis import aggregate_outcomes, save_artifacts, save_report
-from minimal_agora.board import Board, apply_state_impact
-from minimal_agora.loop import _aggregate_trajectory_quality, _aggregate_trajectory_tokens
 from minimal_agora.models import (
-    AgentCallTokens,
-    AgentRole,
-    Proposal,
-    Resolution,
     Scenario,
-    Step,
-    StepQuality,
-    StepTokenUsage,
     Trajectory,
-    TrajectoryOutcome,
-    WildcardEvent,
 )
+from minimal_agora.providers.offline import run_offline
 from minimal_agora.runner import run_batch
 from minimal_agora.scenario_diff import diff_scenarios
 from minimal_agora.stats_utils import (
@@ -45,7 +33,6 @@ from minimal_agora.stats_utils import (
     wilson_ci,
 )
 from minimal_agora.sweep import _md_cell, apply_scenario_overrides, parse_sweep_value
-from minimal_agora.termination import classify_outcome, roll_wildcard
 
 
 def parse_treat_specs(treat_args: list[str]) -> dict[str, Any]:
@@ -66,165 +53,6 @@ def parse_treat_specs(treat_args: list[str]) -> dict[str, Any]:
             raise ValueError(f"Empty value for treatment parameter {key!r}")
         overrides[key] = parse_sweep_value(raw_val)
     return overrides
-
-
-def _run_paired_mock_arm(
-    scenario: Scenario,
-    run_dir: Path,
-    *,
-    pair_seeds: list[int],
-    shared_wildcards: list[list[WildcardEvent | None]],
-    treatment_overrides: dict[str, Any],
-    arm_name: str,
-) -> list[Trajectory]:
-    """Run a deterministic mock arm using shared per-pair seeds and external wildcard shocks."""
-    max_steps = int(scenario.termination.get("max_steps", scenario.step_budget))
-    actors = [a.name for a in scenario.agents if a.role == AgentRole.ACTOR]
-    if not actors and scenario.entities:
-        actors = [a.name for e in scenario.entities for a in e.agents if a.role == AgentRole.ACTOR]
-    if not actors:
-        actors = ["actor_a", "actor_b"]
-
-    # Deterministic treatment drift bias (0.0 for control arm)
-    bias = 0.0
-    for k, v in treatment_overrides.items():
-        if isinstance(v, bool):
-            bias += 0.14 if v else -0.08
-        elif isinstance(v, (int, float)):
-            bias += ((float(v) % 3.0) - 0.5) * 0.08
-        elif isinstance(v, str):
-            bias += ((sum(ord(c) for c in k + v) % 5) - 2) * 0.04
-
-    model_label = "mock-cached" if scenario.prompt_caching else "mock-uncached"
-    trajectories: list[Trajectory] = []
-
-    def _walk_and_step(
-        obj: dict[str, Any],
-        target_delta: dict[str, Any],
-        step_rng: random.Random,
-        prefix: str = "",
-    ) -> None:
-        for k, v in obj.items():
-            path = f"{prefix}.{k}" if prefix else k
-            if isinstance(v, dict):
-                _walk_and_step(v, target_delta, step_rng, path)
-            elif isinstance(v, bool):
-                draw = step_rng.random()
-                if not v and draw < max(0.02, min(0.45, 0.08 + bias)):
-                    target_delta[path] = True
-            elif isinstance(v, int):
-                target_delta[path] = v + step_rng.randint(-1, 3)
-            elif isinstance(v, float):
-                target_delta[path] = round(v + step_rng.uniform(-0.08, 0.14) + bias * 0.3, 3)
-
-    for tid, pair_seed in enumerate(pair_seeds):
-        rng = random.Random(pair_seed)
-        ws = run_dir / f"trajectory_{tid:03d}"
-        for sub in ["board", "proposals", "critiques", "resolutions", "history"]:
-            (ws / sub).mkdir(parents=True, exist_ok=True)
-
-        state = deepcopy(scenario.initial_state)
-        board = Board(ws)
-        board.write_state(state)
-        board.narrative_path.write_text(f"# Paired Counterfactual ({arm_name}) T{tid}\n")
-        board.scenario_path.write_text(
-            f"Arm: {arm_name}\nPair seed: {pair_seed}\nOverrides: {json.dumps(treatment_overrides)}\n"
-        )
-        board.snapshot_state(0)
-
-        steps: list[Step] = []
-        pair_wcs = shared_wildcards[tid]
-        for step_num in range(max_steps):
-            wc = pair_wcs[step_num] if step_num < len(pair_wcs) else None
-            if wc is not None:
-                board.write_wildcard(wc, step_num)
-                if wc.state_impact:
-                    apply_state_impact(state, wc.state_impact)
-                    board.write_state(state)
-            else:
-                board.clear_wildcard(step_num)
-
-            state_before = deepcopy(state)
-            delta: dict[str, Any] = {}
-            _walk_and_step(state, delta, rng)
-
-            proposals = [
-                Proposal(
-                    agent=actor_name,
-                    role=AgentRole.ACTOR,
-                    proposed_changes=delta,
-                    reasoning=f"Paired {arm_name} step {step_num} (seed {pair_seed}).",
-                    confidence=round(rng.uniform(0.65, 0.92), 2),
-                )
-                for actor_name in actors[:3]
-            ]
-            for p in proposals:
-                board.save_proposal(p, step_num)
-
-            resolution = Resolution(
-                state_delta=delta,
-                narrative=(
-                    f"Step {step_num + 1}: {arm_name} T{tid} updated {len(delta)} fields"
-                    + (f" after wildcard {wc.name}." if wc else ".")
-                ),
-                reasoning="Paired mock resolution.",
-            )
-            board.save_resolution(resolution, step_num)
-            state = board.apply_resolution(resolution, step_num)
-
-            calls = [
-                AgentCallTokens(
-                    role="actor",
-                    input_tokens=600,
-                    output_tokens=140,
-                    model=model_label,
-                    cache_read_tokens=320 if (scenario.prompt_caching and step_num > 0) else 0,
-                )
-                for _ in proposals
-            ]
-            token_usage = StepTokenUsage(
-                agent_calls=calls,
-                total_input_tokens=sum(c.input_tokens for c in calls),
-                total_output_tokens=sum(c.output_tokens for c in calls),
-            )
-            step_obj = Step(
-                step_number=step_num,
-                proposals=proposals,
-                resolution=resolution,
-                state_before=state_before,
-                state_after=deepcopy(state),
-                token_usage=token_usage,
-                quality=StepQuality(
-                    expected_proposals=len(proposals),
-                    parsed_proposals=len(proposals),
-                    dropped_proposals=0,
-                ),
-            )
-            board.save_step(step_obj)
-            steps.append(step_obj)
-
-        classification = classify_outcome(state, scenario)
-        traj = Trajectory(
-            scenario_name=scenario.name,
-            trajectory_id=tid,
-            steps=steps,
-            outcome=TrajectoryOutcome(
-                classification=classification,
-                final_step=max(0, len(steps) - 1),
-                final_state=deepcopy(state),
-            ),
-            metadata={
-                "arm": arm_name,
-                "pair_seed": pair_seed,
-                "treatment_overrides": treatment_overrides,
-                "quality": _aggregate_trajectory_quality(steps),
-            },
-            total_tokens=_aggregate_trajectory_tokens(steps),
-        )
-        (ws / "trajectory.json").write_text(traj.model_dump_json(indent=2), encoding="utf-8")
-        trajectories.append(traj)
-
-    return trajectories
 
 
 def compute_paired_counterfactual_stats(
@@ -402,7 +230,6 @@ def run_paired_counterfactual(
         label_a="control",
         label_b="treatment",
     )
-    effective_mock_overrides = treatment_overrides if config_diff["has_changes"] else {}
 
     cf_dir = Path(output_dir)
     if cf_dir.is_symlink():
@@ -446,46 +273,11 @@ def run_paired_counterfactual(
     )
 
     n_traj = control_scenario.n_trajectories
-    max_steps = int(control_scenario.termination.get("max_steps", control_scenario.step_budget))
-    pair_seeds = [seed + tid * 101 for tid in range(n_traj)]
 
     if mock:
-        # Pre-roll identical external wildcard shocks for each pair under the shared pair seed
-        shared_wildcards: list[list[WildcardEvent | None]] = []
-        for pair_seed in pair_seeds:
-            wc_rng = random.Random(pair_seed)
-            pair_wcs: list[WildcardEvent | None] = []
-            for step_num in range(max_steps):
-                if control_scenario.wildcards_enabled and control_scenario.wildcards:
-                    wc = roll_wildcard(
-                        control_scenario.wildcards,
-                        max_steps,
-                        control_scenario.initial_state,
-                        step_num=step_num,
-                        warmup=control_scenario.wildcard_warmup,
-                        rng=wc_rng,
-                    )
-                else:
-                    wc = None
-                pair_wcs.append(wc)
-            shared_wildcards.append(pair_wcs)
-
-        control_trajs = _run_paired_mock_arm(
-            control_scenario,
-            control_dir,
-            pair_seeds=pair_seeds,
-            shared_wildcards=shared_wildcards,
-            treatment_overrides={},
-            arm_name="control",
-        )
-        treatment_trajs = _run_paired_mock_arm(
-            treatment_scenario,
-            treatment_dir,
-            pair_seeds=pair_seeds,
-            shared_wildcards=shared_wildcards,
-            treatment_overrides=effective_mock_overrides,
-            arm_name="treatment",
-        )
+        # The shared seed gives both arms the same wildcard draws and offline "model".
+        control_trajs = run_offline(control_scenario, control_dir, seed=seed)
+        treatment_trajs = run_offline(treatment_scenario, treatment_dir, seed=seed)
     else:
         control_trajs = asyncio.run(
             run_batch(control_scenario, control_dir, concurrency, agent_timeout, seed=seed)
