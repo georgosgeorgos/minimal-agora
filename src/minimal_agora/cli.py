@@ -769,7 +769,7 @@ def _create_provider(args):
 
     from minimal_agora.providers.subprocess_provider import ClaudeSubprocessProvider
 
-    return ClaudeSubprocessProvider()
+    return ClaudeSubprocessProvider(model=args.model)
 
 
 def cmd_run(args) -> int:
@@ -1686,15 +1686,11 @@ def cmd_backtest(args) -> int:
 
                 provider = _create_provider(args)
                 set_default_provider(provider)
-                if args.provider == "subprocess":
-                    # ClaudeSubprocessProvider ignores --model; do not trust --model for leakage audit.
-                    effective_model = None
-                else:
-                    effective_model = (
-                        getattr(provider, "default_model", None)
-                        or getattr(provider, "model", None)
-                        or args.model
-                    )
+                effective_model = (
+                    getattr(provider, "default_model", None)
+                    or getattr(provider, "model", None)
+                    or args.model
+                )
             summary = run_backtest_suite(
                 args.backtest_file,
                 baseline=args.baseline,

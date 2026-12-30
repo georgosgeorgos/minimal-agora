@@ -27,7 +27,9 @@ class ClaudeSubprocessProvider:
         self,
         max_turns: int = 5,
         output_format: str = "text",
+        model: str | None = None,
     ) -> None:
+        self.model = model
         self.max_turns = max_turns
         self.output_format = output_format
 
@@ -73,6 +75,7 @@ class ClaudeSubprocessProvider:
     ) -> AgentInvocationResult:
         full_prompt = f"{system_prompt}\n\n{prompt}" if system_prompt else prompt
         cmd = self.build_command(full_prompt, workspace)
+        model = model or self.model
         if model:
             cmd.extend(["--model", model])
 
@@ -98,7 +101,7 @@ class ClaudeSubprocessProvider:
 
         output = stdout.decode().strip()
 
-        estimated_input = len(prompt) // 4
+        estimated_input = len(full_prompt) // 4
         estimated_output = len(output) // 4
 
         logger.debug(

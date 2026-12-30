@@ -7,7 +7,7 @@ description: 'Today is 30 December 2026. Nigeria elects a president on 16 Januar
   Atiku 23; an unweighted survey had Obi ahead at 49. Voters complain of living costs and half rate
   the government poorly.'
 mode: counterfactual
-n_trajectories: 3
+n_trajectories: 2
 step_budget: 9
 review_interval: 1
 stepping:
@@ -72,3 +72,4 @@ outcome:
       field: outcome.obi_wins
       equals: true
   - name: other_or_no_result
+    default: true

@@ -12,7 +12,8 @@ from pydantic import ValidationError
 
 from minimal_agora.agents import get_default_provider, set_default_provider
 from minimal_agora.batching import build_batch_prompt, parse_batch_output
-from minimal_agora.loop import run_trajectory
+from minimal_agora.board import Board
+from minimal_agora.loop import _apply_planned_batch_step, _PlannedBatchStep, run_trajectory
 from minimal_agora.models import (
     AgentConfig,
     AgentRole,
@@ -23,6 +24,7 @@ from minimal_agora.models import (
     BatchResolution,
     BatchResolutionStep,
     EntityConfig,
+    Resolution,
     Scenario,
     SimMode,
     StepBatchingConfig,
@@ -261,3 +263,21 @@ def test_invalid_batch_resolution_falls_back_to_actor_proposals(tmp_path: Path):
         for step in trajectory.steps
         if step.resolution is not None
     )
+
+
+def test_batched_steps_count_proposals_that_never_arrived(tmp_path: Path):
+    scenario = Scenario(name="s", mode="counterfactual", initial_state={"x": 1})
+    board = Board(setup_workspace(scenario, tmp_path, 0))
+    planned = _PlannedBatchStep(
+        step_number=0,
+        proposals=[],
+        critiques=[],
+        resolution=Resolution(narrative="-"),
+        token_usage=None,
+        expected_proposals=2,
+    )
+
+    step = _apply_planned_batch_step(board, planned, batch_start_step=0, state_schema=None)
+
+    assert step.quality.dropped_proposals == 2
+    assert step.quality.expected_proposals == 2

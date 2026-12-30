@@ -1,5 +1,10 @@
 # Simulation versus baseline, 2026-12-30
 
+> **Correction, same day:** agents in these runs never received the scenario
+> description (only the one-call baseline did), so the comparison below was not
+> fair and its conclusions about agent behaviour do not stand. The historical
+> cases also use generic templates that do not name the event.
+
 First real-model run of `backtest --baseline` through the Claude CLI:
 
 ```bash

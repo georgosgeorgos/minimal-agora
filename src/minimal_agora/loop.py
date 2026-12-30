@@ -39,6 +39,7 @@ from minimal_agora.board_access import (
     parse_resolution_result,
     prompt_context,
 )
+from minimal_agora.briefing import with_briefing
 from minimal_agora.checkpoint import (
     detect_resume_point as _detect_resume_point,
 )
@@ -504,6 +505,7 @@ async def _run_step(
             board.narrative_path.write_text(compressed)
 
     state_before = deepcopy(board.read_state())
+    scenario = with_briefing(scenario, step_num, max_steps)
 
     scale = None
     if scenario.stepping is not None:
@@ -874,6 +876,7 @@ class _PlannedBatchStep:
     critiques: list[Critique]
     resolution: Resolution
     token_usage: StepTokenUsage | None
+    expected_proposals: int
 
 
 async def _plan_flat_batch(
@@ -886,6 +889,7 @@ async def _plan_flat_batch(
     max_steps: int,
 ) -> list[_PlannedBatchStep]:
     """Run each configured role once and return an unapplied multi-step plan."""
+    scenario = with_briefing(scenario, step_numbers[0], max_steps)
     actors = [agent for agent in scenario.agents if agent.role == AgentRole.ACTOR]
     evaluators = [
         agent for agent in scenario.agents if agent.role == AgentRole.CONSTRAINT_EVALUATOR
@@ -1042,6 +1046,7 @@ async def _plan_flat_batch(
             resolution=resolutions_by_step.get(step_number)
             or _fallback_resolution(proposals_by_step[step_number]),
             token_usage=token_usage[index],
+            expected_proposals=len(actors),
         )
         for index, step_number in enumerate(step_numbers)
     ]
@@ -1114,9 +1119,9 @@ def _apply_planned_batch_step(
         execution_mode=StepExecutionMode.BATCHED,
         batch_start_step=batch_start_step,
         quality=StepQuality(
-            expected_proposals=len(planned.proposals),
+            expected_proposals=planned.expected_proposals,
             parsed_proposals=len(planned.proposals),
-            dropped_proposals=0,
+            dropped_proposals=max(0, planned.expected_proposals - len(planned.proposals)),
             schema_warnings=len(resolution.validation_warnings),
             schema_rejections=schema_rejections,
         ),
