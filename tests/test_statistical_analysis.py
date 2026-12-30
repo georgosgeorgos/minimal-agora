@@ -89,7 +89,8 @@ def test_outcome_rate_with_ci_single():
     trajectories = [_make_trajectory(0, "A")]
     result = outcome_rate_with_ci(trajectories, "A")
     assert result["rate"] == 1.0
-    assert result["ci_lower"] == 1.0
+    # One success out of one is weak evidence, so the interval must stay wide.
+    assert result["ci_lower"] < 0.5
     assert result["ci_upper"] == 1.0
 
 
