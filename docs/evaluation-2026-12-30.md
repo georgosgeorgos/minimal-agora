@@ -36,9 +36,29 @@ or fallback resolutions.
 - Three cases, famous events and hand-picked starting values: this is not
   evidence about forecasting skill in either direction.
 
+## Longer horizon: 16 steps
+
+Same command with `--steps 16 --max-cost-usd 6`. Estimated cost $6.18: the cap
+is checked between steps, so it was overshot, and two trajectories stopped early
+(13 and 14 steps).
+
+| Predictor | Brier |
+|---|---:|
+| Uniform guess | 0.67 |
+| One model call | 0.78 |
+| Simulation | 1.33 |
+
+- Cuban and 2008 cases: still the fallback class in 3/3 runs.
+- Open web: adoption passed 50%, so 3/3 reached `mainstream traction`, a real
+  change of class but still not the true `dominant standard`.
+- No run set any outcome flag. In the two trajectories read, the narratives match
+  the flags: agents make small, hedged moves and never reach a decisive event.
+  This is not a plumbing fault.
+
 ## Next
 
-1. Run a longer horizon and check whether outcome flags ever flip.
-2. If they do not, decide how outcomes are judged: flag matching, or a model
-   reading the final state and narrative.
-3. Only then build a case set dated after the model's cutoff.
+1. Decide how outcomes should be reached or judged. Options: tell the resolver
+   which decisive events are possible; have a model judge the final state and
+   narrative; or choose numeric thresholds instead of flags. Each changes what
+   the simulation measures, so it is the owner's call.
+2. Then build a case set dated after the model's cutoff and rerun.

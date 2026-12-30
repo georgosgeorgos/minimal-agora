@@ -6,8 +6,8 @@ See `state/progress.md` (2026-12-30). 541 tests pass; ruff and mypy are clean.
 
 ## Next
 
-1. #86: follow the three steps in `docs/evaluation-2026-12-30.md`. New case
-   scenarios need the owner's setup choices first (see `AGENTS.md`).
+1. #86 is blocked on two owner decisions: how outcomes are judged, and the setup
+   of new case scenarios. See `docs/evaluation-2026-12-30.md`.
 
 ## Open Risks
 
