@@ -96,7 +96,8 @@ class ClaudeSubprocessProvider:
             raise TimeoutError(f"Agent timed out after {timeout}s")
 
         if proc.returncode != 0:
-            err = stderr.decode() if stderr else "unknown error"
+            # The CLI often reports limits and API errors on stdout, not stderr.
+            err = (stderr or stdout).decode().strip()[-500:] or "no output"
             raise RuntimeError(f"Agent failed (exit {proc.returncode}): {err}")
 
         output = stdout.decode().strip()

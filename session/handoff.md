@@ -2,14 +2,16 @@
 
 ## Verified Now
 
-See `state/progress.md` (2026-12-30). 542 tests pass; ruff and mypy are clean.
+See `state/progress.md`. 546 tests pass; ruff and mypy are clean.
 
 ## Next
 
-1. #86 is blocked on two owner decisions: how to make agents reach decisive events (judging is ruled out as the cause), and the setup
-   of new case scenarios. See `docs/evaluation-2026-12-30.md`.
+1. Score `scenarios/forecasts/2027-01/` as questions resolve (16, 22, 27, 30 January), then decide #86.
+2. Owner decision pending: pursue a playable crisis ("Take a seat").
+3. Engine work proposed for any direction: draw uncertain outcomes by probability; give actors
+   concrete actions and private goals, with only the resolver deciding consequences.
 
 ## Open Risks
 
-- No full-length live simulation has been run since the correctness fixes.
+- No full-length live simulation since the briefing fix, apart from the forecasts.
 - The CLI provider needs a `claude` version with `--safe-mode` and `--restricted`.

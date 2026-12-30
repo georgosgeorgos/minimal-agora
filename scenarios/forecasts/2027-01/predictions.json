@@ -1,0 +1,360 @@
+{
+  "cases": {
+    "forecast-01": {
+      "question": "Who wins Nigeria's presidential election of 16 January 2027?",
+      "single_model": {
+        "tinubu_wins": 0.927,
+        "atiku_wins": 0.011,
+        "obi_wins": 0.04,
+        "other_or_no_result": 0.023
+      },
+      "simulation_plain": {
+        "counts": {
+          "other_or_no_result": 2
+        },
+        "steps": [
+          9,
+          9
+        ],
+        "quality": [
+          {
+            "expected_proposals": 36,
+            "parsed_proposals": 36,
+            "dropped_proposals": 0,
+            "proposal_capture_rate": 1.0,
+            "parse_retries": 0,
+            "fallback_resolutions": 0,
+            "schema_warnings": 99,
+            "schema_rejections": 0
+          },
+          {
+            "expected_proposals": 36,
+            "parsed_proposals": 36,
+            "dropped_proposals": 0,
+            "proposal_capture_rate": 1.0,
+            "parse_retries": 0,
+            "fallback_resolutions": 0,
+            "schema_warnings": 94,
+            "schema_rejections": 0
+          }
+        ]
+      },
+      "simulation_events": {
+        "counts": {
+          "tinubu_wins": 2
+        },
+        "steps": [
+          9,
+          9
+        ],
+        "quality": [
+          {
+            "expected_proposals": 36,
+            "parsed_proposals": 36,
+            "dropped_proposals": 0,
+            "proposal_capture_rate": 1.0,
+            "parse_retries": 0,
+            "fallback_resolutions": 0,
+            "schema_warnings": 134,
+            "schema_rejections": 0
+          },
+          {
+            "expected_proposals": 36,
+            "parsed_proposals": 36,
+            "dropped_proposals": 0,
+            "proposal_capture_rate": 1.0,
+            "parse_retries": 0,
+            "fallback_resolutions": 0,
+            "schema_warnings": 72,
+            "schema_rejections": 0
+          }
+        ]
+      }
+    },
+    "forecast-02": {
+      "question": "What does the Bank of Japan decide on 22 January 2027?",
+      "single_model": {
+        "hike": 0.011,
+        "hold": 0.987,
+        "cut": 0.001,
+        "undecided": 0.001
+      },
+      "simulation_plain": {
+        "counts": {
+          "hold": 2
+        },
+        "steps": [
+          8,
+          8
+        ],
+        "quality": [
+          {
+            "expected_proposals": 32,
+            "parsed_proposals": 32,
+            "dropped_proposals": 0,
+            "proposal_capture_rate": 1.0,
+            "parse_retries": 0,
+            "fallback_resolutions": 0,
+            "schema_warnings": 20,
+            "schema_rejections": 0
+          },
+          {
+            "expected_proposals": 32,
+            "parsed_proposals": 32,
+            "dropped_proposals": 0,
+            "proposal_capture_rate": 1.0,
+            "parse_retries": 0,
+            "fallback_resolutions": 0,
+            "schema_warnings": 0,
+            "schema_rejections": 0
+          }
+        ]
+      },
+      "simulation_events": {
+        "counts": {
+          "hold": 2
+        },
+        "steps": [
+          8,
+          8
+        ],
+        "quality": [
+          {
+            "expected_proposals": 32,
+            "parsed_proposals": 32,
+            "dropped_proposals": 0,
+            "proposal_capture_rate": 1.0,
+            "parse_retries": 0,
+            "fallback_resolutions": 0,
+            "schema_warnings": 53,
+            "schema_rejections": 0
+          },
+          {
+            "expected_proposals": 32,
+            "parsed_proposals": 32,
+            "dropped_proposals": 0,
+            "proposal_capture_rate": 1.0,
+            "parse_retries": 0,
+            "fallback_resolutions": 0,
+            "schema_warnings": 55,
+            "schema_rejections": 0
+          }
+        ]
+      }
+    },
+    "forecast-03": {
+      "question": "What does the US Federal Reserve decide on 27 January 2027?",
+      "single_model": {
+        "hike": 0.207,
+        "hold": 0.79,
+        "cut": 0.001,
+        "undecided": 0.002
+      },
+      "simulation_plain": {
+        "counts": {
+          "hold": 2
+        },
+        "steps": [
+          10,
+          10
+        ],
+        "quality": [
+          {
+            "expected_proposals": 40,
+            "parsed_proposals": 40,
+            "dropped_proposals": 0,
+            "proposal_capture_rate": 1.0,
+            "parse_retries": 0,
+            "fallback_resolutions": 0,
+            "schema_warnings": 16,
+            "schema_rejections": 0
+          },
+          {
+            "expected_proposals": 40,
+            "parsed_proposals": 40,
+            "dropped_proposals": 0,
+            "proposal_capture_rate": 1.0,
+            "parse_retries": 0,
+            "fallback_resolutions": 0,
+            "schema_warnings": 48,
+            "schema_rejections": 0
+          }
+        ]
+      },
+      "simulation_events": {
+        "counts": {
+          "hold": 2
+        },
+        "steps": [
+          10,
+          10
+        ],
+        "quality": [
+          {
+            "expected_proposals": 40,
+            "parsed_proposals": 40,
+            "dropped_proposals": 0,
+            "proposal_capture_rate": 1.0,
+            "parse_retries": 0,
+            "fallback_resolutions": 0,
+            "schema_warnings": 62,
+            "schema_rejections": 0
+          },
+          {
+            "expected_proposals": 40,
+            "parsed_proposals": 40,
+            "dropped_proposals": 0,
+            "proposal_capture_rate": 1.0,
+            "parse_retries": 0,
+            "fallback_resolutions": 0,
+            "schema_warnings": 85,
+            "schema_rejections": 0
+          }
+        ]
+      }
+    },
+    "forecast-04": {
+      "question": "What does the Bank of Canada decide on 27 January 2027?",
+      "single_model": {
+        "hike": 0.25,
+        "hold": 0.747,
+        "cut": 0.003,
+        "undecided": 0.001
+      },
+      "simulation_plain": {
+        "counts": {
+          "hold": 2
+        },
+        "steps": [
+          10,
+          10
+        ],
+        "quality": [
+          {
+            "expected_proposals": 40,
+            "parsed_proposals": 40,
+            "dropped_proposals": 0,
+            "proposal_capture_rate": 1.0,
+            "parse_retries": 0,
+            "fallback_resolutions": 0,
+            "schema_warnings": 59,
+            "schema_rejections": 0
+          },
+          {
+            "expected_proposals": 40,
+            "parsed_proposals": 40,
+            "dropped_proposals": 0,
+            "proposal_capture_rate": 1.0,
+            "parse_retries": 0,
+            "fallback_resolutions": 0,
+            "schema_warnings": 52,
+            "schema_rejections": 0
+          }
+        ]
+      },
+      "simulation_events": {
+        "counts": {
+          "hold": 2
+        },
+        "steps": [
+          10,
+          10
+        ],
+        "quality": [
+          {
+            "expected_proposals": 40,
+            "parsed_proposals": 40,
+            "dropped_proposals": 0,
+            "proposal_capture_rate": 1.0,
+            "parse_retries": 0,
+            "fallback_resolutions": 0,
+            "schema_warnings": 75,
+            "schema_rejections": 0
+          },
+          {
+            "expected_proposals": 40,
+            "parsed_proposals": 40,
+            "dropped_proposals": 0,
+            "proposal_capture_rate": 1.0,
+            "parse_retries": 0,
+            "fallback_resolutions": 0,
+            "schema_warnings": 57,
+            "schema_rejections": 0
+          }
+        ]
+      }
+    },
+    "forecast-05": {
+      "question": "Who does Germany's Federal Convention elect as president on 30 January 2027?",
+      "single_model": {
+        "aigner_elected": 0.996,
+        "other_elected": 0.002,
+        "undecided": 0.002
+      },
+      "simulation_plain": {
+        "counts": {
+          "aigner_elected": 2
+        },
+        "steps": [
+          8,
+          8
+        ],
+        "quality": [
+          {
+            "expected_proposals": 32,
+            "parsed_proposals": 32,
+            "dropped_proposals": 0,
+            "proposal_capture_rate": 1.0,
+            "parse_retries": 0,
+            "fallback_resolutions": 0,
+            "schema_warnings": 105,
+            "schema_rejections": 0
+          },
+          {
+            "expected_proposals": 32,
+            "parsed_proposals": 32,
+            "dropped_proposals": 0,
+            "proposal_capture_rate": 1.0,
+            "parse_retries": 0,
+            "fallback_resolutions": 0,
+            "schema_warnings": 81,
+            "schema_rejections": 0
+          }
+        ]
+      },
+      "simulation_events": {
+        "counts": {
+          "aigner_elected": 2
+        },
+        "steps": [
+          8,
+          8
+        ],
+        "quality": [
+          {
+            "expected_proposals": 32,
+            "parsed_proposals": 32,
+            "dropped_proposals": 0,
+            "proposal_capture_rate": 1.0,
+            "parse_retries": 0,
+            "fallback_resolutions": 0,
+            "schema_warnings": 90,
+            "schema_rejections": 0
+          },
+          {
+            "expected_proposals": 32,
+            "parsed_proposals": 32,
+            "dropped_proposals": 0,
+            "proposal_capture_rate": 1.0,
+            "parse_retries": 0,
+            "fallback_resolutions": 0,
+            "schema_warnings": 88,
+            "schema_rejections": 0
+          }
+        ]
+      }
+    }
+  },
+  "recorded_at": "2026-12-30T13:12:25+00:00",
+  "simulation_spend_usd": 11.57
+}

@@ -4,7 +4,7 @@
 
 - Standard startup path: `./init.sh` (runs `uv sync`, `ruff check`, `pytest`)
 - Standard verification path: `./init.sh`, `uv run ruff format --check src/ tests/`, `uv run mypy src/minimal_agora/ --ignore-missing-imports`
-- Tests: 542 passing (2026-12-30); ruff and mypy clean
+- Tests: 546 passing (2026-12-30); ruff and mypy clean
 - Live check 2026-12-30: one intelligence trajectory x 2 steps through the Claude CLI captured 8/8 proposals with no retries or fallbacks
 - Older multi-step live runs (`docs/openrouter-*.md`) predate the 2026-12-30 correctness fixes; do not quote their outcome counts
 - One viewer: `minimal-agora dashboard`
@@ -294,3 +294,10 @@
 - Added: `backtest --baseline` and a uniform baseline (#86, partly)
 - Known limits: the historical suite has three famous cases with hand-picked state values, so any modern model has likely seen the outcomes; it cannot show forecasting skill. The offline provider produces noise by design.
 - Also added: `--provider local` (#39, tested against a fake server only), `stepping` (#42) and `branching` (#37); fixed mean-step count (#93) and flagged fallback outcomes (#95)
+
+### 2026-12-30 (later) — briefing bug and January forecasts
+
+- Fixed: agents never received the scenario description (#104), so earlier live outputs and the baseline comparison were made blind; `--model` ignored by the CLI provider (#101); batched steps hid missing proposals (#102)
+- Added: scheduled events (`at_step`), `backtest --judge`, five January 2027 forecasts in `scenarios/forecasts/2027-01/`
+- Open: #86, to be scored after 16-30 January
+- Risk: CLI cost figures are estimates from character counts
