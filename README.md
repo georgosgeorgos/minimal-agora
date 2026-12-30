@@ -303,6 +303,10 @@ adaptive_steps:                 # optional performance policy
 # Alternative for flat scenarios without wildcards/resampling:
 # step_batching:
 #   batch_size: 10              # one call per agent for 10 simulated steps
+stepping:                        # variable time span per step
+  default_scale: "10M years"
+  zoom_in: {field: life.complexity, scale: "1M years", duration: 10}
+  zoom_out: {consecutive_no_change: 5, scale: "50M years"}
 temperature_start: 1.0          # exploratory early...
 temperature_end: 0.5            # ...conservative late
 

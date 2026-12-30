@@ -84,6 +84,7 @@ from minimal_agora.models import (
 from minimal_agora.providers.protocol import AgentInvocationResult
 from minimal_agora.providers.subprocess_provider import workspace_file_access
 from minimal_agora.schema import enforce_state_delta, infer_schema
+from minimal_agora.stepping import scale_rule, step_scale
 from minimal_agora.termination import (
     check_plateau as _check_plateau,
 )
@@ -99,6 +100,11 @@ from minimal_agora.termination import (
 from minimal_agora.termination import (
     roll_wildcard as _roll_wildcard,
 )
+
+
+def _restore_history(workspace: Path, step_num: int) -> list[Step]:
+    paths = (workspace / "history" / f"step_{i:03d}_full.json" for i in range(step_num))
+    return [Step.model_validate_json(p.read_text()) for p in paths if p.exists()]
 
 
 def _compute_temperature(scenario: Scenario, step_num: int, max_steps: int) -> float:
@@ -499,6 +505,15 @@ async def _run_step(
 
     state_before = deepcopy(board.read_state())
 
+    scale = None
+    if scenario.stepping is not None:
+        history = [
+            (step.state_before, step.state_after)
+            for step in _restore_history(board.workspace, step_num)
+        ]
+        scale = step_scale(scenario.stepping, history)
+        scenario = scenario.model_copy(update={"rules": [*scenario.rules, scale_rule(scale)]})
+
     if scenario.adaptive_steps is not None:
         last_reasoned_step = _load_last_reasoned_step(board, step_num)
         wildcard_active = _read_wildcard_dict(board, step_num) is not None
@@ -515,7 +530,7 @@ async def _run_step(
             return _run_routine_step(board, step_num, state_before, last_reasoned_step)
 
     if scenario.entities:
-        return await _run_entity_step(
+        step = await _run_entity_step(
             scenario,
             board,
             step_num,
@@ -526,17 +541,22 @@ async def _run_step(
             state_schema,
             max_steps,
         )
-    return await _run_flat_step(
-        scenario,
-        board,
-        step_num,
-        timeout,
-        state_before,
-        trajectory_id,
-        agent_semaphore,
-        max_steps,
-        state_schema,
-    )
+    else:
+        step = await _run_flat_step(
+            scenario,
+            board,
+            step_num,
+            timeout,
+            state_before,
+            trajectory_id,
+            agent_semaphore,
+            max_steps,
+            state_schema,
+        )
+    if scale is not None:
+        step.step_scale = scale
+        board.save_step(step)
+    return step
 
 
 def _run_routine_step(

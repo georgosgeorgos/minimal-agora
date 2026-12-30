@@ -188,6 +188,33 @@ DEFAULT_RESAMPLING_CRITERIA = [
 ]
 
 
+class ZoomInConfig(BaseModel):
+    """Use a finer scale for ``duration`` steps after ``field`` changes."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    field: str
+    scale: str
+    duration: int = Field(default=10, ge=1)
+
+
+class ZoomOutConfig(BaseModel):
+    """Use a coarser scale after this many steps without any state change."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    consecutive_no_change: int = Field(ge=1)
+    scale: str
+
+
+class SteppingConfig(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    default_scale: str
+    zoom_in: ZoomInConfig | None = None
+    zoom_out: ZoomOutConfig | None = None
+
+
 class AdaptiveStepConfig(BaseModel):
     """Policy for replacing routine LLM steps with deterministic extrapolation."""
 
@@ -231,6 +258,7 @@ class Scenario(BaseModel):
     review_interval: int = Field(default=1, ge=1)
     review_threshold: float | None = None
     adaptive_steps: AdaptiveStepConfig | None = None
+    stepping: SteppingConfig | None = None
     step_batching: StepBatchingConfig | None = None
     diversity_lenses: list[str] = Field(default_factory=list)
     resampling: ResamplingConfig | None = None
@@ -239,6 +267,13 @@ class Scenario(BaseModel):
     max_parse_retries: int = Field(default=1, ge=0, le=3)
     schema_policy: SchemaPolicy = SchemaPolicy.REJECT_TYPE_MISMATCH
     prompt_caching: bool = True
+
+    @model_validator(mode="after")
+    def _validate_stepping_compatibility(self) -> Scenario:
+        # Batched and extrapolated steps assume every step spans the same time.
+        if self.stepping is not None and (self.step_batching or self.adaptive_steps):
+            raise ValueError("stepping cannot be combined with step_batching or adaptive_steps")
+        return self
 
     @model_validator(mode="after")
     def _validate_step_batching_compatibility(self) -> Scenario:
@@ -386,6 +421,7 @@ class Step(BaseModel):
     resolution: Resolution | None = None
     state_before: dict[str, Any] = Field(default_factory=dict)
     state_after: dict[str, Any] = Field(default_factory=dict)
+    step_scale: str | None = None
     token_usage: StepTokenUsage | None = None
     execution_mode: StepExecutionMode = StepExecutionMode.REASONED
     batch_start_step: int | None = None
