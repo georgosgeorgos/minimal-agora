@@ -1,0 +1,74 @@
+name: forecast-01
+description: 'Today is 30 December 2026. Nigeria elects a president on 16 January 2027; a winner
+  needs the most votes and 25% in two thirds of states. There are 18 candidates, led by President
+  Bola Tinubu (APC), Atiku Abubakar (ADC) and Peter Obi (NDC). On 23 December the Court of Appeal
+  upheld the annulment of Atiku''s ADC nomination; the ADC has gone to the Supreme Court and INEC
+  says it will follow the final ruling. Polls disagree: one (November) modelled Tinubu 40, Obi 33,
+  Atiku 23; an unweighted survey had Obi ahead at 49. Voters complain of living costs and half rate
+  the government poorly.'
+mode: counterfactual
+n_trajectories: 3
+step_budget: 9
+review_interval: 1
+stepping:
+  default_scale: 2 days
+initial_state:
+  campaign:
+    atiku_on_ballot_uncertain: true
+  outcome:
+    tinubu_wins: false
+    atiku_wins: false
+    obi_wins: false
+agents:
+- role: actor
+  name: governing_campaign
+  perspective: The APC campaign defending the incumbent.
+- role: actor
+  name: adc_campaign
+  perspective: The ADC campaign fighting both the election and the court case.
+- role: actor
+  name: ndc_campaign
+  perspective: The NDC campaign seeking an upset.
+- role: actor
+  name: electorate_and_commission
+  perspective: Voter blocs by region, and the electoral commission.
+- role: resolver
+  name: resolver
+  perspective: Combines proposals realistically. Sets an outcome.* flag to true only when that event
+    has actually happened in the story.
+wildcards_enabled: true
+wildcards:
+- name: court_ruling_due
+  at_step: 3
+  description: The Supreme Court must now rule on the ADC nomination.
+- name: campaigns_close
+  at_step: 6
+  description: Campaigning ends. Undecided voters make up their minds.
+- name: results_due
+  at_step: 8
+  description: Votes are counted and the commission must declare the result now.
+termination:
+  max_steps: 9
+  conditions:
+  - field: outcome.tinubu_wins
+    equals: true
+  - field: outcome.atiku_wins
+    equals: true
+  - field: outcome.obi_wins
+    equals: true
+outcome:
+  question: Who wins Nigeria's presidential election of 16 January 2027?
+  classifier:
+  - name: tinubu_wins
+    condition:
+      field: outcome.tinubu_wins
+      equals: true
+  - name: atiku_wins
+    condition:
+      field: outcome.atiku_wins
+      equals: true
+  - name: obi_wins
+    condition:
+      field: outcome.obi_wins
+      equals: true
+  - name: other_or_no_result

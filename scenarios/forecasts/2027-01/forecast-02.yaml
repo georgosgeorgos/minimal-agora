@@ -1,0 +1,68 @@
+name: forecast-02
+description: Today is 30 December 2026. On 18 December the Bank of Japan voted 7-2 to raise the call
+  rate to about 1.5%, its third rise of 2026, and said it will keep raising as conditions allow.
+  It sees moderate recovery with some weakness linked to the Middle East conflict, and a risk that
+  underlying inflation overshoots 2%. It meets again 21-22 January.
+mode: counterfactual
+n_trajectories: 3
+step_budget: 8
+review_interval: 1
+stepping:
+  default_scale: 3 days
+initial_state:
+  economy:
+    policy_rate_pct: 1.5
+  outcome:
+    hike: false
+    hold: false
+    cut: false
+agents:
+- role: actor
+  name: governor
+  perspective: The governor, weighing consensus and timing.
+- role: actor
+  name: hawks
+  perspective: Board members worried about inflation overshooting.
+- role: actor
+  name: doves
+  perspective: Board members and government voices worried about weak demand.
+- role: actor
+  name: data_and_markets
+  perspective: Incoming data, the yen and market expectations.
+- role: resolver
+  name: resolver
+  perspective: Combines proposals realistically. Sets an outcome.* flag to true only when that event
+    has actually happened in the story.
+wildcards_enabled: true
+wildcards:
+- name: data_released
+  at_step: 3
+  description: New inflation and wage figures are published.
+- name: meeting_day
+  at_step: 7
+  description: The policy meeting concludes. The board must announce now.
+termination:
+  max_steps: 8
+  conditions:
+  - field: outcome.hike
+    equals: true
+  - field: outcome.hold
+    equals: true
+  - field: outcome.cut
+    equals: true
+outcome:
+  question: What does the Bank of Japan decide on 22 January 2027?
+  classifier:
+  - name: hike
+    condition:
+      field: outcome.hike
+      equals: true
+  - name: hold
+    condition:
+      field: outcome.hold
+      equals: true
+  - name: cut
+    condition:
+      field: outcome.cut
+      equals: true
+  - name: undecided

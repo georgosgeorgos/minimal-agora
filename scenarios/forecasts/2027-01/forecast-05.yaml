@@ -1,0 +1,61 @@
+name: forecast-05
+description: Today is 30 December 2026. The Federal Convention (1,260 members) meets on 30 January;
+  631 votes are needed in the first two rounds, a plurality in the third. Ilse Aigner (CSU) was nominated
+  by CDU/CSU and is backed by the SPD and Greens. Thomas Berthold was nominated by the AfD, Seda
+  Basay-Yildiz stands for the Left and Harald Kujat for the BSW.
+mode: counterfactual
+n_trajectories: 3
+step_budget: 8
+review_interval: 1
+stepping:
+  default_scale: 4 days
+initial_state:
+  convention:
+    members: 1260
+  outcome:
+    aigner_elected: false
+    other_elected: false
+agents:
+- role: actor
+  name: union
+  perspective: CDU/CSU delegates.
+- role: actor
+  name: partners
+  perspective: SPD and Green delegates.
+- role: actor
+  name: opposition
+  perspective: AfD, Left and BSW delegates.
+- role: actor
+  name: secondary_delegates
+  perspective: State delegates, free voters and possible dissenters.
+- role: resolver
+  name: resolver
+  perspective: Combines proposals realistically. Sets an outcome.* flag to true only when that event
+    has actually happened in the story.
+wildcards_enabled: true
+wildcards:
+- name: final_nominations
+  at_step: 4
+  description: Parties confirm their candidates and count support.
+- name: convention_votes
+  at_step: 7
+  description: The Convention votes now and must elect a president.
+termination:
+  max_steps: 8
+  conditions:
+  - field: outcome.aigner_elected
+    equals: true
+  - field: outcome.other_elected
+    equals: true
+outcome:
+  question: Who does Germany's Federal Convention elect as president on 30 January 2027?
+  classifier:
+  - name: aigner_elected
+    condition:
+      field: outcome.aigner_elected
+      equals: true
+  - name: other_elected
+    condition:
+      field: outcome.other_elected
+      equals: true
+  - name: undecided
