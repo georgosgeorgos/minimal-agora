@@ -113,11 +113,16 @@ def roll_wildcard(
     Pass an explicit ``rng`` (``random.Random``) for isolated, deterministic
     reproducibility; defaults to the module-level ``random`` generator when omitted.
     """
+    for event in wildcards:
+        if event.at_step == step_num:
+            return event
     if step_num < int(max_steps * warmup):
         logger.debug("wildcard.warmup_suppressed", step=step_num)
         return None
     rand_fn = rng.random if rng is not None else random.random
     for event in wildcards:
+        if event.at_step is not None:
+            continue
         per_step = min(event.probability / max_steps, 1.0)
         effective_prob = evaluate_wildcard_mode(event, per_step, state)
         if effective_prob is None:
