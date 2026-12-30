@@ -272,8 +272,6 @@ def run_paired_counterfactual(
         encoding="utf-8",
     )
 
-    n_traj = control_scenario.n_trajectories
-
     if mock:
         # The shared seed gives both arms the same wildcard draws and offline "model".
         control_trajs = run_offline(control_scenario, control_dir, seed=seed)
