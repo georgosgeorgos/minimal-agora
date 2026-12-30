@@ -29,14 +29,25 @@ async def arm(scenario, path, budget):
     }
 
 
+def _clean(case) -> bool:
+    """A recorded case is kept only if no agent call failed in either arm."""
+    if not case:
+        return False
+    arms = (case["simulation_plain"], case["simulation_events"])
+    return all(q["dropped_proposals"] == 0 for arm_ in arms for q in arm_["quality"])
+
+
 def main() -> None:
     structlog.configure(wrapper_class=structlog.make_filtering_bound_logger(logging.CRITICAL))
     here, work = Path(__file__).parent, Path(sys.argv[1])
     budget = CostBudgetTracker(max_cost_usd=float(sys.argv[2]) if len(sys.argv) > 2 else 23.0)
     out = here / "predictions.json"
-    results = {"cases": {}}
+    results = json.loads(out.read_text()) if out.exists() else {"cases": {}}
+    spent_before = results.get("simulation_spend_usd", 0.0)
     for path in sorted(here.glob("forecast-*.yaml")):
         scenario = load_scenario(path)
+        if _clean(results["cases"].get(path.stem)):
+            continue
         guesses = [single_model_distribution(scenario, work / "baseline") for _ in range(3)]
         guesses = [g for g in guesses if g]
         case = {
@@ -50,7 +61,7 @@ def main() -> None:
         case["simulation_events"] = asyncio.run(arm(scenario, work / path.stem / "events", budget))
         results["cases"][path.stem] = case
         results["recorded_at"] = datetime.now(UTC).isoformat(timespec="seconds")
-        results["simulation_spend_usd"] = round(budget.to_dict()["spent_usd"], 2)
+        results["simulation_spend_usd"] = round(spent_before + budget.to_dict()["spent_usd"], 2)
         out.write_text(json.dumps(results, indent=2) + "\n")
         print(
             path.stem,
