@@ -8,7 +8,7 @@ from typing import Any
 
 import structlog
 
-from minimal_agora.board import Board, _deep_merge
+from minimal_agora.board import Board, apply_state_impact
 from minimal_agora.loop import (
     CostBudgetTracker,
     _aggregate_trajectory_quality,
@@ -219,7 +219,7 @@ async def run_particle_filter(
                     boards[i].write_wildcard(wildcard, step_num)
                     if wildcard.state_impact:
                         state = boards[i].read_state()
-                        _deep_merge(state, wildcard.state_impact)
+                        apply_state_impact(state, wildcard.state_impact)
                         boards[i].write_state(state)
                 else:
                     boards[i].clear_wildcard(step_num)
