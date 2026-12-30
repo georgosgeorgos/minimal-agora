@@ -215,6 +215,16 @@ class SteppingConfig(BaseModel):
     zoom_out: ZoomOutConfig | None = None
 
 
+class BranchingConfig(BaseModel):
+    """Fork what-if trajectories at chosen steps."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    at_steps: list[int] = Field(min_length=1)
+    branches_per_point: int = Field(default=2, ge=2, le=4)  # includes the original
+    max_tree_depth: int = Field(default=1, ge=1, le=3)
+
+
 class AdaptiveStepConfig(BaseModel):
     """Policy for replacing routine LLM steps with deterministic extrapolation."""
 
@@ -259,6 +269,7 @@ class Scenario(BaseModel):
     review_threshold: float | None = None
     adaptive_steps: AdaptiveStepConfig | None = None
     stepping: SteppingConfig | None = None
+    branching: BranchingConfig | None = None
     step_batching: StepBatchingConfig | None = None
     diversity_lenses: list[str] = Field(default_factory=list)
     resampling: ResamplingConfig | None = None
@@ -267,6 +278,12 @@ class Scenario(BaseModel):
     max_parse_retries: int = Field(default=1, ge=0, le=3)
     schema_policy: SchemaPolicy = SchemaPolicy.REJECT_TYPE_MISMATCH
     prompt_caching: bool = True
+
+    @model_validator(mode="after")
+    def _validate_branching_compatibility(self) -> Scenario:
+        if self.branching is not None and (self.resampling or self.step_batching):
+            raise ValueError("branching cannot be combined with resampling or step_batching")
+        return self
 
     @model_validator(mode="after")
     def _validate_stepping_compatibility(self) -> Scenario:

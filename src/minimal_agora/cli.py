@@ -880,6 +880,23 @@ def cmd_run(args) -> int:
 
     print()
     print(format_report(result))
+
+    if scenario.branching:
+        from minimal_agora.branching import run_branches
+
+        branches = asyncio.run(
+            run_branches(
+                scenario,
+                output_dir,
+                trajectories,
+                agent_timeout=args.timeout,
+                budget=budget_tracker,
+            )
+        )
+        print(f"\nWhat-if branches (not counted in the rates above): {len(branches)}")
+        for b in branches:
+            print(f"  {b['branch']} from {b['parent']} at step {b['at_step']}: {b['outcome']}")
+
     _print_run_telemetry_summary(trajectories, output_dir)
 
     warnings = detect_convergence(trajectories)

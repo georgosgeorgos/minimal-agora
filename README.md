@@ -307,6 +307,10 @@ stepping:                        # variable time span per step
   default_scale: "10M years"
   zoom_in: {field: life.complexity, scale: "1M years", duration: 10}
   zoom_out: {consecutive_no_change: 5, scale: "50M years"}
+branching:                       # what-if forks, reported outside outcome rates
+  at_steps: [50, 100]
+  branches_per_point: 2
+  max_tree_depth: 1
 temperature_start: 1.0          # exploratory early...
 temperature_end: 0.5            # ...conservative late
 
