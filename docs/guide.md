@@ -912,57 +912,9 @@ graph LR
     RD[Run directory\ntrajectory_*/] --> LT[load_trajectories]
     LT --> CO[Classify outcomes]
     CO --> CS[Compute statistics\nz-test, CIs, Cohen's d]
-    CS --> GP[Generate plots\nmatplotlib PNGs]
     CS --> SD[Serve dashboard\nSSE live updates]
-    GP --> PD[plots/ directory]
     SD --> WB[Browser\nlocalhost:8765]
 ```
-
-### Static Plots
-
-The visualization module (`visualize.py`) generates static PNG plots using
-matplotlib. All plots use a consistent color palette.
-
-#### Available Plot Types
-
-| Plot type | CLI flag | What it shows |
-|-----------|----------|---------------|
-| **Outcome distribution** | `outcomes` | Bar chart of outcome counts and percentages |
-| **Step distribution** | `steps` | Mean steps to each outcome with standard deviation error bars |
-| **Field timelines** | `timelines` | Per-trajectory line plots of state fields over time, with mean overlay |
-| **Population scores** | `populations` | Mean score (with min/max band) for each population entity over time |
-| **Trajectory comparison** | `comparison` | Side-by-side trajectory lines for specified fields |
-| **Wildcard impact** | `wildcards` | Scatter plot of wildcard events by trajectory and step, plus aggregate frequency histogram |
-| **Agent activity** | `agents` | Three-panel horizontal bar chart: total proposals, acceptance rate, average plausibility per agent |
-
-#### Field Timelines
-
-For numeric fields, each trajectory is plotted as a separate line with a bold
-mean line overlaid. For non-numeric fields (categorical values), scatter plots
-show the value at each step.
-
-#### Population Scores
-
-For population mode simulations, plots show how population-level scores evolve.
-The field path is constructed as `populations.<name>.<score_field>`. When
-multiple trajectories exist, a min/max band shows the range.
-
-#### Wildcard Impact
-
-The wildcard impact plot has two panels:
-- **Top:** Diamond markers showing when state-before differs from state-after
-  for each trajectory (a proxy for significant events including wildcards).
-- **Bottom:** Aggregate frequency histogram showing how many events occurred
-  at each step across all trajectories.
-
-#### Agent Activity
-
-The agent activity plot tracks three metrics per agent:
-- **Total proposals:** How many proposals the agent submitted.
-- **Acceptance rate:** Fraction of proposals whose keys appeared in the final
-  resolution's `state_delta`.
-- **Average plausibility:** Mean plausibility score from critics who targeted
-  this agent's proposals.
 
 ### Live Web Dashboard
 
@@ -1064,44 +1016,6 @@ Outcomes:
   stagnation: 15/30 (50.0%)  mean steps: 500.0
   extinction: 3/30 (10.0%)  mean steps: 187.3
 ```
-
-### `minimal-agora visualize`
-
-Generate static plots from a completed run.
-
-```bash
-minimal-agora visualize <run_dir> [options]
-```
-
-| Flag | Default | Description |
-|------|---------|-------------|
-| `--fields FIELD [FIELD ...]` | None | State fields to plot (required for `timelines` and `comparison`) |
-| `--populations POP [POP ...]` | None | Population names (required for `populations` plot type) |
-| `--scores FIELD [FIELD ...]` | None | Score fields for population plots |
-| `--types TYPE [TYPE ...]` | All | Plot types to generate: `outcomes`, `steps`, `timelines`, `populations`, `comparison`, `wildcards`, `agents` |
-
-Examples:
-
-```bash
-# Generate all default plots
-minimal-agora visualize runs/emergence-of-intelligence/
-
-# Only outcome and step distribution plots
-minimal-agora visualize runs/emergence-of-intelligence/ --types outcomes steps
-
-# Timeline plots for specific fields
-minimal-agora visualize runs/emergence-of-intelligence/ \
-  --fields life.complexity environment.biodiversity \
-  --types timelines comparison
-
-# Population mode plots
-minimal-agora visualize runs/mediterranean-powers/ \
-  --populations rome greece persia \
-  --scores military_strength economy culture \
-  --types populations
-```
-
-Plots are saved to `<run_dir>/plots/`.
 
 ### `minimal-agora dashboard`
 

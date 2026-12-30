@@ -2,8 +2,7 @@
 
 Runs all 5 built-in scenario templates (in fast deterministic ``--mock`` mode
 or live LLM mode), computes cross-scenario metrics with Wilson 95% confidence
-intervals, and writes ``benchmark_report.md``, ``benchmark_summary.json``, and
-a Studio-ready ``index.html``.
+intervals, and writes ``benchmark_report.md`` and ``benchmark_summary.json``.
 """
 
 from __future__ import annotations
@@ -19,10 +18,8 @@ from typing import Any
 import yaml
 
 from minimal_agora.analysis import aggregate_outcomes, save_artifacts, save_report
-from minimal_agora.dashboard import generate_static_dashboard
 from minimal_agora.models import Scenario
 from minimal_agora.runner import run_batch, run_particle_filter
-from minimal_agora.runs_index import generate_runs_index
 from minimal_agora.stats_utils import wilson_ci
 from minimal_agora.sweep import _md_cell, _run_mock_grid_point
 from minimal_agora.templates import TEMPLATE_NAMES, build_scenario_template
@@ -72,7 +69,7 @@ def run_benchmark_suite(
     mock: bool = False,
     seed: int = 42,
 ) -> dict[str, Any]:
-    """Run the multi-scenario benchmark suite and write Markdown, JSON, and Runs Hub artifacts."""
+    """Run the multi-scenario benchmark suite and write Markdown and JSON artifacts."""
     if n_trajectories < 1:
         raise ValueError(f"n_trajectories must be >= 1, got {n_trajectories}")
     if steps < 1:
@@ -203,10 +200,6 @@ def run_benchmark_suite(
             }
         )
 
-    # Generate static dashboards after all templates complete so sibling cards are complete
-    for run_dir in completed_run_dirs:
-        generate_static_dashboard(run_dir)
-
     elapsed = round(time.monotonic() - t0, 3)
     n_scens = len(scenario_rows)
     totals = {
@@ -227,8 +220,7 @@ def run_benchmark_suite(
 
     report_md_path = bench_dir / "benchmark_report.md"
     summary_json_path = bench_dir / "benchmark_summary.json"
-    index_path = bench_dir / "index.html"
-    for out_file in (report_md_path, summary_json_path, index_path):
+    for out_file in (report_md_path, summary_json_path):
         if out_file.is_symlink():
             raise ValueError(f"Refusing to overwrite symlink output file: {out_file}")
 
@@ -242,10 +234,8 @@ def run_benchmark_suite(
         "scenarios": scenario_rows,
         "benchmark_report": str(report_md_path),
         "benchmark_summary": str(summary_json_path),
-        "runs_index": str(index_path),
     }
 
     summary_json_path.write_text(json.dumps(summary, indent=2, default=str), encoding="utf-8")
     report_md_path.write_text(_format_benchmark_markdown(summary), encoding="utf-8")
-    generate_runs_index(bench_dir, output_path=index_path, generate_briefs=True)
     return summary

@@ -21,8 +21,6 @@ import yaml
 
 from minimal_agora.analysis import aggregate_outcomes, save_artifacts, save_report
 from minimal_agora.board import Board, apply_state_impact
-from minimal_agora.compare_dashboard import generate_comparison_dashboard
-from minimal_agora.dashboard import generate_static_dashboard
 from minimal_agora.loop import _aggregate_trajectory_quality, _aggregate_trajectory_tokens
 from minimal_agora.models import (
     AgentCallTokens,
@@ -38,7 +36,6 @@ from minimal_agora.models import (
     WildcardEvent,
 )
 from minimal_agora.runner import run_batch
-from minimal_agora.runs_index import generate_runs_index
 from minimal_agora.scenario_diff import diff_scenarios
 from minimal_agora.stats_utils import (
     bootstrap_mean_ci,
@@ -415,19 +412,15 @@ def run_paired_counterfactual(
 
     control_dir = cf_dir / "control"
     treatment_dir = cf_dir / "treatment"
-    comp_path = cf_dir / "comparison_dashboard.html"
     report_md_path = cf_dir / "counterfactual_report.md"
     summary_json_path = cf_dir / "counterfactual_summary.json"
-    index_path = cf_dir / "index.html"
 
     # Validate ALL target dirs and output files before any destructive cleanup
     for target in (
         control_dir,
         treatment_dir,
-        comp_path,
         report_md_path,
         summary_json_path,
-        index_path,
     ):
         if target.is_symlink():
             raise ValueError(f"Refusing to overwrite symlink path: {target}")
@@ -513,9 +506,6 @@ def run_paired_counterfactual(
         save_report(agg, arm_dir)
         save_artifacts(arm_trajs, arm_dir)
 
-    generate_static_dashboard(control_dir)
-    generate_static_dashboard(treatment_dir)
-
     paired_stats = compute_paired_counterfactual_stats(
         control_trajs,
         treatment_trajs,
@@ -526,9 +516,6 @@ def run_paired_counterfactual(
         raise RuntimeError(
             "Paired counterfactual failed: no overlapping trajectory IDs between control and treatment"
         )
-
-    generate_comparison_dashboard([control_dir, treatment_dir], output_path=comp_path, alpha=alpha)
-    generate_runs_index(cf_dir, output_path=index_path, generate_briefs=True)
 
     summary: dict[str, Any] = {
         "generated_at": datetime.now(UTC).strftime("%Y-%m-%d %H:%M UTC"),
@@ -541,10 +528,8 @@ def run_paired_counterfactual(
         "config_diff": config_diff,
         "control_dir": str(control_dir),
         "treatment_dir": str(treatment_dir),
-        "comparison_dashboard": str(comp_path),
         "counterfactual_report": str(report_md_path),
         "counterfactual_summary": str(summary_json_path),
-        "runs_index": str(index_path),
     }
     summary_json_path.write_text(json.dumps(summary, indent=2, default=str), encoding="utf-8")
     report_md_path.write_text(_format_counterfactual_markdown(summary), encoding="utf-8")

@@ -132,10 +132,11 @@
             "title": "Trajectory visualization",
             "status": "passing",
             "verification": [
-                "uv run pytest tests/test_visualize.py -v",
+                "uv run pytest tests/test_dashboard.py -v",
                 "uv run pytest tests/test_analysis.py -v"
             ],
-            "evidence": ["6 viz + 5 analysis tests passing, CLI visualize subcommand"]
+            "evidence": ["6 viz + 5 analysis tests passing, CLI visualize subcommand",
+        "Retired 2026-12-30 (#85): static plots, Plotly, 3D, studio and runs hub removed; `dashboard` is the single viewer."]
         },
         {
             "id": "feat-004",

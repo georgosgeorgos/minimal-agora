@@ -19,24 +19,16 @@ api = [
 litellm = [
     "litellm>=1.40",
 ]
-viz = [
-    "matplotlib>=3.8",
-    "manim>=0.18",
-    "plotly>=5.0",
-]
-
 [dependency-groups]
 dev = [
     "pytest>=8.0",
     "pytest-cov>=7.1.0",
     "ruff>=0.4",
-    "matplotlib>=3.8",
     "mypy>=2.3.1",
     # Provider extras are needed at test time so the patch-based provider
     # tests have the `anthropic` / `litellm` module attributes to patch.
     "anthropic>=0.40.0",
     "litellm>=1.40",
-    "plotly>=5.0",
     "types-pyyaml>=6.0.12.20260815",
 ]
 

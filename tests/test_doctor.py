@@ -82,7 +82,6 @@ def test_run_doctor_self_test_all_checks_pass(tmp_path: Path) -> None:
         "self-test:templates",
         "self-test:sweep",
         "self-test:bundle",
-        "self-test:studio",
     }
 
     default_report = run_doctor(workspace=tmp_path)
@@ -114,7 +113,6 @@ def test_cli_doctor_self_test_json_purity_and_exit_code() -> None:
         "self-test:templates",
         "self-test:sweep",
         "self-test:bundle",
-        "self-test:studio",
     }
     self_test_checks = {c["name"]: c for c in payload["checks"] if c["category"] == "self-test"}
     assert set(self_test_checks.keys()) == expected_names
