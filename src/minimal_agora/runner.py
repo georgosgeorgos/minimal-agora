@@ -204,7 +204,18 @@ async def run_particle_filter(
             tracker.halted_trajectories += n
             filter_budget_halted = True
             break
-        for i in range(n):
+        # A particle that met a termination condition is frozen. Recomputed each step
+        # because resampling can copy a finished parent over a running particle.
+        frozen = {
+            i
+            for i in range(n)
+            if all_steps[i]
+            and conditions
+            and _check_termination(boards[i].read_state(), conditions)
+        }
+        active = [i for i in range(n) if i not in frozen]
+
+        for i in active:
             if scenario.wildcards_enabled:
                 current_state = boards[i].read_state()
                 wildcard = _roll_wildcard(
@@ -254,7 +265,7 @@ async def run_particle_filter(
 
         try:
             async with asyncio.TaskGroup() as tg:
-                for i in range(n):
+                for i in active:
                     tg.create_task(_safe_run_step(i))
         except ExceptionGroup as eg:
             for exc in eg.exceptions:
