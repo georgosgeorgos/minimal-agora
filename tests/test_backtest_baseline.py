@@ -26,6 +26,8 @@ class Recorder:
     ):
         self.seen.append(f"{system_prompt or ''}\n{prompt}\n{workspace}")
         output = "{}"
+        if "A simulation has ended" in prompt:
+            output = json.dumps({"outcome": "diplomatic_treaty"})
         if "Estimate the probability" in prompt:
             output = json.dumps({"probabilities": {"diplomatic_treaty": 3, "open_conflict": 1}})
         return AgentInvocationResult(output=output)
@@ -67,3 +69,20 @@ def test_runs_that_meet_no_condition_are_flagged(tmp_path: Path):
 
     assert all("1/1 runs met no outcome condition" in c["fallback_note"] for c in summary["cases"])
     assert "## Fallback outcomes" in (tmp_path / "backtest_report.md").read_text()
+
+
+def test_judge_scores_runs_without_replacing_flag_scores(tmp_path: Path):
+    recorder, previous = Recorder(), get_default_provider()
+    set_default_provider(recorder)
+    try:
+        summary = run_backtest_suite(SUITE, tmp_path, n_trajectories=1, steps=1, judge=True)
+    finally:
+        set_default_provider(previous)
+
+    first = summary["cases"][0]
+    assert first["baselines"]["simulation_judged"]["p_actual"] == 1.0
+    assert first["top_outcome"] == "frozen_standoff"
+    judged = [t for t in recorder.seen if "A simulation has ended" in t]
+    assert judged and not any(
+        secret in t.lower().replace(str(tmp_path), "") for t in judged for secret in SECRETS
+    )
