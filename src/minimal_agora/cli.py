@@ -542,6 +542,11 @@ def main() -> int:
         help="Also ask the model directly, once per case, and score that guess (live runs only)",
     )
     bt_parser.add_argument(
+        "--judge",
+        action="store_true",
+        help="Also score each run by a model's reading of it, not only by state flags",
+    )
+    bt_parser.add_argument(
         "--mock",
         action="store_true",
         help="Run fast deterministic offline mock backtest",
@@ -1693,6 +1698,7 @@ def cmd_backtest(args) -> int:
             summary = run_backtest_suite(
                 args.backtest_file,
                 baseline=args.baseline,
+                judge=args.judge,
                 output_dir=args.out,
                 n_trajectories=args.n_trajectories,
                 steps=args.steps,

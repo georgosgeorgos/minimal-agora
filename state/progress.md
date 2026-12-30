@@ -4,7 +4,7 @@
 
 - Standard startup path: `./init.sh` (runs `uv sync`, `ruff check`, `pytest`)
 - Standard verification path: `./init.sh`, `uv run ruff format --check src/ tests/`, `uv run mypy src/minimal_agora/ --ignore-missing-imports`
-- Tests: 541 passing (2026-12-30); ruff and mypy clean
+- Tests: 542 passing (2026-12-30); ruff and mypy clean
 - Live check 2026-12-30: one intelligence trajectory x 2 steps through the Claude CLI captured 8/8 proposals with no retries or fallbacks
 - Older multi-step live runs (`docs/openrouter-*.md`) predate the 2026-12-30 correctness fixes; do not quote their outcome counts
 - One viewer: `minimal-agora dashboard`

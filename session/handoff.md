@@ -2,11 +2,11 @@
 
 ## Verified Now
 
-See `state/progress.md` (2026-12-30). 541 tests pass; ruff and mypy are clean.
+See `state/progress.md` (2026-12-30). 542 tests pass; ruff and mypy are clean.
 
 ## Next
 
-1. #86 is blocked on two owner decisions: how outcomes are judged, and the setup
+1. #86 is blocked on two owner decisions: how to make agents reach decisive events (judging is ruled out as the cause), and the setup
    of new case scenarios. See `docs/evaluation-2026-12-30.md`.
 
 ## Open Risks

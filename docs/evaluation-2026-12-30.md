@@ -55,10 +55,17 @@ is checked between steps, so it was overshot, and two trajectories stopped early
   the flags: agents make small, hedged moves and never reach a decisive event.
   This is not a plumbing fault.
 
+## Judging by model instead of flags
+
+`backtest --judge` has a model read each run's narrative and final state. Applied
+to the nine saved 16-step runs, it agreed with the flags in eight (the exception:
+one 2008 run judged `soft landing`). Mean Brier 1.41 against 1.33 for flags.
+So flag matching is not what holds the score down: the runs do not contain the
+decisive events. The judge stays off by default.
+
 ## Next
 
-1. Decide how outcomes should be reached or judged. Options: tell the resolver
-   which decisive events are possible; have a model judge the final state and
-   narrative; or choose numeric thresholds instead of flags. Each changes what
-   the simulation measures, so it is the owner's call.
+1. Find why agents avoid decisive moves, for example the pacing and plausibility
+   instructions in the prompts, or the lack of any deadline or forcing event.
+   Changing this changes what the simulation measures: the owner's call.
 2. Then build a case set dated after the model's cutoff and rerun.

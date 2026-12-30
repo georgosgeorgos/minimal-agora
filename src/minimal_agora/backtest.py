@@ -22,7 +22,11 @@ import yaml
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from minimal_agora.analysis import aggregate_outcomes, fallback_note, save_artifacts, save_report
-from minimal_agora.baseline import single_model_distribution, uniform_distribution
+from minimal_agora.baseline import (
+    judge_outcome,
+    single_model_distribution,
+    uniform_distribution,
+)
 from minimal_agora.loop import CostBudgetTracker
 from minimal_agora.models import Scenario
 from minimal_agora.providers.offline import run_offline
@@ -359,6 +363,25 @@ def _format_baselines(metrics: dict[str, Any]) -> str:
     return "\n".join(lines) + "\n"
 
 
+def _judged_distribution(
+    scenario: Scenario, trajectories: list, case_dir: Path, *, timeout: int
+) -> dict[str, float]:
+    """Outcome shares when a model reads each finished run; flags are ignored."""
+    verdicts = []
+    for t in trajectories:
+        narrative = case_dir / f"trajectory_{t.trajectory_id:03d}" / "board" / "narrative.md"
+        verdict = judge_outcome(
+            scenario,
+            t.outcome.final_state,
+            narrative.read_text(encoding="utf-8"),
+            case_dir / "judge",
+            timeout=timeout,
+        )
+        if verdict:
+            verdicts.append(verdict)
+    return {cls: verdicts.count(cls) / len(verdicts) for cls in set(verdicts)}
+
+
 def _summarize_baselines(cases: list[dict[str, Any]]) -> dict[str, Any]:
     """Mean scores per baseline, with the simulation's score on the same cases."""
     names = sorted({name for c in cases for name in c["baselines"]})
@@ -466,6 +489,7 @@ def run_backtest_suite(
     mock: bool = False,
     seed: int = 42,
     baseline: bool = False,
+    judge: bool = False,
 ) -> dict[str, Any]:
     """Run a historical backtest suite and score predicted vs. ground-truth outcomes."""
     if concurrency < 1:
@@ -592,6 +616,10 @@ def run_backtest_suite(
             )
             if guess is not None:
                 baselines["single_model"] = score_prediction(guess, case.actual_outcome)
+        if judge and not mock:
+            judged = _judged_distribution(scenario, trajectories, case_dir, timeout=agent_timeout)
+            if judged:
+                baselines["simulation_judged"] = score_prediction(judged, case.actual_outcome)
         case_results.append(
             {
                 "baselines": baselines,
