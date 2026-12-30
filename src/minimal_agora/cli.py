@@ -537,6 +537,11 @@ def main() -> int:
     )
     bt_parser.add_argument("backtest_file", type=Path, help="Path to backtest YAML/JSON suite")
     bt_parser.add_argument(
+        "--baseline",
+        action="store_true",
+        help="Also ask the model directly, once per case, and score that guess (live runs only)",
+    )
+    bt_parser.add_argument(
         "--mock",
         action="store_true",
         help="Run fast deterministic offline mock backtest",
@@ -1648,6 +1653,7 @@ def cmd_backtest(args) -> int:
                     )
             summary = run_backtest_suite(
                 args.backtest_file,
+                baseline=args.baseline,
                 output_dir=args.out,
                 n_trajectories=args.n_trajectories,
                 steps=args.steps,
