@@ -284,7 +284,7 @@ step_budget: 200
 review_interval: 5              # constraint evaluation every N steps
 board_access: embedded           # embedded (all providers) | files (Claude CLI)
 prompt_caching: true            # split static system prefix for Anthropic & OpenRouter/DeepSeek caching
-schema_policy: reject_type_mismatch  # warn | reject_type_mismatch | strict
+schema_policy: reject_type_mismatch  # warn | reject_type_mismatch (default) | strict
 max_parse_retries: 1            # bounded JSON repair retries on malformed output
 adaptive_steps:                 # optional performance policy
   reasoning_interval: 10        # always reason every 10th step

@@ -41,6 +41,24 @@ def weighted_rates(trajectories: list[Trajectory]) -> tuple[dict[str, float], fl
     return dict(by_class), 1.0 / sum(w * w for w in by_founder.values())
 
 
+_QUALITY_KEYS = (
+    "expected_proposals",
+    "parsed_proposals",
+    "dropped_proposals",
+    "parse_retries",
+    "fallback_resolutions",
+    "schema_warnings",
+    "schema_rejections",
+)
+
+
+def _total_quality(trajectories: list[Trajectory]) -> dict[str, int] | None:
+    counted = [t.metadata["quality"] for t in trajectories if t.metadata.get("quality")]
+    if not counted:
+        return None
+    return {key: sum(int(q.get(key, 0)) for q in counted) for key in _QUALITY_KEYS}
+
+
 def aggregate_outcomes(
     trajectories: list[Trajectory],
     question: str = "",
@@ -103,6 +121,7 @@ def aggregate_outcomes(
         monte_carlo_se=monte_carlo_se,
         budget_status=resolved_budget,
         effective_sample_size=n_eff,
+        quality=_total_quality(trajectories),
     )
     logger.info("analysis.aggregate_outcomes.done", outcomes=dict(counts))
     return result
@@ -161,6 +180,15 @@ def format_report(result: AggregateResult) -> str:
         step_info = f"  mean steps: {mean_s:.1f}" if mean_s is not None else ""
         unit = " particles, weighted" if result.effective_sample_size is not None else ""
         lines.append(f"  {name}: {count}/{result.n_trajectories}{unit} ({rate:.1%}){step_info}")
+
+    q = result.quality or {}
+    if any(q.get(k) for k in ("dropped_proposals", "fallback_resolutions", "schema_rejections")):
+        lines.append("")
+        lines.append(
+            f"Degraded model output: {q['dropped_proposals']} dropped proposals, "
+            f"{q['fallback_resolutions']} fallback resolutions, "
+            f"{q['schema_rejections']} rejected state fields"
+        )
 
     if result.budget_status and result.budget_status.get("budget_exceeded"):
         cap = result.budget_status.get("max_cost_usd")
