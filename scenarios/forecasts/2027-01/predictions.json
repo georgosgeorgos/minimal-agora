@@ -145,9 +145,80 @@
     "forecast-03": {
       "question": "What does the US Federal Reserve decide on 27 January 2027?",
       "single_model": {
-        "hike": 0.22,
-        "hold": 0.777,
+        "hike": 0.207,
+        "hold": 0.79,
         "cut": 0.001,
+        "undecided": 0.002
+      },
+      "simulation_plain": {
+        "counts": {
+          "hold": 2
+        },
+        "steps": [
+          10,
+          10
+        ],
+        "quality": [
+          {
+            "expected_proposals": 40,
+            "parsed_proposals": 40,
+            "dropped_proposals": 0,
+            "proposal_capture_rate": 1.0,
+            "parse_retries": 0,
+            "fallback_resolutions": 0,
+            "schema_warnings": 16,
+            "schema_rejections": 0
+          },
+          {
+            "expected_proposals": 40,
+            "parsed_proposals": 40,
+            "dropped_proposals": 0,
+            "proposal_capture_rate": 1.0,
+            "parse_retries": 0,
+            "fallback_resolutions": 0,
+            "schema_warnings": 48,
+            "schema_rejections": 0
+          }
+        ]
+      },
+      "simulation_events": {
+        "counts": {
+          "hold": 2
+        },
+        "steps": [
+          10,
+          10
+        ],
+        "quality": [
+          {
+            "expected_proposals": 40,
+            "parsed_proposals": 40,
+            "dropped_proposals": 0,
+            "proposal_capture_rate": 1.0,
+            "parse_retries": 0,
+            "fallback_resolutions": 0,
+            "schema_warnings": 62,
+            "schema_rejections": 0
+          },
+          {
+            "expected_proposals": 40,
+            "parsed_proposals": 40,
+            "dropped_proposals": 0,
+            "proposal_capture_rate": 1.0,
+            "parse_retries": 0,
+            "fallback_resolutions": 0,
+            "schema_warnings": 85,
+            "schema_rejections": 0
+          }
+        ]
+      }
+    },
+    "forecast-04": {
+      "question": "What does the Bank of Canada decide on 27 January 2027?",
+      "single_model": {
+        "hike": 0.25,
+        "hold": 0.747,
+        "cut": 0.003,
         "undecided": 0.001
       },
       "simulation_plain": {
@@ -166,7 +237,7 @@
             "proposal_capture_rate": 1.0,
             "parse_retries": 0,
             "fallback_resolutions": 0,
-            "schema_warnings": 34,
+            "schema_warnings": 59,
             "schema_rejections": 0
           },
           {
@@ -176,14 +247,14 @@
             "proposal_capture_rate": 1.0,
             "parse_retries": 0,
             "fallback_resolutions": 0,
-            "schema_warnings": 23,
+            "schema_warnings": 52,
             "schema_rejections": 0
           }
         ]
       },
       "simulation_events": {
         "counts": {
-          "undecided": 2
+          "hold": 2
         },
         "steps": [
           10,
@@ -192,28 +263,98 @@
         "quality": [
           {
             "expected_proposals": 40,
-            "parsed_proposals": 30,
-            "dropped_proposals": 10,
-            "proposal_capture_rate": 0.75,
+            "parsed_proposals": 40,
+            "dropped_proposals": 0,
+            "proposal_capture_rate": 1.0,
             "parse_retries": 0,
-            "fallback_resolutions": 3,
-            "schema_warnings": 65,
+            "fallback_resolutions": 0,
+            "schema_warnings": 75,
             "schema_rejections": 0
           },
           {
             "expected_proposals": 40,
-            "parsed_proposals": 29,
-            "dropped_proposals": 11,
-            "proposal_capture_rate": 0.725,
+            "parsed_proposals": 40,
+            "dropped_proposals": 0,
+            "proposal_capture_rate": 1.0,
             "parse_retries": 0,
-            "fallback_resolutions": 4,
-            "schema_warnings": 44,
+            "fallback_resolutions": 0,
+            "schema_warnings": 57,
+            "schema_rejections": 0
+          }
+        ]
+      }
+    },
+    "forecast-05": {
+      "question": "Who does Germany's Federal Convention elect as president on 30 January 2027?",
+      "single_model": {
+        "aigner_elected": 0.996,
+        "other_elected": 0.002,
+        "undecided": 0.002
+      },
+      "simulation_plain": {
+        "counts": {
+          "aigner_elected": 2
+        },
+        "steps": [
+          8,
+          8
+        ],
+        "quality": [
+          {
+            "expected_proposals": 32,
+            "parsed_proposals": 32,
+            "dropped_proposals": 0,
+            "proposal_capture_rate": 1.0,
+            "parse_retries": 0,
+            "fallback_resolutions": 0,
+            "schema_warnings": 105,
+            "schema_rejections": 0
+          },
+          {
+            "expected_proposals": 32,
+            "parsed_proposals": 32,
+            "dropped_proposals": 0,
+            "proposal_capture_rate": 1.0,
+            "parse_retries": 0,
+            "fallback_resolutions": 0,
+            "schema_warnings": 81,
+            "schema_rejections": 0
+          }
+        ]
+      },
+      "simulation_events": {
+        "counts": {
+          "aigner_elected": 2
+        },
+        "steps": [
+          8,
+          8
+        ],
+        "quality": [
+          {
+            "expected_proposals": 32,
+            "parsed_proposals": 32,
+            "dropped_proposals": 0,
+            "proposal_capture_rate": 1.0,
+            "parse_retries": 0,
+            "fallback_resolutions": 0,
+            "schema_warnings": 90,
+            "schema_rejections": 0
+          },
+          {
+            "expected_proposals": 32,
+            "parsed_proposals": 32,
+            "dropped_proposals": 0,
+            "proposal_capture_rate": 1.0,
+            "parse_retries": 0,
+            "fallback_resolutions": 0,
+            "schema_warnings": 88,
             "schema_rejections": 0
           }
         ]
       }
     }
   },
-  "recorded_at": "2026-12-30T10:39:56+00:00",
-  "simulation_spend_usd": 5.42
+  "recorded_at": "2026-12-30T13:12:25+00:00",
+  "simulation_spend_usd": 11.57
 }
