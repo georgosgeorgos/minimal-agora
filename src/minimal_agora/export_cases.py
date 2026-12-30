@@ -20,12 +20,14 @@ from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
 from typing import Any
 
+from minimal_agora.analysis import weighted_rates
 from minimal_agora.backtest import (
     LEAKAGE_CATEGORIES,
     _summarize_case_bucket,
     classify_leakage_risk,
     parse_iso_date,
 )
+from minimal_agora.models import Trajectory
 from minimal_agora.stats_utils import wilson_ci
 
 SCHEMA_VERSION = "minimal-agora.decision-cases/v1"
@@ -143,15 +145,20 @@ def _extract_run_case(
         return None
 
     mean_steps = round(total_steps / len(trajs), 2) if trajs else 0.0
+    rates = {cls: cnt / n_traj for cls, cnt in outcome_counts.items()}
+    sample: float = n_traj
+    weighted, n_eff = weighted_rates([Trajectory.model_validate(t) for _, t in trajs])
+    if n_eff is not None:
+        rates, sample = weighted, n_eff
     predicted_distribution: dict[str, dict[str, Any]] = {}
     for cls, cnt in sorted(outcome_counts.items(), key=lambda kv: (-kv[1], kv[0])):
         predicted_distribution[cls] = {
             "count": cnt,
-            "probability": round(cnt / n_traj, 4),
-            "ci_95": list(wilson_ci(cnt, n_traj)),
+            "probability": round(rates[cls], 4),
+            "ci_95": list(wilson_ci(rates[cls] * sample, sample)),
         }
     # Match backtest.score_prediction tie-breaking: highest count, then lexicographically greatest
-    leading_outcome = max(outcome_counts.items(), key=lambda kv: (kv[1], kv[0]))[0]
+    leading_outcome = max(outcome_counts.items(), key=lambda kv: (rates[kv[0]], kv[0]))[0]
     leading_info = predicted_distribution[leading_outcome]
 
     # Scenario evidence: initial_state, observed wildcards, key chronicle excerpts

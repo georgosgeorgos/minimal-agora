@@ -55,6 +55,11 @@ def _format_trajectory_progress(done: int, total: int, traj: Trajectory) -> str:
     return " | ".join(parts)
 
 
+def _resampling_offset(rng: random.Random) -> float:
+    """Random start point for systematic resampling, which keeps it unbiased."""
+    return rng.random()
+
+
 async def run_batch(
     scenario: Scenario,
     output_dir: Path,
@@ -190,6 +195,11 @@ async def run_particle_filter(
         random.Random(seed + i) if seed is not None else None for i in range(n)
     ]
     ess_history: list[float] = []
+    # Importance weights undo the critic's preference when outcomes are counted.
+    # Founders record which initial particle each one descends from.
+    importance = [1.0 / n] * n
+    founders = list(range(n))
+    resample_rng = random.Random(seed)
     ess_thresh = resample_cfg.ess_threshold
     filter_budget_halted = False
 
@@ -300,7 +310,12 @@ async def run_particle_filter(
 
             if triggered:
                 logger.info("filter.resample", step=step_num, ess=round(ess, 4))
-                workspaces, parent_indices = resample_particles(workspaces, weights, step_num)
+                workspaces, parent_indices = resample_particles(
+                    workspaces, weights, step_num, offset=_resampling_offset(resample_rng)
+                )
+                corrected = [importance[p] / weights[p] for p in parent_indices]
+                importance = [w / sum(corrected) for w in corrected]
+                founders = [founders[p] for p in parent_indices]
                 all_steps[:] = [list(all_steps[parent_idx]) for parent_idx in parent_indices]
                 boards = [Board(ws) for ws in workspaces]
         else:
@@ -315,7 +330,11 @@ async def run_particle_filter(
         final_state = boards[i].read_state()
         final_step = len(all_steps[i]) - 1
         classification = _classify_outcome(final_state, scenario)
-        metadata: dict[str, Any] = {"ess_history": ess_history}
+        metadata: dict[str, Any] = {
+            "ess_history": ess_history,
+            "resampling_weight": importance[i],
+            "lineage": founders[i],
+        }
         if scenario.adaptive_steps is not None:
             routine_steps = sum(
                 step.execution_mode == StepExecutionMode.ROUTINE for step in all_steps[i]

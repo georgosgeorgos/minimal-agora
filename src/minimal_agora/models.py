@@ -425,6 +425,7 @@ class AggregateResult(BaseModel):
     outcome_rates_ci: dict[str, tuple[float, float]] | None = None
     monte_carlo_se: dict[str, float] | None = None
     budget_status: dict[str, Any] | None = None
+    effective_sample_size: float | None = None  # set only for resampled runs
 
 
 class CrossRunComparison(BaseModel):

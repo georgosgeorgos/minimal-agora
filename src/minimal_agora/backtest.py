@@ -24,7 +24,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 from minimal_agora.analysis import aggregate_outcomes, save_artifacts, save_report
 from minimal_agora.loop import CostBudgetTracker
 from minimal_agora.models import Scenario
-from minimal_agora.runner import run_batch, run_particle_filter
+from minimal_agora.runner import run_batch
 from minimal_agora.scenario_diff import _NoAliasSafeLoader
 from minimal_agora.stats_utils import wilson_ci
 from minimal_agora.sweep import (
@@ -524,17 +524,6 @@ def run_backtest_suite(
                     budget_tracker.add_cost(
                         float((t.total_tokens or {}).get("estimated_cost_usd", 0.0))
                     )
-        elif scenario.resampling:
-            trajectories = asyncio.run(
-                run_particle_filter(
-                    scenario,
-                    case_dir,
-                    concurrency,
-                    agent_timeout,
-                    seed=seed + idx * 37,
-                    budget=budget_tracker,
-                )
-            )
         else:
             trajectories = asyncio.run(
                 run_batch(

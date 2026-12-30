@@ -17,6 +17,30 @@ from minimal_agora.stats_utils import wilson_ci
 logger = structlog.stdlib.get_logger(__name__)
 
 
+def weighted_rates(trajectories: list[Trajectory]) -> tuple[dict[str, float], float | None]:
+    """Outcome rates, plus the effective sample size when the run was resampled.
+
+    Resampled particles carry a ``resampling_weight`` that corrects for the
+    critic's preference. Clones of one founder are correlated, so the effective
+    sample size is computed over founders. Unweighted runs return ``None``.
+    """
+    weighted = any("resampling_weight" in t.metadata for t in trajectories)
+    weights = [float(t.metadata.get("resampling_weight", 1.0)) for t in trajectories]
+    total = sum(weights)
+    if not trajectories or total <= 0:
+        return {}, None
+    by_class: dict[str, float] = defaultdict(float)
+    by_founder: dict[int, float] = defaultdict(float)
+    for index, (t, w) in enumerate(zip(trajectories, weights, strict=True)):
+        by_class[t.outcome.classification if t.outcome else "unclassified"] += w / total
+        by_founder[int(t.metadata.get("lineage", -1 - index))] += w / total
+    if not weighted:
+        n = len(trajectories)
+        # Exact ratios: summing 1/n repeatedly would turn 0.8 into 0.7999999999999999.
+        return {cls: round(share * n) / n for cls, share in by_class.items()}, None
+    return dict(by_class), 1.0 / sum(w * w for w in by_founder.values())
+
+
 def aggregate_outcomes(
     trajectories: list[Trajectory],
     question: str = "",
@@ -38,7 +62,7 @@ def aggregate_outcomes(
         steps_per_outcome[cls].append(t.outcome.final_step)
 
     n = len(trajectories)
-    rates = {k: v / n for k, v in counts.items()} if n > 0 else {}
+    rates, n_eff = weighted_rates(trajectories)
     mean_steps = {k: sum(v) / len(v) for k, v in steps_per_outcome.items() if v}
 
     outcome_rates_ci: dict[str, tuple[float, float]] | None = None
@@ -47,11 +71,11 @@ def aggregate_outcomes(
     if n > 0:
         cis: dict[str, tuple[float, float]] = {}
         ses: dict[str, float] = {}
-        for category, count in counts.items():
-            ci = outcome_rate_with_ci(trajectories, category)
-            cis[category] = (ci["ci_lower"], ci["ci_upper"])
-            p = count / n
-            ses[category] = math.sqrt(p * (1 - p) / n) if n > 1 else 0.0
+        sample = n_eff if n_eff is not None else n
+        for category in counts:
+            p = rates.get(category, 0.0)
+            cis[category] = wilson_ci(p * sample, sample)
+            ses[category] = math.sqrt(max(p * (1 - p), 0.0) / sample) if n > 1 else 0.0
         outcome_rates_ci = cis
         monte_carlo_se = ses
 
@@ -78,6 +102,7 @@ def aggregate_outcomes(
         outcome_rates_ci=outcome_rates_ci,
         monte_carlo_se=monte_carlo_se,
         budget_status=resolved_budget,
+        effective_sample_size=n_eff,
     )
     logger.info("analysis.aggregate_outcomes.done", outcomes=dict(counts))
     return result
@@ -134,7 +159,8 @@ def format_report(result: AggregateResult) -> str:
         rate = result.outcome_rates.get(name, 0)
         mean_s = result.mean_steps_per_outcome.get(name)
         step_info = f"  mean steps: {mean_s:.1f}" if mean_s is not None else ""
-        lines.append(f"  {name}: {count}/{result.n_trajectories} ({rate:.1%}){step_info}")
+        unit = " particles, weighted" if result.effective_sample_size is not None else ""
+        lines.append(f"  {name}: {count}/{result.n_trajectories}{unit} ({rate:.1%}){step_info}")
 
     if result.budget_status and result.budget_status.get("budget_exceeded"):
         cap = result.budget_status.get("max_cost_usd")
@@ -336,15 +362,19 @@ def compare_runs(
         counts_b[cls] += 1
 
     all_categories = sorted(set(counts_a) | set(counts_b))
+    rates_a, eff_a = weighted_rates(trajectories_a)
+    rates_b, eff_b = weighted_rates(trajectories_b)
+    # A resampled run holds fewer independent observations than it has particles.
+    test_n_a = n_a if eff_a is None else max(1, round(eff_a))
+    test_n_b = n_b if eff_b is None else max(1, round(eff_b))
 
     outcome_comparisons = []
     for cat in all_categories:
-        ca, cb = counts_a.get(cat, 0), counts_b.get(cat, 0)
-        rate_a = ca / n_a if n_a > 0 else 0.0
-        rate_b = cb / n_b if n_b > 0 else 0.0
+        rate_a, rate_b = rates_a.get(cat, 0.0), rates_b.get(cat, 0.0)
+        ca, cb = round(rate_a * test_n_a), round(rate_b * test_n_b)
 
-        if n_a > 0 and n_b > 0 and (ca + cb) > 0:
-            ztest = compare_outcome_proportions(ca, n_a, cb, n_b, alpha=alpha)
+        if n_a > 0 and n_b > 0 and 0 < ca + cb < test_n_a + test_n_b:
+            ztest = compare_outcome_proportions(ca, test_n_a, cb, test_n_b, alpha=alpha)
         else:
             ztest = {"z_stat": 0.0, "p_value": 1.0, "significant": False}
 
