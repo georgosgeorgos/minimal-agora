@@ -21,12 +21,14 @@ from minimal_agora.loop import (
     run_trajectory,
 )
 from minimal_agora.models import (
+    BoardAccessMode,
     Scenario,
     Step,
     StepExecutionMode,
     Trajectory,
     TrajectoryOutcome,
 )
+from minimal_agora.providers.subprocess_provider import workspace_file_access
 from minimal_agora.resampling import (
     effective_sample_size,
     resample_particles,
@@ -178,6 +180,7 @@ async def run_particle_filter(
             budget=tracker,
         )
 
+    workspace_file_access.set(scenario.board_access == BoardAccessMode.FILES)
     logger.info("filter.start", n_trajectories=n, concurrency=concurrency)
     t0 = time.monotonic()
 

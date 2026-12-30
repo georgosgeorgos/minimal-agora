@@ -107,6 +107,9 @@ uv run minimal-agora run scenarios/examples/intelligence.yaml \
 
 ```bash
 # Requires Claude Code CLI installed and authenticated
+# Agents run isolated: no CLAUDE.md, plugins or MCP servers, and no tools
+# (board_access: files allows Read/Write/Glob inside the run directory only).
+# Needs a CLI version with --safe-mode and --restricted (checked with 2.1.358).
 uv run minimal-agora run scenarios/examples/pandemic.yaml -n 3 --steps 10
 ```
 

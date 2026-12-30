@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+from contextvars import ContextVar
 from pathlib import Path
 
 import structlog
@@ -8,6 +9,12 @@ import structlog
 from minimal_agora.providers.protocol import AgentInvocationResult
 
 logger = structlog.stdlib.get_logger(__name__)
+
+# Set for scenarios with ``board_access: files``; agents get no tools otherwise.
+# A context variable so concurrent runs cannot change each other's access.
+workspace_file_access: ContextVar[bool] = ContextVar("workspace_file_access", default=False)
+
+FILE_TOOLS = "Read,Write,Glob"
 
 
 class ClaudeSubprocessProvider:
@@ -25,7 +32,12 @@ class ClaudeSubprocessProvider:
         self.output_format = output_format
 
     def build_command(self, prompt: str, workspace: Path) -> list[str]:
-        return [
+        """Build an isolated CLI call.
+
+        ``--safe-mode`` and ``--strict-mcp-config`` keep the host's CLAUDE.md,
+        skills, plugins, hooks and MCP servers out of simulation agents.
+        """
+        command = [
             "claude",
             "-p",
             prompt,
@@ -33,8 +45,19 @@ class ClaudeSubprocessProvider:
             self.output_format,
             "--max-turns",
             str(self.max_turns),
+            "--safe-mode",
+            "--strict-mcp-config",
+        ]
+        if not workspace_file_access.get():
+            return [*command, "--tools", ""]
+        # --restricted confines the file tools to the trajectory workspace.
+        return [
+            *command,
+            "--restricted",
+            "--tools",
+            FILE_TOOLS,
             "--allowedTools",
-            "Read,Write,Bash",
+            FILE_TOOLS,
             "--add-dir",
             str(workspace),
         ]

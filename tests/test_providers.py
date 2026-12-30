@@ -14,6 +14,7 @@ from minimal_agora.providers import (
     MockProvider,
     OpenRouterProvider,
 )
+from minimal_agora.providers.subprocess_provider import workspace_file_access
 
 
 def _make_agent(name: str = "test_agent", role: AgentRole = AgentRole.ACTOR) -> AgentConfig:
@@ -201,7 +202,7 @@ class TestAnthropicAPIProvider:
 
 
 class TestClaudeSubprocessProvider:
-    def test_build_command_defaults(self) -> None:
+    def test_build_command_is_isolated_and_toolless_by_default(self) -> None:
         provider = ClaudeSubprocessProvider()
         cmd = provider.build_command("test prompt", Path("/tmp/workspace"))
         assert cmd == [
@@ -212,10 +213,10 @@ class TestClaudeSubprocessProvider:
             "text",
             "--max-turns",
             "5",
-            "--allowedTools",
-            "Read,Write,Bash",
-            "--add-dir",
-            "/tmp/workspace",
+            "--safe-mode",
+            "--strict-mcp-config",
+            "--tools",
+            "",
         ]
 
     def test_build_command_custom(self) -> None:
@@ -226,14 +227,16 @@ class TestClaudeSubprocessProvider:
         assert "--output-format" in cmd
         assert cmd[cmd.index("--output-format") + 1] == "json"
 
-    def test_build_command_includes_tool_permissions(self) -> None:
-        provider = ClaudeSubprocessProvider()
-        workspace = Path("/tmp/test-workspace")
-        cmd = provider.build_command("prompt", workspace)
-        assert "--allowedTools" in cmd
-        assert cmd[cmd.index("--allowedTools") + 1] == "Read,Write,Bash"
-        assert "--add-dir" in cmd
-        assert cmd[cmd.index("--add-dir") + 1] == str(workspace)
+    def test_build_command_file_mode_is_confined_to_the_workspace(self) -> None:
+        token = workspace_file_access.set(True)
+        try:
+            cmd = ClaudeSubprocessProvider().build_command("prompt", Path("/tmp/ws"))
+        finally:
+            workspace_file_access.reset(token)
+        assert "--restricted" in cmd and "--safe-mode" in cmd
+        assert cmd[cmd.index("--tools") + 1] == "Read,Write,Glob"
+        assert cmd[cmd.index("--add-dir") + 1] == "/tmp/ws"
+        assert not any("Bash" in part for part in cmd)
 
     def test_satisfies_protocol(self) -> None:
         assert isinstance(ClaudeSubprocessProvider(), AgentProvider)
