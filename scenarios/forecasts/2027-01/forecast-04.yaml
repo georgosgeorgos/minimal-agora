@@ -1,0 +1,67 @@
+name: forecast-04
+description: Today is 30 December 2026. On 9 December the Bank of Canada raised its overnight rate
+  to 2.75%, the second rise in a row, saying the economy is resilient while inflation is too high
+  and cost pressures elevated. It announces again on 27 January with a new Monetary Policy Report.
+mode: counterfactual
+n_trajectories: 3
+step_budget: 10
+review_interval: 1
+stepping:
+  default_scale: 3 days
+initial_state:
+  economy:
+    policy_rate_pct: 2.75
+  outcome:
+    hike: false
+    hold: false
+    cut: false
+agents:
+- role: actor
+  name: governor
+  perspective: The governor, building consensus.
+- role: actor
+  name: hawks
+  perspective: Council members worried about cost pressures.
+- role: actor
+  name: doves
+  perspective: Council members worried about households and growth.
+- role: actor
+  name: data_and_markets
+  perspective: Incoming data, trade news and market expectations.
+- role: resolver
+  name: resolver
+  perspective: Combines proposals realistically. Sets an outcome.* flag to true only when that event
+    has actually happened in the story.
+wildcards_enabled: true
+wildcards:
+- name: data_released
+  at_step: 5
+  description: New inflation and jobs figures are published.
+- name: meeting_day
+  at_step: 9
+  description: The decision is due. The council must announce now.
+termination:
+  max_steps: 10
+  conditions:
+  - field: outcome.hike
+    equals: true
+  - field: outcome.hold
+    equals: true
+  - field: outcome.cut
+    equals: true
+outcome:
+  question: What does the Bank of Canada decide on 27 January 2027?
+  classifier:
+  - name: hike
+    condition:
+      field: outcome.hike
+      equals: true
+  - name: hold
+    condition:
+      field: outcome.hold
+      equals: true
+  - name: cut
+    condition:
+      field: outcome.cut
+      equals: true
+  - name: undecided
