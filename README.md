@@ -103,6 +103,17 @@ uv run minimal-agora run scenarios/examples/intelligence.yaml \
   --model openrouter/deepseek/deepseek-v4.1-flash --disable-reasoning
 ```
 
+### Local models (Ollama, vLLM, llama.cpp)
+
+Any OpenAI-compatible server works, with no extra dependencies. Ollama's address
+is the default; point `--api-base` elsewhere for vLLM (`:8000/v1`) or llama.cpp
+(`:8080/v1`).
+
+```bash
+uv run minimal-agora run scenarios/examples/pandemic.yaml -n 3 --steps 10 \
+  --provider local --model llama3.1 --json-mode
+```
+
 ### Claude CLI subprocess (default)
 
 ```bash

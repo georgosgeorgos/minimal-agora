@@ -578,6 +578,8 @@ def estimate_token_cost(
 ) -> float:
     """Estimate USD cost for token counts using model-family pricing and cache discount."""
     m = (model or "").lower()
+    if m.startswith("local/"):
+        return 0.0
     if "deepseek" in m:
         in_rate, out_rate = 0.14, 0.28
     elif "haiku" in m:
