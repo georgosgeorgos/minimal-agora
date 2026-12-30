@@ -77,7 +77,7 @@ def aggregate_outcomes(
             continue
         cls = t.outcome.classification
         counts[cls] += 1
-        steps_per_outcome[cls].append(t.outcome.final_step)
+        steps_per_outcome[cls].append(t.outcome.final_step + 1)  # index to count
 
     n = len(trajectories)
     rates, n_eff = weighted_rates(trajectories)

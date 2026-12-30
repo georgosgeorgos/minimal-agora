@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from minimal_agora.analysis import aggregate_outcomes, format_report
-from minimal_agora.models import Scenario, SchemaPolicy, Trajectory
+from minimal_agora.models import Scenario, SchemaPolicy, Trajectory, TrajectoryOutcome
 from minimal_agora.schema import enforce_state_delta, infer_schema
 
 
@@ -38,3 +38,12 @@ def test_report_carries_quality_counters():
     assert result.quality["dropped_proposals"] == 2
     assert result.quality["fallback_resolutions"] == 2
     assert "Degraded model output" in format_report(result)
+
+
+def test_mean_steps_counts_steps_rather_than_the_last_index():
+    trajectory = Trajectory(
+        scenario_name="s",
+        trajectory_id=0,
+        outcome=TrajectoryOutcome(classification="a", final_step=2, final_state={}),
+    )
+    assert aggregate_outcomes([trajectory]).mean_steps_per_outcome == {"a": 3.0}
