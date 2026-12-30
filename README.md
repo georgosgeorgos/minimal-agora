@@ -307,6 +307,9 @@ stepping:                        # variable time span per step
   default_scale: "10M years"
   zoom_in: {field: life.complexity, scale: "1M years", duration: 10}
   zoom_out: {consecutive_no_change: 5, scale: "50M years"}
+wildcards_enabled: true
+wildcards:                       # add at_step to force a deadline on a given step
+  - {name: ultimatum_expires, at_step: 8, description: "Both sides must now answer"}
 branching:                       # what-if forks, reported outside outcome rates
   at_steps: [50, 100]
   branches_per_point: 2

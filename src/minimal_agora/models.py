@@ -141,6 +141,8 @@ class WildcardEvent(BaseModel):
     trigger_conditions: list[TriggerCondition] = Field(default_factory=list)
     mode: WildcardMode = WildcardMode.RANDOM
     probability_boost: float = 2.0
+    # A scheduled event (a deadline, a data release) fires at this step, no dice.
+    at_step: int | None = Field(default=None, ge=0)
 
     @model_validator(mode="after")
     def _validate_conditional_has_conditions(self) -> WildcardEvent:
