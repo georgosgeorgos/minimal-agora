@@ -24,12 +24,12 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 from minimal_agora.analysis import aggregate_outcomes, save_artifacts, save_report
 from minimal_agora.loop import CostBudgetTracker
 from minimal_agora.models import Scenario
+from minimal_agora.providers.offline import run_offline
 from minimal_agora.runner import run_batch
 from minimal_agora.scenario_diff import _NoAliasSafeLoader
 from minimal_agora.stats_utils import wilson_ci
 from minimal_agora.sweep import (
     _md_cell,
-    _run_mock_grid_point,
     _sanitize_slug,
     apply_scenario_overrides,
 )
@@ -513,12 +513,7 @@ def run_backtest_suite(
         )
 
         if mock:
-            trajectories = _run_mock_grid_point(
-                scenario,
-                case_dir,
-                overrides={"case": case.name, **case.overrides},
-                seed=seed + idx * 37,
-            )
+            trajectories = run_offline(scenario, case_dir, seed=seed + idx * 37)
             if budget_tracker is not None:
                 for t in trajectories:
                     budget_tracker.add_cost(

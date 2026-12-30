@@ -200,4 +200,5 @@ class TestLoopIntegration:
         assert step.resolution is not None
         assert len(step.resolution.validation_warnings) == 1
         assert "expected int, got str" in step.resolution.validation_warnings[0]
-        assert step.state_after["population"] == "many"
+        # Default policy (#73): the violating value is reported and never applied.
+        assert step.state_after["population"] == 100

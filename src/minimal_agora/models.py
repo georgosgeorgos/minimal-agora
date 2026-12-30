@@ -236,8 +236,8 @@ class Scenario(BaseModel):
     resampling: ResamplingConfig | None = None
     temperature_start: float = Field(default=1.0, ge=0.0, le=2.0)
     temperature_end: float = Field(default=1.0, ge=0.0, le=2.0)
-    max_parse_retries: int = Field(default=0, ge=0, le=3)
-    schema_policy: SchemaPolicy = SchemaPolicy.WARN
+    max_parse_retries: int = Field(default=1, ge=0, le=3)
+    schema_policy: SchemaPolicy = SchemaPolicy.REJECT_TYPE_MISMATCH
     prompt_caching: bool = True
 
     @model_validator(mode="after")
@@ -425,6 +425,7 @@ class AggregateResult(BaseModel):
     outcome_rates_ci: dict[str, tuple[float, float]] | None = None
     monte_carlo_se: dict[str, float] | None = None
     budget_status: dict[str, Any] | None = None
+    quality: dict[str, int] | None = None
     effective_sample_size: float | None = None  # set only for resampled runs
 
 

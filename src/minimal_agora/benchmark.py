@@ -19,9 +19,10 @@ import yaml
 
 from minimal_agora.analysis import aggregate_outcomes, save_artifacts, save_report
 from minimal_agora.models import Scenario
+from minimal_agora.providers.offline import run_offline
 from minimal_agora.runner import run_batch
 from minimal_agora.stats_utils import wilson_ci
-from minimal_agora.sweep import _md_cell, _run_mock_grid_point
+from minimal_agora.sweep import _md_cell
 from minimal_agora.templates import TEMPLATE_NAMES, build_scenario_template
 
 
@@ -126,12 +127,7 @@ def run_benchmark_suite(
 
         tpl_seed = seed + TEMPLATE_NAMES.index(tpl_name) * 31
         if mock:
-            trajectories = _run_mock_grid_point(
-                scenario,
-                run_dir,
-                overrides={"template": tpl_name},
-                seed=tpl_seed,
-            )
+            trajectories = run_offline(scenario, run_dir, seed=tpl_seed)
         else:
             trajectories = asyncio.run(run_batch(scenario, run_dir, concurrency, agent_timeout))
 

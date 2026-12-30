@@ -11,27 +11,15 @@ import asyncio
 import itertools
 import json
 import math
-import random
 import re
-from copy import deepcopy
 from pathlib import Path
 from typing import Any
 
 from minimal_agora.analysis import aggregate_outcomes, save_artifacts, save_report
-from minimal_agora.board import Board
-from minimal_agora.loop import _aggregate_trajectory_quality, _aggregate_trajectory_tokens
 from minimal_agora.models import (
-    AgentCallTokens,
-    AgentRole,
-    Proposal,
-    Resolution,
     Scenario,
-    Step,
-    StepQuality,
-    StepTokenUsage,
-    Trajectory,
-    TrajectoryOutcome,
 )
+from minimal_agora.providers.offline import run_offline
 from minimal_agora.runner import run_batch
 from minimal_agora.stats_utils import (
     bootstrap_mean_ci,
@@ -39,7 +27,6 @@ from minimal_agora.stats_utils import (
     holm_bonferroni_adjust,
     wilson_ci,
 )
-from minimal_agora.termination import classify_outcome
 
 
 def parse_sweep_value(raw: str) -> Any:
@@ -112,145 +99,6 @@ def apply_scenario_overrides(scenario: Scenario, overrides: dict[str, Any]) -> S
                 raise ValueError(f"Unknown scenario field: {key!r}")
             data[key] = value
     return Scenario.model_validate(data)
-
-
-def _run_mock_grid_point(
-    scenario: Scenario,
-    run_dir: Path,
-    *,
-    overrides: dict[str, Any],
-    seed: int,
-) -> list[Trajectory]:
-    """Execute a fast, zero-key deterministic mock simulation respecting scenario overrides."""
-    rng = random.Random(seed)
-    max_steps = int(scenario.termination.get("max_steps", scenario.step_budget))
-    n_traj = scenario.n_trajectories
-    actors = [a.name for a in scenario.agents if a.role == AgentRole.ACTOR]
-    if not actors and scenario.entities:
-        actors = [a.name for e in scenario.entities for a in e.agents if a.role == AgentRole.ACTOR]
-    if not actors:
-        actors = ["actor_a", "actor_b"]
-
-    # Derive subtle deterministic drift bias from numeric/bool overrides so sensitivity is real
-    bias = 0.0
-    for k, v in overrides.items():
-        if isinstance(v, bool):
-            bias += 0.08 if v else -0.04
-        elif isinstance(v, (int, float)):
-            bias += (float(v) % 3.0) * 0.03
-        elif isinstance(v, str):
-            bias += (sum(ord(c) for c in k + v) % 5) * 0.015
-
-    trajectories: list[Trajectory] = []
-    model_label = "mock-cached" if scenario.prompt_caching else "mock-uncached"
-
-    for tid in range(n_traj):
-        ws = run_dir / f"trajectory_{tid:03d}"
-        for sub in ["board", "proposals", "critiques", "resolutions", "history"]:
-            (ws / sub).mkdir(parents=True, exist_ok=True)
-
-        state = deepcopy(scenario.initial_state)
-        board = Board(ws)
-        board.write_state(state)
-        board.narrative_path.write_text(f"# Sweep Run: {run_dir.name}\n")
-        board.scenario_path.write_text(f"Overrides: {json.dumps(overrides)}\n")
-        board.snapshot_state(0)
-
-        steps: list[Step] = []
-        for step_num in range(max_steps):
-            state_before = deepcopy(state)
-            delta: dict[str, Any] = {}
-
-            # Mutate leaf numeric/bool fields deterministically with override-dependent drift
-            def _walk_and_step(
-                obj: dict[str, Any], target_delta: dict[str, Any], prefix: str = ""
-            ) -> None:
-                for k, v in obj.items():
-                    path = f"{prefix}.{k}" if prefix else k
-                    if isinstance(v, dict):
-                        _walk_and_step(v, target_delta, path)
-                    elif isinstance(v, bool):
-                        if not v and rng.random() < max(0.02, min(0.35, 0.06 + bias)):
-                            target_delta[path] = True
-                    elif isinstance(v, int):
-                        target_delta[path] = v + rng.randint(-1, 3)
-                    elif isinstance(v, float):
-                        target_delta[path] = round(v + rng.uniform(-0.08, 0.14) + bias * 0.25, 3)
-
-            _walk_and_step(state, delta)
-
-            proposals = [
-                Proposal(
-                    agent=actor_name,
-                    role=AgentRole.ACTOR,
-                    proposed_changes=delta,
-                    reasoning=f"Simulated sweep step {step_num} under {overrides}.",
-                    confidence=round(rng.uniform(0.65, 0.92), 2),
-                )
-                for actor_name in actors[:3]
-            ]
-            for p in proposals:
-                board.save_proposal(p, step_num)
-
-            resolution = Resolution(
-                state_delta=delta,
-                narrative=f"Step {step_num + 1}: Sweep trajectory {tid} evolved ({len(delta)} fields updated).",
-                reasoning="Mock sweep resolution.",
-            )
-            board.save_resolution(resolution, step_num)
-            state = board.apply_resolution(resolution, step_num)
-
-            calls = [
-                AgentCallTokens(
-                    role="actor",
-                    input_tokens=600,
-                    output_tokens=140,
-                    model=model_label,
-                    cache_read_tokens=320 if (scenario.prompt_caching and step_num > 0) else 0,
-                )
-                for _ in proposals
-            ]
-            token_usage = StepTokenUsage(
-                agent_calls=calls,
-                total_input_tokens=sum(c.input_tokens for c in calls),
-                total_output_tokens=sum(c.output_tokens for c in calls),
-            )
-            step_obj = Step(
-                step_number=step_num,
-                proposals=proposals,
-                resolution=resolution,
-                state_before=state_before,
-                state_after=deepcopy(state),
-                token_usage=token_usage,
-                quality=StepQuality(
-                    expected_proposals=len(proposals),
-                    parsed_proposals=len(proposals),
-                    dropped_proposals=0,
-                ),
-            )
-            board.save_step(step_obj)
-            steps.append(step_obj)
-
-        classification = classify_outcome(state, scenario)
-        traj = Trajectory(
-            scenario_name=scenario.name,
-            trajectory_id=tid,
-            steps=steps,
-            outcome=TrajectoryOutcome(
-                classification=classification,
-                final_step=max(0, len(steps) - 1),
-                final_state=deepcopy(state),
-            ),
-            metadata={
-                "sweep_overrides": overrides,
-                "quality": _aggregate_trajectory_quality(steps),
-            },
-            total_tokens=_aggregate_trajectory_tokens(steps),
-        )
-        (ws / "trajectory.json").write_text(traj.model_dump_json(indent=2))
-        trajectories.append(traj)
-
-    return trajectories
 
 
 def compute_sweep_sensitivity(
@@ -495,12 +343,7 @@ def run_parameter_sweep(
 
         varied_scenario = apply_scenario_overrides(scenario, overrides)
         if mock:
-            trajectories = _run_mock_grid_point(
-                varied_scenario,
-                run_dir,
-                overrides=overrides,
-                seed=seed + idx * 17,
-            )
+            trajectories = run_offline(varied_scenario, run_dir, seed=seed + idx * 17)
         else:
             trajectories = asyncio.run(
                 run_batch(varied_scenario, run_dir, concurrency, agent_timeout)
