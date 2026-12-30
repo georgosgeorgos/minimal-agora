@@ -82,6 +82,7 @@ from minimal_agora.models import (
     TrajectoryType,
 )
 from minimal_agora.providers.protocol import AgentInvocationResult
+from minimal_agora.providers.subprocess_provider import workspace_file_access
 from minimal_agora.schema import enforce_state_delta, infer_schema
 from minimal_agora.termination import (
     check_plateau as _check_plateau,
@@ -235,6 +236,7 @@ async def run_trajectory(
 ) -> Trajectory:
     """Run a single simulation trajectory, returning the completed Trajectory with outcome."""
     board = Board(workspace)
+    workspace_file_access.set(scenario.board_access == BoardAccessMode.FILES)
     agent_semaphore = asyncio.Semaphore(scenario.max_concurrent_agents)
     ensure_provider_supports_board_access(scenario.board_access, get_default_provider())
 

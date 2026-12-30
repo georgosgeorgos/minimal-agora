@@ -46,6 +46,7 @@ def test_resampled_trajectory_history_matches_copied_workspace(monkeypatch, tmp_
 
     monkeypatch.setattr(runner, "_run_step", fake_step)
     monkeypatch.setattr(resampling, "invoke_agent", fake_invoke)
+    monkeypatch.setattr(runner, "_resampling_offset", lambda rng: 0.5)
 
     trajectories = asyncio.run(runner.run_particle_filter(scenario, tmp_path))
 

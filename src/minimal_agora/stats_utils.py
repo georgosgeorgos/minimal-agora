@@ -17,15 +17,15 @@ _Z_95 = 1.959963984540054
 
 
 def wilson_ci(
-    successes: int,
-    n: int,
+    successes: float,
+    n: float,
     *,
     z: float = _Z_95,
 ) -> tuple[float, float]:
     """Return the exact closed-form Wilson score CI ``(low, high)`` for ``successes / n``."""
     if n <= 0:
         return (0.0, 0.0)
-    k = max(0, min(int(successes), int(n)))
+    k = max(0.0, min(float(successes), float(n)))
     p = k / n
     z2 = z * z
     denom = 1.0 + z2 / n

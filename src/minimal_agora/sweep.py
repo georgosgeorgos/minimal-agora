@@ -32,7 +32,7 @@ from minimal_agora.models import (
     Trajectory,
     TrajectoryOutcome,
 )
-from minimal_agora.runner import run_batch, run_particle_filter
+from minimal_agora.runner import run_batch
 from minimal_agora.stats_utils import (
     bootstrap_mean_ci,
     fisher_exact_two_sided,
@@ -500,10 +500,6 @@ def run_parameter_sweep(
                 run_dir,
                 overrides=overrides,
                 seed=seed + idx * 17,
-            )
-        elif varied_scenario.resampling:
-            trajectories = asyncio.run(
-                run_particle_filter(varied_scenario, run_dir, concurrency, agent_timeout)
             )
         else:
             trajectories = asyncio.run(

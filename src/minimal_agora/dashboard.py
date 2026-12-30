@@ -425,6 +425,11 @@ def _summarize_results(
         if n < 30
         else ""
     )
+    if any("resampling_weight" in t.metadata for t in trajectories):
+        caveat = (
+            "This run was resampled, so these counts are particles, not probabilities. "
+            "Use the weighted rates in report.json."
+        )
     return {"headline": headline, "detail": detail, "caveat": caveat}
 
 

@@ -107,6 +107,9 @@ uv run minimal-agora run scenarios/examples/intelligence.yaml \
 
 ```bash
 # Requires Claude Code CLI installed and authenticated
+# Agents run isolated: no CLAUDE.md, plugins or MCP servers, and no tools
+# (board_access: files allows Read/Write/Glob inside the run directory only).
+# Needs a CLI version with --safe-mode and --restricted (checked with 2.1.358).
 uv run minimal-agora run scenarios/examples/pandemic.yaml -n 3 --steps 10
 ```
 
@@ -388,7 +391,7 @@ minimal-agora dashboard [run_dir] [--static] [--open] [-p PORT]
 - **Conflict-gated resolution** — auto-merge when actors agree, resolver when they conflict, full evaluation on review steps
 - **Pluggable LLM providers** — Anthropic API, OpenRouter (DeepSeek V4.1 Flash default), LiteLLM (100+ models), Claude CLI subprocess
 - **Agora Debate Replay & Side-by-Side Divergence View** — step-by-step replay scrubber, bifurcation detection, paired trajectory diff, and one-click HTML export
-- **Atomic checkpointing & particle filtering** — crash-safe writes, contiguous resume validation, and ESS-triggered sequential importance resampling
+- **Atomic checkpointing & particle filtering** — crash-safe writes, contiguous resume validation, and ESS-triggered importance resampling in `run`; reported rates are importance-weighted and state an effective sample size (`backtest`, `sweep` and `benchmark` use plain independent runs)
 
 ---
 

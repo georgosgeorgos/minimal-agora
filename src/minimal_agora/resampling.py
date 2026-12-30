@@ -35,7 +35,7 @@ def effective_sample_size(weights: list[float]) -> float:
     return 1.0 / sum_sq
 
 
-def systematic_resample(weights: list[float], n: int) -> list[int]:
+def systematic_resample(weights: list[float], n: int, offset: float = 0.5) -> list[int]:
     cumsum = []
     running = 0.0
     for w in weights:
@@ -43,7 +43,7 @@ def systematic_resample(weights: list[float], n: int) -> list[int]:
         cumsum.append(running)
 
     step = 1.0 / n
-    u = step * 0.5
+    u = step * offset
     indices = []
     i = 0
     for _ in range(n):
@@ -147,13 +147,13 @@ async def score_particles(
 
 
 def resample_particles(
-    workspaces: list[Path], weights: list[float], step: int
+    workspaces: list[Path], weights: list[float], step: int, offset: float = 0.5
 ) -> tuple[list[Path], list[int]]:
     """Fork a particle generation using the weights already scored for ESS."""
     n = len(workspaces)
     if len(weights) != n:
         raise ValueError("Resampling weights must match the number of workspaces")
-    parent_indices = systematic_resample(weights, n)
+    parent_indices = systematic_resample(weights, n, offset)
 
     n_replaced = len(set(range(n)) - set(parent_indices))
     n_duplicated = len(parent_indices) - len(set(parent_indices))
