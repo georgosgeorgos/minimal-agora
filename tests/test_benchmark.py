@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import json
-import re
 import subprocess
 import sys
 from pathlib import Path
@@ -37,19 +36,14 @@ def test_run_benchmark_suite_mock_all_five_templates(tmp_path: Path) -> None:
 
         run_dir = Path(row["run_dir"])
         assert (run_dir / "scenario.yaml").is_file()
-        assert (run_dir / "dashboard.html").is_file()
-        assert (run_dir / "brief.md").is_file()
 
     report_md = Path(summary["benchmark_report"])
     summary_json = Path(summary["benchmark_summary"])
-    index_html = Path(summary["runs_index"])
 
     assert report_md == bench_dir / "benchmark_report.md"
     assert summary_json == bench_dir / "benchmark_summary.json"
-    assert index_html == bench_dir / "index.html"
     assert report_md.is_file()
     assert summary_json.is_file()
-    assert index_html.is_file()
 
     report_text = report_md.read_text(encoding="utf-8")
     assert "95% Wilson CI" in report_text
@@ -63,16 +57,6 @@ def test_run_benchmark_suite_mock_all_five_templates(tmp_path: Path) -> None:
     assert [r["template"] for r in parsed_summary["scenarios"]] == list(TEMPLATE_NAMES)
     for row in parsed_summary["scenarios"]:
         assert len(row["dominant_ci_95"]) == 2
-
-    index_text = index_html.read_text(encoding="utf-8")
-    assert "minimal-agora Runs Hub" in index_text
-    for tpl in TEMPLATE_NAMES:
-        assert tpl in index_text
-
-    match = re.search(r"let DATA = (\{.*?\});\n", index_text)
-    assert match is not None
-    embedded = json.loads(match.group(1))
-    assert len(embedded["runs"]) == 5
 
 
 def test_run_benchmark_suite_subset_validation_and_rerun_cleanup(tmp_path: Path) -> None:
@@ -185,7 +169,6 @@ def test_cli_benchmark_mock_json_purity_and_text_output(tmp_path: Path) -> None:
     assert "Benchmark complete" in proc_text.stdout
     assert "Report MD:" in proc_text.stdout
     assert "Summary JSON:" in proc_text.stdout
-    assert "Runs Hub:" in proc_text.stdout
     assert "geopolitics" in proc_text.stdout
     assert "policy-debate" in proc_text.stdout
 

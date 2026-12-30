@@ -125,6 +125,17 @@ class DashboardHandler(SimpleHTTPRequestHandler):
         pass
 
 
+def _flatten_state(state: dict, prefix: str = "") -> dict[str, float]:
+    flat: dict[str, float] = {}
+    for k, v in state.items():
+        key = f"{prefix}.{k}" if prefix else k
+        if isinstance(v, dict):
+            flat.update(_flatten_state(v, key))
+        elif isinstance(v, (int, float)) and not isinstance(v, bool):
+            flat[key] = float(v)
+    return flat
+
+
 def _list_runs(runs_root: Path, current_run_dir: Path) -> list[dict]:
     runs = []
     if not runs_root or not runs_root.is_dir():
@@ -247,8 +258,6 @@ def _collect_data(
             "populations": {},
         }
     if fields is None and trajectories[0].steps:
-        from minimal_agora.visualize_interactive import _flatten_state
-
         fields = sorted(_flatten_state(trajectories[0].steps[0].state_after).keys())[:10]
     fields = fields or []
 
@@ -834,7 +843,6 @@ def _auto_detect_fields(run_dir: Path) -> list[str]:
     trajectories = _load_dashboard_trajectories(run_dir)
     if not trajectories or not trajectories[0].steps:
         return []
-    from minimal_agora.visualize_interactive import _flatten_state
 
     sample = trajectories[0].steps[0].state_after
     return sorted(_flatten_state(sample).keys())[:10]

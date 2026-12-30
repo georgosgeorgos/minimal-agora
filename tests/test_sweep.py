@@ -221,14 +221,10 @@ def test_run_parameter_sweep_mock_2x2_grid(tmp_path: Path) -> None:
     assert len(summary["runs"]) == 4
     assert (tmp_path / "sweep_summary.json").is_file()
     assert (tmp_path / "sweep_summary.md").is_file()
-    assert (tmp_path / "comparison_dashboard.html").is_file()
-    assert (tmp_path / "index.html").is_file()
 
     for run_info in summary["runs"]:
         run_dir = Path(run_info["run_dir"])
         assert run_dir.is_dir()
-        assert (run_dir / "dashboard.html").is_file()
-        assert (run_dir / "brief.md").is_file()
 
     sensitivity = summary["sensitivity"]
     assert "parameters" in sensitivity
@@ -268,8 +264,6 @@ def test_cli_sweep_mock_json(tmp_path: Path) -> None:
 
     payload = json.loads(proc.stdout)
     assert len(payload["runs"]) == 2
-    assert Path(payload["comparison_dashboard"]).is_file()
-    assert Path(payload["runs_index"]).is_file()
 
 
 def test_cli_sweep_invalid_vary_exits_one(tmp_path: Path) -> None:

@@ -45,13 +45,10 @@ def _pkg_version(dist_name: str) -> str:
 
 
 def run_self_test() -> list[DoctorCheck]:
-    """Run an isolated tempdir end-to-end smoke check across templates, sweep, bundle, and Studio."""
+    """Run an isolated tempdir end-to-end smoke check across templates, sweep, and bundle."""
     import contextlib
-    import http.client
     import io
-    import json
     import tempfile
-    import threading
     import zipfile
 
     try:
@@ -61,7 +58,6 @@ def run_self_test() -> list[DoctorCheck]:
 
         from minimal_agora.bundle import create_research_bundle, verify_research_bundle
         from minimal_agora.models import Scenario
-        from minimal_agora.studio import create_studio_server
         from minimal_agora.sweep import run_parameter_sweep
         from minimal_agora.templates import TEMPLATE_NAMES, build_scenario_template
         from minimal_agora.validator import validate_scenario
@@ -159,7 +155,6 @@ def run_self_test() -> list[DoctorCheck]:
             required = [
                 sweep_dir / "sweep_summary.json",
                 sweep_dir / "sweep_summary.md",
-                sweep_dir / "index.html",
             ]
             missing = [p.name for p in required if not p.is_file()]
             if missing or len(summary.get("runs", [])) != 1:
@@ -178,7 +173,7 @@ def run_self_test() -> list[DoctorCheck]:
                         name="self-test:sweep",
                         category="self-test",
                         status="ok",
-                        detail="1x1 mock sweep generated summary, sensitivity, and Runs Hub",
+                        detail="1x1 mock sweep generated summary, and sensitivity",
                     )
                 )
         except (ValidationError, ValueError, TypeError, KeyError, OSError, RuntimeError) as exc:
@@ -233,95 +228,6 @@ def run_self_test() -> list[DoctorCheck]:
                         detail=f"Bundle self-test error: {exc}",
                     )
                 )
-
-        # 4. Studio /api/health + /api/validate live HTTP check
-        server = None
-        thread = None
-        thread_started = False
-        try:
-            with (
-                structlog.testing.capture_logs(),
-                contextlib.redirect_stdout(io.StringIO()),
-                contextlib.redirect_stderr(io.StringIO()),
-            ):
-                server, _ = create_studio_server(tmp_root, host="127.0.0.1", port=0)
-            port = server.server_address[1]
-            thread = threading.Thread(target=server.serve_forever, daemon=True)
-            thread.start()
-            thread_started = True
-
-            conn = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
-            try:
-                conn.request("GET", "/api/health")
-                health_resp = conn.getresponse()
-                health_body = json.loads(health_resp.read().decode("utf-8"))
-
-                tpl_yaml = yaml.dump(
-                    build_scenario_template("selftest-api", template="geopolitics"),
-                    default_flow_style=False,
-                    sort_keys=False,
-                )
-                req_body = json.dumps({"yaml": tpl_yaml, "strict": True}).encode("utf-8")
-                conn.request(
-                    "POST",
-                    "/api/validate",
-                    body=req_body,
-                    headers={
-                        "Content-Type": "application/json",
-                        "Content-Length": str(len(req_body)),
-                    },
-                )
-                val_resp = conn.getresponse()
-                val_body = json.loads(val_resp.read().decode("utf-8"))
-            finally:
-                conn.close()
-
-            health_ok = health_resp.status == 200 and health_body.get("status") == "ok"
-            val_ok = val_resp.status == 200 and val_body.get("valid") is True
-            if health_ok and val_ok:
-                checks.append(
-                    DoctorCheck(
-                        name="self-test:studio",
-                        category="self-test",
-                        status="ok",
-                        detail="Studio /api/health (200 ok) and /api/validate (valid=true) verified",
-                    )
-                )
-            else:
-                checks.append(
-                    DoctorCheck(
-                        name="self-test:studio",
-                        category="self-test",
-                        status="fail",
-                        detail=(
-                            f"Studio check failed (health={health_resp.status}, "
-                            f"validate={val_resp.status}, valid={val_body.get('valid')})"
-                        ),
-                    )
-                )
-        except (
-            OSError,
-            RuntimeError,
-            http.client.HTTPException,
-            json.JSONDecodeError,
-            ValueError,
-            UnicodeDecodeError,
-        ) as exc:
-            checks.append(
-                DoctorCheck(
-                    name="self-test:studio",
-                    category="self-test",
-                    status="fail",
-                    detail=f"Studio self-test error: {exc}",
-                )
-            )
-        finally:
-            if server is not None:
-                if thread_started:
-                    server.shutdown()
-                server.server_close()
-            if thread is not None and thread_started:
-                thread.join(timeout=5)
 
     return checks
 
@@ -546,5 +452,5 @@ def format_doctor_report(report: DoctorReport) -> str:
             lines.append(f"      -> {check.hint}")
     lines.append("")
     if len(report.ready_providers) == 1 and report.ready_providers[0] == "demo":
-        lines.append("Tip: Try `minimal-agora demo --open` right now with zero API keys.")
+        lines.append("Tip: Try `minimal-agora benchmark --mock` right now with zero API keys.")
     return "\n".join(lines)

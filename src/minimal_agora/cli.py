@@ -122,39 +122,6 @@ def main() -> int:
         help="Output format",
     )
 
-    viz_parser = subparsers.add_parser("visualize", help="Generate plots from completed run")
-    viz_parser.add_argument(
-        "run_dir",
-        nargs="?",
-        type=Path,
-        default=None,
-        help="Path to run output directory (default: latest in runs/)",
-    )
-    viz_parser.add_argument(
-        "--fields", nargs="+", default=None, help="State fields to plot over time"
-    )
-    viz_parser.add_argument(
-        "--populations", nargs="+", default=None, help="Population names for score plots"
-    )
-    viz_parser.add_argument(
-        "--scores", nargs="+", default=None, help="Score fields for population plots"
-    )
-    viz_parser.add_argument(
-        "--types",
-        nargs="+",
-        default=None,
-        choices=[
-            "outcomes",
-            "steps",
-            "timelines",
-            "populations",
-            "comparison",
-            "wildcards",
-            "agents",
-        ],
-        help="Plot types to generate (default: all)",
-    )
-
     dash_parser = subparsers.add_parser("dashboard", help="Launch live web dashboard")
     dash_parser.add_argument(
         "run_dir",
@@ -257,12 +224,6 @@ def main() -> int:
     compare_parser.add_argument("dir_a", type=Path, help="Path to first run directory")
     compare_parser.add_argument("dir_b", type=Path, help="Path to second run directory")
     compare_parser.add_argument(
-        "extra_dirs",
-        nargs="*",
-        type=Path,
-        help="Optional additional run directories for multi-run comparison",
-    )
-    compare_parser.add_argument(
         "--alpha", type=float, default=0.05, help="Significance level (default: 0.05)"
     )
     compare_parser.add_argument(
@@ -271,25 +232,6 @@ def main() -> int:
         choices=["text", "json"],
         default="text",
         help="Output format",
-    )
-    compare_parser.add_argument(
-        "--plots",
-        type=Path,
-        default=None,
-        metavar="DIR",
-        help="Generate comparison plots in the given directory",
-    )
-    compare_parser.add_argument(
-        "--html",
-        nargs="?",
-        const=Path("comparison_dashboard.html"),
-        default=None,
-        type=Path,
-        metavar="PATH",
-        help="Generate an editorial multi-run HTML comparison dashboard",
-    )
-    compare_parser.add_argument(
-        "--open", action="store_true", help="Open generated HTML comparison dashboard in browser"
     )
 
     cal_parser = subparsers.add_parser("calibration", help="Show per-agent calibration metrics")
@@ -324,78 +266,6 @@ def main() -> int:
         help="Output format",
     )
 
-    explore_parser = subparsers.add_parser("explore", help="Generate interactive Plotly report")
-    explore_parser.add_argument(
-        "run_dir",
-        nargs="?",
-        type=Path,
-        default=None,
-        help="Path to run output directory (default: latest in runs/)",
-    )
-    explore_parser.add_argument(
-        "--fields", nargs="+", default=None, help="State fields to visualize (default: auto-detect)"
-    )
-    explore_parser.add_argument("-o", "--output", type=Path, default=None, help="Output HTML path")
-    explore_parser.add_argument(
-        "--open", action="store_true", help="Open in browser after generating"
-    )
-
-    explore3d_parser = subparsers.add_parser("explore-3d", help="Generate 3D state-space explorer")
-    explore3d_parser.add_argument(
-        "run_dir",
-        nargs="?",
-        type=Path,
-        default=None,
-        help="Path to run output directory (default: latest in runs/)",
-    )
-    explore3d_parser.add_argument(
-        "-o", "--output", type=Path, default=None, help="Output HTML path"
-    )
-    explore3d_parser.add_argument(
-        "--open", action="store_true", help="Open in browser after generating"
-    )
-
-    demo_parser = subparsers.add_parser(
-        "demo",
-        help="Generate an instant zero-key demo run with dashboard and 3D explorer",
-    )
-    demo_parser.add_argument(
-        "-o", "--output", type=Path, default=Path("runs"), help="Output parent directory"
-    )
-    demo_parser.add_argument(
-        "-n", "--n-trajectories", type=int, default=5, help="Number of demo trajectories"
-    )
-    demo_parser.add_argument("--steps", type=int, default=15, help="Steps per demo trajectory")
-    demo_parser.add_argument("--seed", type=int, default=42, help="Random seed")
-    demo_parser.add_argument(
-        "--serve", action="store_true", help="Launch live dashboard server after generating"
-    )
-    demo_parser.add_argument(
-        "-p",
-        "--port",
-        type=int,
-        default=8765,
-        help="Server port for --serve or --studio (default: 8765)",
-    )
-    demo_parser.add_argument(
-        "--compare",
-        action="store_true",
-        help="Also generate a contrasting second run and multi-run comparison dashboard",
-    )
-    demo_parser.add_argument(
-        "--sweep",
-        action="store_true",
-        help="Run a zero-key 2x2 mock parameter sweep with CIs, Comparator, and Runs Hub",
-    )
-    demo_parser.add_argument(
-        "--studio",
-        action="store_true",
-        help="Generate the demo comparison (or sweep) + Runs Hub and launch minimal-agora studio",
-    )
-    demo_parser.add_argument(
-        "--open", action="store_true", help="Open generated dashboard or Studio in browser"
-    )
-
     doctor_parser = subparsers.add_parser(
         "doctor",
         help="Verify Python runtime, dependencies, LLM providers, and workspace health",
@@ -403,7 +273,7 @@ def main() -> int:
     doctor_parser.add_argument(
         "--self-test",
         action="store_true",
-        help="Run an isolated end-to-end smoke test (templates, mock sweep, bundle, Studio API)",
+        help="Run an isolated end-to-end smoke test (templates, mock sweep, bundle)",
     )
     doctor_parser.add_argument(
         "--format",
@@ -411,81 +281,6 @@ def main() -> int:
         choices=["text", "json"],
         default="text",
         help="Output format",
-    )
-
-    brief_parser = subparsers.add_parser(
-        "brief",
-        help="Generate a publication-ready Markdown executive brief from a saved run",
-    )
-    brief_parser.add_argument(
-        "run_dir",
-        nargs="?",
-        type=Path,
-        default=None,
-        help="Path to run output directory (default: latest in runs/)",
-    )
-    brief_parser.add_argument(
-        "-o",
-        "--output",
-        type=Path,
-        default=None,
-        help="Optional Markdown output file path (prints to stdout if omitted)",
-    )
-    brief_parser.add_argument(
-        "--max-quotes",
-        type=int,
-        default=4,
-        help="Maximum actor perspective quotes to include (default: 4)",
-    )
-
-    index_parser = subparsers.add_parser(
-        "index",
-        help="Generate an editorial HTML Runs Hub (index.html) for all saved runs",
-    )
-    index_parser.add_argument(
-        "runs_dir",
-        nargs="?",
-        type=Path,
-        default=Path("runs"),
-        help="Directory containing simulation run subdirectories (default: runs/)",
-    )
-    index_parser.add_argument(
-        "-o",
-        "--output",
-        type=Path,
-        default=None,
-        help="Output HTML path (default: <runs_dir>/index.html)",
-    )
-    index_parser.add_argument(
-        "--with-briefs",
-        action="store_true",
-        help="Generate missing brief.md files for every indexed run",
-    )
-    index_parser.add_argument(
-        "--open", action="store_true", help="Open generated Runs Hub in browser"
-    )
-
-    studio_parser = subparsers.add_parser(
-        "studio",
-        help="Regenerate Runs Hub and serve all dashboards, 3D explorers, and briefs locally",
-    )
-    studio_parser.add_argument(
-        "runs_dir",
-        nargs="?",
-        type=Path,
-        default=Path("runs"),
-        help="Directory containing simulation run subdirectories (default: runs/)",
-    )
-    studio_parser.add_argument(
-        "-p", "--port", type=int, default=8765, help="Local server port (default: 8765)"
-    )
-    studio_parser.add_argument(
-        "--with-briefs",
-        action="store_true",
-        help="Generate missing brief.md files for every indexed run before serving",
-    )
-    studio_parser.add_argument(
-        "--open", action="store_true", help="Open Studio in browser after starting"
     )
 
     sweep_parser = subparsers.add_parser(
@@ -544,9 +339,6 @@ def main() -> int:
         choices=["text", "json"],
         default="text",
         help="Output format",
-    )
-    sweep_parser.add_argument(
-        "--open", action="store_true", help="Open generated Runs Hub index in browser"
     )
 
     bundle_parser = subparsers.add_parser(
@@ -681,9 +473,6 @@ def main() -> int:
         default="text",
         help="Output format",
     )
-    bench_parser.add_argument(
-        "--open", action="store_true", help="Open generated Studio Runs Hub index in browser"
-    )
 
     cf_parser = subparsers.add_parser(
         "counterfactual",
@@ -740,9 +529,6 @@ def main() -> int:
         choices=["text", "json"],
         default="text",
         help="Output format",
-    )
-    cf_parser.add_argument(
-        "--open", action="store_true", help="Open generated Comparison Dashboard in browser"
     )
 
     bt_parser = subparsers.add_parser(
@@ -829,54 +615,6 @@ def main() -> int:
         help="Output format",
     )
 
-    qs_parser = subparsers.add_parser(
-        "quickstart",
-        help="First-60s zero-key demo sweep + Studio URL in under 5 seconds",
-    )
-    qs_parser.add_argument(
-        "--mock",
-        action="store_true",
-        default=True,
-        help="Run zero-key deterministic offline demo sweep (default: true)",
-    )
-    qs_parser.add_argument(
-        "-o",
-        "--out",
-        type=Path,
-        default=Path("runs/quickstart"),
-        help="Output directory (default: runs/quickstart)",
-    )
-    qs_parser.add_argument(
-        "-p",
-        "--port",
-        type=int,
-        default=8765,
-        help="Studio server port (default: 8765)",
-    )
-    qs_parser.add_argument(
-        "--serve",
-        action="store_true",
-        help="Immediately launch minimal-agora studio after generating",
-    )
-    qs_parser.add_argument(
-        "--open",
-        action="store_true",
-        help="Open generated Runs Hub (or Studio with --serve) in browser",
-    )
-    qs_parser.add_argument(
-        "--seed",
-        type=int,
-        default=42,
-        help="Random seed (default: 42)",
-    )
-    qs_parser.add_argument(
-        "--format",
-        dest="output_format",
-        choices=["text", "json"],
-        default="text",
-        help="Output format",
-    )
-
     subparsers.add_parser("version", help="Show version info")
 
     args = parser.parse_args()
@@ -886,8 +624,6 @@ def main() -> int:
         return cmd_run(args)
     elif args.command == "report":
         return cmd_report(args)
-    elif args.command == "visualize":
-        return cmd_visualize(args)
     elif args.command == "dashboard":
         return cmd_dashboard(args)
     elif args.command == "validate":
@@ -902,20 +638,8 @@ def main() -> int:
         return cmd_calibration(args)
     elif args.command == "coverage":
         return cmd_coverage(args)
-    elif args.command == "explore":
-        return cmd_explore(args)
-    elif args.command == "explore-3d":
-        return cmd_explore_3d(args)
-    elif args.command == "demo":
-        return cmd_demo(args)
     elif args.command == "doctor":
         return cmd_doctor(args)
-    elif args.command == "brief":
-        return cmd_brief(args)
-    elif args.command == "index":
-        return cmd_index(args)
-    elif args.command == "studio":
-        return cmd_studio(args)
     elif args.command == "sweep":
         return cmd_sweep(args)
     elif args.command == "bundle":
@@ -932,8 +656,6 @@ def main() -> int:
         return cmd_backtest(args)
     elif args.command == "export-cases":
         return cmd_export_cases(args)
-    elif args.command == "quickstart":
-        return cmd_quickstart(args)
     elif args.command == "version":
         return cmd_version()
     else:
@@ -1178,26 +900,6 @@ def cmd_report(args) -> int:
     return 0
 
 
-def cmd_visualize(args) -> int:
-    err = _resolve_run_dir(args)
-    if err is not None:
-        return err
-    from minimal_agora.visualize import generate_all_plots
-
-    print(f"Generating plots from: {args.run_dir}")
-    paths = generate_all_plots(
-        args.run_dir,
-        fields=args.fields,
-        populations=args.populations,
-        score_fields=args.scores,
-        plot_types=args.types,
-    )
-
-    if paths:
-        print(f"\nGenerated {len(paths)} plots in {args.run_dir / 'plots'}")
-    return 0
-
-
 def cmd_dashboard(args) -> int:
     err = _resolve_run_dir(args)
     if err is not None:
@@ -1382,45 +1084,6 @@ def cmd_agents(args) -> int:
 
 
 def cmd_compare(args) -> int:
-    run_dirs = [args.dir_a, args.dir_b, *getattr(args, "extra_dirs", [])]
-
-    if len(run_dirs) > 2:
-        from minimal_agora.compare_dashboard import (
-            collect_experiment_comparison,
-            generate_comparison_dashboard,
-        )
-
-        try:
-            comp = collect_experiment_comparison(run_dirs, alpha=args.alpha)
-        except ValueError as exc:
-            print(str(exc))
-            return 1
-
-        if args.output_format == "json":
-            import json
-
-            print(json.dumps(comp, indent=2, default=str))
-        else:
-            print(f"=== Multi-Run Experiment Comparison ({len(run_dirs)} runs) ===\n")
-            for r in comp["runs"]:
-                outcomes_str = ", ".join(f"{k}: {v['rate']:.0%}" for k, v in r["outcomes"].items())
-                print(
-                    f"  {r['name']} (n={r['n_trajectories']}): {outcomes_str} | "
-                    f"cost=${r['tokens']['estimated_cost_usd']:.4f} | "
-                    f"cache={r['tokens']['cache_hit_rate']:.0%} | "
-                    f"capture={r['quality']['proposal_capture_rate']:.0%}"
-                )
-
-        if getattr(args, "html", None) is not None:
-            out = generate_comparison_dashboard(run_dirs, output_path=args.html, alpha=args.alpha)
-            dest = sys.stderr if args.output_format == "json" else sys.stdout
-            print(f"\nComparison dashboard: {out}", file=dest)
-            if getattr(args, "open", False):
-                import webbrowser
-
-                webbrowser.open(f"file://{out.resolve()}")
-        return 0
-
     from minimal_agora.analysis import compare_runs, load_trajectories
 
     traj_a = load_trajectories(args.dir_a)
@@ -1467,26 +1130,6 @@ def cmd_compare(args) -> int:
                 )
         print()
         print(result.summary)
-
-    if args.plots:
-        from minimal_agora.visualize_comparison import generate_comparison_plots
-
-        paths = generate_comparison_plots(result, traj_a, traj_b, args.plots)
-        dest = sys.stderr if args.output_format == "json" else sys.stdout
-        print(file=dest)
-        for p in paths:
-            print(f"  Plot saved: {p}", file=dest)
-
-    if getattr(args, "html", None) is not None:
-        from minimal_agora.compare_dashboard import generate_comparison_dashboard
-
-        out = generate_comparison_dashboard(run_dirs, output_path=args.html, alpha=args.alpha)
-        dest = sys.stderr if args.output_format == "json" else sys.stdout
-        print(f"\nComparison dashboard: {out}", file=dest)
-        if getattr(args, "open", False):
-            import webbrowser
-
-            webbrowser.open(f"file://{out.resolve()}")
 
     return 0
 
@@ -1578,40 +1221,6 @@ def cmd_coverage(args) -> int:
     return 0
 
 
-def cmd_explore(args) -> int:
-    err = _resolve_run_dir(args)
-    if err:
-        return err
-    from minimal_agora.visualize_interactive import generate_interactive_report
-
-    out = generate_interactive_report(
-        args.run_dir,
-        fields=args.fields,
-        output_path=args.output,
-    )
-    print(f"Interactive report: {out}")
-    if args.open:
-        import webbrowser
-
-        webbrowser.open(f"file://{out.resolve()}")
-    return 0
-
-
-def cmd_explore_3d(args) -> int:
-    err = _resolve_run_dir(args)
-    if err:
-        return err
-    from minimal_agora.explorer_3d import generate_explorer
-
-    out = generate_explorer(args.run_dir, output_path=args.output)
-    print(f"3D explorer: {out}")
-    if args.open:
-        import webbrowser
-
-        webbrowser.open(f"file://{out.resolve()}")
-    return 0
-
-
 def _print_run_telemetry_summary(trajectories: list, output_dir: Path) -> None:
     total_in = sum((t.total_tokens or {}).get("total_input_tokens", 0) for t in trajectories)
     total_out = sum((t.total_tokens or {}).get("total_output_tokens", 0) for t in trajectories)
@@ -1647,9 +1256,7 @@ def _print_run_telemetry_summary(trajectories: list, output_dir: Path) -> None:
         )
     report_path = (output_dir / "report.json").resolve()
     print(f"  Report:  file://{report_path}")
-    print(
-        f"  Next:    minimal-agora dashboard {output_dir}  |  minimal-agora explore-3d {output_dir} --open"
-    )
+    print(f"  Next:    minimal-agora dashboard {output_dir}")
 
 
 def cmd_sweep(args) -> int:
@@ -1712,75 +1319,7 @@ def cmd_sweep(args) -> int:
                 f"  - {r['name']} ({ov}): {r['leading_outcome']} ({r['leading_rate']:.0%}) | "
                 f"cache {r['cache_hit_rate']:.0%} | ${r['estimated_cost_usd']:.4f}"
             )
-        if summary.get("comparison_dashboard"):
-            print(
-                f"\n  Comparison Dashboard: file://{Path(summary['comparison_dashboard']).resolve()}"
-            )
-        print(f"  Runs Hub Index:       file://{Path(summary['runs_index']).resolve()}")
 
-    if getattr(args, "open", False):
-        import webbrowser
-
-        webbrowser.open(f"file://{Path(summary['runs_index']).resolve()}")
-    return 0
-
-
-def cmd_studio(args) -> int:
-    from minimal_agora.studio import start_studio
-
-    try:
-        start_studio(
-            args.runs_dir,
-            port=args.port,
-            generate_briefs=getattr(args, "with_briefs", False),
-            open_browser=getattr(args, "open", False),
-        )
-    except ValueError as exc:
-        print(str(exc))
-        return 1
-    return 0
-
-
-def cmd_index(args) -> int:
-    from minimal_agora.runs_index import generate_runs_index
-
-    try:
-        out = generate_runs_index(
-            args.runs_dir,
-            output_path=args.output,
-            generate_briefs=getattr(args, "with_briefs", False),
-        )
-    except ValueError as exc:
-        print(str(exc))
-        return 1
-
-    print(f"Runs Hub generated: file://{out.resolve()}")
-    if getattr(args, "open", False):
-        import webbrowser
-
-        webbrowser.open(f"file://{out.resolve()}")
-    return 0
-
-
-def cmd_brief(args) -> int:
-    from minimal_agora.brief import generate_executive_brief
-
-    err = _resolve_run_dir(args)
-    if err is not None:
-        return err
-
-    try:
-        md = generate_executive_brief(args.run_dir, max_quotes=args.max_quotes)
-    except ValueError as exc:
-        print(str(exc))
-        return 1
-
-    if args.output is not None:
-        args.output.parent.mkdir(parents=True, exist_ok=True)
-        args.output.write_text(md)
-        print(f"Executive brief saved: file://{args.output.resolve()}")
-    else:
-        print(md)
     return 0
 
 
@@ -1795,136 +1334,6 @@ def cmd_doctor(args) -> int:
     else:
         print(format_doctor_report(report))
     return 0 if report.ok else 1
-
-
-def cmd_demo(args) -> int:
-    from minimal_agora.demo import (
-        generate_demo_comparison,
-        generate_demo_run,
-        generate_demo_sweep,
-    )
-
-    if getattr(args, "sweep", False):
-        if getattr(args, "compare", False):
-            print("Error: --sweep already generates a comparison dashboard; omit --compare.")
-            return 1
-        try:
-            summary = generate_demo_sweep(
-                args.output,
-                n_trajectories=args.n_trajectories,
-                steps=args.steps,
-                seed=args.seed,
-            )
-        except ValueError as exc:
-            print(f"Error: {exc}")
-            return 1
-        print(f"Demo 2x2 parameter sweep ready ({len(summary['runs'])} grid points):")
-        for r in summary["runs"]:
-            ov = ", ".join(f"{k}={v}" for k, v in r["overrides"].items())
-            print(
-                f"  - {r['name']} ({ov}): {r['leading_outcome']} ({r['leading_rate']:.0%}) | "
-                f"cache {r['cache_hit_rate']:.0%} | est. ${r['estimated_cost_usd']:.4f}"
-            )
-        top_param = summary["sensitivity"].get("most_sensitive_parameter")
-        if top_param:
-            info = summary["sensitivity"]["parameters"][top_param]
-            adj_p = info.get("min_adjusted_p_value", info.get("min_p_value"))
-            p_txt = f"{adj_p:.4f}" if isinstance(adj_p, (int, float)) else "n/a"
-            print(
-                f"\n  Most sensitive: {top_param} "
-                f"(max swing {info['max_outcome_swing']:.1%}, exact min p (Holm) = {p_txt})"
-            )
-        if summary.get("comparison_dashboard"):
-            print(
-                f"  Comparison Dashboard: {Path(summary['comparison_dashboard']).resolve().as_uri()}"
-            )
-        sweep_idx = Path(summary["runs_index"]).resolve()
-        print(f"  Sweep Runs Hub:       {sweep_idx.as_uri()}")
-        if summary.get("parent_index"):
-            print(f"  Studio Runs Hub:      {Path(summary['parent_index']).resolve().as_uri()}")
-        if getattr(args, "studio", False) or getattr(args, "serve", False):
-            from minimal_agora.studio import start_studio
-
-            start_studio(
-                Path(summary["sweep_dir"]),
-                port=args.port,
-                generate_briefs=False,
-                open_browser=args.open,
-            )
-            return 0
-        if args.open:
-            import webbrowser
-
-            webbrowser.open(sweep_idx.as_uri())
-        return 0
-
-    if getattr(args, "compare", False) or getattr(args, "studio", False):
-        comp = generate_demo_comparison(
-            args.output,
-            n_trajectories=args.n_trajectories,
-            steps=args.steps,
-            seed=args.seed,
-        )
-        print(f"Demo comparison ready ({len(comp['runs'])} runs):")
-        for r in comp["runs"]:
-            print(
-                f"  - {r['run_dir']}: {r['outcomes']} | "
-                f"cache {r.get('cache_hit_rate', 0.0):.0%} | "
-                f"est. ${r.get('estimated_cost_usd', 0.0):.4f}"
-            )
-        comp_path = Path(comp["comparison_dashboard"]).resolve()
-        print(f"\n  Comparison Dashboard: file://{comp_path}")
-        if comp.get("runs_index"):
-            idx_path = Path(comp["runs_index"]).resolve()
-            print(f"  Runs Hub Index:       file://{idx_path}")
-        if getattr(args, "studio", False):
-            from minimal_agora.studio import start_studio
-
-            start_studio(
-                args.output,
-                port=args.port,
-                generate_briefs=True,
-                open_browser=args.open,
-            )
-            return 0
-        if args.open:
-            import webbrowser
-
-            webbrowser.open(f"file://{comp_path}")
-        return 0
-
-    manifest = generate_demo_run(
-        args.output,
-        n_trajectories=args.n_trajectories,
-        steps=args.steps,
-        seed=args.seed,
-    )
-    print(f"Demo run ready: {manifest['run_dir']}")
-    print(
-        f"  Trajectories: {manifest['n_trajectories']} x {manifest['steps']} steps | "
-        f"cache hit {manifest.get('cache_hit_rate', 0.0):.0%} | "
-        f"est. cost ${manifest.get('estimated_cost_usd', 0.0):.4f} | "
-        f"capture {manifest.get('proposal_capture_rate', 1.0):.0%}"
-    )
-    print("  Outcomes:")
-    total = manifest["n_trajectories"] or 1
-    for name, count in sorted(manifest["outcomes"].items(), key=lambda kv: (-kv[1], kv[0])):
-        bar = "█" * max(1, round((count / total) * 20))
-        print(f"    {name.replace('_', ' '):<22} {bar:<20} {count}/{total} ({count / total:.0%})")
-    dash_path = Path(manifest["dashboard"]).resolve()
-    exp_path = Path(manifest["explorer_3d"]).resolve()
-    print(f"\n  Dashboard:   file://{dash_path}")
-    print(f"  3D Explorer: file://{exp_path}")
-
-    if args.serve:
-        from minimal_agora.dashboard import start_dashboard
-
-        start_dashboard(Path(manifest["run_dir"]), port=args.port)
-    elif args.open:
-        import webbrowser
-
-        webbrowser.open(f"file://{Path(manifest['dashboard']).resolve()}")
-    return 0
 
 
 def cmd_bundle(args) -> int:
@@ -2104,12 +1513,6 @@ def cmd_benchmark(args) -> int:
     )
     print(f"  Report MD:    {Path(summary['benchmark_report']).resolve().as_uri()}")
     print(f"  Summary JSON: {Path(summary['benchmark_summary']).resolve().as_uri()}")
-    idx_path = Path(summary["runs_index"]).resolve()
-    print(f"  Runs Hub:     {idx_path.as_uri()}")
-    if args.open:
-        import webbrowser
-
-        webbrowser.open(idx_path.as_uri())
     return 0
 
 
@@ -2185,13 +1588,6 @@ def cmd_counterfactual(args) -> int:
             f"McNemar p={r['paired_p_adjusted']:.4f} {sig})"
         )
     print(f"\n  Report MD:            {Path(summary['counterfactual_report']).resolve().as_uri()}")
-    comp_path = Path(summary["comparison_dashboard"]).resolve()
-    print(f"  Comparison Dashboard: {comp_path.as_uri()}")
-    print(f"  Runs Hub:             {Path(summary['runs_index']).resolve().as_uri()}")
-    if args.open:
-        import webbrowser
-
-        webbrowser.open(comp_path.as_uri())
     return 0
 
 
@@ -2346,87 +1742,6 @@ def cmd_export_cases(args) -> int:
     print(f"Exported {payload['case_count']} decision case(s) ({payload['schema_version']}):")
     print(f"  Source type: {payload['source_type']}")
     print(f"  Output:      {out_path.resolve().as_uri()}")
-    return 0
-
-
-def cmd_quickstart(args) -> int:
-    import contextlib
-    import io
-    import json
-    import shlex
-
-    import structlog
-
-    from minimal_agora.demo import generate_demo_sweep
-
-    is_json = getattr(args, "output_format", "text") == "json"
-
-    def _fail(msg: str) -> int:
-        if is_json:
-            print(json.dumps({"error": msg}, indent=2))
-        else:
-            print(f"Error: {msg}")
-        return 1
-
-    if not (1 <= args.port <= 65535):
-        return _fail(f"Port must be between 1 and 65535, got {args.port}")
-    if is_json and args.serve:
-        return _fail("--serve cannot be combined with --format json")
-
-    try:
-        with contextlib.ExitStack() as stack:
-            if is_json:
-                stack.enter_context(structlog.testing.capture_logs())
-                stack.enter_context(contextlib.redirect_stdout(io.StringIO()))
-                stack.enter_context(contextlib.redirect_stderr(io.StringIO()))
-            summary = generate_demo_sweep(
-                args.out,
-                n_trajectories=2,
-                steps=5,
-                seed=args.seed,
-                sweep_name="quickstart-sweep",
-            )
-    except (ValueError, OSError) as exc:
-        return _fail(str(exc))
-
-    sweep_dir = Path(summary["sweep_dir"])
-    studio_url = f"http://127.0.0.1:{args.port}/"
-    result = {
-        "sweep_dir": str(sweep_dir),
-        "n_grid_points": len(summary["runs"]),
-        "runs_index": summary["runs_index"],
-        "comparison_dashboard": summary.get("comparison_dashboard"),
-        "studio_url": studio_url,
-        "studio_command": f"minimal-agora studio {shlex.quote(str(sweep_dir))} -p {args.port} --open",
-    }
-
-    if is_json:
-        print(json.dumps(result, indent=2))
-        return 0
-
-    print(f"Quickstart ready ({result['n_grid_points']} grid points, zero API keys):")
-    print(f"  Runs Hub:             {Path(summary['runs_index']).resolve().as_uri()}")
-    if summary.get("comparison_dashboard"):
-        print(f"  Comparison Dashboard: {Path(summary['comparison_dashboard']).resolve().as_uri()}")
-    print(f"  Studio URL:           {studio_url}")
-    print(f"  Launch Studio:        {result['studio_command']}")
-
-    if args.serve:
-        from minimal_agora.studio import start_studio
-
-        try:
-            start_studio(
-                sweep_dir,
-                port=args.port,
-                generate_briefs=False,
-                open_browser=args.open,
-            )
-        except OSError as exc:
-            return _fail(f"Failed to start Studio on port {args.port}: {exc}")
-    elif args.open:
-        import webbrowser
-
-        webbrowser.open(Path(summary["runs_index"]).resolve().as_uri())
     return 0
 
 

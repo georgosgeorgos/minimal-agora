@@ -127,40 +127,21 @@ CLI flags `--api-key` and `--api-base` override env vars.
 
 ## Quick Start (Zero API Keys Required)
 
-Experience the full simulation engine, editorial dashboard, Runs Hub (`index.html`),
-Agora Debate Replay, Side-by-Side Trajectory Divergence View, and 3D State-Space
-Explorer in seconds with **zero API keys**:
-
 ```bash
-# 0. Instant 5-second zero-key quickstart (2x2 demo sweep + Runs Hub + Studio URL)
-uv run minimal-agora quickstart --open
-
-# Or verify your local environment, providers, and end-to-end pipeline in seconds
+# Check your environment, providers, and pipeline
 uv run minimal-agora doctor
 uv run minimal-agora doctor --self-test --format json
 
-# 1. Generate a realistic 5-trajectory demo with dashboard + 3D explorer
-uv run minimal-agora demo --open
-
-# 2. Generate a multi-run comparison + Runs Hub and launch interactive Studio in one command
-uv run minimal-agora demo --studio --open
-
-# Or run a zero-key 2x2 parameter sensitivity sweep (with CIs, Comparator & Runs Hub) in one command
-uv run minimal-agora demo --sweep --open
-
-# Or generate static comparison + Runs Hub artifacts without starting the server
-uv run minimal-agora demo --compare --open
-
-# 3. Scaffold a curated scenario preset and run pre-flight validation + cost/cache estimation
+# Scaffold a scenario preset and run pre-flight validation + cost/cache estimation
 uv run minimal-agora init crisis --template geopolitics
 uv run minimal-agora validate crisis.yaml --strict
 
-# 4. Run an offline parameter sensitivity sweep, package a verified research bundle, and verify it
+# Offline parameter sweep, packaged as a verified research bundle
 uv run minimal-agora sweep scenarios/examples/intelligence.yaml --vary prompt_caching=true,false --mock -o runs/sweep-demo
 uv run minimal-agora bundle runs/sweep-demo -o sweep-demo.zip
 uv run minimal-agora verify-bundle sweep-demo.zip
 
-# 5. Run the 5-template offline benchmark suite (<5s) with Markdown report, JSON summary & Studio Hub
+# 5-template offline benchmark suite with Markdown report and JSON summary
 uv run minimal-agora benchmark --mock --out runs/benchmark
 ```
 
@@ -177,14 +158,8 @@ uv run minimal-agora report
 # Open the live dashboard at http://127.0.0.1:8765
 uv run minimal-agora dashboard
 
-# Compare two or more runs in an editorial HTML comparator
-uv run minimal-agora compare runs/run-a runs/run-b --html comparison.html --open
-
-# Build an editorial Runs Hub (runs/index.html) with executive briefs across all runs
-uv run minimal-agora index runs --with-briefs --open
-
-# Launch the local Studio server at http://127.0.0.1:8765 (Runs Hub, dashboards, 3D explorers, and briefs)
-uv run minimal-agora studio runs -p 8765 --with-briefs --open
+# Compare two runs
+uv run minimal-agora compare runs/run-a runs/run-b
 ```
 
 ---
@@ -253,7 +228,7 @@ uv run minimal-agora run scenarios/examples/nuclear_war.yaml -n 20 --provider an
 
 ## Visualization
 
-Explore saved runs in the live dashboard, or export standalone HTML files to share.
+Explore saved runs in the live dashboard, or export a standalone HTML snapshot.
 
 ### Dashboard
 
@@ -281,39 +256,10 @@ uv run minimal-agora dashboard runs/my-batch/intelligence --static
 # Open runs/my-batch/intelligence/dashboard.html to view a saved snapshot.
 ```
 
-### Multi-Run Experiment Comparator
-
-Compare 2 or more runs across models or configurations (outcome distributions,
-state-space divergence over time, cost & prompt-cache savings, structured-output
-reliability, and pairwise statistical significance):
-
-```bash
-uv run minimal-agora compare runs/deepseek-cached runs/sonnet-baseline --html compare.html --open
-```
-
 ![Dashboard showing the intelligence and Mediterranean simulation results, text summary, outcome chart, field timeline, and event log](assets/dashboard-results.png)
 
 Screenshot from two OpenRouter DeepSeek V4.1 Flash example runs with three
 trajectories and 20 steps each. The counts describe these saved runs only.
-
-### Interactive Report
-
-Plotly interactive charts: outcome distributions, 3D state-space trajectories,
-field timelines, resolution path visualization, constraint evaluator scores,
-agent calibration, outcome coverage.
-
-```bash
-minimal-agora explore runs/nuclear-war --open
-```
-
-### 3D State-Space Explorer
-
-Three.js 3D view of trajectory paths. Axis picker dropdowns, time scrubber
-with play/pause, orbit controls, wildcard markers. Trajectories colored by outcome.
-
-```bash
-minimal-agora explore-3d runs/nuclear-war --open
-```
 
 ### Analysis CLI
 
@@ -394,10 +340,8 @@ outcome:
 ## CLI Reference
 
 ```bash
-# Quick Demo & Environment Check (zero API keys)
-minimal-agora quickstart [--mock] [-o runs/quickstart] [-p PORT] [--serve] [--open] [--format text|json]
+# Environment Check
 minimal-agora doctor [--self-test] [--format text|json]
-minimal-agora demo [-n N] [--steps N] [--compare] [--sweep] [--studio] [--serve] [-p PORT] [--open]
 
 # Authoring & Pre-Flight Validation
 minimal-agora init <name> [--template default|geopolitics|market-shock|policy-debate|tech-adoption] \
@@ -409,41 +353,34 @@ minimal-agora agents <scenario.yaml>
 # Simulation
 minimal-agora run <scenario.yaml> [-n N] [--steps N] [-c N] [--max-cost-usd USD] [--provider ...] [--model ...] \
   [--json-mode] [--parse-retries N] [--schema-policy warn|reject_type_mismatch|strict]
-minimal-agora sweep <scenario.yaml> --vary key=v1,v2 [--mock] [-o DIR] [-n N] [--steps N] [--format text|json] [--open]
-minimal-agora benchmark [--mock] [-o runs/benchmark] [-n N] [--steps N] [--templates t1,t2] [--format text|json] [--open]
-minimal-agora counterfactual <scenario.yaml> --treat key=val [--mock] [-o DIR] [-n N] [--steps N] [--seed 42] [--format text|json] [--open]
+minimal-agora sweep <scenario.yaml> --vary key=v1,v2 [--mock] [-o DIR] [-n N] [--steps N] [--format text|json]
+minimal-agora benchmark [--mock] [-o runs/benchmark] [-n N] [--steps N] [--templates t1,t2] [--format text|json]
+minimal-agora counterfactual <scenario.yaml> --treat key=val [--mock] [-o DIR] [-n N] [--steps N] [--seed 42] [--format text|json]
 minimal-agora backtest <backtest.yaml> [--mock] [--model-cutoff YYYY-MM-DD] [-o DIR] [-n N] [--steps N] [--max-cost-usd USD] [--format text|json]
 
-# Analysis, Executive Briefs & Multi-Run Comparison
+# Analysis & Comparison
 minimal-agora report [run_dir] [--format text|json]
-minimal-agora brief [run_dir] [-o brief.md] [--max-quotes 4]
 minimal-agora calibration [run_dir] [--format text|json]
 minimal-agora coverage [run_dir] [--format text|json]
-minimal-agora compare <dir_a> <dir_b> [dir_c ...] [--alpha 0.05] [--html PATH] [--open]
+minimal-agora compare <dir_a> <dir_b> [--alpha 0.05] [--format text|json]
 minimal-agora bundle <run_or_sweep_dir> [-o archive.zip] [--include-trajectories] [--format text|json]
 minimal-agora verify-bundle <archive.zip> [--format text|json]
 minimal-agora export-cases <run_or_backtest_dir> [-o cases.json] [--format text|json]
 
-# Visualization
-minimal-agora index [runs_dir] [--with-briefs] [--open]
-minimal-agora studio [runs_dir] [-p PORT] [--with-briefs] [--open]
+# Dashboard
 minimal-agora dashboard [run_dir] [--static] [--open] [-p PORT]
-minimal-agora explore [run_dir] [--fields ...] [--open]
-minimal-agora explore-3d [run_dir] [--open]
-minimal-agora visualize [run_dir] [--types ...] [--fields ...]
 ```
 
 ---
 
 ## Features
 
-- **Zero-key instant demo** — `minimal-agora demo` and `demo --compare` generate full trajectories, dashboards, Runs Hub, and 3D explorations in seconds
-- **First-60s quickstart & Decision-Making Academy export** — `minimal-agora quickstart` delivers a zero-key 2×2 demo sweep, Runs Hub, Comparison Dashboard, and Studio URL in under 5s; `minimal-agora export-cases` exports runs or backtests into the portable `minimal-agora.decision-cases/v1` JSON schema with actor positions, Wilson 95% CIs, and Brier/log-loss ground-truth metadata
+- **Decision-case export** — `minimal-agora export-cases` exports runs or backtests into the portable `minimal-agora.decision-cases/v1` JSON schema with actor positions, Wilson 95% CIs, and Brier/log-loss ground-truth metadata
 - **Historical backtesting, vintage-LLM temporal leakage guards & cost circuit-breaker** — `minimal-agora backtest scenarios/examples/historical_backtest.yaml --mock --model-cutoff 1990-01-01` scores predicted outcome distributions against ground-truth historical outcomes (Brier score, log-loss, ECE), automatically classifies `clean_out_of_sample` vs. `potential_hindsight_leakage` vs. `unknown_cutoff` using `event_date` + `--model-cutoff` / `MODEL_CUTOFF_REGISTRY`, and enforces `--max-cost-usd` hard budget caps across `run` and `backtest`
 - **Paired counterfactuals & seeded RNG reproducibility** — `minimal-agora counterfactual <scenario.yaml> --treat key=val [--mock]` runs paired control vs. treatment trajectories under identical external wildcard shocks/seeds (Common Random Numbers) with exact McNemar p-values, Holm adjustment, and Wilson/paired 95% CIs; checkpoint resumes persist and restore RNG state cleanly
-- **Multi-scenario benchmark suite** — `minimal-agora benchmark --mock --out runs/benchmark` runs all 5 built-in scenario templates in <5s (or live LLM mode), computes dominant outcomes with Wilson 95% CIs, cache hit rates, and costs, and writes `benchmark_report.md`, `benchmark_summary.json`, and a Studio-ready `index.html`
+- **Multi-scenario benchmark suite** — `minimal-agora benchmark --mock --out runs/benchmark` runs all 5 built-in scenario templates in <5s (or live LLM mode), computes dominant outcomes with Wilson 95% CIs, cache hit rates, and costs, and writes `benchmark_report.md`, `benchmark_summary.json`
 - **Reproducible research bundles** — `minimal-agora bundle` packages a run or sweep with strict path/symlink containment and a cryptographic `repro_manifest.json` (versions, timestamps, scenario SHA-256, per-file SHA-256 checksums), verified offline via `minimal-agora verify-bundle`
-- **Parameter sweep & sensitivity analysis** — `minimal-agora sweep <scenario.yaml> --vary key=v1,v2 [--mock] [-o DIR]` runs Cartesian parameter grids (live or offline `--mock`), ranks outcome sensitivity, and generates a Comparison Dashboard + Runs Hub
+- **Parameter sweep & sensitivity analysis** — `minimal-agora sweep <scenario.yaml> --vary key=v1,v2 [--mock] [-o DIR]` runs Cartesian parameter grids (live or offline `--mock`), ranks outcome sensitivity, and writes summary and sensitivity reports
 - **Pre-flight static validator, cost estimator & scenario diff** — `minimal-agora validate` checks actors, state schema field references, wildcards, and estimates token/USD costs with prompt-caching savings; `minimal-agora diff` shows structural changes across config, initial state, agents, wildcards, and termination rules before launching a sweep
 - **System/user prompt caching** — Anthropic `cache_control: ephemeral` and OpenRouter/DeepSeek prefix caching with 90% cache-read cost accounting
 - **Structured-output reliability & schema enforcement** — balanced JSON extraction, bounded parse-failure repair retries, optional native JSON mode, `StepQuality` telemetry, and configurable `schema_policy` (`warn` | `reject_type_mismatch` | `strict`)
@@ -451,9 +388,7 @@ minimal-agora visualize [run_dir] [--types ...] [--fields ...]
 - **Conflict-gated resolution** — auto-merge when actors agree, resolver when they conflict, full evaluation on review steps
 - **Pluggable LLM providers** — Anthropic API, OpenRouter (DeepSeek V4.1 Flash default), LiteLLM (100+ models), Claude CLI subprocess
 - **Agora Debate Replay & Side-by-Side Divergence View** — step-by-step replay scrubber, bifurcation detection, paired trajectory diff, and one-click HTML export
-- **Interactive Runs Hub, Local Studio & Experiment Comparator** — `minimal-agora studio` serves a searchable Runs Hub with strict path-traversal protection, auto-detected **Parameter Sensitivity & Cost-vs-Outcome** sweep panels (`/api/sweeps`), a **Scenario Templates & Quick-Start Commands** drawer (`/api/templates`) with a live **Validate YAML** tab (`POST /api/validate`), run-to-run config diffing (`GET /api/diff`), a lightweight health check (`GET /api/health`), one-click **Download Bundle** export (`/api/bundle`), multi-run **Compare Selected** (`/api/compare`), live **Refresh Index** (`/api/refresh`), inline executive brief previews, and one-click links to every run's Dashboard, 3D Explorer, and Brief; `minimal-agora compare` compares 2+ runs across outcomes, cost/cache savings, reliability, divergence, pairwise Fisher exact significance, and scenario/config deltas
 - **Atomic checkpointing & particle filtering** — crash-safe writes, contiguous resume validation, and ESS-triggered sequential importance resampling
-- **Three visualization outputs** — Chart.js editorial studio dashboard, Plotly interactive report, Three.js 3D ribbon explorer
 
 ---
 

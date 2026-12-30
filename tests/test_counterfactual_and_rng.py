@@ -167,13 +167,9 @@ def test_run_paired_counterfactual_shared_wildcards_and_artifacts(tmp_path: Path
 
     report_md = cf_dir / "counterfactual_report.md"
     summary_json = cf_dir / "counterfactual_summary.json"
-    comp_html = cf_dir / "comparison_dashboard.html"
-    index_html = cf_dir / "index.html"
 
     assert report_md.is_file()
     assert summary_json.is_file()
-    assert comp_html.is_file()
-    assert index_html.is_file()
 
     report_text = report_md.read_text(encoding="utf-8")
     assert "Paired Outcome Deltas" in report_text

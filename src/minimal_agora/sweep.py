@@ -2,7 +2,7 @@
 
 Runs a Cartesian grid of scenario parameter variations (live LLM or zero-key
 ``--mock`` mode), computes outcome sensitivity and cost/cache efficiency across
-parameter values, and generates a unified Comparison Dashboard + Runs Hub.
+parameter values, and writes summary and sensitivity reports.
 """
 
 from __future__ import annotations
@@ -19,11 +19,6 @@ from typing import Any
 
 from minimal_agora.analysis import aggregate_outcomes, save_artifacts, save_report
 from minimal_agora.board import Board
-from minimal_agora.compare_dashboard import (
-    collect_experiment_comparison,
-    generate_comparison_dashboard,
-)
-from minimal_agora.dashboard import generate_static_dashboard
 from minimal_agora.loop import _aggregate_trajectory_quality, _aggregate_trajectory_tokens
 from minimal_agora.models import (
     AgentCallTokens,
@@ -38,7 +33,6 @@ from minimal_agora.models import (
     TrajectoryOutcome,
 )
 from minimal_agora.runner import run_batch, run_particle_filter
-from minimal_agora.runs_index import generate_runs_index
 from minimal_agora.stats_utils import (
     bootstrap_mean_ci,
     fisher_exact_two_sided,
@@ -481,14 +475,13 @@ def run_parameter_sweep(
     mock: bool = False,
     seed: int = 42,
 ) -> dict[str, Any]:
-    """Execute a parameter sweep grid and generate Comparison Dashboard + Runs Hub."""
+    """Execute a parameter sweep grid and write summary and sensitivity reports."""
     sweep_dir = Path(output_dir)
     sweep_dir.mkdir(parents=True, exist_ok=True)
 
     param_names = list(vary_specs.keys())
     combinations = list(itertools.product(*(vary_specs[k] for k in param_names)))
 
-    run_dirs: list[Path] = []
     grid_results: list[dict[str, Any]] = []
 
     for idx, combo in enumerate(combinations):
@@ -521,7 +514,6 @@ def run_parameter_sweep(
         agg = aggregate_outcomes(trajectories, question)
         save_report(agg, run_dir)
         save_artifacts(trajectories, run_dir)
-        generate_static_dashboard(run_dir)
 
         total_in = sum((t.total_tokens or {}).get("total_input_tokens", 0) for t in trajectories)
         total_cache = sum(
@@ -538,7 +530,6 @@ def run_parameter_sweep(
             else ("unclassified", {"count": 0, "rate": 0.0})
         )
 
-        run_dirs.append(run_dir)
         grid_results.append(
             {
                 "name": run_name,
@@ -555,16 +546,6 @@ def run_parameter_sweep(
 
     sensitivity = compute_sweep_sensitivity(grid_results, param_names)
 
-    comparison_path: Path | None = None
-    comparison_highlights: dict[str, Any] = {}
-    if len(run_dirs) >= 2:
-        comparison_path = generate_comparison_dashboard(
-            run_dirs,
-            output_path=sweep_dir / "comparison_dashboard.html",
-        )
-        comparison_highlights = collect_experiment_comparison(run_dirs).get("highlights", {})
-
-    index_path = sweep_dir / "index.html"
     summary: dict[str, Any] = {
         "scenario": scenario.name,
         "sweep_dir": str(sweep_dir),
@@ -572,11 +553,7 @@ def run_parameter_sweep(
         "grid": vary_specs,
         "runs": grid_results,
         "sensitivity": sensitivity,
-        "comparison_highlights": comparison_highlights,
-        "comparison_dashboard": str(comparison_path) if comparison_path else None,
-        "runs_index": str(index_path),
     }
     (sweep_dir / "sweep_summary.json").write_text(json.dumps(summary, indent=2, default=str))
     (sweep_dir / "sweep_summary.md").write_text(_format_sweep_markdown(summary))
-    generate_runs_index(sweep_dir, output_path=index_path, generate_briefs=True)
     return summary
