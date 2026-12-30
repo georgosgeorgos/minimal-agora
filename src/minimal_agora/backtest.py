@@ -21,7 +21,7 @@ from typing import Any
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-from minimal_agora.analysis import aggregate_outcomes, save_artifacts, save_report
+from minimal_agora.analysis import aggregate_outcomes, fallback_note, save_artifacts, save_report
 from minimal_agora.baseline import single_model_distribution, uniform_distribution
 from minimal_agora.loop import CostBudgetTracker
 from minimal_agora.models import Scenario
@@ -595,6 +595,7 @@ def run_backtest_suite(
         case_results.append(
             {
                 "baselines": baselines,
+                "fallback_note": fallback_note(scenario, agg.outcomes),
                 "name": case.name,
                 "event_date": case.event_date,
                 "model_cutoff": resolved_cutoff,
@@ -638,5 +639,8 @@ def run_backtest_suite(
     }
     summary_json_path.write_text(json.dumps(summary, indent=2, default=str), encoding="utf-8")
     report = _format_backtest_markdown(summary) + _format_baselines(summary["baseline_metrics"])
+    notes = [f"- `{c['name']}`: {c['fallback_note']}" for c in case_results if c["fallback_note"]]
+    if notes:
+        report += "\n## Fallback outcomes\n\n" + "\n".join(notes) + "\n"
     report_md_path.write_text(report, encoding="utf-8")
     return summary

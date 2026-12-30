@@ -4,11 +4,11 @@
 
 - Standard startup path: `./init.sh` (runs `uv sync`, `ruff check`, `pytest`)
 - Standard verification path: `./init.sh`, `uv run ruff format --check src/ tests/`, `uv run mypy src/minimal_agora/ --ignore-missing-imports`
-- Tests: 532 passing (2026-12-30); ruff and mypy clean
+- Tests: 541 passing (2026-12-30); ruff and mypy clean
 - Live check 2026-12-30: one intelligence trajectory x 2 steps through the Claude CLI captured 8/8 proposals with no retries or fallbacks
 - Older multi-step live runs (`docs/openrouter-*.md`) predate the 2026-12-30 correctness fixes; do not quote their outcome counts
 - One viewer: `minimal-agora dashboard`
-- Open: #86 (publish real-model scores against the baselines), #42, #39, #37
+- Open: #86 only. First real run in `docs/evaluation-2026-12-30.md`: the simulation scored worse than one model call and than a uniform guess, because no run flipped an outcome flag
 
 ## Session Log
 
@@ -293,3 +293,4 @@
 - Removed: studio, runs hub, 3D explorer, Plotly report, comparison dashboard, static plots, brief, demo, quickstart (#85)
 - Added: `backtest --baseline` and a uniform baseline (#86, partly)
 - Known limits: the historical suite has three famous cases with hand-picked state values, so any modern model has likely seen the outcomes; it cannot show forecasting skill. The offline provider produces noise by design.
+- Also added: `--provider local` (#39, tested against a fake server only), `stepping` (#42) and `branching` (#37); fixed mean-step count (#93) and flagged fallback outcomes (#95)

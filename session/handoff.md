@@ -2,14 +2,12 @@
 
 ## Verified Now
 
-See `state/progress.md` (2026-12-30). 532 tests pass; ruff and mypy are clean.
+See `state/progress.md` (2026-12-30). 541 tests pass; ruff and mypy are clean.
 
 ## Next
 
-1. #86: build a set of backtest cases dated after the model's cutoff, then run
-   `minimal-agora backtest <suite> --baseline` with a real model. If the
-   simulation does not beat the single-model baseline, revisit the design.
-2. #42, #39, #37 are unstarted feature requests.
+1. #86: follow the three steps in `docs/evaluation-2026-12-30.md`. New case
+   scenarios need the owner's setup choices first (see `AGENTS.md`).
 
 ## Open Risks
 
