@@ -94,10 +94,34 @@ the data; it treats each situation as one observation).
 What this supports: this model's crowd reacts to what a secret says, not to being
 asked again, to general dirt, or to hearing any private aim. What it does not settle:
 
-- Motive and evidence are still mixed. "I want glory" and "there is no gold" are both
-  secrets. They need to be split and tested separately.
+- Motive and evidence are mixed here. The next section separates them.
 - The scandals are three fixed lines, not matched in strength to the secrets.
 - One model wrote the secrets and played the crowd. This says nothing yet about people.
+
+### Motive or knowledge?
+
+`polis-placebo --split` divides each secret into what the speaker wants ("he wants
+command, to bury his creditors") and what he knows or doubts about the matter ("the gold
+cups were borrowed"). Both are read out under the same heading. 240 calls, all parsed;
+`docs/histories/split.json`. The main comparison was committed before the run.
+
+| Read aloud | Winner changed | Mean vote share moved | Speakers who had one |
+|---|---|---|---|
+| Whole secret | 12 of 48 | 13.0 points | 144 of 144 |
+| Motive only | 11 of 48 | 9.1 points | 144 of 144 |
+| Knowledge only | 12 of 48 | 13.4 points | 92 of 144 |
+
+- Main comparison: no difference in changed winners (5 debates against 6 where only one
+  half did it, p = 1.0). With so few debates this is not proof that they are equal.
+- Knowledge moved votes further on average, in 6 of 8 situations, although a third of
+  the speakers had none to reveal.
+- The two halves work in different places. Only knowledge stopped the Sicilian armada.
+- Exposure is not always kinder: revealed knowledge once turned Mytilene from executing
+  the ringleaders to killing everyone.
+- The whole secret changed 15, 15 and 12 winners in three runs, so counts vary by a few.
+- The halves are not perfectly clean. Some motives still hint at a fact.
+
+So the effect is not only about hidden motives. Hidden facts do at least as much.
 
 ## Limits
 

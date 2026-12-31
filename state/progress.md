@@ -4,7 +4,7 @@
 
 - Standard startup path: `./init.sh` (runs `uv sync`, `ruff check`, `pytest`)
 - Standard verification path: `./init.sh`, `uv run ruff format --check src/ tests/`, `uv run mypy src/minimal_agora/ --ignore-missing-imports`
-- Tests: 566 passing (2026-12-31); ruff and mypy clean
+- Tests: 567 passing (2026-12-31); ruff and mypy clean
 - Live check 2026-12-30: one intelligence trajectory x 2 steps through the Claude CLI captured 8/8 proposals with no retries or fallbacks
 - Older multi-step live runs (`docs/openrouter-*.md`) predate the 2026-12-30 correctness fixes; do not quote their outcome counts
 - One viewer: `minimal-agora dashboard`
@@ -308,8 +308,9 @@
 - Goal: owner asked for an ambitious mix of psychohistory, Greek debate and Kant
 - Completed: `polis` engine, Athens scenario, comparison page, six live histories; three example rules that reached no agent now do
 - The owner delegated the scenario setup; its numbers await their review
-- Risks: `--seat` is tested with scripted input, not yet by a person; secrets mix motive with evidence
+- Risks: `--seat` is tested with scripted input, not yet by a person; only 8 distinct situations
 - Placebo result: secrets flip 15 of 48 votes, harmless facts 0 of 48
 - Owner decisions: stay on Claude Sonnet, pursue the research finding, vary the hand-set numbers across runs
 - Harder controls: scandal flips 2 of 48, sincere aim 1; holds in 99% of worlds with redrawn voting numbers
-- Next: split secrets into motive and evidence; vary outcome odds; try new situations
+- Split: motive alone flips 11 of 48, knowledge alone 12; knowledge moves vote shares further
+- Next: new situations (8 is the real sample size), another crowd model, vary outcome odds
