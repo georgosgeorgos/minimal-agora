@@ -53,9 +53,26 @@ parsed). Records are in `docs/histories/`; folders ending in 1 use seed 1.
   armada, which raises the forecast of falling from 34% to 71%, and the city later
   falls. With the secrets read out, the same crowd stays home.
 
-The secrets result has a rival explanation: the crowd model is told to revise after
-a revelation, which may itself invite change. A control that reads out a harmless
-fact is needed. See the limits below before drawing any conclusion.
+### Control: a harmless fact instead of a secret
+
+`polis-placebo` heard all 48 debates again. From one fresh first reaction, the crowd
+revised once after the secrets and once after a harmless fact about each speaker
+("He walked to the Assembly this morning by the usual road"). 144 calls, all parsed;
+record in `docs/histories/placebo.json`.
+
+| Read aloud | Winner changed | Mean vote share moved |
+|---|---|---|
+| Secrets | 15 of 48 | 14 points |
+| Harmless fact | 0 of 48 | 0 points |
+
+So being asked twice does not explain the effect. It is still not a measure of hidden
+motives in general:
+
+- The harmless fact moved nothing at all, so it is an easy control to beat. The next
+  controls should be a scandal unrelated to the motion, and a sincere private aim.
+- Some secrets are evidence, not motives: that Segesta has no gold bears on the vote.
+- The 48 debates come from only 8 situations, so the exact McNemar p of 0.00006
+  overstates the evidence.
 
 ## Limits
 
