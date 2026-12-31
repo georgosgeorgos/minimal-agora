@@ -660,6 +660,9 @@ def main() -> int:
     )
     placebo_parser.add_argument("runs", type=Path, nargs="+", help="Folders holding history.json")
     placebo_parser.add_argument("-o", "--out", type=Path, default=Path("placebo.json"))
+    placebo_parser.add_argument(
+        "--split", action="store_true", help="Divide secrets into motives and knowledge instead"
+    )
     placebo_parser.add_argument("-c", "--concurrency", type=int, default=8)
     placebo_parser.add_argument(
         "--provider",
@@ -1899,7 +1902,7 @@ def cmd_polis_placebo(args) -> int:
 
     try:
         report = asyncio.run(
-            run_placebo(args.runs, _create_provider(args), args.out, args.concurrency)
+            run_placebo(args.runs, _create_provider(args), args.out, args.concurrency, args.split)
         )
     except (OSError, ValueError) as exc:
         print(f"Error: {exc}")

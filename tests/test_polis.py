@@ -173,5 +173,32 @@ def test_placebo_separates_secrets_from_being_asked_twice(polis, tmp_path):
     assert s["secrets"]["flipped"] == 8
     for arm in ("placebo", "scandal", "sincere"):
         assert s[arm]["flipped"] == 0
-        assert s[arm]["mcnemar_p"] < 0.01
-        assert report["shaken"][arm]["secrets_ahead_in"] == 1
+        assert s[f"secrets_vs_{arm}"]["mcnemar_p"] < 0.01
+        assert report["shaken"][f"secrets_ahead_of_{arm}_in"] == 1
+
+
+def test_split_reads_each_half_of_a_secret_separately(polis, tmp_path):
+    play(polis, tmp_path, Scripted(polis))
+    provider = Scripted(polis)
+
+    class Splitter:
+        """The crowd here turns only on facts, never on motives."""
+
+        async def invoke(self, prompt, *a, **k):
+            if prompt.startswith("Sort private thoughts"):
+                here = next(a for a in polis.assemblies if a.situation in prompt)
+                halves = {"motive": "WANTS GOLD", "knowledge": "KNOWS IT FAILS"}
+                reply = {"speakers": {s.name: halves for s in here.speakers}}
+                return AgentInvocationResult(output=json.dumps(reply))
+            if "something each speaker was hiding" in prompt:
+                assert "HIDDEN GOLD" not in prompt
+                assert ("WANTS GOLD" in prompt) != ("KNOWS IT FAILS" in prompt)
+                if "WANTS GOLD" in prompt:
+                    prompt = prompt.replace("proved and read aloud", "")
+            return await provider.invoke(prompt, *a, **k)
+
+    report = asyncio.run(run_placebo([tmp_path], Splitter(), tmp_path / "s.json", split=True))
+    s = report["summary"]
+    assert (s["motive"]["flipped"], s["knowledge"]["flipped"]) == (0, 8)
+    assert s["motive_vs_knowledge"]["only_knowledge_flipped"] == 8
+    assert s["knowledge"]["speakers_with_one"] == s["speakers"] == 24
