@@ -8,7 +8,7 @@
 - Live check 2026-12-30: one intelligence trajectory x 2 steps through the Claude CLI captured 8/8 proposals with no retries or fallbacks
 - Older multi-step live runs (`docs/openrouter-*.md`) predate the 2026-12-30 correctness fixes; do not quote their outcome counts
 - One viewer: `minimal-agora dashboard`
-- Open: #86 only. First real run in `docs/evaluation-2026-12-30.md`: the simulation scored worse than one model call and than a uniform guess, because no run flipped an outcome flag
+- Open: #86 only. No result yet can show whether the simulation beats a single model: see "Known limits" in `docs/evaluation-2026-12-30.md`. January forecasts are scored 31 January by the rule in `scenarios/forecasts/2027-01/README.md`
 
 ## Session Log
 
