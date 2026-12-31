@@ -522,7 +522,7 @@ def test_load_market_scenario():
     assert populations[0].can_interact_with == ["beta_inc", "gamma_labs"]
     assert len(scenario.rules) == 4
     cap_rule = next(r for r in scenario.rules if r.name == "capitalistic_incentives")
-    assert "population" in cap_rule.applies_to
+    assert "actor" in cap_rule.applies_to  # rules match agent roles, not entity types
 
 
 def test_semaphore_limits_peak_concurrency():

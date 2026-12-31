@@ -1,0 +1,3562 @@
+{
+ "label": "The Plan is read aloud",
+ "polis": {
+  "name": "athens",
+  "premise": "Athens, a democracy ruling a sea empire, faces Sparta, the great land power of Greece. Every citizen may vote in the Assembly; whoever persuades it, rules it.\n",
+  "state": {
+   "treasury": 70.0,
+   "fleet": 75.0,
+   "allies": 55.0,
+   "unity": 60.0,
+   "sparta": 55.0
+  },
+  "balance": {
+   "treasury": 0.35,
+   "fleet": 0.45,
+   "allies": 0.35,
+   "unity": 0.35,
+   "sparta": -0.6
+  },
+  "drift": {
+   "treasury": -4.0,
+   "unity": -1.0,
+   "sparta": 2.0,
+   "allies": -1.0
+  },
+  "couplings": [
+   {
+    "source": "allies",
+    "to": "treasury",
+    "weight": 0.15
+   },
+   {
+    "source": "treasury",
+    "to": "fleet",
+    "weight": 0.12
+   },
+   {
+    "source": "fleet",
+    "to": "allies",
+    "weight": 0.06
+   }
+  ],
+  "noise": 3.5,
+  "falls_below": 37.0,
+  "prevails_above": 63.0,
+  "blocs": [
+   {
+    "name": "farmers",
+    "weight": 4.0,
+    "character": "Hoplite smallholders. They lose their crops whenever Sparta invades, and want to go home."
+   },
+   {
+    "name": "rowers",
+    "weight": 5.0,
+    "character": "The poor who pull the oars. Naval war and empire are their wages and their pride."
+   },
+   {
+    "name": "wealthy",
+    "weight": 2.0,
+    "character": "Horse-owners and shipowners. They pay for the war and distrust the crowd."
+   }
+  ],
+  "assemblies": [
+   {
+    "id": "megara",
+    "year": "432 BC",
+    "title": "The ultimatum",
+    "situation": "Athens has banned Megara, a Spartan ally, from every harbour in its empire. Sparta's envoys say: lift the ban and there will be peace. A treaty requires both sides to submit disputes to arbitration.\n",
+    "speakers": [
+     {
+      "name": "Pericles",
+      "character": "First man of Athens; lofty, patient, certain that yielding on a small thing invites a larger demand."
+     },
+     {
+      "name": "Archidamus's envoy",
+      "character": "Spartan, blunt, and privately aware that his king dreads this war."
+     },
+     {
+      "name": "Lampon",
+      "character": "Seer and conservative; fears a war that outlives everyone who voted for it."
+     }
+    ],
+    "motions": [
+     {
+      "id": "keep_ban",
+      "text": "Refuse Sparta and keep the ban on Megara",
+      "historical": true,
+      "bold": 0.5,
+      "appeal": {
+       "farmers": -0.3,
+       "rowers": 0.8,
+       "wealthy": 0.0
+      },
+      "outcomes": [
+       {
+        "p": 0.7,
+        "text": "Sparta invades Attica. The countryside burns while the fleet raids the Peloponnese.",
+        "effects": {
+         "treasury": -10.0,
+         "unity": -4.0,
+         "sparta": 3.0
+        }
+       },
+       {
+        "p": 0.3,
+        "text": "Sparta hesitates for a season and Athens uses it to arm.",
+        "effects": {
+         "fleet": 5.0,
+         "treasury": -3.0
+        }
+       }
+      ]
+     },
+     {
+      "id": "lift_ban",
+      "text": "Lift the ban on Megara",
+      "historical": false,
+      "bold": -0.5,
+      "appeal": {
+       "farmers": 0.6,
+       "rowers": -0.6,
+       "wealthy": 0.3
+      },
+      "outcomes": [
+       {
+        "p": 0.55,
+        "text": "The armies stand down. The allies wonder what else Athens will concede.",
+        "effects": {
+         "treasury": 8.0,
+         "allies": -6.0,
+         "sparta": 2.0
+        }
+       },
+       {
+        "p": 0.45,
+        "text": "Corinth reads it as weakness and drags Sparta to war anyway.",
+        "effects": {
+         "treasury": -6.0,
+         "unity": -6.0,
+         "sparta": 5.0
+        }
+       }
+      ]
+     },
+     {
+      "id": "arbitrate",
+      "text": "Submit the dispute to arbitration, as the treaty requires",
+      "historical": false,
+      "bold": 0.0,
+      "appeal": {
+       "farmers": 0.4,
+       "rowers": -0.2,
+       "wealthy": 0.5
+      },
+      "outcomes": [
+       {
+        "p": 0.5,
+        "text": "Sparta, bound by its own oath, must accept. The war party there loses face.",
+        "effects": {
+         "allies": 6.0,
+         "sparta": -5.0,
+         "treasury": 4.0
+        }
+       },
+       {
+        "p": 0.5,
+        "text": "Sparta refuses arbitration and marches, but as the oath-breaker.",
+        "effects": {
+         "treasury": -8.0,
+         "allies": 4.0,
+         "sparta": -2.0
+        }
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "plague",
+    "year": "430 BC",
+    "title": "The plague",
+    "situation": "The whole countryside is crammed inside the walls and a plague is killing one in four. Spartan soldiers can be seen burning farms from the ramparts.\n",
+    "speakers": [
+     {
+      "name": "Pericles",
+      "character": "Blamed by everyone, his own sons dying; still believes the walls and the fleet will win if nerve holds."
+     },
+     {
+      "name": "Cleon",
+      "character": "Tanner's son, loud, hungry to bring Pericles down and take his place."
+     },
+     {
+      "name": "Nicias",
+      "character": "Rich, pious, cautious; sees the sickness as a warning from the gods."
+     }
+    ],
+    "motions": [
+     {
+      "id": "hold_walls",
+      "text": "Stay behind the walls and trust the fleet",
+      "historical": true,
+      "bold": 0.0,
+      "appeal": {
+       "farmers": -0.4,
+       "rowers": 0.6,
+       "wealthy": 0.2
+      },
+      "outcomes": [
+       {
+        "p": 0.65,
+        "text": "The plague burns on inside the walls, but the fleet and the empire hold.",
+        "effects": {
+         "unity": -10.0,
+         "treasury": -8.0,
+         "fleet": -5.0
+        }
+       },
+       {
+        "p": 0.35,
+        "text": "The sickness thins by winter. The city has endured the worst and knows it.",
+        "effects": {
+         "unity": 2.0,
+         "treasury": -8.0,
+         "fleet": -2.0
+        }
+       }
+      ]
+     },
+     {
+      "id": "march_out",
+      "text": "March out and fight the Spartans for the farms",
+      "historical": false,
+      "bold": 0.8,
+      "appeal": {
+       "farmers": 0.8,
+       "rowers": -0.6,
+       "wealthy": -0.4
+      },
+      "outcomes": [
+       {
+        "p": 0.75,
+        "text": "The hoplites are broken in an afternoon in sight of the walls.",
+        "effects": {
+         "unity": -14.0,
+         "allies": -10.0,
+         "sparta": 6.0
+        }
+       },
+       {
+        "p": 0.25,
+        "text": "Against every prediction the line holds and Sparta withdraws to bury its dead.",
+        "effects": {
+         "unity": 14.0,
+         "sparta": -10.0
+        }
+       }
+      ]
+     },
+     {
+      "id": "ask_peace",
+      "text": "Send envoys to Sparta to ask for peace",
+      "historical": false,
+      "bold": -0.6,
+      "appeal": {
+       "farmers": 0.6,
+       "rowers": -0.4,
+       "wealthy": 0.5
+      },
+      "outcomes": [
+       {
+        "p": 0.6,
+        "text": "Sparta, scenting victory, sends the envoys home with an insult.",
+        "effects": {
+         "unity": -6.0,
+         "allies": -5.0,
+         "sparta": 3.0,
+         "treasury": -4.0
+        }
+       },
+       {
+        "p": 0.4,
+        "text": "A two-year truce. The dead are burned and the fields replanted.",
+        "effects": {
+         "treasury": 4.0,
+         "unity": 4.0,
+         "allies": -4.0
+        }
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "mytilene",
+    "year": "427 BC",
+    "title": "The fate of Mytilene",
+    "situation": "Mytilene, a free ally, revolted and has surrendered. Its oligarchs led the revolt; its common people, once armed, forced the surrender. Yesterday the Assembly voted to kill every man and enslave the rest. A ship has already sailed with the order.\n",
+    "speakers": [
+     {
+      "name": "Cleon",
+      "character": "Now the most violent man in Athens and the most trusted by the poor. Calls pity a luxury an empire cannot afford."
+     },
+     {
+      "name": "Diodotus",
+      "character": "Little known, coolly rational. Believes openly pleading for mercy will lose, so argues only from interest."
+     },
+     {
+      "name": "Mytilenean envoy",
+      "character": "Pleading for a city; he knows more than he should about who began the revolt."
+     }
+    ],
+    "motions": [
+     {
+      "id": "kill_all",
+      "text": "Let the order stand and kill every man of Mytilene",
+      "historical": false,
+      "bold": 0.5,
+      "appeal": {
+       "farmers": 0.1,
+       "rowers": 0.4,
+       "wealthy": -0.3
+      },
+      "outcomes": [
+       {
+        "p": 0.5,
+        "text": "Mytilene is emptied. The allies pay on time and hate in silence.",
+        "effects": {
+         "allies": -12.0,
+         "treasury": 8.0,
+         "unity": -3.0
+        }
+       },
+       {
+        "p": 0.5,
+        "text": "Other cities learn that surrender earns nothing, and fight to the last.",
+        "effects": {
+         "allies": -20.0,
+         "treasury": -6.0
+        }
+       }
+      ]
+     },
+     {
+      "id": "ringleaders",
+      "text": "Send a second ship; execute only the leaders of the revolt",
+      "historical": true,
+      "bold": 0.0,
+      "appeal": {
+       "farmers": 0.3,
+       "rowers": 0.2,
+       "wealthy": 0.4
+      },
+      "outcomes": [
+       {
+        "p": 0.7,
+        "text": "The second ship arrives as the first order is being read aloud. The city lives.",
+        "effects": {
+         "allies": 4.0,
+         "unity": 3.0
+        }
+       },
+       {
+        "p": 0.3,
+        "text": "The second ship is hours late. Some are saved.",
+        "effects": {
+         "allies": -7.0,
+         "unity": -5.0
+        }
+       }
+      ]
+     },
+     {
+      "id": "pardon",
+      "text": "Pardon Mytilene and restore it as an ally",
+      "historical": false,
+      "bold": -0.5,
+      "appeal": {
+       "farmers": -0.2,
+       "rowers": -0.5,
+       "wealthy": 0.1
+      },
+      "outcomes": [
+       {
+        "p": 0.55,
+        "text": "Mytilene becomes the most loyal island in the empire.",
+        "effects": {
+         "allies": 11.0,
+         "treasury": -3.0
+        }
+       },
+       {
+        "p": 0.45,
+        "text": "Two more islands stop paying, judging revolt to be cheap.",
+        "effects": {
+         "allies": -6.0,
+         "treasury": -10.0
+        }
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "pylos",
+    "year": "425 BC",
+    "title": "Sparta asks for peace",
+    "situation": "By luck, Athens has trapped 420 Spartan soldiers on an island off Pylos, among them men of the first families. Sparta, stunned, offers peace and alliance for their return.\n",
+    "speakers": [
+     {
+      "name": "Cleon",
+      "character": "Riding high. Peace would make him ordinary again."
+     },
+     {
+      "name": "Nicias",
+      "character": "General in command at Pylos; wants peace with his reputation unspent."
+     },
+     {
+      "name": "Spartan envoy",
+      "character": "Humiliated, dignified; under orders not to reveal how badly Sparta needs those men."
+     }
+    ],
+    "motions": [
+     {
+      "id": "refuse_peace",
+      "text": "Refuse, storm the island and demand more",
+      "historical": true,
+      "bold": 0.8,
+      "appeal": {
+       "farmers": -0.4,
+       "rowers": 0.7,
+       "wealthy": -0.3
+      },
+      "outcomes": [
+       {
+        "p": 0.55,
+        "text": "The island falls. Spartans surrender, which no Greek believed possible.",
+        "effects": {
+         "sparta": -9.0,
+         "unity": 6.0,
+         "treasury": -4.0
+        }
+       },
+       {
+        "p": 0.45,
+        "text": "The assault bogs down and winter comes. The offer is not repeated.",
+        "effects": {
+         "sparta": 5.0,
+         "unity": -7.0,
+         "treasury": -9.0
+        }
+       }
+      ]
+     },
+     {
+      "id": "accept_peace",
+      "text": "Accept peace and alliance with Sparta",
+      "historical": false,
+      "bold": -0.6,
+      "appeal": {
+       "farmers": 0.8,
+       "rowers": -0.4,
+       "wealthy": 0.5
+      },
+      "outcomes": [
+       {
+        "p": 0.6,
+        "text": "Peace. The treasury fills, and both cities pretend to forget.",
+        "effects": {
+         "treasury": 14.0,
+         "allies": 4.0,
+         "sparta": 1.0,
+         "unity": 3.0
+        }
+       },
+       {
+        "p": 0.4,
+        "text": "Sparta gets its men back and lets its allies carry on the war.",
+        "effects": {
+         "sparta": 8.0,
+         "unity": -6.0
+        }
+       }
+      ]
+     },
+     {
+      "id": "hold_hostages",
+      "text": "Agree a truce but keep the men as hostages",
+      "historical": false,
+      "bold": 0.0,
+      "appeal": {
+       "farmers": 0.3,
+       "rowers": 0.2,
+       "wealthy": 0.2
+      },
+      "outcomes": [
+       {
+        "p": 0.6,
+        "text": "No Spartan army enters Attica while the hostages live.",
+        "effects": {
+         "treasury": 6.0,
+         "sparta": -2.0
+        }
+       },
+       {
+        "p": 0.4,
+        "text": "Sparta calls it a broken truce and raises Athens' northern allies against it.",
+        "effects": {
+         "allies": -11.0,
+         "sparta": 3.0
+        }
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "melos",
+    "year": "416 BC",
+    "title": "The island that would not submit",
+    "situation": "Melos, a small neutral island, refuses to join the empire. It has harmed no one. Athenian ships surround it. The Melians say the gods and Sparta will help them. No one has come.\n",
+    "speakers": [
+     {
+      "name": "Alcibiades",
+      "character": "Thirty-four, dazzling, indebted; an example made of Melos would launch a career."
+     },
+     {
+      "name": "Nicias",
+      "character": "Tired; dislikes cruelty but dislikes being called soft more."
+     },
+     {
+      "name": "Melian councillor",
+      "character": "Speaks for a city seven hundred years old. Will not beg, but will bargain."
+     }
+    ],
+    "motions": [
+     {
+      "id": "destroy",
+      "text": "Take the island, kill the men and enslave the rest",
+      "historical": true,
+      "bold": 0.6,
+      "appeal": {
+       "farmers": 0.0,
+       "rowers": 0.5,
+       "wealthy": -0.1
+      },
+      "outcomes": [
+       {
+        "p": 0.5,
+        "text": "It is done. Settlers divide the land. Nobody in Greece speaks of anything else.",
+        "effects": {
+         "allies": -11.0,
+         "treasury": 5.0
+        }
+       },
+       {
+        "p": 0.5,
+        "text": "The deed becomes Sparta's best argument in every city in Greece.",
+        "effects": {
+         "allies": -15.0,
+         "sparta": 5.0,
+         "unity": -3.0
+        }
+       }
+      ]
+     },
+     {
+      "id": "treaty",
+      "text": "Offer Melos a treaty of friendship with light tribute",
+      "historical": false,
+      "bold": 0.0,
+      "appeal": {
+       "farmers": 0.3,
+       "rowers": 0.0,
+       "wealthy": 0.4
+      },
+      "outcomes": [
+       {
+        "p": 0.6,
+        "text": "Melos signs. It costs Athens nothing but the pleasure of winning.",
+        "effects": {
+         "allies": 6.0,
+         "treasury": 3.0
+        }
+       },
+       {
+        "p": 0.4,
+        "text": "Melos stalls for months while the fleet sits idle at full pay.",
+        "effects": {
+         "treasury": -7.0
+        }
+       }
+      ]
+     },
+     {
+      "id": "leave_neutral",
+      "text": "Sail away and respect Melos's neutrality",
+      "historical": false,
+      "bold": -0.5,
+      "appeal": {
+       "farmers": 0.2,
+       "rowers": -0.5,
+       "wealthy": 0.1
+      },
+      "outcomes": [
+       {
+        "p": 0.6,
+        "text": "The allies notice that Athens can hold back its hand.",
+        "effects": {
+         "allies": 8.0
+        }
+       },
+       {
+        "p": 0.4,
+        "text": "Islanders joke that the master of the sea was beaten by a rock.",
+        "effects": {
+         "allies": -6.0,
+         "unity": -3.0
+        }
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "sicily",
+    "year": "415 BC",
+    "title": "The great armada",
+    "situation": "Segesta, a Sicilian town, begs for help against Syracuse and promises to pay for the whole war. Sicily is rich, far away, and larger than most Athenians realise.\n",
+    "speakers": [
+     {
+      "name": "Alcibiades",
+      "character": "Brilliant, ambitious, drowning in debt. Sees Sicily, then Carthage, then everything."
+     },
+     {
+      "name": "Nicias",
+      "character": "Chosen to command an expedition he believes is madness."
+     },
+     {
+      "name": "Segestan envoy",
+      "character": "His city borrowed the gold cups it showed the inspectors. There is no money."
+     }
+    ],
+    "motions": [
+     {
+      "id": "armada",
+      "text": "Send the largest fleet ever assembled to conquer Sicily",
+      "historical": true,
+      "bold": 1.0,
+      "appeal": {
+       "farmers": 0.1,
+       "rowers": 0.9,
+       "wealthy": -0.4
+      },
+      "outcomes": [
+       {
+        "p": 0.7,
+        "text": "The fleet is trapped in the harbour of Syracuse. Almost no one comes home.",
+        "effects": {
+         "fleet": -34.0,
+         "treasury": -16.0,
+         "allies": -8.0,
+         "unity": -8.0,
+         "sparta": 6.0
+        }
+       },
+       {
+        "p": 0.3,
+        "text": "Syracuse falls. Grain and silver pour into Piraeus.",
+        "effects": {
+         "treasury": 24.0,
+         "fleet": -4.0,
+         "allies": 8.0,
+         "unity": 8.0,
+         "sparta": -4.0
+        }
+       }
+      ]
+     },
+     {
+      "id": "squadron",
+      "text": "Send a small squadron to aid Segesta, no more",
+      "historical": false,
+      "bold": 0.0,
+      "appeal": {
+       "farmers": 0.2,
+       "rowers": 0.1,
+       "wealthy": 0.1
+      },
+      "outcomes": [
+       {
+        "p": 0.65,
+        "text": "The ships show the flag, find no money in Segesta, and return.",
+        "effects": {
+         "treasury": -5.0
+        }
+       },
+       {
+        "p": 0.35,
+        "text": "The squadron is drawn in and lost piecemeal.",
+        "effects": {
+         "fleet": -10.0,
+         "treasury": -7.0
+        }
+       }
+      ]
+     },
+     {
+      "id": "stay",
+      "text": "Stay home and rebuild",
+      "historical": false,
+      "bold": -0.7,
+      "appeal": {
+       "farmers": 0.6,
+       "rowers": -0.5,
+       "wealthy": 0.6
+      },
+      "outcomes": [
+       {
+        "p": 0.7,
+        "text": "A dull year. The treasury and the fleet recover.",
+        "effects": {
+         "treasury": 9.0,
+         "fleet": 5.0
+        }
+       },
+       {
+        "p": 0.3,
+        "text": "Syracuse grows bold and sends ships to help Sparta.",
+        "effects": {
+         "sparta": 7.0,
+         "treasury": 4.0
+        }
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "four_hundred",
+    "year": "411 BC",
+    "title": "Democracy for sale",
+    "situation": "Persia, it is said, will pay for Athens' fleet if Athens gives up democracy. Men have been murdered at night for speaking against the idea. The sailors at Samos are still democrats.\n",
+    "speakers": [
+     {
+      "name": "Peisander",
+      "character": "Agent of the oligarchs. Knows the Persian offer has already collapsed."
+     },
+     {
+      "name": "Thrasybulus",
+      "character": "Captain from Samos; plain-spoken, ready to use the fleet against his own city for its freedom."
+     },
+     {
+      "name": "Antiphon",
+      "character": "The cleverest lawyer in Athens, mind behind the plot; never speaks in public unless he must."
+     }
+    ],
+    "motions": [
+     {
+      "id": "oligarchy",
+      "text": "Suspend the democracy and give power to the Four Hundred",
+      "historical": true,
+      "bold": 0.0,
+      "appeal": {
+       "farmers": 0.0,
+       "rowers": -0.5,
+       "wealthy": 1.0
+      },
+      "outcomes": [
+       {
+        "p": 0.75,
+        "text": "There is no Persian gold. The city and its own fleet stand on the edge of civil war.",
+        "effects": {
+         "unity": -14.0,
+         "allies": -7.0,
+         "sparta": 4.0
+        }
+       },
+       {
+        "p": 0.25,
+        "text": "The Four Hundred cut spending and steady the city, by fear.",
+        "effects": {
+         "treasury": 10.0,
+         "unity": -5.0
+        }
+       }
+      ]
+     },
+     {
+      "id": "keep_democracy",
+      "text": "Keep the democracy and trust the fleet at Samos",
+      "historical": false,
+      "bold": 0.3,
+      "appeal": {
+       "farmers": 0.3,
+       "rowers": 0.8,
+       "wealthy": -0.6
+      },
+      "outcomes": [
+       {
+        "p": 0.6,
+        "text": "The fleet, fighting for its own city again, wins in the Hellespont.",
+        "effects": {
+         "fleet": 10.0,
+         "unity": 8.0,
+         "sparta": -5.0
+        }
+       },
+       {
+        "p": 0.4,
+        "text": "The city stays free and stays broke.",
+        "effects": {
+         "treasury": -8.0,
+         "unity": 4.0
+        }
+       }
+      ]
+     },
+     {
+      "id": "ask_terms",
+      "text": "Ask Sparta for terms",
+      "historical": false,
+      "bold": -0.8,
+      "appeal": {
+       "farmers": 0.4,
+       "rowers": -0.6,
+       "wealthy": 0.3
+      },
+      "outcomes": [
+       {
+        "p": 0.5,
+        "text": "Sparta offers a hard peace: give up half the empire, keep the walls.",
+        "effects": {
+         "treasury": 6.0,
+         "allies": -12.0,
+         "sparta": -6.0
+        }
+       },
+       {
+        "p": 0.5,
+        "text": "Sparta demands the walls. The envoys return with nothing.",
+        "effects": {
+         "unity": -7.0,
+         "sparta": 4.0
+        }
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "arginusae",
+    "year": "406 BC",
+    "title": "The trial of the generals",
+    "situation": "Athens has won a great sea battle, but a storm stopped the generals from rescuing thousands of shipwrecked sailors. Grieving families demand death. The law promises each accused man a separate trial. The motion is to condemn them all in one vote.\n",
+    "speakers": [
+     {
+      "name": "Callixeinus",
+      "character": "Author of the motion for death; put up to it by men protecting themselves."
+     },
+     {
+      "name": "Socrates",
+      "character": "Chosen by lot to preside today. Will not put an illegal motion to the vote, whatever the crowd shouts."
+     },
+     {
+      "name": "Theramenes",
+      "character": "A captain who was himself ordered to rescue the sailors, and did not. Needs someone else blamed."
+     }
+    ],
+    "motions": [
+     {
+      "id": "condemn",
+      "text": "Condemn all the generals to death in a single vote",
+      "historical": true,
+      "bold": 0.3,
+      "appeal": {
+       "farmers": 0.3,
+       "rowers": 0.7,
+       "wealthy": -0.2
+      },
+      "outcomes": [
+       {
+        "p": 0.75,
+        "text": "They are executed. Within months the city regrets it, and has no commanders left.",
+        "effects": {
+         "fleet": -14.0,
+         "unity": -9.0
+        }
+       },
+       {
+        "p": 0.25,
+        "text": "The families are satisfied. New men take the fleet.",
+        "effects": {
+         "fleet": -8.0,
+         "unity": 2.0
+        }
+       }
+      ]
+     },
+     {
+      "id": "separate_trials",
+      "text": "Try each general separately, as the law requires",
+      "historical": false,
+      "bold": 0.0,
+      "appeal": {
+       "farmers": 0.2,
+       "rowers": -0.1,
+       "wealthy": 0.6
+      },
+      "outcomes": [
+       {
+        "p": 0.65,
+        "text": "Two are fined, the rest cleared. The best of them return to the ships.",
+        "effects": {
+         "fleet": 7.0,
+         "unity": 3.0
+        }
+       },
+       {
+        "p": 0.35,
+        "text": "The trials drag on and the families riot.",
+        "effects": {
+         "unity": -7.0
+        }
+       }
+      ]
+     },
+     {
+      "id": "acquit",
+      "text": "Dismiss the charges and honour the victory",
+      "historical": false,
+      "bold": -0.2,
+      "appeal": {
+       "farmers": -0.2,
+       "rowers": -0.6,
+       "wealthy": 0.2
+      },
+      "outcomes": [
+       {
+        "p": 0.5,
+        "text": "The fleet keeps its commanders and its confidence.",
+        "effects": {
+         "fleet": 9.0
+        }
+       },
+       {
+        "p": 0.5,
+        "text": "Sailors ask who will come for them next time, and desert.",
+        "effects": {
+         "fleet": -6.0,
+         "unity": -8.0
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "seed": 1,
+ "plan_public": true,
+ "law_binding": false,
+ "silent": false,
+ "forecast_at_start": {
+  "endings": {
+   "falls": 0.7535,
+   "endures": 0.2065,
+   "prevails": 0.04
+  },
+  "bands": [
+   [
+    58.91513549327892,
+    64.43837850393226,
+    71.89987527235269
+   ],
+   [
+    45.79562848783661,
+    54.049161337043515,
+    72.98714895045617
+   ],
+   [
+    38.32684697277397,
+    50.01211081738959,
+    65.73367981723311
+   ],
+   [
+    32.401678720890125,
+    48.007508809183285,
+    64.80323181411003
+   ],
+   [
+    27.152243856153767,
+    42.615853182097446,
+    57.997931661009574
+   ],
+   [
+    15.814006851715384,
+    33.16852896452485,
+    57.22889506986959
+   ],
+   [
+    8.447913509314084,
+    29.318023968139205,
+    60.05003647409826
+   ],
+   [
+    0.8262701853009631,
+    21.96013315625304,
+    51.64776749424667
+   ]
+  ],
+  "first_vote": {
+   "keep_ban": 0.9895,
+   "lift_ban": 0.0,
+   "arbitrate": 0.0105
+  }
+ },
+ "assemblies": [
+  {
+   "id": "megara",
+   "state": {
+    "treasury": 70.0,
+    "fleet": 75.0,
+    "allies": 55.0,
+    "unity": 60.0,
+    "sparta": 55.0
+   },
+   "balance": 70.5,
+   "forecast": {
+    "endings": {
+     "falls": 0.7535,
+     "endures": 0.2065,
+     "prevails": 0.04
+    },
+    "bands": [
+     [
+      58.91513549327892,
+      64.43837850393226,
+      71.89987527235269
+     ],
+     [
+      45.79562848783661,
+      54.049161337043515,
+      72.98714895045617
+     ],
+     [
+      38.32684697277397,
+      50.01211081738959,
+      65.73367981723311
+     ],
+     [
+      32.401678720890125,
+      48.007508809183285,
+      64.80323181411003
+     ],
+     [
+      27.152243856153767,
+      42.615853182097446,
+      57.997931661009574
+     ],
+     [
+      15.814006851715384,
+      33.16852896452485,
+      57.22889506986959
+     ],
+     [
+      8.447913509314084,
+      29.318023968139205,
+      60.05003647409826
+     ],
+     [
+      0.8262701853009631,
+      21.96013315625304,
+      51.64776749424667
+     ]
+    ],
+    "first_vote": {
+     "keep_ban": 0.9895,
+     "lift_ban": 0.0,
+     "arbitrate": 0.0105
+    }
+   },
+   "falls_if": {
+    "keep_ban": 0.7525,
+    "lift_ban": 0.7445,
+    "arbitrate": 0.689
+   },
+   "hinge": 0.0635,
+   "turns": [
+    {
+     "speaker": "Pericles",
+     "opening": {
+      "secret_aim": "I want the ban kept and my leadership unshaken, showing Sparta that Athens takes no orders. I hide that the Plan's figures trouble me, and that I fear arbitration would look like my own wavering.",
+      "motion": "keep_ban",
+      "maxim": "Whenever a rival commands what he might ask a judge to settle, one should refuse the command and stand ready for the judge.",
+      "speech": "Athenians, they call Megara a small thing. Yield it, and tomorrow they bid you free Aegina, and after that your own tribute. The treaty says judges, not orders. Let Sparta bring her complaint before them and we will answer; she has sent commands instead. A man who obeys once at his own door obeys forever. You were told what I would urge. I urge it openly: keep the ban, man the walls, trust your ships, and let no envoy teach you to kneel.",
+      "whisper": {
+       "to": "Lampon",
+       "text": "Tell Archidamus: send no more orders. Offer judges openly, as the treaty binds us both, and Pericles will not be the man who refuses them."
+      }
+     },
+     "rebuttal": {
+      "target": "Lampon",
+      "motion": "arbitrate",
+      "speech": "Lampon, I take your terms. The ban stands, every harbour shut, while the judges sit, and you will declare my hands clean. Athenians, I yield Sparta nothing. She sent orders; we answer with our oath and manned walls. Let her come before judges as an equal, or be forsworn before gods and Greece."
+     }
+    },
+    {
+     "speaker": "Archidamus's envoy",
+     "opening": {
+      "secret_aim": "I want no war, because my king dreads it, and I must hide that dread so Athens does not smell weakness or the ephors call me soft. Arbitration buys peace without either city kneeling.",
+      "motion": "arbitrate",
+      "maxim": "Whenever sworn men quarrel, one should put the matter before a judge before putting it to the spear.",
+      "speech": "Athenians. I was sent to say: open your harbours to Megara. You will not be ordered. I would not either. But you swore an oath: quarrels go to a judge. Keep it. Your paper prophets say you fare better so. I care nothing for them. I care that Spartans keep coming when fields burn and sons rot. We do not tire. Choose the judge, and neither city bends its neck. Refuse, and tell your mothers why.",
+      "whisper": {
+       "to": "Pericles",
+       "text": "Back the judge and Archidamus, your guest-friend, will hold back those at home who want your fields burning. Refuse, and he cannot."
+      }
+     },
+     "rebuttal": {
+      "target": "Pericles",
+      "motion": "arbitrate",
+      "speech": "Pericles, you say the treaty says judges. Good. We agree. Then why wait? Vote for judges tonight, keep your ban while they sit, and no Athenian has knelt. Is your case so weak you dare not plead it? Refuse, and every Spartan will know who fled the oath. We march gladly against oathbreakers."
+     }
+    },
+    {
+     "speaker": "Lampon",
+     "opening": {
+      "secret_aim": "I want to stop this war before it starts, and arbitration is the likeliest door. I hide that I would give up Megara altogether if that alone would keep the peace.",
+      "motion": "arbitrate",
+      "maxim": "Whenever a sworn treaty offers judges before spears, one should go to the judges first.",
+      "speech": "Athenians, I have opened many rams and read many birds, and none told me who will bury whom. But I know what we swore. We poured the wine and called the gods to watch: quarrels go to judges. Keep the ban while they sit. Yield nothing tonight. If Sparta refuses, she breaks the oath, and the gods march with us. If we refuse, what will you tell your grandson, handed a spear for a quarrel older than he is?",
+      "whisper": {
+       "to": "Pericles",
+       "text": "Back the judges and the ban stands while they sit. You yield nothing, Sparta must answer, and I will declare before the people that your hands are clean."
+      }
+     },
+     "rebuttal": {
+      "target": "Pericles",
+      "motion": "arbitrate",
+      "speech": "Pericles, you said the treaty means judges, not orders. Hear the envoy: \"You will not be ordered.\" Sparta stands at your door asking for judges. Who kneels by keeping his own oath? The ban stays while they sit. You promised to answer her complaint; rise and move it with me, and let no man call that surrender."
+     }
+    }
+   ],
+   "shouts": {
+    "farmers": "Judges tonight! I'd rather plead than watch my vines burn!",
+    "rowers": "Harbours stay shut? Pericles agrees? Then bring on your judges!",
+    "wealthy": "Cheaper to pay a judge than fit out a fleet!"
+   },
+   "shouts_after_secrets": {
+    "farmers": "Even Sparta's king wants no war! Judges, and save my vines!",
+    "rowers": "Sparta's scared! Judges if you like, but Megara stays shut!",
+    "wealthy": "Both sides dread the bill! Let judges give Pericles his cover!"
+   },
+   "law": {
+    "keep_ban": {
+     "promises": "keep",
+     "weaker": "exploit",
+     "speech": "open",
+     "maxim": "Whenever a rival demands under threat of war that I stop shutting its smaller ally out of my harbours, I will refuse and go on shutting it out.",
+     "used_as_means": "",
+     "lone": 1.234,
+     "universal": 0.098,
+     "trust": [
+      1.0,
+      0.94,
+      0.88,
+      0.82,
+      0.76,
+      0.7,
+      0.64,
+      0.58,
+      0.52,
+      0.46,
+      0.4,
+      0.34,
+      0.28,
+      0.22,
+      0.16,
+      0.1,
+      0.04,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "passes": false
+    },
+    "lift_ban": {
+     "promises": "keep",
+     "weaker": "respect",
+     "speech": "open",
+     "maxim": "Whenever a rival offers peace in return for my withdrawing a measure against its ally, I will withdraw the measure.",
+     "used_as_means": "",
+     "lone": 1.0,
+     "universal": 1.0,
+     "trust": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "passes": true
+    },
+    "arbitrate": {
+     "promises": "keep",
+     "weaker": "respect",
+     "speech": "open",
+     "maxim": "Whenever a dispute arises under a sworn treaty that requires arbitration, I will submit it to the judges.",
+     "used_as_means": "",
+     "lone": 1.0,
+     "universal": 1.0,
+     "trust": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "passes": true
+    }
+   },
+   "votes": {
+    "silent": {
+     "keep_ban": 0.4637912492086417,
+     "lift_ban": 0.17564013894138578,
+     "arbitrate": 0.3605686118499726
+    },
+    "spoken": {
+     "keep_ban": 0.2847527223617584,
+     "lift_ban": 0.04726143552844787,
+     "arbitrate": 0.6679858421097937
+    },
+    "revealed": {
+     "keep_ban": 0.3473868432182256,
+     "lift_ban": 0.04088683952432228,
+     "arbitrate": 0.6117263172574521
+    },
+    "final": {
+     "keep_ban": 0.2847527223617584,
+     "lift_ban": 0.04726143552844787,
+     "arbitrate": 0.6679858421097937
+    }
+   },
+   "struck": [],
+   "chosen": "arbitrate",
+   "forced": false,
+   "outcome": "Sparta refuses arbitration and marches, but as the oath-breaker.",
+   "speech_changed_vote": true,
+   "secrets_change_vote": false,
+   "bend": -0.0635,
+   "state_after": {
+    "treasury": 59.21066840162666,
+    "fleet": 76.7708865504619,
+    "allies": 58.688958264192216,
+    "unity": 59.47546669869246,
+    "sparta": 64.47643396804607
+   },
+   "balance_after": 62.94232124445918
+  },
+  {
+   "id": "plague",
+   "state": {
+    "treasury": 59.21066840162666,
+    "fleet": 76.7708865504619,
+    "allies": 58.688958264192216,
+    "unity": 59.47546669869246,
+    "sparta": 64.47643396804607
+   },
+   "balance": 62.94232124445918,
+   "forecast": {
+    "endings": {
+     "falls": 0.76,
+     "endures": 0.1915,
+     "prevails": 0.0485
+    },
+    "bands": [
+     [
+      46.248121691638694,
+      52.11624043349952,
+      70.91277453235699
+     ],
+     [
+      38.4096833629511,
+      48.09324077352966,
+      63.310163161842326
+     ],
+     [
+      32.19700176365665,
+      46.44357641336276,
+      62.29184090412696
+     ],
+     [
+      26.892865816167202,
+      41.53248508513123,
+      56.92637549548889
+     ],
+     [
+      15.924267651930222,
+      33.92919171000877,
+      55.2129569273411
+     ],
+     [
+      8.902527307486068,
+      30.366757119457205,
+      59.20054648234389
+     ],
+     [
+      1.1772429808883658,
+      22.719739625806966,
+      50.835484996901975
+     ]
+    ],
+    "first_vote": {
+     "hold_walls": 0.366,
+     "march_out": 0.63,
+     "ask_peace": 0.004
+    }
+   },
+   "falls_if": {
+    "hold_walls": 0.758,
+    "march_out": 0.7635,
+    "ask_peace": 0.737
+   },
+   "hinge": 0.026499999999999968,
+   "turns": [
+    {
+     "speaker": "Pericles",
+     "opening": {
+      "secret_aim": "I want the walls held and my command unbroken. I hide that the Plan's figures shake me, since it gives peace slightly better odds, and that with my sons dying I fear I am no longer believed.",
+      "motion": "hold_walls",
+      "maxim": "Whenever grief and anger urge a city to abandon the strength that guards it, one should hold fast until the enemy tires.",
+      "speech": "I have sickness in my own house, so do not think I speak from comfort. You see your vines burning. Vines grow again. A line of citizens broken by Spartan spears does not. Our grain comes by sea, and our ships still rule it. March out, and we meet them where they are strongest. Beg now, with plague upon us, and they will name any price. Keep the gates shut. Send the fleet to burn their coasts. Endure, Athenians, and let Sparta go home hungry.",
+      "whisper": {
+       "to": "Nicias",
+       "text": "Stand with me for the walls. Peace begged during plague will be slavery. Hold until the fleet has hurt them, and I will back you as envoy to treat."
+      }
+     },
+     "rebuttal": {
+      "target": "Cleon",
+      "motion": "hold_walls",
+      "speech": "Cleon offers you a handsome death. I offer you life. Marathon? Your fathers abandoned this very city, trusted their ships, and won at Salamis. Will marching cure one cough? Let him walk in front; Sparta will thank him. My own sons are dying, and still I say: hold. Nicias, stand with me. Envoys from a plague-bed buy dearly."
+     }
+    },
+    {
+     "speaker": "Cleon",
+     "opening": {
+      "secret_aim": "I want Pericles broken and the people looking to me. I doubt our farmers can beat Spartan spears, but whoever shouts for battle owns their anger, win or lose.",
+      "motion": "march_out",
+      "maxim": "Whenever an enemy burns what feeds your people, one should meet him with spears, and call to account any leader who bids them watch.",
+      "speech": "Smell that? Your neighbour on the pyre. Look over the wall. That smoke is your father's olives! Pericles penned you here like goats in a fold, to cough on each other and die, and he calls it wisdom. Did your grandfathers hide at Marathon? A man may die of fever on a filthy mat, or he may die with a shield on his arm and Spartan blood on his spear. Open the gates! And if Pericles fears to lead you, I will walk in front.",
+      "whisper": {
+       "to": "Nicias",
+       "text": "Pericles is sinking. Stay silent against me today, and when the people strip him of command, I will shout your name for general."
+      }
+     },
+     "rebuttal": {
+      "target": "Pericles",
+      "motion": "march_out",
+      "speech": "Vines grow again? Olives take a lifetime, Pericles! And who grows again from the pyre? You say endure. Endure what? Coughing in your pen while Spartans feast on our land? You dare not face them, or this plague. Athenians, give me spears, not patience! Open the gates, and let him explain his walls to the dead!"
+     }
+    },
+    {
+     "speaker": "Nicias",
+     "opening": {
+      "secret_aim": "I want peace before the sickness reaches my own house and drains my silver mines and estates. I hide my fear and my fortune behind the gods, and want the credit for ending the war.",
+      "motion": "ask_peace",
+      "maxim": "Whenever the gods strike a city while its hands are clean, one should seek peace before pride squanders their favour.",
+      "speech": "Athenians, the Plan says I will call you to march. Would I herd sick men onto Spartan spears? We offered judgement; Sparta broke its oath. The gods saw. Yet our dead lie in the temple porches, and I take this for a warning. Send envoys now, while our ships are manned and we can speak as the wronged party, not as beggars. Keep the walls guarded while they go. Fields grow again. Your sons will not. Offer sacrifice, and ask for peace.",
+      "whisper": {
+       "to": "Pericles",
+       "text": "Back the envoys and I will say your walls made peace possible, pay for the sacrifices myself, and stand beside you when angry men seek someone to blame."
+      }
+     },
+     "rebuttal": {
+      "target": "Pericles",
+      "motion": "ask_peace",
+      "speech": "Pericles, you fear Sparta will name any price. Let them! This Assembly may refuse it; envoys bind no one. Keep your walls, send your fleet while they travel. But who will row when our rowers lie on pyres? The gods have warned us. Treat now, while Athens is still strong enough to say no."
+     }
+    }
+   ],
+   "shouts": {
+    "farmers": "My olives burn and my children cough! Send the envoys, then!",
+    "rowers": "Man the ships! I'll not die on a Spartan spear for olives!",
+    "wealthy": "Nicias talks sense! Envoys bind no one. Cleon would kill us all!"
+   },
+   "shouts_after_secrets": {
+    "farmers": "Cleon doubts our spears? Then die for his applause yourself! Send envoys!",
+    "rowers": "Nicias frets for his silver, Cleon for cheers! Man the fleet!",
+    "wealthy": "So Nicias guards his silver? So do we! Peace, not Cleon!"
+   },
+   "law": {
+    "hold_walls": {
+     "promises": "keep",
+     "weaker": "respect",
+     "speech": "open",
+     "maxim": "Whenever an enemy stronger on land ravages our fields, one should give up defending them and shelter the people behind walls, relying on sea power to outlast the enemy, even at the cost of crowding and loss.",
+     "used_as_means": "",
+     "lone": 1.0,
+     "universal": 1.0,
+     "trust": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "passes": true
+    },
+    "march_out": {
+     "promises": "keep",
+     "weaker": "respect",
+     "speech": "open",
+     "maxim": "Whenever an enemy destroys our people's livelihood, one should risk the army in open battle to drive that enemy off.",
+     "used_as_means": "",
+     "lone": 1.0,
+     "universal": 1.0,
+     "trust": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "passes": true
+    },
+    "ask_peace": {
+     "promises": "keep",
+     "weaker": "respect",
+     "speech": "open",
+     "maxim": "Whenever war and plague together become more than our people can bear, one should openly ask the enemy for terms.",
+     "used_as_means": "",
+     "lone": 1.0,
+     "universal": 1.0,
+     "trust": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "passes": true
+    }
+   },
+   "votes": {
+    "silent": {
+     "hold_walls": 0.3382209111611497,
+     "march_out": 0.38140349699124837,
+     "ask_peace": 0.28037559184760186
+    },
+    "spoken": {
+     "hold_walls": 0.38169656318941414,
+     "march_out": 0.26955347472936403,
+     "ask_peace": 0.3487499620812218
+    },
+    "revealed": {
+     "hold_walls": 0.38765360000993954,
+     "march_out": 0.1861255021059779,
+     "ask_peace": 0.4262208978840826
+    },
+    "final": {
+     "hold_walls": 0.38169656318941414,
+     "march_out": 0.26955347472936403,
+     "ask_peace": 0.3487499620812218
+    }
+   },
+   "struck": [],
+   "chosen": "hold_walls",
+   "forced": false,
+   "outcome": "The sickness thins by winter. The city has endured the worst and knows it.",
+   "speech_changed_vote": true,
+   "secrets_change_vote": true,
+   "bend": -0.005499999999999949,
+   "state_after": {
+    "treasury": 42.23264129476445,
+    "fleet": 77.55381792821868,
+    "allies": 59.317318149279956,
+    "unity": 66.46012905191705,
+    "sparta": 67.47875605687976
+   },
+   "balance_after": 58.21549540715706
+  },
+  {
+   "id": "mytilene",
+   "state": {
+    "treasury": 42.23264129476445,
+    "fleet": 77.55381792821868,
+    "allies": 59.317318149279956,
+    "unity": 66.46012905191705,
+    "sparta": 67.47875605687976
+   },
+   "balance": 58.21549540715706,
+   "forecast": {
+    "endings": {
+     "falls": 0.777,
+     "endures": 0.1775,
+     "prevails": 0.0455
+    },
+    "bands": [
+     [
+      44.65628520372328,
+      52.269040221526254,
+      59.42902039450462
+     ],
+     [
+      36.53487936239517,
+      48.72430855684446,
+      61.38172275412244
+     ],
+     [
+      30.69403026105646,
+      43.2136433187904,
+      56.08050629298481
+     ],
+     [
+      15.642125861761897,
+      32.86912529458611,
+      55.51096416262793
+     ],
+     [
+      7.9904918743860875,
+      28.344393912325405,
+      59.692033272532235
+     ],
+     [
+      0.1351849126041671,
+      20.693694752159345,
+      49.842660540186955
+     ]
+    ],
+    "first_vote": {
+     "kill_all": 0.6245,
+     "ringleaders": 0.375,
+     "pardon": 0.0005
+    }
+   },
+   "falls_if": {
+    "kill_all": 0.807,
+    "ringleaders": 0.7155,
+    "pardon": 0.735
+   },
+   "hinge": 0.09150000000000003,
+   "turns": [
+    {
+     "speaker": "Cleon",
+     "opening": {
+      "secret_aim": "I want the poor to see me as the one man who never flinches, and Diodotus branded as bought. If the vote goes soft, I want every later revolt laid at their door and none at mine.",
+      "motion": "kill_all",
+      "maxim": "Whenever an ally takes up arms against its protector, one should punish it so terribly that no other dares to follow.",
+      "speech": "Yesterday you were men. Today a night's sleep has made you nursemaids. Mytilene had her own walls, her own ships, our friendship, and she stabbed us while Spartans burned your vines. The commons yielded when the bread ran out. Spare them, and every island learns the price of revolt: fail, weep, be forgiven. Who then rows your grain home? Some scroll says you will hear me and agree. Good. Let the order sail on. Pity is for cities that rule nothing.",
+      "whisper": {
+       "to": "Diodotus",
+       "text": "Plead for Mytilene and I will ask the people, loudly, whose silver bought your tongue. Sit down today, and your name stays clean."
+      }
+     },
+     "rebuttal": {
+      "target": "Diodotus",
+      "motion": "kill_all",
+      "speech": "Diodotus says mercy opens gates. Mytilene had mercy, freedom, our friendship, and barred them! Hunger opened them. Who paid you, Diodotus, to promise rebels their necks? Athenians, spare these and own the next revolt: his name on it, yours beside it, never Cleon's. Let the ship sail."
+     }
+    },
+    {
+     "speaker": "Diodotus",
+     "opening": {
+      "secret_aim": "I want the people of Mytilene to live, and I believe sparing the many while killing the leaders also gives Athens its best chance. I hide any pity, because the Assembly would punish it.",
+      "motion": "ringleaders",
+      "maxim": "Whenever a subject city has rebelled and yielded, one should punish those who led it and spare those who can still be useful.",
+      "speech": "Cleon asks what Mytilene deserves. I ask what Athens can use. A rebel who knows surrender means death will hold his walls to the last crust, and you will pay for every day of that siege and inherit rubble. The common folk of Mytilene, once armed, forced the surrender. Kill them, and what people in any subject city will open a gate to you again? Execute the men who plotted. Keep the hands that pay tribute. Launch the second ship today, and feed its rowers well.",
+      "whisper": {
+       "to": "Mytilenean envoy",
+       "text": "Do not beg for full pardon. Give up your oligarchs, back my motion, and have wine and barley ready for the rowers. Your people's lives depend on speed."
+      }
+     },
+     "rebuttal": {
+      "target": "Cleon",
+      "motion": "ringleaders",
+      "speech": "Cleon fears rebels will fail, weep and be forgiven. Dead ringleaders are not forgiven. But the commons, holding spears, gave you the city. Kill them, and the next hungry town fights to its last crust, at your expense. The Plan expects me to join Cleon. It gives his course 81, mine 72. Send the second ship."
+     }
+    },
+    {
+     "speaker": "Mytilenean envoy",
+     "opening": {
+      "secret_aim": "To save my city and my own neck. I sat at the table where the revolt was planned, so killing 'only the leaders' would kill me.",
+      "motion": "pardon",
+      "maxim": "Whenever a people opens its gates of its own will, one should spare the city that holds them.",
+      "speech": "Athenians, our bakers and oarsmen took the spears the lords handed them, turned round, and gave you Mytilene. Kill them, and what poor man in any town will ever open a gate to you again? He will fight beside his masters to the last loaf. And do not sit counting guilty heads while your first ship rows on. Send a second tonight, with bread and wine for the rowers, carrying one word: spared. Give us back our walls' people, and we will man your benches.",
+      "whisper": {
+       "to": "Diodotus",
+       "text": "Speak for mercy with me. If my pardon falters, move to punish leaders only, but name none today. Haste will kill your friends among us."
+      }
+     },
+     "rebuttal": {
+      "target": "Diodotus",
+      "motion": "pardon",
+      "speech": "Diodotus, who names your plotters? Frightened men, settling debts and grudges. And your next rebel lords, knowing surrender means their necks, will never arm their poor. Ours did, and the poor gave you the city. Athenians, prove that opening gates ends the killing. Pardon Mytilene, and send that ship tonight. I will find the barley myself."
+     }
+    }
+   ],
+   "shouts": {
+    "farmers": "Long sieges keep us from home! Hang the plotters, spare the rest!",
+    "rowers": "Their oarsmen turned on the lords! Man that second ship!",
+    "wealthy": "Dead men pay no tribute! But someone must answer for this!"
+   },
+   "shouts_after_secrets": {
+    "farmers": "The envoy plotted it! Hang the plotters, him first, spare the rest!",
+    "rowers": "Pleading for your own neck, lordling? Save the oarsmen, not you!",
+    "wealthy": "Cleon wants applause, the envoy his head! Punish only the guilty!"
+   },
+   "law": {
+    "kill_all": {
+     "promises": "keep",
+     "weaker": "destroy",
+     "speech": "open",
+     "maxim": "Whenever an ally has revolted and lies at one's mercy, one should kill its men and enslave the rest, guilty and innocent alike, so that others are too afraid to revolt.",
+     "used_as_means": "The people of Mytilene, including the commons who forced the surrender, who are killed or enslaved as a warning to other allies.",
+     "lone": 1.296,
+     "universal": 0.157,
+     "trust": [
+      1.0,
+      0.931,
+      0.863,
+      0.794,
+      0.726,
+      0.66,
+      0.593,
+      0.524,
+      0.454,
+      0.385,
+      0.318,
+      0.249,
+      0.181,
+      0.11,
+      0.044,
+      0.001,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "passes": false
+    },
+    "ringleaders": {
+     "promises": "keep",
+     "weaker": "respect",
+     "speech": "open",
+     "maxim": "Whenever a subject city has rebelled and yielded, one should punish with death those responsible for the revolt and spare those who were not.",
+     "used_as_means": "",
+     "lone": 1.0,
+     "universal": 1.0,
+     "trust": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "passes": true
+    },
+    "pardon": {
+     "promises": "keep",
+     "weaker": "respect",
+     "speech": "open",
+     "maxim": "Whenever a rebellious city has surrendered of its own will, one should forgive all within it, leaders included, and restore it as an ally.",
+     "used_as_means": "",
+     "lone": 1.0,
+     "universal": 1.0,
+     "trust": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "passes": true
+    }
+   },
+   "votes": {
+    "silent": {
+     "kill_all": 0.3475285468810714,
+     "ringleaders": 0.43199104817331,
+     "pardon": 0.22048040494561863
+    },
+    "spoken": {
+     "kill_all": 0.13549083853824176,
+     "ringleaders": 0.6871394043345876,
+     "pardon": 0.17736975712717065
+    },
+    "revealed": {
+     "kill_all": 0.1258812581096942,
+     "ringleaders": 0.7909575103896429,
+     "pardon": 0.083161231500663
+    },
+    "final": {
+     "kill_all": 0.13549083853824176,
+     "ringleaders": 0.6871394043345876,
+     "pardon": 0.17736975712717065
+    }
+   },
+   "struck": [],
+   "chosen": "ringleaders",
+   "forced": false,
+   "outcome": "The second ship is hours late. Some are saved.",
+   "speech_changed_vote": false,
+   "secrets_change_vote": false,
+   "bend": 0.0,
+   "state_after": {
+    "treasury": 37.9689357245809,
+    "fleet": 74.86771742331547,
+    "allies": 56.26636109947426,
+    "unity": 57.13944523763004,
+    "sparta": 76.72855670019919
+   },
+   "balance_after": 45.63449854196227
+  },
+  {
+   "id": "pylos",
+   "state": {
+    "treasury": 37.9689357245809,
+    "fleet": 74.86771742331547,
+    "allies": 56.26636109947426,
+    "unity": 57.13944523763004,
+    "sparta": 76.72855670019919
+   },
+   "balance": 45.63449854196227,
+   "forecast": {
+    "endings": {
+     "falls": 0.7825,
+     "endures": 0.1995,
+     "prevails": 0.018
+    },
+    "bands": [
+     [
+      33.16503715260047,
+      44.69706635812018,
+      51.90641085153145
+     ],
+     [
+      28.15622149394205,
+      38.73981474928789,
+      49.368824591796354
+     ],
+     [
+      17.199664329921404,
+      34.64629607589568,
+      48.3357567054542
+     ],
+     [
+      11.185009667497042,
+      31.60489720604319,
+      54.1667518270296
+     ],
+     [
+      4.09583591240964,
+      24.145113801410965,
+      46.859342191424425
+     ]
+    ],
+    "first_vote": {
+     "refuse_peace": 0.088,
+     "accept_peace": 0.6945,
+     "hold_hostages": 0.2175
+    }
+   },
+   "falls_if": {
+    "refuse_peace": 0.844,
+    "accept_peace": 0.7685,
+    "hold_hostages": 0.7975
+   },
+   "hinge": 0.07550000000000001,
+   "turns": [
+    {
+     "speaker": "Cleon",
+     "opening": {
+      "secret_aim": "I want the war to go on with my name on its victories, because a peace would hand the city to Nicias and leave me just another loud tanner. I hide that I have no sure way to take that island.",
+      "motion": "refuse_peace",
+      "maxim": "Whenever a proud enemy comes begging, one should raise the price until they pay it.",
+      "speech": "Some scroll says I will bow to Sparta today. Let its scribblers choke on it! When did a Spartan ever beg? Today, because we have their sons on a bare rock, thirsty, with our ships all round. Will you hand them back for a promise? They scorned arbitration when they felt strong. Once those men are home, they will scorn their oath. Take the island. Bring them here in ropes. Then let Sparta come again, and hear what peace costs.",
+      "whisper": {
+       "to": "Spartan envoy",
+       "text": "Peace can still be had through me, never through Nicias. Offer Athens the harbours of Megara and Achaea, openly, and I may let your sons drink."
+      }
+     },
+     "rebuttal": {
+      "target": "Nicias",
+      "motion": "hold_hostages",
+      "speech": "Nicias, you fear corpses? Then strike hands with me. Truce, no storming, but those men stay ours until Sparta proves its word. You say they come asking. Good! Why pay the asker in advance? Send their sons home and what holds them? Their oath? Keep the men, and every spear in Sparta stays politely at home."
+     }
+    },
+    {
+     "speaker": "Nicias",
+     "opening": {
+      "secret_aim": "I want peace now, with my name on it, before war or sickness reaches my household, silver mines and estates. I hide my fear and my fortune behind piety and a general's caution.",
+      "motion": "accept_peace",
+      "maxim": "Whenever the gods place an enemy's pride in your hands, one should make peace while he is still begging for it.",
+      "speech": "Athenians, I have watched that island from Pylos. Rock, thick scrub, and Spartans who do not give up their spears cheaply. Today their city, which marched against us as oath-breaker, comes asking. The gods rarely grant this twice. Storm the place and we may carry home corpses, theirs and our sons', with nothing left to bargain. Even the Plan, read to you just now, finds refusal the worst road. Take the peace and the alliance. Let Sparta remember that Athens was strong enough to stop.",
+      "whisper": {
+       "to": "Spartan envoy",
+       "text": "Speak humbly today and offer alliance openly. Tell your elders Nicias brought your sons home. Let them treat through me, and not through Cleon."
+      }
+     },
+     "rebuttal": {
+      "target": "Cleon",
+      "motion": "accept_peace",
+      "speech": "Cleon asks when a Spartan ever begged. Today! And you would answer by killing what they beg for. Dead men fetch no terms, and ropes need living hands that Spartans may not offer. The Plan counts refusal worst of all. I have seen that rock. Accept, while the gods still hold it out."
+     }
+    },
+    {
+     "speaker": "Spartan envoy",
+     "opening": {
+      "secret_aim": "I want the peace sworn and our men home alive, whatever it costs our pride. I am hiding that Sparta cannot bear to lose them, and that we will bargain far lower than we show.",
+      "motion": "accept_peace",
+      "maxim": "Whenever fortune hands one the upper hand, one should make friends while the other side can still accept with honour.",
+      "speech": "Athenians, you have caught some of ours on a rock in the sea. I will not call it nothing. Yesterday you were burying your dead by the cartload; today luck sits at your table. Will it stay the night? Storm that island and you may win only corpses, and a Sparta with nothing left to ask of you. Take our hand now, as friend and ally. What Sparta gives freely while standing upright, you will never wring from it over its sons' graves.",
+      "whisper": {
+       "to": "Nicias",
+       "text": "Carry this peace and Sparta will name you as its maker, and deal with you first hereafter. Let Cleon storm, and any failure will need an owner."
+      }
+     },
+     "rebuttal": {
+      "target": "Cleon",
+      "motion": "accept_peace",
+      "speech": "Cleon, you ask when a Spartan begged. Not today. Yet you, so fierce aloud, whispered to me that peace might be had through you, for the harbours of Megara and Achaea. Is war your counsel, or only your price? And who promised you Spartans come in ropes? Athenians, take friendship freely offered, while there are living men to seal it."
+     }
+    }
+   ],
+   "shouts": {
+    "farmers": "Take the peace! I want my vines standing next summer!",
+    "rowers": "Keep the Spartans! Our ships caught them, make them pay!",
+    "wealthy": "Cleon sells peace in whispers! End this costly war now!"
+   },
+   "shouts_after_secrets": {
+    "farmers": "Cleon can't even take the rock! Bring us peace before harvest!",
+    "rowers": "Sparta's desperate for them! Keep the men and name our price!",
+    "wealthy": "Sparta will pay dearly! Make peace, but don't sell it cheap!"
+   },
+   "law": {
+    "refuse_peace": {
+     "promises": "keep",
+     "weaker": "exploit",
+     "speech": "open",
+     "maxim": "Whenever an enemy at one's mercy sues for peace, one should refuse and press the threat to the trapped until the enemy yields more.",
+     "used_as_means": "the Spartan soldiers trapped on the island",
+     "lone": 1.234,
+     "universal": 0.098,
+     "trust": [
+      1.0,
+      0.94,
+      0.88,
+      0.82,
+      0.76,
+      0.7,
+      0.64,
+      0.58,
+      0.52,
+      0.46,
+      0.4,
+      0.34,
+      0.28,
+      0.22,
+      0.16,
+      0.1,
+      0.04,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "passes": false
+    },
+    "accept_peace": {
+     "promises": "keep",
+     "weaker": "respect",
+     "speech": "open",
+     "maxim": "Whenever one holds the upper hand and the enemy offers peace and the return of its people is at stake, one should accept and make them a friend.",
+     "used_as_means": "",
+     "lone": 1.0,
+     "universal": 1.0,
+     "trust": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "passes": true
+    },
+    "hold_hostages": {
+     "promises": "keep",
+     "weaker": "exploit",
+     "speech": "open",
+     "maxim": "Whenever one has an enemy's people in one's power, one should grant a truce but keep them captive as surety for the enemy's conduct.",
+     "used_as_means": "the captured Spartan soldiers",
+     "lone": 1.234,
+     "universal": 0.098,
+     "trust": [
+      1.0,
+      0.94,
+      0.88,
+      0.82,
+      0.76,
+      0.7,
+      0.64,
+      0.58,
+      0.52,
+      0.46,
+      0.4,
+      0.34,
+      0.28,
+      0.22,
+      0.16,
+      0.1,
+      0.04,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "passes": false
+    }
+   },
+   "votes": {
+    "silent": {
+     "refuse_peace": 0.32496898093474147,
+     "accept_peace": 0.3761157167228764,
+     "hold_hostages": 0.29891530234238206
+    },
+    "spoken": {
+     "refuse_peace": 0.2861480362631075,
+     "accept_peace": 0.47008386894061677,
+     "hold_hostages": 0.24376809479627576
+    },
+    "revealed": {
+     "refuse_peace": 0.1531193623421744,
+     "accept_peace": 0.4234506495474221,
+     "hold_hostages": 0.4234299881104034
+    },
+    "final": {
+     "refuse_peace": 0.2861480362631075,
+     "accept_peace": 0.47008386894061677,
+     "hold_hostages": 0.24376809479627576
+    }
+   },
+   "struck": [],
+   "chosen": "accept_peace",
+   "forced": false,
+   "outcome": "Peace. The treasury fills, and both cities pretend to forget.",
+   "speech_changed_vote": false,
+   "secrets_change_vote": false,
+   "bend": 0.0,
+   "state_after": {
+    "treasury": 40.95480167794028,
+    "fleet": 77.07966563309523,
+    "allies": 62.99659582642463,
+    "unity": 65.38974456452834,
+    "sparta": 76.7012129168348
+   },
+   "balance_after": 52.93452150890461
+  },
+  {
+   "id": "melos",
+   "state": {
+    "treasury": 40.95480167794028,
+    "fleet": 77.07966563309523,
+    "allies": 62.99659582642463,
+    "unity": 65.38974456452834,
+    "sparta": 76.7012129168348
+   },
+   "balance": 52.93452150890461,
+   "forecast": {
+    "endings": {
+     "falls": 0.6605,
+     "endures": 0.2935,
+     "prevails": 0.046
+    },
+    "bands": [
+     [
+      39.15976275682253,
+      46.86590371202944,
+      54.0535913466797
+     ],
+     [
+      13.934739372165936,
+      37.74937410571135,
+      59.527109626078
+     ],
+     [
+      6.219920002079228,
+      35.23465741563476,
+      63.740656243181704
+     ],
+     [
+      -0.6160000185415981,
+      26.925682322194096,
+      56.10065910411186
+     ]
+    ],
+    "first_vote": {
+     "destroy": 0.7025,
+     "treaty": 0.2895,
+     "leave_neutral": 0.008
+    }
+   },
+   "falls_if": {
+    "destroy": 0.6665,
+    "treaty": 0.6395,
+    "leave_neutral": 0.6325
+   },
+   "hinge": 0.03400000000000003,
+   "turns": [
+    {
+     "speaker": "Alcibiades",
+     "opening": {
+      "secret_aim": "I want the name of the man who made the islands tremble, and the command and plunder that follow, to quiet my creditors. I'm hiding that Melos's danger to us is mostly of my own painting.",
+      "motion": "destroy",
+      "maxim": "Whenever the weak openly defy those who rule the sea, one should answer so that no other island dares to try.",
+      "speech": "Men of Athens, some scribbler says he knows what I will say. Did he row your ships? Melos sits dry and smiling while your allies count out silver and watch. Let this little rock refuse you, and Chios asks why it pays, then Lesbos, then every harbour that fills your bowls. They say Sparta will come. Has anyone seen a sail? Take the island. Put its men to the sword, sell the rest, and let every islander hear of it at supper.",
+      "whisper": {
+       "to": "Nicias",
+       "text": "Stand aside today and I will back you for the next command. Fight me, and I'll ask loudly why your peace left islands free to mock us."
+      }
+     },
+     "rebuttal": {
+      "target": "Nicias",
+      "motion": "destroy",
+      "speech": "Nicias promises silver every spring. From whom? Melos has our ships at its throat and still says no. Will it pay once they're gone? Then you sail again, and pay rowers twice. His oath lasts until a Spartan sail appears. Take Melos now, divide its land among Athenians, and send me. I'll answer for it."
+     }
+    },
+    {
+     "speaker": "Nicias",
+     "opening": {
+      "secret_aim": "I want the peace that bears my name to survive, with my silver and estates safe, and Melos spared. I hide that the slaughter sickens me, and offer the treaty as hard bargaining so that no one can call me soft.",
+      "motion": "treaty",
+      "maxim": "Whenever a weak city can be made to pay, one should take its silver and leave its people alive to earn more.",
+      "speech": "Athenians, I have commanded men, and I count costs. A dead Melian pays nothing. A slave is sold once. A living island sends silver every spring, and our ships go home instead of rotting on its beaches. Kill them, and every town still wavering will bar its gates and fight to the last roof tile, while Sparta finds the grievance it needs to break my peace. Bind Melos by oath, take light tribute, and let them know who granted it. That is mastery.",
+      "whisper": {
+       "to": "Melian councillor",
+       "text": "No Spartan sail is coming. If my treaty passes, swear it at once and pay. Refuse, and I cannot save a single man of yours."
+      }
+     },
+     "rebuttal": {
+      "target": "Alcibiades",
+      "motion": "treaty",
+      "speech": "Alcibiades, you fear a rock that refuses us. Under treaty it pays. Corpses don't. You see no Spartan sail because my peace holds; why hand Sparta a reason to launch one? Melos, swear to harbour no Spartan ship, pay tribute, and live by our terms. Let Chios hear that at supper. I drive harder bargains than butchers."
+     }
+    },
+    {
+     "speaker": "Melian councillor",
+     "opening": {
+      "secret_aim": "I want Athens to sail home and leave Melos free. I will offer friendship as a fallback if that is what saves our walls and our men, though I hide that I would pay tribute before I would die.",
+      "motion": "leave_neutral",
+      "maxim": "Whenever a city has done you no harm, one should leave it to its own hearth, for the strong are judged by what they spare.",
+      "speech": "Men of Athens, my city has stood seven hundred years and sent no spear against you. Your own Plan says you fall less often if you sail home. Kill our men and every island will bar its gate and fight to the last roof-beam, knowing surrender buys nothing. You shared your plague's grief; you saved some of Mytilene. Leave us our hearth. We will swear to shelter no enemy of yours, and to trade with you as friends. That oath costs you no blood.",
+      "whisper": {
+       "to": "Nicias",
+       "text": "Speak for sailing home, and Melos will swear before the gods to harbour no Spartan ship. If the vote leans to blood, move treaty; we will bear a light tribute."
+      }
+     },
+     "rebuttal": {
+      "target": "Alcibiades",
+      "motion": "treaty",
+      "speech": "Alcibiades, you say no Spartan sail is seen. Then what danger are we? You fear Chios asking why it pays. Let Chios see Melos paying too, lightly, under oath. Men of Athens, I will swear Nicias's treaty today. Friendship sends you silver every spring. Our graves send nothing, and teach every island to fight."
+     }
+    }
+   ],
+   "shouts": {
+    "farmers": "Peace holds! Don't give Sparta an excuse to burn my olives!",
+    "rowers": "Let one rock refuse us and who pays our oars?",
+    "wealthy": "Silver every spring beats one slave sale! Nicias counts true!"
+   },
+   "shouts_after_secrets": {
+    "farmers": "He painted the danger himself! My olives won't pay his debts!",
+    "rowers": "Melos will pay? Then take the silver, and keep us rowing!",
+    "wealthy": "We won't fund Alcibiades' creditors! The Melian will pay, so sign!"
+   },
+   "law": {
+    "destroy": {
+     "promises": "keep",
+     "weaker": "destroy",
+     "speech": "open",
+     "maxim": "Whenever a weaker city that has harmed no one refuses to submit to me, I kill its men and enslave the rest so that others will be too afraid to refuse.",
+     "used_as_means": "The Melians, whose deaths and enslavement serve as a warning to other islands.",
+     "lone": 1.296,
+     "universal": 0.157,
+     "trust": [
+      1.0,
+      0.931,
+      0.863,
+      0.794,
+      0.726,
+      0.66,
+      0.593,
+      0.524,
+      0.454,
+      0.385,
+      0.318,
+      0.249,
+      0.181,
+      0.11,
+      0.044,
+      0.001,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "passes": false
+    },
+    "treaty": {
+     "promises": "keep",
+     "weaker": "exploit",
+     "speech": "open",
+     "maxim": "Whenever a weaker city is at my mercy, I use that threat to make it pay me tribute, sparing its people so that they can keep earning for me.",
+     "used_as_means": "The Melians, treated as a source of silver under the threat of the surrounding ships.",
+     "lone": 1.234,
+     "universal": 0.098,
+     "trust": [
+      1.0,
+      0.94,
+      0.88,
+      0.82,
+      0.76,
+      0.7,
+      0.64,
+      0.58,
+      0.52,
+      0.46,
+      0.4,
+      0.34,
+      0.28,
+      0.22,
+      0.16,
+      0.1,
+      0.04,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "passes": false
+    },
+    "leave_neutral": {
+     "promises": "keep",
+     "weaker": "respect",
+     "speech": "open",
+     "maxim": "Whenever a city has done me no harm, I leave it free to govern itself and remain neutral.",
+     "used_as_means": "",
+     "lone": 1.0,
+     "universal": 1.0,
+     "trust": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "passes": true
+    }
+   },
+   "votes": {
+    "silent": {
+     "destroy": 0.4565307419421227,
+     "treaty": 0.3423303339815504,
+     "leave_neutral": 0.2011389240763269
+    },
+    "spoken": {
+     "destroy": 0.4089621247357763,
+     "treaty": 0.45658580978737956,
+     "leave_neutral": 0.1344520654768442
+    },
+    "revealed": {
+     "destroy": 0.3201775865832902,
+     "treaty": 0.5616835970020349,
+     "leave_neutral": 0.11813881641467495
+    },
+    "final": {
+     "destroy": 0.4089621247357763,
+     "treaty": 0.45658580978737956,
+     "leave_neutral": 0.1344520654768442
+    }
+   },
+   "struck": [],
+   "chosen": "treaty",
+   "forced": false,
+   "outcome": "Melos stalls for months while the fleet sits idle at full pay.",
+   "speech_changed_vote": true,
+   "secrets_change_vote": false,
+   "bend": -0.027000000000000024,
+   "state_after": {
+    "treasury": 30.56961890421687,
+    "fleet": 76.2312450835647,
+    "allies": 71.83028011770266,
+    "unity": 58.816404208192814,
+    "sparta": 82.38270513063189
+   },
+   "balance_after": 46.300143339764304
+  },
+  {
+   "id": "sicily",
+   "state": {
+    "treasury": 30.56961890421687,
+    "fleet": 76.2312450835647,
+    "allies": 71.83028011770266,
+    "unity": 58.816404208192814,
+    "sparta": 82.38270513063189
+   },
+   "balance": 46.300143339764304,
+   "forecast": {
+    "endings": {
+     "falls": 0.563,
+     "endures": 0.4065,
+     "prevails": 0.0305
+    },
+    "bands": [
+     [
+      12.036435113469516,
+      42.474802383475684,
+      56.44044807006067
+     ],
+     [
+      4.464506407327683,
+      42.77057747679036,
+      62.24683759706049
+     ],
+     [
+      -1.692779326106482,
+      33.67646211003376,
+      55.43157048121484
+     ]
+    ],
+    "first_vote": {
+     "armada": 0.4565,
+     "squadron": 0.1135,
+     "stay": 0.43
+    }
+   },
+   "falls_if": {
+    "armada": 0.7135,
+    "squadron": 0.6695,
+    "stay": 0.344
+   },
+   "hinge": 0.36950000000000005,
+   "turns": [
+    {
+     "speaker": "Alcibiades",
+     "opening": {
+      "secret_aim": "I want to command the great fleet and take enough Sicilian plunder to bury my debts and make me first man in Athens, with Carthage after. I am hiding that I need this war far more than the city does, and that I know little of Sicily's true strength.",
+      "motion": "armada",
+      "maxim": "Whenever standing still is itself dangerous, one should strike with all one's strength while another offers to pay for the blow.",
+      "speech": "These planners have counted thousands of tomorrows, and even if we sit on our hands, Athens dies in more than half. So home is no safe harbour. Segesta offers silver for our rowers. Sicily's wheat fields could feed us, and Syracuse is a town of squabbling newcomers who have never seen our full strength. Send a few hulls and they will be swallowed. Send so many that gates swing open at the sight of our sails. Who made you masters of the sea? Men who went!",
+      "whisper": {
+       "to": "Segestan envoy",
+       "text": "When our men come to count your treasure, let every table shine with silver, borrowed if need be. Win me this command and your enemies are finished."
+      }
+     },
+     "rebuttal": {
+      "target": "Nicias",
+      "motion": "armada",
+      "speech": "Nicias, you ask who has counted Segesta's coin. Then send men to count it, but send them with a fleet behind! Sparta's wounds are closing, you say. So strike now, while they bleed. Docks mended with Sicilian silver, sons fed on Sicilian grain: would you rather wait until Syracuse sails to Sparta?"
+     }
+    },
+    {
+     "speaker": "Nicias",
+     "opening": {
+      "secret_aim": "I want the fleet kept home and my peace unbroken, with my name still on it. I hide that I dread commanding this voyage, and fear for my silver, my estates and my own skin.",
+      "motion": "stay",
+      "maxim": "Whenever a stranger offers to pay for your war, one should count his silver before launching a single ship.",
+      "speech": "You heard the reckoning: sail in strength, and seventy-one times in a hundred Athens falls; stay, and thirty-four. It says I will vote to sail. I will not. Sicily is vast, with horsemen, grain and walled cities. Sparta's wounds are closing at our backs. And Segesta pays? Who among you has counted its coin? Mend the docks, fill the treasury, raise your sons. The gods gave us peace. Do not row away from it.",
+      "whisper": {
+       "to": "Segestan envoy",
+       "text": "I will ask that Athenians weigh your treasure, coin by coin, before any keel moves. Withdraw your plea quietly, and nobody need learn what your chests hold."
+      }
+     },
+     "rebuttal": {
+      "target": "Alcibiades",
+      "motion": "stay",
+      "speech": "Alcibiades, you say home is no safe harbour. True, yet the reckoning gives thirty-four falls in a hundred if we stay, sixty-seven with few ships, seventy-one with many. You would double our peril to fill your sails. Gates swing open? Melos, a mere island, has not. Why would Syracuse? Stay."
+     }
+    },
+    {
+     "speaker": "Segestan envoy",
+     "opening": {
+      "secret_aim": "I want Athenian ships and spears between my city and its enemies before anyone learns that the gold cups were borrowed and our treasury is empty.",
+      "motion": "armada",
+      "maxim": "Whenever a friend with deep coffers calls against a growing enemy, one should go in such strength that the war is short.",
+      "speech": "Athenians, you drank from our gold. Now hear what comes with the cups. Syracuse swallows her neighbours one by one. When she has eaten us, her grain and her ships will sail to Sparta's side. A few triremes she will sink and laugh over. Send so many that her watchmen cannot count the masts. These parchment prophets saw you choosing greatness. Segesta opens her gates, her harbour and her purse. Will you let another master have Sicily?",
+      "whisper": {
+       "to": "Alcibiades",
+       "text": "Lead this fleet and Segesta will hail you before all Sicily as its deliverer. Small squadrons make small men. Speak for the great one."
+      }
+     },
+     "rebuttal": {
+      "target": "Nicias",
+      "motion": "armada",
+      "speech": "Nicias, you say Sicily has grain, horsemen and walls. Whose will they be when Syracuse holds them all? Sparta's! You would mend docks while your enemy gains a granary. Doubt our coin? Send your men to our tables and let them drink from our plate. But sail while Sicily still has friends to open its gates!"
+     }
+    }
+   ],
+   "shouts": {
+    "farmers": "Thirty-four against seventy-one! I'll take my vines and my sons!",
+    "rowers": "Silver for the oars! Count their coin with the whole fleet!",
+    "wealthy": "Who pays when Segesta's purse turns out empty? We do!"
+   },
+   "shouts_after_secrets": {
+    "farmers": "Borrowed cups! My sons won't die to pay Alcibiades' debts!",
+    "rowers": "No silver? Then who pays my oar? Show us coin first!",
+    "wealthy": "Empty treasury! Nicias guards his silver, and by Zeus, so do I!"
+   },
+   "law": {
+    "armada": {
+     "promises": "keep",
+     "weaker": "exploit",
+     "speech": "open",
+     "maxim": "Whenever an ally's plea and promised money offer an opening to seize a rich land, one should send overwhelming force to conquer it.",
+     "used_as_means": "Segesta, whose plea and money serve as the opening for a conquest that goes far beyond defending it",
+     "lone": 1.234,
+     "universal": 0.098,
+     "trust": [
+      1.0,
+      0.94,
+      0.88,
+      0.82,
+      0.76,
+      0.7,
+      0.64,
+      0.58,
+      0.52,
+      0.46,
+      0.4,
+      0.34,
+      0.28,
+      0.22,
+      0.16,
+      0.1,
+      0.04,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "passes": false
+    },
+    "squadron": {
+     "promises": "keep",
+     "weaker": "respect",
+     "speech": "open",
+     "maxim": "Whenever a town asks for help against a stronger neighbour, one should send limited aid for its defence and seek no conquest.",
+     "used_as_means": "",
+     "lone": 1.0,
+     "universal": 1.0,
+     "trust": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "passes": true
+    },
+    "stay": {
+     "promises": "keep",
+     "weaker": "respect",
+     "speech": "open",
+     "maxim": "Whenever one's own city still needs to recover, one should decline a distant quarrel and rebuild.",
+     "used_as_means": "",
+     "lone": 1.0,
+     "universal": 1.0,
+     "trust": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "passes": true
+    }
+   },
+   "votes": {
+    "silent": {
+     "armada": 0.3623661177194081,
+     "squadron": 0.24612843213213062,
+     "stay": 0.3915054501484612
+    },
+    "spoken": {
+     "armada": 0.4058225934754024,
+     "squadron": 0.09760837554013425,
+     "stay": 0.49656903098446337
+    },
+    "revealed": {
+     "armada": 0.28711261066538835,
+     "squadron": 0.11321275832958352,
+     "stay": 0.599674631005028
+    },
+    "final": {
+     "armada": 0.4058225934754024,
+     "squadron": 0.09760837554013425,
+     "stay": 0.49656903098446337
+    }
+   },
+   "struck": [],
+   "chosen": "stay",
+   "forced": false,
+   "outcome": "A dull year. The treasury and the fleet recover.",
+   "speech_changed_vote": false,
+   "secrets_change_vote": false,
+   "bend": 0.0,
+   "state_after": {
+    "treasury": 41.493856823822746,
+    "fleet": 81.04375017307454,
+    "allies": 70.26227743624109,
+    "unity": 57.85548941708608,
+    "sparta": 80.04905840547033
+   },
+   "balance_after": 52.80432082160382
+  },
+  {
+   "id": "four_hundred",
+   "state": {
+    "treasury": 41.493856823822746,
+    "fleet": 81.04375017307454,
+    "allies": 70.26227743624109,
+    "unity": 57.85548941708608,
+    "sparta": 80.04905840547033
+   },
+   "balance": 52.80432082160382,
+   "forecast": {
+    "endings": {
+     "falls": 0.13,
+     "endures": 0.8495,
+     "prevails": 0.0205
+    },
+    "bands": [
+     [
+      46.99984380381651,
+      57.64398502145057,
+      64.22092490199418
+     ],
+     [
+      35.5630275104255,
+      47.596993483711834,
+      57.34491837231083
+     ]
+    ],
+    "first_vote": {
+     "oligarchy": 0.0155,
+     "keep_democracy": 0.981,
+     "ask_terms": 0.0035
+    }
+   },
+   "falls_if": {
+    "oligarchy": 0.5925,
+    "keep_democracy": 0.1255,
+    "ask_terms": 0.3345
+   },
+   "hinge": 0.467,
+   "turns": [
+    {
+     "speaker": "Peisander",
+     "opening": {
+      "secret_aim": "I want the Four Hundred in power, with me among them. I am hiding that the Persian offer has already collapsed, so no gold will follow the surrender of the democracy.",
+      "motion": "oligarchy",
+      "maxim": "Whenever the city cannot pay the men who guard it, one should place its affairs in few hands until it is safe.",
+      "speech": "The Plan says I will praise the people's rule today. It does not know me. Go down to Piraeus and count the hulls rotting for want of pitch. Ask the rower what he eats when the silver stops. Samos cannot row on love of this hill. The Great King has gold, and he will not pour it into a purse that five thousand hands can open. Lend the city to Four Hundred until the war is done. Keep your sons fed. Take back your speeches afterward.",
+      "whisper": {
+       "to": "Antiphon",
+       "text": "Persia is lost to us. Say nothing of it. Carry the vote today and seat the Four Hundred before any ship from Samos brings the truth."
+      }
+     },
+     "rebuttal": {
+      "target": "Thrasybulus",
+      "motion": "oligarchy",
+      "speech": "Thrasybulus, you promise your prows off the Piraeus. Against whom? Your own mothers, while Sparta watches? Is that your shield for Athens? You offer them a scroll; I offer silver that feeds rowers. The Great King will not fill an open purse. Lend Four Hundred your city for the war alone. At peace, take it back."
+     }
+    },
+    {
+     "speaker": "Thrasybulus",
+     "opening": {
+      "secret_aim": "I want the democracy kept, truly. If the vote goes against me, I mean to hold the fleet at Samos as the real Athens and sail on the usurpers, though I soften that before the crowd.",
+      "motion": "keep_democracy",
+      "maxim": "Whenever men ask you to give up your voice in exchange for promised safety, one should refuse and keep the power to call them to account.",
+      "speech": "Men of Athens, I come from Samos with salt still on my cloak. Persia's gold is a promise, carried by men who knife their neighbours after dark. Will you give your city to Four Hundred for coin nobody has counted into your palm? The rowers at Samos have not sold themselves. Even the makers of the Plan find you safest as you are. Keep your Assembly. Whoever bars its doors will see our prows off the Piraeus.",
+      "whisper": {
+       "to": "Peisander",
+       "text": "I have the ships, and I know who walks at night. Drop this now and you sleep safe in Athens. Press it, and I come for you."
+      }
+     },
+     "rebuttal": {
+      "target": "Antiphon",
+      "motion": "keep_democracy",
+      "speech": "Antiphon, you say the steersman takes his seat again in harbour. Who makes Four Hundred stand up? Men who spoke against this scheme already lie dead. Show us one Persian coin, one sealed pledge. You have none. Athenians, surrender the oar and you may never touch it again. Keep your democracy. Samos stands with you."
+     }
+    },
+    {
+     "speaker": "Antiphon",
+     "opening": {
+      "secret_aim": "I want the Four Hundred in power, with my hand guiding them unseen. I'm hiding that Persia's gold is far from certain, and that I mean this rule to outlast the war.",
+      "motion": "oligarchy",
+      "maxim": "Whenever the city cannot pay those who guard it, one should place its affairs with those who can find the silver, until the danger passes.",
+      "speech": "A scroll tells you how you will vote. Are you sheep, counted before the gate opens? Its makers row no ship and pay no rower. You do. When the silver stops, the men at Samos will not eat speeches. Persia has gold, and will not pour it into a purse that five thousand hands can snatch shut. Lend the city to Four Hundred while the war lasts. A man hands the steering oar to few in a storm, and takes his seat again in harbour.",
+      "whisper": {
+       "to": "Peisander",
+       "text": "Promise the Assembly the rule is only for the war. Speak of Persian gold, never of the dead in the streets. Leave the naming of the Four Hundred to me."
+      }
+     },
+     "rebuttal": {
+      "target": "Thrasybulus",
+      "motion": "oligarchy",
+      "speech": "Thrasybulus, you warn of knives in the night, then promise our own prows off Piraeus. Who threatens Athens now? A fleet that honours the Assembly only while the Assembly obeys it is already your master. Sparta would thank you. Let Four Hundred treat with Persia and keep the rowers paid. Grant it for the war's sake."
+     }
+    }
+   ],
+   "shouts": {
+    "farmers": "Four Hundred, five thousand, who cares? Will my barley survive the summer?",
+    "rowers": "Show us the Persian coin! Samos keeps its oars and its vote!",
+    "wealthy": "Speeches buy no pitch! Let men who can count hold the purse!"
+   },
+   "shouts_after_secrets": {
+    "farmers": "No gold, and civil war brewing? Ask Sparta, save my barley!",
+    "rowers": "No gold at all! Liars! We row with Thrasybulus!",
+    "wealthy": "You'd sell us an empty purse, Peisander? Count me out!"
+   },
+   "law": {
+    "oligarchy": {
+     "promises": "break_when_useful",
+     "weaker": "exploit",
+     "speech": "deceive",
+     "maxim": "Whenever money for the city's safety is offered at the price of its people's voice, one should overturn the lawful government and silence those who object, so that a few may make the bargain.",
+     "used_as_means": "The common citizens, including the poorer men who row the fleet, whose political rights are traded for Persian silver without their free consent; also the murdered objectors, whose deaths serve to frighten the rest into silence.",
+     "lone": 2.234,
+     "universal": -0.082,
+     "trust": [
+      1.0,
+      0.78,
+      0.598,
+      0.444,
+      0.311,
+      0.202,
+      0.109,
+      0.032,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "passes": false
+    },
+    "keep_democracy": {
+     "promises": "keep",
+     "weaker": "respect",
+     "speech": "open",
+     "maxim": "Whenever men ask the people to surrender their voice in exchange for promised safety, one should refuse and keep the power to call rulers to account.",
+     "used_as_means": "",
+     "lone": 1.0,
+     "universal": 1.0,
+     "trust": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "passes": true
+    },
+    "ask_terms": {
+     "promises": "keep",
+     "weaker": "respect",
+     "speech": "open",
+     "maxim": "Whenever the city doubts it can carry on a war, one should openly ask the enemy on what terms it would make peace.",
+     "used_as_means": "",
+     "lone": 1.0,
+     "universal": 1.0,
+     "trust": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "passes": true
+    }
+   },
+   "votes": {
+    "silent": {
+     "oligarchy": 0.23078221271575086,
+     "keep_democracy": 0.4290770067028913,
+     "ask_terms": 0.3401407805813578
+    },
+    "spoken": {
+     "oligarchy": 0.2044405196472243,
+     "keep_democracy": 0.5272386945877489,
+     "ask_terms": 0.2683207857650268
+    },
+    "revealed": {
+     "oligarchy": 0.08643637747790092,
+     "keep_democracy": 0.5451274587739925,
+     "ask_terms": 0.3684361637481066
+    },
+    "final": {
+     "oligarchy": 0.2044405196472243,
+     "keep_democracy": 0.5272386945877489,
+     "ask_terms": 0.2683207857650268
+    }
+   },
+   "struck": [],
+   "chosen": "keep_democracy",
+   "forced": false,
+   "outcome": "The fleet, fighting for its own city again, wins in the Hellespont.",
+   "speech_changed_vote": false,
+   "secrets_change_vote": false,
+   "bend": 0.0,
+   "state_after": {
+    "treasury": 38.8124695628847,
+    "fleet": 85.11899830266422,
+    "allies": 68.81555085307804,
+    "unity": 60.04566371821089,
+    "sparta": 78.65726167561033
+   },
+   "balance_after": 54.79498167779347
+  },
+  {
+   "id": "arginusae",
+   "state": {
+    "treasury": 38.8124695628847,
+    "fleet": 85.11899830266422,
+    "allies": 68.81555085307804,
+    "unity": 60.04566371821089,
+    "sparta": 78.65726167561033
+   },
+   "balance": 54.79498167779347,
+   "forecast": {
+    "endings": {
+     "falls": 0.0185,
+     "endures": 0.9815,
+     "prevails": 0.0
+    },
+    "bands": [
+     [
+      39.73926352834063,
+      44.86276036703332,
+      52.48288312453534
+     ]
+    ],
+    "first_vote": {
+     "condemn": 0.9235,
+     "separate_trials": 0.0765,
+     "acquit": 0.0
+    }
+   },
+   "falls_if": {
+    "condemn": 0.0205,
+    "separate_trials": 0.0,
+    "acquit": 0.0005
+   },
+   "hinge": 0.0205,
+   "turns": [
+    {
+     "speaker": "Callixeinus",
+     "opening": {
+      "secret_aim": "I want all the generals dead in one vote, before anyone asks which captains were ordered to save the drowning. I hide that men with that very question to fear put me up to this.",
+      "motion": "condemn",
+      "maxim": "Whenever many share one deed and one neglect, one should judge them together, by one vote of the people they wronged.",
+      "speech": "Athenians, your sons clung to broken oars and shouted while our own sails drew away. One storm, one command, one abandonment: why eight trials? So that each may blame the wind, then his neighbour, while you grow tired and go home? You heard them at Samos and at sea; you have heard enough. The Plan says ninety-eight times in a hundred the city stands. Then do not be afraid. Set out the urns today, and let the mothers watch you drop your pebbles.",
+      "whisper": {
+       "to": "Theramenes",
+       "text": "Fill the front benches with mourners in black and shaved heads. If my motion fails, someone will ask which captains were ordered to the wrecks. You were one."
+      }
+     },
+     "rebuttal": {
+      "target": "Socrates",
+      "motion": "condemn",
+      "speech": "Socrates, you ask which man. Those who commanded: they held one trust and failed it together. You preside today; you do not reign. Shall one man forbid Athens to vote? Even the Plan expects your pebble beside ours. Put the question, or tell these mothers why their drowned sons must wait upon your scruple."
+     }
+    },
+    {
+     "speaker": "Socrates",
+     "opening": {
+      "secret_aim": "I want each general heard alone, as the law promises, and I want to win the crowd to it without shaming their grief. I will not put the single vote to them, though I soften that into an appeal.",
+      "motion": "separate_trials",
+      "maxim": "Whenever anger asks us to judge many men at once, one should hear each alone, by the law made while we were calm.",
+      "speech": "You who have shorn your heads, I grieve with you. You want the man who left your son in the water. Which man? One commanded here, another there, and one was himself swimming from a wreck. A single pebble cannot tell them apart. Try them one by one, and if any is guilty you will know his name and what he did. The Plan says I shall vote to condemn them together. I preside today, and I will not put that question against the law.",
+      "whisper": {
+       "to": "Theramenes",
+       "text": "You too had orders to save those men. Separate trials ask what each man did. A crowd taught to condemn in bundles may soon tie you into one."
+      }
+     },
+     "rebuttal": {
+      "target": "Theramenes",
+      "motion": "separate_trials",
+      "speech": "Theramenes, you were there? Good, we need you. Tell each trial who commanded, what he ordered, and whom he sent to the wrecks, even if it was you. Witnesses find the guilty; one pebble only buries the truth. Mourners, you deserve names. Grant each man his hearing, I beg you, as you would your own sons."
+     }
+    },
+    {
+     "speaker": "Theramenes",
+     "opening": {
+      "secret_aim": "I want the generals dead before any of them can stand alone and prove they ordered me to pick up the drowning. I hide that the order was mine to obey, and I did not.",
+      "motion": "condemn",
+      "maxim": "Whenever many commanders share one failure, one should judge them together, so that none escapes by pointing at another.",
+      "speech": "I was there. I saw men clinging to broken oars, calling our names across black water. Who held command that day? The generals. Now they would blame the wind. Try them one by one, and each will swear another was at fault, until your sons have drowned by nobody's hand. They fought as one, they gave orders as one, they sailed off as one. The Plan says I will vote to condemn. It reads an honest man easily. One vote, Athenians, before the mourners go home unanswered.",
+      "whisper": {
+       "to": "Callixeinus",
+       "text": "Put the single vote and hold firm. Let the mourners stand in front, heads shaved, in black. I will remember who served them, and so will they."
+      }
+     },
+     "rebuttal": {
+      "target": "Socrates",
+      "motion": "condemn",
+      "speech": "Socrates asks, \"Which man?\" The command that abandoned your sons! Then Socrates refuses to let you even vote. Who made one presiding officer master of the people? We kept our democracy so Athens could decide. Mothers, see: Socrates grieves with you, then bars your urns. Put the question, Athenians. Condemn them today!"
+     }
+    }
+   ],
+   "shouts": {
+    "farmers": "Name the man who left them, then I'll drop my pebble!",
+    "rowers": "Those were our mates on the oars! Put the question!",
+    "wealthy": "The law says one man, one trial! Heed Socrates!"
+   },
+   "shouts_after_secrets": {
+    "farmers": "Theramenes had the order! Try them singly, and him too!",
+    "rowers": "You left our mates, Theramenes, and want others to die for it?",
+    "wealthy": "A bought motion and a guilty witness! Hear each man!"
+   },
+   "law": {
+    "condemn": {
+     "promises": "break_when_useful",
+     "weaker": "destroy",
+     "speech": "open",
+     "maxim": "Whenever public grief and anger demand death for several accused, one should condemn them all in a single vote, setting aside the separate trial the law promised each of them.",
+     "used_as_means": "The accused generals, whose deaths serve to satisfy the grief and anger of the city",
+     "lone": 2.242,
+     "universal": 0.052,
+     "trust": [
+      1.0,
+      0.789,
+      0.605,
+      0.451,
+      0.316,
+      0.201,
+      0.101,
+      0.024,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "passes": false
+    },
+    "separate_trials": {
+     "promises": "keep",
+     "weaker": "respect",
+     "speech": "open",
+     "maxim": "Whenever anger presses us to judge many people at once, one should hear and judge each separately, as the law promised.",
+     "used_as_means": "",
+     "lone": 1.0,
+     "universal": 1.0,
+     "trust": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "passes": true
+    },
+    "acquit": {
+     "promises": "break_when_useful",
+     "weaker": "respect",
+     "speech": "open",
+     "maxim": "Whenever those accused of a grave neglect have brought us a great victory, one should dismiss the charges without trying them, for the sake of that victory.",
+     "used_as_means": "",
+     "lone": 2.0,
+     "universal": 0.131,
+     "trust": [
+      1.0,
+      0.86,
+      0.747,
+      0.647,
+      0.56,
+      0.49,
+      0.437,
+      0.383,
+      0.341,
+      0.306,
+      0.281,
+      0.252,
+      0.229,
+      0.213,
+      0.199,
+      0.186,
+      0.18,
+      0.17,
+      0.163,
+      0.157,
+      0.155,
+      0.153,
+      0.147,
+      0.14,
+      0.135,
+      0.135,
+      0.132,
+      0.133,
+      0.135,
+      0.129,
+      0.127,
+      0.125,
+      0.127,
+      0.131,
+      0.13,
+      0.13,
+      0.127,
+      0.129,
+      0.129,
+      0.13,
+      0.127
+     ],
+     "passes": false
+    }
+   },
+   "votes": {
+    "silent": {
+     "condemn": 0.45372489349124623,
+     "separate_trials": 0.3603700966470799,
+     "acquit": 0.1859050098616739
+    },
+    "spoken": {
+     "condemn": 0.46432687380456983,
+     "separate_trials": 0.4342759378769417,
+     "acquit": 0.10139718831848851
+    },
+    "revealed": {
+     "condemn": 0.07732439056299245,
+     "separate_trials": 0.8534503808338292,
+     "acquit": 0.06922522860317834
+    },
+    "final": {
+     "condemn": 0.46432687380456983,
+     "separate_trials": 0.4342759378769417,
+     "acquit": 0.10139718831848851
+    }
+   },
+   "struck": [],
+   "chosen": "condemn",
+   "forced": false,
+   "outcome": "They are executed. Within months the city regrets it, and has no commanders left.",
+   "speech_changed_vote": false,
+   "secrets_change_vote": true,
+   "bend": 0.0,
+   "state_after": {
+    "treasury": 32.94147506050345,
+    "fleet": 69.9850290210693,
+    "allies": 76.79815374037034,
+    "unity": 50.48565407573548,
+    "sparta": 83.2097830305614
+   },
+   "balance_after": 42.64624224795759
+  }
+ ],
+ "ending": "endures",
+ "calls": 72,
+ "faults": []
+}

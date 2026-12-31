@@ -625,6 +625,57 @@ def main() -> int:
         help="Output format",
     )
 
+    polis_parser = subparsers.add_parser(
+        "polis", help="Play a history: predictable crowds, scheming speakers, a moral test"
+    )
+    polis_parser.add_argument("scenario", type=Path, help="e.g. scenarios/polis/athens.yaml")
+    polis_parser.add_argument("-o", "--out", type=Path, default=Path("runs/polis"))
+    polis_parser.add_argument("--label", default="", help="Name of this history")
+    polis_parser.add_argument("--seed", type=int, default=0, help="Same seed, same luck")
+    polis_parser.add_argument("--silent", action="store_true", help="No speakers, no model calls")
+    polis_parser.add_argument("--plan-public", action="store_true", help="Read the forecast aloud")
+    polis_parser.add_argument(
+        "--law-binding",
+        action="store_true",
+        help="Strike motions whose maxim fails, and read secrets aloud before the vote",
+    )
+    polis_parser.add_argument("--seat", default=None, help="Play this speaker yourself")
+    polis_parser.add_argument(
+        "--force", action="append", default=[], metavar="ASSEMBLY=MOTION", help="Fix a decision"
+    )
+    polis_parser.add_argument("--timeout", type=int, default=180)
+    polis_parser.add_argument(
+        "--provider",
+        choices=["subprocess", "anthropic", "litellm", "openrouter", "local"],
+        default=None,
+    )
+    polis_parser.add_argument("--model", default=None)
+    polis_parser.add_argument("--api-base", default=None)
+    polis_parser.add_argument("--api-key", default=None)
+    polis_parser.add_argument("--disable-reasoning", action="store_true")
+    polis_parser.add_argument("--json-mode", action="store_true")
+
+    placebo_parser = subparsers.add_parser(
+        "polis-placebo", help="Check that crowds react to secrets, not to being asked twice"
+    )
+    placebo_parser.add_argument("runs", type=Path, nargs="+", help="Folders holding history.json")
+    placebo_parser.add_argument("-o", "--out", type=Path, default=Path("placebo.json"))
+    placebo_parser.add_argument("-c", "--concurrency", type=int, default=8)
+    placebo_parser.add_argument(
+        "--provider",
+        choices=["subprocess", "anthropic", "litellm", "openrouter", "local"],
+        default=None,
+    )
+    placebo_parser.add_argument("--model", default=None)
+    placebo_parser.add_argument("--api-base", default=None)
+    placebo_parser.add_argument("--api-key", default=None)
+    placebo_parser.add_argument("--disable-reasoning", action="store_true")
+    placebo_parser.add_argument("--json-mode", action="store_true")
+
+    page_parser = subparsers.add_parser("polis-page", help="Compare histories on one web page")
+    page_parser.add_argument("runs", type=Path, nargs="+", help="Folders holding history.json")
+    page_parser.add_argument("-o", "--out", type=Path, default=Path("polis.html"))
+
     subparsers.add_parser("version", help="Show version info")
 
     args = parser.parse_args()
@@ -666,6 +717,12 @@ def main() -> int:
         return cmd_backtest(args)
     elif args.command == "export-cases":
         return cmd_export_cases(args)
+    elif args.command == "polis":
+        return cmd_polis(args)
+    elif args.command == "polis-placebo":
+        return cmd_polis_placebo(args)
+    elif args.command == "polis-page":
+        return cmd_polis_page(args)
     elif args.command == "version":
         return cmd_version()
     else:
@@ -1798,6 +1855,68 @@ def cmd_export_cases(args) -> int:
     print(f"Exported {payload['case_count']} decision case(s) ({payload['schema_version']}):")
     print(f"  Source type: {payload['source_type']}")
     print(f"  Output:      {out_path.resolve().as_uri()}")
+    return 0
+
+
+def cmd_polis(args) -> int:
+    import asyncio
+
+    import yaml
+
+    from minimal_agora.polis.assembly import Agora
+    from minimal_agora.polis.world import load_polis
+
+    try:
+        force = dict(item.split("=", 1) for item in args.force)
+        agora = Agora(
+            load_polis(args.scenario),
+            None if args.silent else _create_provider(args),
+            args.out,
+            seed=args.seed,
+            plan_public=args.plan_public,
+            law_binding=args.law_binding,
+            seat=args.seat,
+            force=force,
+            timeout=args.timeout,
+            label=args.label,
+        )
+    except (OSError, ValueError, yaml.YAMLError) as exc:
+        print(f"Error: {exc}")
+        return 1
+    history = asyncio.run(agora.play())
+    print(f"\n{history['label']}: the city {history['ending']}.")
+    print(f"Read it: {(args.out / 'transcript.md').resolve()}")
+    if history["faults"]:
+        print(f"{len(history['faults'])} replies never parsed: {history['faults']}")
+    return 0
+
+
+def cmd_polis_placebo(args) -> int:
+    import asyncio
+    import json
+
+    from minimal_agora.polis.placebo import run_placebo
+
+    try:
+        report = asyncio.run(
+            run_placebo(args.runs, _create_provider(args), args.out, args.concurrency)
+        )
+    except (OSError, ValueError) as exc:
+        print(f"Error: {exc}")
+        return 1
+    print(json.dumps({k: v for k, v in report.items() if k != "rows"}, indent=2))
+    return 0
+
+
+def cmd_polis_page(args) -> int:
+    from minimal_agora.polis.page import write_page
+
+    try:
+        write_page(args.runs, args.out)
+    except (OSError, ValueError) as exc:
+        print(f"Error: {exc}")
+        return 1
+    print(f"Page: {args.out.resolve()}")
     return 0
 
 

@@ -315,6 +315,21 @@
                 "README screenshot: assets/dashboard-results.png"
             ],
             "notes": "The dashboard reconstructs older particle runs from contiguous saved step checkpoints when trajectory.json is absent. Future particle runs write trajectory.json. Three-trajectory summaries are descriptive and explicitly avoid probability claims."
-        }
+        },
+    {
+      "id": "feat-014",
+      "priority": 22,
+      "area": "polis",
+      "title": "Polis: psychohistory, assembly debate and Kant's tests",
+      "status": "passing",
+      "verification": [
+        "uv run pytest tests/test_polis.py -q",
+        "uv run minimal-agora polis scenarios/polis/athens.yaml --silent"
+      ],
+      "evidence": [
+        "12 tests passing; 6 live histories, 432 calls, no unparsed replies (docs/histories/)"
+      ],
+      "notes": "World numbers are hand-set. Player seat is tested with scripted input only. Publicity test beat a harmless-fact placebo 15 to 0; harder controls are next."
+    }
     ]
 }

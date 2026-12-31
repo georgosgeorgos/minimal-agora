@@ -177,14 +177,14 @@ rules:
       Higher-culture populations exert soft power on neighbors. Cultural
       influence spreads through trade, conquest, and proximity. A conquered
       population may culturally dominate its conqueror (Greece/Rome).
-    applies_to: ["population"]
+    applies_to: ["actor"]
 
   - name: military_logistics
     description: >
       Military campaigns require supply lines, seasonal timing, and
       manpower proportional to territory. Overextension weakens armies.
       Naval power requires coastal territory and shipbuilding.
-    applies_to: ["population", "critic"]
+    applies_to: ["actor", "constraint_evaluator"]
 
   - name: power_vacuum
     description: >

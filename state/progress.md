@@ -4,7 +4,7 @@
 
 - Standard startup path: `./init.sh` (runs `uv sync`, `ruff check`, `pytest`)
 - Standard verification path: `./init.sh`, `uv run ruff format --check src/ tests/`, `uv run mypy src/minimal_agora/ --ignore-missing-imports`
-- Tests: 546 passing (2026-12-30); ruff and mypy clean
+- Tests: 566 passing (2026-12-31); ruff and mypy clean
 - Live check 2026-12-30: one intelligence trajectory x 2 steps through the Claude CLI captured 8/8 proposals with no retries or fallbacks
 - Older multi-step live runs (`docs/openrouter-*.md`) predate the 2026-12-30 correctness fixes; do not quote their outcome counts
 - One viewer: `minimal-agora dashboard`
@@ -301,3 +301,14 @@
 - Added: scheduled events (`at_step`), `backtest --judge`, five January 2027 forecasts in `scenarios/forecasts/2027-01/`
 - Open: #86, to be scored after 16-30 January
 - Risk: CLI cost figures are estimates from character counts
+
+### Polis session
+
+- Date: 2026-12-31
+- Goal: owner asked for an ambitious mix of psychohistory, Greek debate and Kant
+- Completed: `polis` engine, Athens scenario, comparison page, six live histories; three example rules that reached no agent now do
+- The owner delegated the scenario setup; its numbers await their review
+- Risks: `--seat` is tested with scripted input, not yet by a person; publicity test has only an easy control so far
+- Placebo result: secrets flip 15 of 48 votes, harmless facts 0 of 48
+- Owner decisions: stay on Claude Sonnet, pursue the research finding, vary the hand-set numbers across runs
+- Next: harder controls (scandal, sincere aim), then vary the world's numbers

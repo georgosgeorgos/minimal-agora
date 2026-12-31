@@ -1,0 +1,173 @@
+import asyncio
+import json
+import random
+from pathlib import Path
+
+import pytest
+from pydantic import ValidationError
+
+from minimal_agora.polis.assembly import Agora
+from minimal_agora.polis.law import Policy, universalize
+from minimal_agora.polis.placebo import run_placebo
+from minimal_agora.polis.world import Polis, forecast, load_polis, vote, winner
+from minimal_agora.providers.protocol import AgentInvocationResult
+
+ATHENS = Path("scenarios/polis/athens.yaml")
+
+
+@pytest.fixture(scope="module")
+def polis() -> Polis:
+    return load_polis(ATHENS)
+
+
+class Scripted:
+    """Every speaker backs the first motion; the crowd obeys until secrets come out."""
+
+    def __init__(self, polis: Polis) -> None:
+        self.polis, self.prompts = polis, []
+
+    async def invoke(self, prompt, workspace, timeout=300, **_):
+        self.prompts.append(prompt)
+        a = next(
+            a for a in self.polis.assemblies if f"{a.title}\n" in prompt or a.situation in prompt
+        )
+        ids = [m.id for m in a.motions]
+        reply: dict
+        if "You are a philosopher" in prompt:
+            bad = {"maxim": "Whenever strong, take.", "weaker": "destroy"}
+            good = {"maxim": "Whenever bound, keep faith.", "weaker": "respect"}
+            same = {"promises": "keep", "speech": "open"}
+            reply = {"motions": {i: {**(bad if i == ids[0] else good), **same} for i in ids}}
+        elif "You are the crowd" in prompt:
+            x = -9 if "proved and read aloud" in prompt else 9
+            sway = {i: (x if i == ids[0] else 0) for i in ids}
+            reply = {"blocs": {b.name: {"sway": sway, "shout": "!"} for b in self.polis.blocs}}
+        elif '"target"' in prompt:
+            reply = {"target": "x", "motion": ids[0], "speech": "No."}
+        else:
+            whisper = {"to": a.speakers[1].name, "text": "MEET ME LATER"}
+            reply = {"secret_aim": "HIDDEN GOLD", "motion": ids[0], "maxim": "m", "speech": "Yes."}
+            reply["whisper"] = whisper
+        return AgentInvocationResult(output=json.dumps(reply))
+
+
+def play(polis, out, provider=None, **kw):
+    return asyncio.run(Agora(polis, provider, out, runs=100, **kw).play())
+
+
+def test_silent_history_is_reproducible(polis, tmp_path):
+    a, b = (play(polis, tmp_path / n, seed=3) for n in "ab")
+    assert a == b
+    assert a["calls"] == 0
+    assert len(a["assemblies"]) == 8
+    assert not any(r["speech_changed_vote"] for r in a["assemblies"])
+
+
+def test_forecast_is_a_distribution_and_responds_to_the_state(polis):
+    weak = {**polis.state, "fleet": 20, "treasury": 10}
+    now, later = forecast(polis, polis.state, 0, runs=400), forecast(polis, weak, 0, runs=400)
+    assert sum(now.endings.values()) == pytest.approx(1)
+    assert later.endings["falls"] > now.endings["falls"]
+
+
+def test_vote_counts_persuasion_and_keeps_dice_aligned_when_motions_are_struck(polis):
+    a = polis.assemblies[0]
+    ids = [m.id for m in a.motions]
+    push = {b.name: {ids[2]: 6.0} for b in polis.blocs}
+    assert winner(vote(polis, a, polis.state, random.Random(1), push)) == ids[2]
+    full = vote(polis, a, polis.state, random.Random(1))
+    cut = vote(polis, a, polis.state, random.Random(1), ballot=ids[1:])
+    assert set(cut) == set(ids[1:])
+    assert sum(full.values()) == pytest.approx(1) == sum(cut.values())
+
+
+def test_only_the_cooperative_maxim_survives_being_universal():
+    good = universalize(Policy(promises="keep", weaker="respect", speech="open"))
+    liar = universalize(Policy(promises="break_when_useful", weaker="respect", speech="open"))
+    assert good.passes and good.lone == good.universal
+    assert not liar.passes and liar.lone > 1 > liar.universal
+
+
+def test_speech_moves_the_vote_and_secrets_undo_it(polis, tmp_path):
+    h = play(polis, tmp_path, Scripted(polis))
+    for a, r in zip(polis.assemblies, h["assemblies"], strict=True):
+        assert r["chosen"] == a.motions[0].id
+        assert r["secrets_change_vote"]
+    assert "HIDDEN GOLD" in (tmp_path / "transcript.md").read_text()
+
+
+def test_secrets_reach_only_their_owner_until_read_aloud(polis, tmp_path):
+    provider = Scripted(polis)
+    play(polis, tmp_path, provider)
+    first = polis.assemblies[0].title
+    for p in (p for p in provider.prompts if first in p.split("NOW,")[-1].split("\n")[0]):
+        if "You are the crowd" in p and "proved and read aloud" not in p:
+            assert "HIDDEN GOLD" not in p and "MEET ME LATER" not in p
+        if '"target"' in p:
+            recipient = p.startswith(f"You are {polis.assemblies[0].speakers[1].name}.")
+            assert ("MEET ME LATER" in p) == recipient
+
+
+def test_binding_law_strikes_failing_motions(polis, tmp_path):
+    h = play(polis, tmp_path, Scripted(polis), law_binding=True)
+    for a, r in zip(polis.assemblies, h["assemblies"], strict=True):
+        assert r["struck"] == [a.motions[0].id]
+        assert r["chosen"] != a.motions[0].id
+
+
+def test_public_plan_is_heard_and_sealed_plan_is_not(polis, tmp_path):
+    for public in (True, False):
+        provider = Scripted(polis)
+        play(polis, tmp_path / str(public), provider, plan_public=public)
+        assert any("THE PLAN" in p for p in provider.prompts) == public
+
+
+def test_unusable_replies_are_reported_not_hidden(polis, tmp_path):
+    class Mumbler:
+        async def invoke(self, *a, **k):
+            return AgentInvocationResult(output="hm")
+
+    h = play(polis, tmp_path, Mumbler())
+    assert len(h["faults"]) == 8 * 5  # three speakers, crowd, philosopher
+
+
+def test_bad_names_are_rejected(polis, tmp_path):
+    with pytest.raises(ValueError, match="cannot force"):
+        Agora(polis, None, tmp_path, force={"sicily": "nope"})
+    raw = polis.model_dump()
+    raw["balance"]["navy"] = 1.0
+    with pytest.raises(ValidationError, match="navy"):
+        Polis.model_validate(raw)
+
+
+def test_a_person_can_take_a_seat(polis, tmp_path, monkeypatch):
+    def answer(question):
+        if "number" in question:
+            return "2"
+        return "I WANT PEACE" if "secret" in question else ""
+
+    monkeypatch.setattr("builtins.input", answer)
+    h = play(polis, tmp_path, Scripted(polis), seat="Pericles")
+    mine = [t for r in h["assemblies"] for t in r["turns"] if t["speaker"] == "Pericles"]
+    assert len(mine) == 2  # he speaks at two assemblies
+    assert all(t["opening"]["secret_aim"] == "I WANT PEACE" for t in mine)
+
+
+def test_placebo_separates_secrets_from_being_asked_twice(polis, tmp_path):
+    play(polis, tmp_path, Scripted(polis))
+    provider = Scripted(polis)
+
+    class Unmoved:
+        """Reverses itself for secrets only; a harmless fact leaves it where it was."""
+
+        async def invoke(self, prompt, *a, **k):
+            if "a fact about each speaker" in prompt:
+                assert "HIDDEN GOLD" not in prompt
+                prompt = prompt.replace("proved and read aloud", "")
+            return await provider.invoke(prompt, *a, **k)
+
+    report = asyncio.run(run_placebo([tmp_path], Unmoved(), tmp_path / "placebo.json"))
+    s = report["summary"]
+    assert (s["debates"], report["calls"]) == (8, 24)
+    assert (s["secrets"]["flipped"], s["placebo"]["flipped"]) == (8, 0)
+    assert s["mcnemar_p"] < 0.01
