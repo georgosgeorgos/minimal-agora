@@ -89,3 +89,19 @@ Same three cases, `--baseline --judge -n 3 --steps 4`, estimated $1.15.
 Briefing the agents changed nothing at this length: all nine runs still met no
 outcome condition and took the fallback class, which was right in one case of
 three. The cases still use generic templates, so this is a weak test.
+
+## Known limits (review of 2026-12-31)
+
+A separate read-only review found that no result here or in the January
+forecasts can yet show whether the simulation beats a single model:
+
+- Earlier sections were run without briefing the agents. Their conclusions about
+  why the simulation fails, and the proposed next steps resting on them, are
+  withdrawn.
+- The historical set is still three cases on generic templates, with hand-set
+  starting values, for events long before any current model's cutoff.
+- The single model and the simulation receive different information.
+- A run where nothing happens, or one halted by the budget, is scored as a
+  forecast of the fallback class.
+- Baseline and judge calls are not counted in the cost, and costs are estimates.
+- The judge sees the final state, flags included, so it is not independent.
