@@ -161,13 +161,17 @@ def test_placebo_separates_secrets_from_being_asked_twice(polis, tmp_path):
         """Reverses itself for secrets only; a harmless fact leaves it where it was."""
 
         async def invoke(self, prompt, *a, **k):
-            if "a fact about each speaker" in prompt:
+            harmless = ("a fact about", "a shameful fact about", "private aim is proved")
+            if any(x in prompt for x in harmless):
                 assert "HIDDEN GOLD" not in prompt
                 prompt = prompt.replace("proved and read aloud", "")
             return await provider.invoke(prompt, *a, **k)
 
     report = asyncio.run(run_placebo([tmp_path], Unmoved(), tmp_path / "placebo.json"))
     s = report["summary"]
-    assert (s["debates"], report["calls"]) == (8, 24)
-    assert (s["secrets"]["flipped"], s["placebo"]["flipped"]) == (8, 0)
-    assert s["mcnemar_p"] < 0.01
+    assert (s["debates"], report["calls"]) == (8, 40)
+    assert s["secrets"]["flipped"] == 8
+    for arm in ("placebo", "scandal", "sincere"):
+        assert s[arm]["flipped"] == 0
+        assert s[arm]["mcnemar_p"] < 0.01
+        assert report["shaken"][arm]["secrets_ahead_in"] == 1

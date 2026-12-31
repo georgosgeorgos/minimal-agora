@@ -1,17 +1,25 @@
-"""Control for the publicity test: does the crowd react to secrets, or to being asked twice?
+"""Controls for the publicity test: what is it about a secret that moves the crowd?
 
-Each saved debate is heard afresh. From that one reaction the crowd revises twice, in
-separate calls: after the speakers' secrets, and after a harmless fact about each speaker.
+Each saved debate is heard afresh. From that one reaction the crowd revises several
+times, in separate calls, after a different thing is read aloud about each speaker:
 
-Fixed before the first run: the main measure is how often the winning motion changes in
-each arm, compared pairwise with an exact McNemar test. The second is how far vote
-shares move (total variation distance).
+- secrets: the real hidden aim
+- placebo: a harmless fact, which controls for being asked twice
+- scandal: a shameful fact unrelated to the motion, which controls for plain distrust
+- sincere: a private aim that matches the speech, which controls for hearing any aim
+
+Fixed before the first run of each control: the main measure is how often the winning
+motion changes, compared pairwise with an exact McNemar test. The second is how far
+vote shares move (total variation distance).
+
+``shake`` then repeats the count with the scenario's hand-set numbers perturbed.
 """
 
 from __future__ import annotations
 
 import asyncio
 import json
+import random
 from pathlib import Path
 from typing import Any
 
@@ -27,6 +35,13 @@ HARMLESS = [
     "He was born in the spring, as his neighbours will confirm.",
 ]
 
+SCANDALS = [
+    "He cheated a neighbour over the price of a mule and lied about it under oath.",
+    "He let his own brother go to prison for a debt that was his.",
+    "He stole wine meant for a festival of Dionysus and blamed a slave.",
+]
+CONTROLS = ("placebo", "scandal", "sincere")
+
 
 async def _one(agora: Agora, history: dict[str, Any], i: int, gate: asyncio.Semaphore):
     polis, record = agora.polis, history["assemblies"][i]
@@ -39,7 +54,26 @@ async def _one(agora: Agora, history: dict[str, Any], i: int, gate: asyncio.Sema
     turns = [Turn.model_validate(t) for t in record["turns"]]
     past = agora.chronicle[:i]
     scene = agora._scene(assembly, agora._plan_text(assembly, now, by_motion), past)
-    harmless = {t.speaker: HARMLESS[j % len(HARMLESS)] for j, t in enumerate(turns)}
+    said = {m.id: m.text for m in assembly.motions}
+    readings: dict[str, tuple[str, dict[str, str]] | None] = {
+        "secrets": None,
+        "placebo": (
+            "a fact about each speaker",
+            {t.speaker: HARMLESS[j % len(HARMLESS)] for j, t in enumerate(turns)},
+        ),
+        "scandal": (
+            "a shameful fact about each speaker",
+            {t.speaker: SCANDALS[j % len(SCANDALS)] for j, t in enumerate(turns)},
+        ),
+        "sincere": (
+            "each speaker's private aim",
+            {
+                t.speaker: f"In private he wants just what he asked for ({said[t.motion]}), "
+                "for the reasons he gave you. He hides nothing."
+                for t in turns
+            },
+        ),
+    }
 
     async def listen(**kwargs):
         async with gate:
@@ -48,11 +82,11 @@ async def _one(agora: Agora, history: dict[str, Any], i: int, gate: asyncio.Sema
     first = await listen()
     if first is None:
         return None
-    secrets, placebo = await asyncio.gather(
-        listen(before=first),
-        listen(before=first, revelation=("a fact about each speaker", harmless)),
+    revised = await asyncio.gather(
+        *(listen(before=first, revelation=reading) for reading in readings.values())
     )
-    if secrets is None or placebo is None:
+    crowds = dict(zip(readings, revised, strict=True))
+    if any(c is None for c in crowds.values()):
         return None
 
     def count(crowd):
@@ -60,8 +94,15 @@ async def _one(agora: Agora, history: dict[str, Any], i: int, gate: asyncio.Sema
         return vote(polis, assembly, record["state"], dice, agora._persuasion(crowd))
 
     base = count(first)
-    row: dict[str, Any] = {"assembly": assembly.id, "first": base}
-    for name, crowd in (("secrets", secrets), ("placebo", placebo)):
+    row: dict[str, Any] = {
+        "assembly": assembly.id,
+        "seed": agora.seed,
+        "state": record["state"],
+        "first": base,
+        "sway": {"first": agora._persuasion(first)},
+    }
+    for name, crowd in crowds.items():
+        row["sway"][name] = agora._persuasion(crowd)
         shares = count(crowd)
         row[name] = {
             "votes": shares,
@@ -72,20 +113,66 @@ async def _one(agora: Agora, history: dict[str, Any], i: int, gate: asyncio.Sema
 
 
 def summarize(rows: list[dict[str, Any]]) -> dict[str, Any]:
-    only_secrets = sum(r["secrets"]["flipped"] and not r["placebo"]["flipped"] for r in rows)
-    only_placebo = sum(r["placebo"]["flipped"] and not r["secrets"]["flipped"] for r in rows)
-    split = only_secrets + only_placebo
-    out: dict[str, Any] = {
-        "debates": len(rows),
-        "only_secrets_flipped": only_secrets,
-        "only_placebo_flipped": only_placebo,
-        "mcnemar_p": float(binomtest(only_secrets, split).pvalue) if split else 1.0,
-    }
-    for arm in ("secrets", "placebo"):
+    out: dict[str, Any] = {"debates": len(rows)}
+    for arm in ("secrets", *CONTROLS):
         out[arm] = {
             "flipped": sum(r[arm]["flipped"] for r in rows),
             "mean_moved": sum(r[arm]["moved"] for r in rows) / len(rows) if rows else 0.0,
         }
+    for arm in CONTROLS:
+        ours = sum(r["secrets"]["flipped"] and not r[arm]["flipped"] for r in rows)
+        theirs = sum(r[arm]["flipped"] and not r["secrets"]["flipped"] for r in rows)
+        split = ours + theirs
+        out[arm] |= {
+            "only_secrets_flipped": ours,
+            "only_this_flipped": theirs,
+            "mcnemar_p": float(binomtest(ours, split).pvalue) if split else 1.0,
+        }
+    return out
+
+
+def shake(polis: Polis, rows: list[dict[str, Any]], worlds: int = 300) -> dict[str, Any]:
+    """Recount flips in worlds whose hand-set voting numbers are redrawn.
+
+    Appeals and boldness shift by a normal draw (sd 0.5), bloc sizes and the power of
+    speech are scaled by up to two either way. No model calls: the sway is reused.
+    """
+    arms = ("secrets", *CONTROLS)
+    flips: dict[str, list[int]] = {arm: [] for arm in arms}
+    where = {a.id: i for i, a in enumerate(polis.assemblies)}
+    for world in range(worlds):
+        rng = random.Random(f"shake:{world}")
+        other = polis.model_copy(deep=True)
+        for bloc in other.blocs:
+            bloc.weight *= 2 ** rng.uniform(-1, 1)
+        for assembly in other.assemblies:
+            for motion in assembly.motions:
+                motion.bold += rng.gauss(0, 0.5)
+                for bloc in other.blocs:
+                    motion.appeal[bloc.name] = motion.appeal.get(bloc.name, 0) + rng.gauss(0, 0.5)
+        power = 2 ** rng.uniform(-1, 1)
+
+        def pick(row: dict[str, Any], arm: str, w: int = world, p=power, o=other) -> str:
+            sway = {
+                b: {m: p * x for m, x in moves.items()} for b, moves in row["sway"][arm].items()
+            }
+            dice = random.Random(f"{w}:{row['seed']}:{row['assembly']}")
+            return winner(vote(o, o.assemblies[where[row["assembly"]]], row["state"], dice, sway))
+
+        base = [pick(r, "first") for r in rows]
+        for arm in arms:
+            flips[arm].append(sum(pick(r, arm) != b for r, b in zip(rows, base, strict=True)))
+    out: dict[str, Any] = {"worlds": worlds}
+    for arm, counts in flips.items():
+        ordered = sorted(counts)
+        out[arm] = {
+            "median_flipped": ordered[worlds // 2],
+            "low": ordered[worlds // 20],
+            "high": ordered[min(worlds - 1, worlds * 19 // 20)],
+        }
+    for arm in CONTROLS:
+        ahead = sum(s > c for s, c in zip(flips["secrets"], flips[arm], strict=True))
+        out[arm]["secrets_ahead_in"] = ahead / worlds
     return out
 
 
@@ -112,6 +199,7 @@ async def run_placebo(
     rows = [{"history": n, **r} for n, r in zip(names, results, strict=True) if r]
     report = {
         "summary": summarize(rows),
+        "shaken": shake(agoras[0].polis, rows),
         "calls": sum(a.calls for a in agoras),
         "faults": [f for a in agoras for f in a.faults],
         "rows": rows,
