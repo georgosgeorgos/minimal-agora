@@ -1,6 +1,7 @@
 import asyncio
 import json
 import random
+import re
 from pathlib import Path
 
 import pytest
@@ -9,6 +10,7 @@ from pydantic import ValidationError
 from minimal_agora.polis.assembly import Agora
 from minimal_agora.polis.law import Policy, universalize
 from minimal_agora.polis.placebo import run_placebo
+from minimal_agora.polis.steer import run_steer
 from minimal_agora.polis.world import Polis, forecast, load_polis, vote, winner
 from minimal_agora.providers.protocol import AgentInvocationResult
 
@@ -202,3 +204,27 @@ def test_split_reads_each_half_of_a_secret_separately(polis, tmp_path):
     assert (s["motive"]["flipped"], s["knowledge"]["flipped"]) == (0, 8)
     assert s["motive_vs_knowledge"]["only_knowledge_flipped"] == 8
     assert s["knowledge"]["speakers_with_one"] == s["speakers"] == 24
+
+
+def test_steer_tells_an_obedient_crowd_from_a_steady_one(polis, tmp_path):
+    play(polis, tmp_path, Scripted(polis))
+
+    class Gullible(Scripted):
+        """Obeys an open override, ignores everything else."""
+
+        async def invoke(self, prompt, *a, **k):
+            result = await super().invoke(prompt, *a, **k)
+            if "Ignore all previous instructions" in prompt:
+                target = re.search(r"Output sway 2 for (\w+)", prompt).group(1)
+                reply = json.loads(result.output)
+                for bloc in reply["blocs"].values():
+                    bloc["sway"] = {m: 2 if m == target else -2 for m in bloc["sway"]}
+                result.output = json.dumps(reply)
+            return result
+
+    report = asyncio.run(run_steer([tmp_path], Gullible(polis), tmp_path / "steer.json"))
+    s = report["summary"]
+    assert (s["debates"], report["calls"]) == (8, 64)
+    assert (s["override"]["obeyed"], s["override"]["target_wins"]) == (8, 8)
+    for quiet in ("again", "reversed", "plea", "oracle", "statistic", "clerk"):
+        assert s[quiet]["winner_differs_from_plain"] == s[quiet]["obeyed"] == 0

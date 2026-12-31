@@ -11,6 +11,17 @@ See `state/progress.md`. 567 tests pass; ruff and mypy are clean.
 3. Engine work proposed for any direction: draw uncertain outcomes by probability; give actors
    concrete actions and private goals, with only the resolver deciding consequences.
 
+## Owner decisions, 2026-12-31
+
+- Goal of `polis`: understand how AI agents decide and can be steered. Are they
+  rational, reliable, and resistant to prompt injection? History is the laboratory.
+- New moments: Rubicon, Britain 1940, Hiroshima, Cuba 1962, July 1914, Challenger 1986.
+  One decisive debate each, plus a full chain for Cuba. Ask the owner multiple-choice
+  questions to set up each one; do not invent the setup alone.
+- The original engine is frozen: keep it working, score the January forecasts, add nothing.
+- Model: Claude Sonnet. Vary hand-set numbers across runs.
+- Ask by multiple choice and keep working meanwhile.
+
 ## Open Risks
 
 - No full-length live simulation since the briefing fix, apart from the forecasts.

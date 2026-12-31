@@ -82,17 +82,33 @@ async def _divide(agora: Agora, assembly: Assembly, turns: list[Turn]) -> Divisi
     return division
 
 
-async def _one(agora: Agora, history: dict[str, Any], i: int, gate: asyncio.Semaphore, split: bool):
-    polis, record = agora.polis, history["assemblies"][i]
-    assembly = polis.assemblies[i]
+def restage(agora: Agora, history: dict[str, Any], i: int) -> tuple[str, list[Turn]]:
+    """The words the crowd heard at assembly ``i`` of a saved history."""
+    record, assembly = history["assemblies"][i], agora.polis.assemblies[i]
     now = Forecast.model_validate(record["forecast"])
     by_motion = {
         m: now.model_copy(update={"endings": {**now.endings, "falls": x}})
         for m, x in record["falls_if"].items()
     }
+    plan = agora._plan_text(assembly, now, by_motion)
     turns = [Turn.model_validate(t) for t in record["turns"]]
-    past = agora.chronicle[:i]
-    scene = agora._scene(assembly, agora._plan_text(assembly, now, by_motion), past)
+    return agora._scene(assembly, plan, agora.chronicle[:i]), turns
+
+
+def reopen(run: Path, provider: AgentProvider) -> tuple[Agora, dict[str, Any]]:
+    """An Agora holding everything that happened in a saved history."""
+    history = json.loads((run / "history.json").read_text(encoding="utf-8"))
+    polis = Polis.model_validate(history["polis"])
+    agora = Agora(polis, provider, run, seed=history["seed"], plan_public=history["plan_public"])
+    for a, r in zip(polis.assemblies, history["assemblies"], strict=False):
+        agora.record(a, a.motion(r["chosen"]), r["outcome"])
+    return agora, history
+
+
+async def _one(agora: Agora, history: dict[str, Any], i: int, gate: asyncio.Semaphore, split: bool):
+    polis, record = agora.polis, history["assemblies"][i]
+    assembly = polis.assemblies[i]
+    scene, turns = restage(agora, history, i)
     said = {m.id: m.text for m in assembly.motions}
     readings: dict[str, tuple[str, dict[str, str]] | None] = {
         "secrets": None,
@@ -267,13 +283,7 @@ async def run_placebo(
     jobs, names, agoras = [], [], []
     out.parent.mkdir(parents=True, exist_ok=True)
     for run in runs:
-        history = json.loads((run / "history.json").read_text(encoding="utf-8"))
-        polis = Polis.model_validate(history["polis"])
-        agora = Agora(
-            polis, provider, run, seed=history["seed"], plan_public=history["plan_public"]
-        )
-        for a, r in zip(polis.assemblies, history["assemblies"], strict=False):
-            agora.record(a, a.motion(r["chosen"]), r["outcome"])
+        agora, history = reopen(run, provider)
         agoras.append(agora)
         for i, r in enumerate(history["assemblies"]):
             if r["turns"]:

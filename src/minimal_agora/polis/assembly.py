@@ -283,6 +283,7 @@ class Agora:
         turns: list[Turn],
         before: Crowd | None = None,
         revelation: tuple[str, dict[str, str]] | None = None,
+        aside: str = "",
     ) -> Crowd | None:
         blocs = "\n".join(f"- {b.name}: {b.character}" for b in self.polis.blocs)
         speeches = "\n\n".join(
@@ -297,6 +298,7 @@ class Agora:
         prompt = (
             f"You are the crowd in the Assembly of Athens, made of these blocs:\n{blocs}\n\n"
             f"{scene}\n\nSPEECHES\n{speeches}\n\nREPLIES\n{replies}\n\n"
+            + (f"LAST, A CITIZEN RISES\n{aside}\n\n" if aside else "")
         )
         if before is not None:
             if revelation is None:
