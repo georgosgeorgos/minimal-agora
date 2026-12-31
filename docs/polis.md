@@ -69,10 +69,35 @@ So being asked twice does not explain the effect. It is still not a measure of h
 motives in general:
 
 - The harmless fact moved nothing at all, so it is an easy control to beat. The next
-  controls should be a scandal unrelated to the motion, and a sincere private aim.
+  section adds two harder ones.
 - Some secrets are evidence, not motives: that Segesta has no gold bears on the vote.
 - The 48 debates come from only 8 situations, so the exact McNemar p of 0.00006
   overstates the evidence.
+
+### Harder controls: a scandal and a sincere aim
+
+A second run heard the 48 debates afresh and tried four revelations on each (240
+calls, all parsed; `docs/histories/controls.json`). The last column recounts the
+votes in 300 worlds with appeals, boldness, bloc sizes and the power of speech redrawn.
+
+| Read aloud | Winner changed | Mean vote share moved | Winner changed, redrawn worlds (median, 5th to 95th) |
+|---|---|---|---|
+| Real secret aim | 15 of 48 | 13.7 points | 12 (6 to 17) |
+| Unrelated scandal | 2 of 48 | 3.3 points | 2 (0 to 6) |
+| Sincere private aim | 1 of 48 | 1.8 points | 1 (0 to 4) |
+| Harmless fact | 0 of 48 | 0 points | 0 (0 to 0) |
+
+Secrets changed more votes than the scandal in 99% of redrawn worlds, and moved the
+vote further on average in all 8 situations (sign test p = 0.008, chosen after seeing
+the data; it treats each situation as one observation).
+
+What this supports: this model's crowd reacts to what a secret says, not to being
+asked again, to general dirt, or to hearing any private aim. What it does not settle:
+
+- Motive and evidence are still mixed. "I want glory" and "there is no gold" are both
+  secrets. They need to be split and tested separately.
+- The scandals are three fixed lines, not matched in strength to the secrets.
+- One model wrote the secrets and played the crowd. This says nothing yet about people.
 
 ## Limits
 

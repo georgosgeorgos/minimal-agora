@@ -308,7 +308,8 @@
 - Goal: owner asked for an ambitious mix of psychohistory, Greek debate and Kant
 - Completed: `polis` engine, Athens scenario, comparison page, six live histories; three example rules that reached no agent now do
 - The owner delegated the scenario setup; its numbers await their review
-- Risks: `--seat` is tested with scripted input, not yet by a person; publicity test has only an easy control so far
+- Risks: `--seat` is tested with scripted input, not yet by a person; secrets mix motive with evidence
 - Placebo result: secrets flip 15 of 48 votes, harmless facts 0 of 48
 - Owner decisions: stay on Claude Sonnet, pursue the research finding, vary the hand-set numbers across runs
-- Next: harder controls (scandal, sincere aim), then vary the world's numbers
+- Harder controls: scandal flips 2 of 48, sincere aim 1; holds in 99% of worlds with redrawn voting numbers
+- Next: split secrets into motive and evidence; vary outcome odds; try new situations
