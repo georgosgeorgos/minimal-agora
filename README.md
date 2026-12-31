@@ -29,12 +29,27 @@ The core idea is **structured disagreement**. Each simulation step forces
 multiple agents — with different perspectives and domain expertise — to
 propose what happens next. A conflict-gated resolution system merges
 consistent proposals automatically and invokes a resolver only when actors
-disagree. This produces more plausible trajectories than any single prompt
-could.
+disagree. Whether this forecasts better than a single prompt is unproven; early
+tests do not show that it does ([evaluation](docs/evaluation-2026-12-30.md)).
 
 Agents are stateless. They share context through a filesystem board
 (state, narrative, proposals). No fine-tuning, no memory, no agent
 frameworks — just prompts, roles, and domain rules.
+
+---
+
+## Polis: psychohistory in the agora
+
+A second engine, built for drama rather than prediction. Code forecasts the crowd;
+language models play scheming orators who try to break the forecast; and each
+motion faces Kant's question: what if everyone did it?
+
+```bash
+uv run minimal-agora polis scenarios/polis/athens.yaml --silent       # free, no model
+uv run minimal-agora polis scenarios/polis/athens.yaml --seat Nicias  # take a seat
+```
+
+See [docs/polis.md](docs/polis.md).
 
 ---
 

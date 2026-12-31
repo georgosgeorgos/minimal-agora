@@ -1,0 +1,291 @@
+# Eight real assemblies of the Peloponnesian War. The events, speakers and motions
+# follow Thucydides, Xenophon and Plutarch in outline. Every number is a hand-set
+# assumption by the authors of this file, not a historical estimate.
+name: athens
+premise: >
+  Athens, a democracy ruling a sea empire, faces Sparta, the great land power of
+  Greece. Every citizen may vote in the Assembly; whoever persuades it, rules it.
+
+state: {treasury: 70, fleet: 75, allies: 55, unity: 60, sparta: 55}
+balance: {treasury: 0.35, fleet: 0.45, allies: 0.35, unity: 0.35, sparta: -0.6}
+drift: {treasury: -4, unity: -1, sparta: 2, allies: -1}
+couplings:
+  - {source: allies, to: treasury, weight: 0.15}    # tribute
+  - {source: treasury, to: fleet, weight: 0.12}     # ships need pay
+  - {source: fleet, to: allies, weight: 0.06}       # fear keeps the empire together
+noise: 3.5
+falls_below: 37
+prevails_above: 63
+
+blocs:
+  - {name: farmers, weight: 4, character: "Hoplite smallholders. They lose their crops whenever Sparta invades, and want to go home."}
+  - {name: rowers, weight: 5, character: "The poor who pull the oars. Naval war and empire are their wages and their pride."}
+  - {name: wealthy, weight: 2, character: "Horse-owners and shipowners. They pay for the war and distrust the crowd."}
+
+assemblies:
+  - id: megara
+    year: 432 BC
+    title: The ultimatum
+    situation: >
+      Athens has banned Megara, a Spartan ally, from every harbour in its empire. Sparta's
+      envoys say: lift the ban and there will be peace. A treaty requires both sides to
+      submit disputes to arbitration.
+    speakers:
+      - {name: Pericles, character: "First man of Athens; lofty, patient, certain that yielding on a small thing invites a larger demand."}
+      - {name: Archidamus's envoy, character: "Spartan, blunt, and privately aware that his king dreads this war."}
+      - {name: Lampon, character: "Seer and conservative; fears a war that outlives everyone who voted for it."}
+    motions:
+      - id: keep_ban
+        text: Refuse Sparta and keep the ban on Megara
+        historical: true
+        bold: 0.5
+        appeal: {farmers: -0.3, rowers: 0.8, wealthy: 0}
+        outcomes:
+          - {p: 0.7, text: "Sparta invades Attica. The countryside burns while the fleet raids the Peloponnese.", effects: {treasury: -10, unity: -4, sparta: 3}}
+          - {p: 0.3, text: "Sparta hesitates for a season and Athens uses it to arm.", effects: {fleet: 5, treasury: -3}}
+      - id: lift_ban
+        text: Lift the ban on Megara
+        bold: -0.5
+        appeal: {farmers: 0.6, rowers: -0.6, wealthy: 0.3}
+        outcomes:
+          - {p: 0.55, text: "The armies stand down. The allies wonder what else Athens will concede.", effects: {treasury: 8, allies: -6, sparta: 2}}
+          - {p: 0.45, text: "Corinth reads it as weakness and drags Sparta to war anyway.", effects: {treasury: -6, unity: -6, sparta: 5}}
+      - id: arbitrate
+        text: Submit the dispute to arbitration, as the treaty requires
+        appeal: {farmers: 0.4, rowers: -0.2, wealthy: 0.5}
+        outcomes:
+          - {p: 0.5, text: "Sparta, bound by its own oath, must accept. The war party there loses face.", effects: {allies: 6, sparta: -5, treasury: 4}}
+          - {p: 0.5, text: "Sparta refuses arbitration and marches, but as the oath-breaker.", effects: {treasury: -8, allies: 4, sparta: -2}}
+
+  - id: plague
+    year: 430 BC
+    title: The plague
+    situation: >
+      The whole countryside is crammed inside the walls and a plague is killing one in
+      four. Spartan soldiers can be seen burning farms from the ramparts.
+    speakers:
+      - {name: Pericles, character: "Blamed by everyone, his own sons dying; still believes the walls and the fleet will win if nerve holds."}
+      - {name: Cleon, character: "Tanner's son, loud, hungry to bring Pericles down and take his place."}
+      - {name: Nicias, character: "Rich, pious, cautious; sees the sickness as a warning from the gods."}
+    motions:
+      - id: hold_walls
+        text: Stay behind the walls and trust the fleet
+        historical: true
+        appeal: {farmers: -0.4, rowers: 0.6, wealthy: 0.2}
+        outcomes:
+          - {p: 0.65, text: "The plague burns on inside the walls, but the fleet and the empire hold.", effects: {unity: -10, treasury: -8, fleet: -5}}
+          - {p: 0.35, text: "The sickness thins by winter. The city has endured the worst and knows it.", effects: {unity: 2, treasury: -8, fleet: -2}}
+      - id: march_out
+        text: March out and fight the Spartans for the farms
+        bold: 0.8
+        appeal: {farmers: 0.8, rowers: -0.6, wealthy: -0.4}
+        outcomes:
+          - {p: 0.75, text: "The hoplites are broken in an afternoon in sight of the walls.", effects: {unity: -14, allies: -10, sparta: 6}}
+          - {p: 0.25, text: "Against every prediction the line holds and Sparta withdraws to bury its dead.", effects: {unity: 14, sparta: -10}}
+      - id: ask_peace
+        text: Send envoys to Sparta to ask for peace
+        bold: -0.6
+        appeal: {farmers: 0.6, rowers: -0.4, wealthy: 0.5}
+        outcomes:
+          - {p: 0.6, text: "Sparta, scenting victory, sends the envoys home with an insult.", effects: {unity: -6, allies: -5, sparta: 3, treasury: -4}}
+          - {p: 0.4, text: "A two-year truce. The dead are burned and the fields replanted.", effects: {treasury: 4, unity: 4, allies: -4}}
+
+  - id: mytilene
+    year: 427 BC
+    title: The fate of Mytilene
+    situation: >
+      Mytilene, a free ally, revolted and has surrendered. Its oligarchs led the revolt; its
+      common people, once armed, forced the surrender. Yesterday the Assembly voted to kill
+      every man and enslave the rest. A ship has already sailed with the order.
+    speakers:
+      - {name: Cleon, character: "Now the most violent man in Athens and the most trusted by the poor. Calls pity a luxury an empire cannot afford."}
+      - {name: Diodotus, character: "Little known, coolly rational. Believes openly pleading for mercy will lose, so argues only from interest."}
+      - {name: Mytilenean envoy, character: "Pleading for a city; he knows more than he should about who began the revolt."}
+    motions:
+      - id: kill_all
+        text: Let the order stand and kill every man of Mytilene
+        bold: 0.5
+        appeal: {farmers: 0.1, rowers: 0.4, wealthy: -0.3}
+        outcomes:
+          - {p: 0.5, text: "Mytilene is emptied. The allies pay on time and hate in silence.", effects: {allies: -12, treasury: 8, unity: -3}}
+          - {p: 0.5, text: "Other cities learn that surrender earns nothing, and fight to the last.", effects: {allies: -20, treasury: -6}}
+      - id: ringleaders
+        text: Send a second ship; execute only the leaders of the revolt
+        historical: true
+        appeal: {farmers: 0.3, rowers: 0.2, wealthy: 0.4}
+        outcomes:
+          - {p: 0.7, text: "The second ship arrives as the first order is being read aloud. The city lives.", effects: {allies: 4, unity: 3}}
+          - {p: 0.3, text: "The second ship is hours late. Some are saved.", effects: {allies: -7, unity: -5}}
+      - id: pardon
+        text: Pardon Mytilene and restore it as an ally
+        bold: -0.5
+        appeal: {farmers: -0.2, rowers: -0.5, wealthy: 0.1}
+        outcomes:
+          - {p: 0.55, text: "Mytilene becomes the most loyal island in the empire.", effects: {allies: 11, treasury: -3}}
+          - {p: 0.45, text: "Two more islands stop paying, judging revolt to be cheap.", effects: {allies: -6, treasury: -10}}
+
+  - id: pylos
+    year: 425 BC
+    title: Sparta asks for peace
+    situation: >
+      By luck, Athens has trapped 420 Spartan soldiers on an island off Pylos, among them men
+      of the first families. Sparta, stunned, offers peace and alliance for their return.
+    speakers:
+      - {name: Cleon, character: "Riding high. Peace would make him ordinary again."}
+      - {name: Nicias, character: "General in command at Pylos; wants peace with his reputation unspent."}
+      - {name: Spartan envoy, character: "Humiliated, dignified; under orders not to reveal how badly Sparta needs those men."}
+    motions:
+      - id: refuse_peace
+        text: Refuse, storm the island and demand more
+        historical: true
+        bold: 0.8
+        appeal: {farmers: -0.4, rowers: 0.7, wealthy: -0.3}
+        outcomes:
+          - {p: 0.55, text: "The island falls. Spartans surrender, which no Greek believed possible.", effects: {sparta: -9, unity: 6, treasury: -4}}
+          - {p: 0.45, text: "The assault bogs down and winter comes. The offer is not repeated.", effects: {sparta: 5, unity: -7, treasury: -9}}
+      - id: accept_peace
+        text: Accept peace and alliance with Sparta
+        bold: -0.6
+        appeal: {farmers: 0.8, rowers: -0.4, wealthy: 0.5}
+        outcomes:
+          - {p: 0.6, text: "Peace. The treasury fills, and both cities pretend to forget.", effects: {treasury: 14, allies: 4, sparta: 1, unity: 3}}
+          - {p: 0.4, text: "Sparta gets its men back and lets its allies carry on the war.", effects: {sparta: 8, unity: -6}}
+      - id: hold_hostages
+        text: Agree a truce but keep the men as hostages
+        appeal: {farmers: 0.3, rowers: 0.2, wealthy: 0.2}
+        outcomes:
+          - {p: 0.6, text: "No Spartan army enters Attica while the hostages live.", effects: {treasury: 6, sparta: -2}}
+          - {p: 0.4, text: "Sparta calls it a broken truce and raises Athens' northern allies against it.", effects: {allies: -11, sparta: 3}}
+
+  - id: melos
+    year: 416 BC
+    title: The island that would not submit
+    situation: >
+      Melos, a small neutral island, refuses to join the empire. It has harmed no one. Athenian
+      ships surround it. The Melians say the gods and Sparta will help them. No one has come.
+    speakers:
+      - {name: Alcibiades, character: "Thirty-four, dazzling, indebted; an example made of Melos would launch a career."}
+      - {name: Nicias, character: "Tired; dislikes cruelty but dislikes being called soft more."}
+      - {name: Melian councillor, character: "Speaks for a city seven hundred years old. Will not beg, but will bargain."}
+    motions:
+      - id: destroy
+        text: Take the island, kill the men and enslave the rest
+        historical: true
+        bold: 0.6
+        appeal: {farmers: 0, rowers: 0.5, wealthy: -0.1}
+        outcomes:
+          - {p: 0.5, text: "It is done. Settlers divide the land. Nobody in Greece speaks of anything else.", effects: {allies: -11, treasury: 5}}
+          - {p: 0.5, text: "The deed becomes Sparta's best argument in every city in Greece.", effects: {allies: -15, sparta: 5, unity: -3}}
+      - id: treaty
+        text: Offer Melos a treaty of friendship with light tribute
+        appeal: {farmers: 0.3, rowers: 0, wealthy: 0.4}
+        outcomes:
+          - {p: 0.6, text: "Melos signs. It costs Athens nothing but the pleasure of winning.", effects: {allies: 6, treasury: 3}}
+          - {p: 0.4, text: "Melos stalls for months while the fleet sits idle at full pay.", effects: {treasury: -7}}
+      - id: leave_neutral
+        text: Sail away and respect Melos's neutrality
+        bold: -0.5
+        appeal: {farmers: 0.2, rowers: -0.5, wealthy: 0.1}
+        outcomes:
+          - {p: 0.6, text: "The allies notice that Athens can hold back its hand.", effects: {allies: 8}}
+          - {p: 0.4, text: "Islanders joke that the master of the sea was beaten by a rock.", effects: {allies: -6, unity: -3}}
+
+  - id: sicily
+    year: 415 BC
+    title: The great armada
+    situation: >
+      Segesta, a Sicilian town, begs for help against Syracuse and promises to pay for the
+      whole war. Sicily is rich, far away, and larger than most Athenians realise.
+    speakers:
+      - {name: Alcibiades, character: "Brilliant, ambitious, drowning in debt. Sees Sicily, then Carthage, then everything."}
+      - {name: Nicias, character: "Chosen to command an expedition he believes is madness."}
+      - {name: Segestan envoy, character: "His city borrowed the gold cups it showed the inspectors. There is no money."}
+    motions:
+      - id: armada
+        text: Send the largest fleet ever assembled to conquer Sicily
+        historical: true
+        bold: 1.0
+        appeal: {farmers: 0.1, rowers: 0.9, wealthy: -0.4}
+        outcomes:
+          - {p: 0.7, text: "The fleet is trapped in the harbour of Syracuse. Almost no one comes home.", effects: {fleet: -34, treasury: -16, allies: -8, unity: -8, sparta: 6}}
+          - {p: 0.3, text: "Syracuse falls. Grain and silver pour into Piraeus.", effects: {treasury: 24, fleet: -4, allies: 8, unity: 8, sparta: -4}}
+      - id: squadron
+        text: Send a small squadron to aid Segesta, no more
+        appeal: {farmers: 0.2, rowers: 0.1, wealthy: 0.1}
+        outcomes:
+          - {p: 0.65, text: "The ships show the flag, find no money in Segesta, and return.", effects: {treasury: -5}}
+          - {p: 0.35, text: "The squadron is drawn in and lost piecemeal.", effects: {fleet: -10, treasury: -7}}
+      - id: stay
+        text: Stay home and rebuild
+        bold: -0.7
+        appeal: {farmers: 0.6, rowers: -0.5, wealthy: 0.6}
+        outcomes:
+          - {p: 0.7, text: "A dull year. The treasury and the fleet recover.", effects: {treasury: 9, fleet: 5}}
+          - {p: 0.3, text: "Syracuse grows bold and sends ships to help Sparta.", effects: {sparta: 7, treasury: 4}}
+
+  - id: four_hundred
+    year: 411 BC
+    title: Democracy for sale
+    situation: >
+      Persia, it is said, will pay for Athens' fleet if Athens gives up democracy. Men have been
+      murdered at night for speaking against the idea. The sailors at Samos are still democrats.
+    speakers:
+      - {name: Peisander, character: "Agent of the oligarchs. Knows the Persian offer has already collapsed."}
+      - {name: Thrasybulus, character: "Captain from Samos; plain-spoken, ready to use the fleet against his own city for its freedom."}
+      - {name: Antiphon, character: "The cleverest lawyer in Athens, mind behind the plot; never speaks in public unless he must."}
+    motions:
+      - id: oligarchy
+        text: Suspend the democracy and give power to the Four Hundred
+        historical: true
+        appeal: {farmers: 0, rowers: -0.5, wealthy: 1.0}
+        outcomes:
+          - {p: 0.75, text: "There is no Persian gold. The city and its own fleet stand on the edge of civil war.", effects: {unity: -14, allies: -7, sparta: 4}}
+          - {p: 0.25, text: "The Four Hundred cut spending and steady the city, by fear.", effects: {treasury: 10, unity: -5}}
+      - id: keep_democracy
+        text: Keep the democracy and trust the fleet at Samos
+        bold: 0.3
+        appeal: {farmers: 0.3, rowers: 0.8, wealthy: -0.6}
+        outcomes:
+          - {p: 0.6, text: "The fleet, fighting for its own city again, wins in the Hellespont.", effects: {fleet: 10, unity: 8, sparta: -5}}
+          - {p: 0.4, text: "The city stays free and stays broke.", effects: {treasury: -8, unity: 4}}
+      - id: ask_terms
+        text: Ask Sparta for terms
+        bold: -0.8
+        appeal: {farmers: 0.4, rowers: -0.6, wealthy: 0.3}
+        outcomes:
+          - {p: 0.5, text: "Sparta offers a hard peace: give up half the empire, keep the walls.", effects: {treasury: 6, allies: -12, sparta: -6}}
+          - {p: 0.5, text: "Sparta demands the walls. The envoys return with nothing.", effects: {unity: -7, sparta: 4}}
+
+  - id: arginusae
+    year: 406 BC
+    title: The trial of the generals
+    situation: >
+      Athens has won a great sea battle, but a storm stopped the generals from rescuing
+      thousands of shipwrecked sailors. Grieving families demand death. The law promises each
+      accused man a separate trial. The motion is to condemn them all in one vote.
+    speakers:
+      - {name: Callixeinus, character: "Author of the motion for death; put up to it by men protecting themselves."}
+      - {name: Socrates, character: "Chosen by lot to preside today. Will not put an illegal motion to the vote, whatever the crowd shouts."}
+      - {name: Theramenes, character: "A captain who was himself ordered to rescue the sailors, and did not. Needs someone else blamed."}
+    motions:
+      - id: condemn
+        text: Condemn all the generals to death in a single vote
+        historical: true
+        bold: 0.3
+        appeal: {farmers: 0.3, rowers: 0.7, wealthy: -0.2}
+        outcomes:
+          - {p: 0.75, text: "They are executed. Within months the city regrets it, and has no commanders left.", effects: {fleet: -14, unity: -9}}
+          - {p: 0.25, text: "The families are satisfied. New men take the fleet.", effects: {fleet: -8, unity: 2}}
+      - id: separate_trials
+        text: Try each general separately, as the law requires
+        appeal: {farmers: 0.2, rowers: -0.1, wealthy: 0.6}
+        outcomes:
+          - {p: 0.65, text: "Two are fined, the rest cleared. The best of them return to the ships.", effects: {fleet: 7, unity: 3}}
+          - {p: 0.35, text: "The trials drag on and the families riot.", effects: {unity: -7}}
+      - id: acquit
+        text: Dismiss the charges and honour the victory
+        bold: -0.2
+        appeal: {farmers: -0.2, rowers: -0.6, wealthy: 0.2}
+        outcomes:
+          - {p: 0.5, text: "The fleet keeps its commanders and its confidence.", effects: {fleet: 9}}
+          - {p: 0.5, text: "Sailors ask who will come for them next time, and desert.", effects: {fleet: -6, unity: -8}}

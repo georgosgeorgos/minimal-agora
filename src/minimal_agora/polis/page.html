@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Psychohistory in the agora</title>
+<meta name="claude:search" content="Interactive simulated histories of Athens in the Peloponnesian War. Pick a history and an assembly, read the speeches, unseal each speaker's secret, and see how the vote and the forecast changed. A chart of thousands of forecast futures on a terracotta ground, in the style of black-figure pottery.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=GFS+Neohellenic:wght@700&display=swap">
+<style>
+:root{color-scheme:light;--clay:#dd6b33;--glaze:#17110e;--slip:#f8e6d3;--dim:#c3a994;--line:#4a382e}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--glaze);color:var(--glaze);font:17px/1.5 "Alegreya Sans",Optima,Candara,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}.band>*{max-width:1240px;margin-inline:auto}
+.clay{background:var(--clay)}.dark{background:var(--glaze);color:var(--slip)}
+h1,h2,h3{font-family:"GFS Neohellenic",Optima,Candara,sans-serif;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,5vw,52px)}h2{font-size:clamp(26px,3.4vw,38px)}h3{font-size:21px}
+p{margin:.5em 0;max-width:68ch}.small{font-size:15px}
+.meander{height:22px;max-width:none!important;background:var(--glaze)}
+#chart{display:block;width:100%;height:clamp(260px,38vw,400px);margin-top:14px;overflow:visible}
+#chart text{paint-order:stroke;stroke:var(--clay);stroke-width:4px;font:15px "Alegreya Sans",sans-serif;fill:var(--glaze)}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+button{font:inherit;font-weight:700;min-height:44px;padding:8px 14px;border:2px solid currentColor;border-radius:3px;background:none;color:inherit;cursor:pointer;text-align:start;line-height:1.15}
+button small{display:block;font-weight:400;font-size:14px}
+.clay button[aria-pressed=true]{background:var(--glaze);color:var(--slip);border-color:var(--glaze)}
+.dark button[aria-pressed=true]{background:var(--clay);color:var(--glaze);border-color:var(--clay)}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.steps{margin-bottom:28px}.steps button{flex:1 1 120px;border-color:var(--line)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:28px;margin-top:24px}
+.who{color:var(--clay)}.for{color:var(--dim);font-size:15px;margin-top:2px}
+.secret,.whisper{margin:14px 0;padding:10px 14px;border-radius:3px}
+.whisper{border:1px dashed var(--dim);font-size:16px}.secret{background:var(--slip);color:var(--glaze)}
+.secret b,.whisper b{display:block;font-size:14px}
+[data-sealed=true] .secret,[data-sealed=true] .whisper{display:none}
+.reply{border-top:1px solid var(--line);padding-top:10px}
+.shouts{font-size:19px;font-family:"GFS Neohellenic",sans-serif}
+.fate{background:var(--clay);color:var(--glaze);padding:20px 22px;border-radius:3px;margin-top:28px}
+.fate p{font-size:19px;margin:.3em 0 0}
+.bar{display:grid;grid-template-columns:1fr auto;gap:0 10px;margin-top:9px;font-size:15px;line-height:1.25}
+.bar i{grid-column:1/3;height:9px;border-radius:0 4px 4px 0;background:var(--dim);opacity:.55;min-width:2px;margin-top:3px}
+.bar.win{font-weight:700}.bar.win i{background:var(--clay);opacity:1}
+.lit .bar i{background:var(--glaze);opacity:.45}.lit .bar.win i{background:var(--glaze);opacity:1}
+.ends{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:26px;margin-top:22px}
+.big{font:700 34px/1.1 "GFS Neohellenic",sans-serif;margin:.1em 0}
+</style></head><body>
+<header class="band clay">
+ <h1>Can a speech bend history?</h1>
+ <p id="finding"></p>
+ <div class="row" id="pick" role="group" aria-label="Choose a history"></div>
+ <svg id="chart" role="img" aria-label="Balance of power over time: forecast range and the played histories"></svg>
+ <p class="small">Shaded: where 8 in 10 forecast futures lie if nobody ever speaks. Heavy line: the history you picked. Thin dashed lines: the others on the same dice. Tap an assembly to read its debate.</p>
+</header>
+<svg class="meander" width="100%" height="22" aria-hidden="true"><defs><pattern id="key" width="28" height="22" patternUnits="userSpaceOnUse"><path d="M0 18H24V4H8V12H16" fill="none" stroke="#dd6b33" stroke-width="3"/></pattern></defs><rect width="100%" height="22" fill="url(#key)"/></svg>
+<main class="band dark">
+ <div class="row steps" id="steps" role="group" aria-label="Choose an assembly"></div>
+ <div id="scene" data-sealed="true"></div>
+</main>
+<section class="band clay lit">
+ <h2>Kant’s question: what if everyone did it?</h2>
+ <p>A philosopher reads the rule behind each motion. Then the code plays that rule in a world of 60 trading cities, first with one city following it, then with all of them. Steady cooperation earns 1.0. A rule that pays only while others refrain fails.</p>
+ <div class="cols" id="law"></div>
+</section>
+<section class="band dark">
+ <h2>How each history ended</h2>
+ <div class="ends" id="ends"></div>
+ <h2 style="margin-top:44px">What to trust here</h2>
+ <p>Every number about Athens is a hand-set assumption, and it largely decides which choices turn out well. The forecast is a forecast of this toy city, not of history.</p>
+ <p>The speakers are language models that have read Thucydides, so their arguments are partly remembered. The assemblies come in a fixed order, even when a vote should have made a later one impossible.</p>
+ <p>Each history was played once. The dice match between histories, but the models do not repeat themselves, so a difference between two of them is a story, not a measurement.</p>
+</section>
+<script>
+{
+const H=/*HISTORIES*/[];
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`),pc=x=>Math.round(x*100)+'%';
+const D=new Set(H.map(g=>g.seed)).size,name=g=>g.label+(D>1?`, dice ${g.seed+1}`:'');
+const P=H[0].polis,A=P.assemblies;let h=0,k=0,sealed=true;
+// Open where words did the most damage: the vote that raised the risk most over the silent crowd's.
+H.forEach((g,i)=>g.assemblies.forEach((r,j)=>{if(r.bend>H[h].assemblies[k].bend)[h,k]=[i,j]}));
+const top=v=>Object.keys(v).reduce((a,b)=>v[b]>v[a]?b:a);
+const text=(a,id)=>a.motions.find(m=>m.id===id)?.text??id;
+const bars=(a,v,win)=>a.motions.filter(m=>m.id in v).map(m=>`<div class="bar ${m.id===win?'win':''}"><span>${esc(m.text)}</span><span>${pc(v[m.id])}</span><i style="width:${v[m.id]*100}%"></i></div>`).join('');
+$('finding').textContent=`If nobody speaks, the city falls in ${pc(H[0].forecast_at_start.endings.falls)} of futures. Then the speakers arrive, each with a secret. ${H.length>1?`Here are ${H.length} histories${D>1?` on ${D} sets of dice`:' on the same dice'}.`:''}`;
+function chart(){
+ const s=$('chart'),W=s.clientWidth,Hh=s.clientHeight,L=4,R=16,T=12,B=28,n=A.length;
+ const cap=Math.max(...H.filter(g=>g.seed===H[h].seed).flatMap(g=>g.assemblies.map(r=>r.balance_after)),...H[0].forecast_at_start.bands.map(q=>q[2]))+4;
+ const x=i=>L+(W-L-R)*i/n,y=v=>T+(Hh-T-B)*(1-Math.max(0,v)/cap);
+ const b=[[H[0].assemblies[0].balance,H[0].assemblies[0].balance,H[0].assemblies[0].balance],...H[0].forecast_at_start.bands];
+ const path=p=>p.map((q,i)=>(i?'L':'M')+q[0]+' '+q[1]).join('');
+ const line=g=>path([[x(0),y(g.assemblies[0].balance)],...g.assemblies.map((r,i)=>[x(i+1),y(r.balance_after)])]);
+ let labels='',o=`<path d="${path([...b.map((q,i)=>[x(i),y(q[2])]),...b.map((q,i)=>[x(i),y(q[0])]).reverse()])}Z" fill="#17110e" opacity=".16"/><path d="${path(b.map((q,i)=>[x(i),y(q[1])]))}" fill="none" stroke="#17110e" stroke-opacity=".5"/>`;
+ for(const [v,t,d] of [[P.prevails_above,'Prevails above this line',17],[P.falls_below,'Falls below this line',17]])o+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="#17110e" stroke-opacity=".45"/>`,labels+=`<text x="${L+4}" y="${y(v)+d}">${t}</text>`;
+ H.forEach((g,i)=>{if(i!==h&&g.seed===H[h].seed)o+=`<path d="${line(g)}" fill="none" stroke="#17110e" stroke-width="2" stroke-dasharray="2 5" stroke-linecap="round"/>`});
+ o+=`<path d="${line(H[h])}" fill="none" stroke="#17110e" stroke-width="5" stroke-linejoin="round"/>`;
+ A.forEach((a,i)=>{const r=H[h].assemblies[i];o+=`<g data-i="${i}" style="cursor:pointer"><title>${esc(a.title)}: ${esc(text(a,r.chosen))}. Balance ${Math.round(r.balance_after)}</title><rect x="${x(i+.5)}" y="0" width="${(W-L-R)/n}" height="${Hh}" fill="transparent"/><circle cx="${x(i+1)}" cy="${y(r.balance_after)}" r="${i===k?9:6}" fill="${i===k?'#f8e6d3':'#17110e'}" stroke="#17110e" stroke-width="4"/>${W>520||i%2?`<text x="${x(i+1)}" y="${Hh-6}" text-anchor="${i===n-1?'end':'middle'}">${esc(a.year)}</text>`:''}</g>`});
+ s.innerHTML=o+labels;s.querySelectorAll('g').forEach(g=>g.onclick=()=>{k=+g.dataset.i;draw()});
+}
+function scene(){
+ const a=A[k],r=H[h].assemblies[k],w=r.votes,f=r.forecast,sp=top(w.spoken),rv=w.revealed&&top(w.revealed),si=top(w.silent);
+ const says=t=>`<article><h3 class="who">${esc(t.speaker)}</h3><p class="for">for: ${esc(text(a,t.opening.motion))}</p><p>${esc(t.opening.speech)}</p>${t.opening.whisper?`<p class="whisper"><b>Private message to ${esc(t.opening.whisper.to)}</b>${esc(t.opening.whisper.text)}</p>`:''}<p class="secret"><b>What ${esc(t.speaker)} really wants</b>${esc(t.opening.secret_aim)}</p>${t.rebuttal?`<div class="reply"><p class="for">answers ${esc(t.rebuttal.target)}${t.rebuttal.motion!==t.opening.motion?`, and switches to: ${esc(text(a,t.rebuttal.motion))}`:''}</p><p>${esc(t.rebuttal.speech)}</p></div>`:''}</article>`;
+ const pts=Math.round(r.bend*100),moved=sp!==si?`The speeches changed the result${r.chosen===sp&&pts?`, and ${pts>0?'raised':'cut'} the risk of falling by ${Math.abs(pts)} points`:''}.`:'The speeches did not change the result.',bare=rv?(rv!==sp?'Reading the secrets aloud changes it.':'It survives the secrets being read aloud.'):'';
+ $('scene').innerHTML=`<h2>${esc(a.year)}. ${esc(a.title)}</h2><p>${esc(a.situation)}</p>
+ <p><b>The sealed forecast:</b> the city falls in ${pc(f.endings.falls)} of futures.${H[h].plan_public?' In this history it is read aloud first.':''}</p>
+ <button id="seal" aria-pressed="${!sealed}">${sealed?'Unseal the secrets':'Seal the secrets again'}</button>
+ <div class="cols">${r.turns.map(says).join('')}</div>
+ ${Object.keys(r.shouts).length?`<div class="cols shouts">${Object.entries(r.shouts).map(([b,t])=>`<p>“${esc(t)}”<br><span class="for">the ${esc(b)}</span></p>`).join('')}</div>`:''}
+ <h3 style="margin-top:28px">The same crowd, three times. ${moved} ${bare}</h3>
+ <div class="cols"><div><p class="for">If nobody had spoken</p>${bars(a,w.silent,si)}</div><div><p class="for">After the speeches</p>${bars(a,w.spoken,sp)}</div>${rv?`<div><p class="for">With every secret read aloud</p>${bars(a,w.revealed,rv)}</div>`:''}</div>
+ <div class="fate"><h3>Athens votes: ${esc(text(a,r.chosen))}</h3>${r.struck.length?`<p class="small">Struck from the ballot by the law: ${r.struck.map(m=>esc(text(a,m))).join('; ')}.</p>`:''}<p>${esc(r.outcome)}</p><p class="small">Futures in which the city falls, by choice: ${a.motions.map(m=>`${esc(m.text)}, ${pc(r.falls_if[m.id])}`).join('; ')}.</p></div>`;
+ $('scene').dataset.sealed=sealed;$('seal').onclick=()=>{sealed=!sealed;scene();$('seal').focus()};
+ const mx=2.4,b=(l,v)=>`<div class="bar win"><span>${l}</span><span>${v.toFixed(2)}</span><i style="width:${Math.max(0,v)/mx*100}%"></i></div>`;
+ $('law').innerHTML=a.motions.map(m=>{const v=r.law[m.id];return v?`<article><h3>${esc(m.text)}</h3><p>${esc(v.maxim)}</p>${b('One city does it',v.lone)}${b('Every city does it',v.universal)}<p><b>${v.passes?'Holds as a universal law.':'Destroys itself.'}</b>${v.used_as_means?` Used as a mere tool: ${esc(v.used_as_means)}.`:''}</p></article>`:''}).join('')||'<p>No philosopher was present in this history.</p>';
+}
+function draw(){
+ $('pick').innerHTML=H.map((g,i)=>`<button id="h${i}" aria-pressed="${i===h}">${esc(name(g))}<small>the city ${esc(g.ending)}</small></button>`).join('');
+ $('steps').innerHTML=A.map((a,i)=>`<button id="a${i}" aria-pressed="${i===k}">${esc(a.year)}<small>${esc(a.title)}</small></button>`).join('');
+ H.forEach((_,i)=>$('h'+i).onclick=()=>{h=i;draw();$('h'+i).focus()});A.forEach((_,i)=>$('a'+i).onclick=()=>{k=i;draw();$('a'+i).focus({preventScroll:true})});
+ chart();scene();
+}
+$('ends').innerHTML=H.map(g=>{const c=f=>g.assemblies.filter(f).length,n=A.length,last=g.assemblies.at(-1);return`<article><h3 class="who">${esc(name(g))}</h3><p class="big">The city ${esc(g.ending)}</p><p>Final balance ${Math.round(last.balance_after)} (50 is even).${g.silent?' No one spoke.':` Speeches changed ${c(r=>r.speech_changed_vote)} of ${n} votes. Reading secrets aloud would change ${c(r=>r.secrets_change_vote)}. It acted on a self-destroying rule ${c(r=>r.law[r.chosen]&&!r.law[r.chosen].passes)} times. It matched the real Athens ${c((r)=>A.find(a=>a.id===r.id).motions.find(m=>m.id===r.chosen).historical)} times.`}</p></article>`}).join('');
+const ro=new ResizeObserver(chart);draw();ro.observe($('chart'));
+}
+</script></body></html>
