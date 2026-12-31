@@ -2,7 +2,7 @@
 
 ## Verified Now
 
-See `state/progress.md`. 567 tests pass; ruff and mypy are clean.
+See `state/progress.md`. 568 tests pass; ruff and mypy are clean.
 
 ## Next
 
