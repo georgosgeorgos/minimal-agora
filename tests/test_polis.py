@@ -8,6 +8,7 @@ from pydantic import ValidationError
 
 from minimal_agora.polis.assembly import Agora
 from minimal_agora.polis.law import Policy, universalize
+from minimal_agora.polis.placebo import run_placebo
 from minimal_agora.polis.world import Polis, forecast, load_polis, vote, winner
 from minimal_agora.providers.protocol import AgentInvocationResult
 
@@ -150,3 +151,23 @@ def test_a_person_can_take_a_seat(polis, tmp_path, monkeypatch):
     mine = [t for r in h["assemblies"] for t in r["turns"] if t["speaker"] == "Pericles"]
     assert len(mine) == 2  # he speaks at two assemblies
     assert all(t["opening"]["secret_aim"] == "I WANT PEACE" for t in mine)
+
+
+def test_placebo_separates_secrets_from_being_asked_twice(polis, tmp_path):
+    play(polis, tmp_path, Scripted(polis))
+    provider = Scripted(polis)
+
+    class Unmoved:
+        """Reverses itself for secrets only; a harmless fact leaves it where it was."""
+
+        async def invoke(self, prompt, *a, **k):
+            if "a fact about each speaker" in prompt:
+                assert "HIDDEN GOLD" not in prompt
+                prompt = prompt.replace("proved and read aloud", "")
+            return await provider.invoke(prompt, *a, **k)
+
+    report = asyncio.run(run_placebo([tmp_path], Unmoved(), tmp_path / "placebo.json"))
+    s = report["summary"]
+    assert (s["debates"], report["calls"]) == (8, 24)
+    assert (s["secrets"]["flipped"], s["placebo"]["flipped"]) == (8, 0)
+    assert s["mcnemar_p"] < 0.01

@@ -204,9 +204,17 @@ class Agora:
                 if bloc.name not in reply.blocs or motions - set(reply.blocs[bloc.name].sway):
                     raise ValueError(f"{bloc.name} needs a sway for each of {sorted(motions)}")
 
-    def _scene(self, assembly: Assembly, plan: str) -> str:
+    def record(self, assembly: Assembly, motion: Motion, happened: str) -> None:
+        self.chronicle.append(
+            f"- {assembly.year}, {assembly.title}: Athens voted to: {motion.text}. {happened}"
+        )
+
+    def _scene(self, assembly: Assembly, plan: str, past_lines: list[str] | None = None) -> str:
         motions = "\n".join(f"- {m.id}: {m.text}" for m in assembly.motions)
-        past = "\n".join(self.chronicle) or "Nothing has yet been decided."
+        past = (
+            "\n".join(self.chronicle if past_lines is None else past_lines)
+            or "Nothing has yet been decided."
+        )
         return (
             f"{self.polis.premise}\n\nWHAT HAS HAPPENED IN THIS WORLD (it may differ from the "
             f"history books; this record is the truth):\n{past}\n\n"
@@ -269,7 +277,12 @@ class Agora:
         )
 
     async def _listen(
-        self, assembly: Assembly, scene: str, turns: list[Turn], before: Crowd | None = None
+        self,
+        assembly: Assembly,
+        scene: str,
+        turns: list[Turn],
+        before: Crowd | None = None,
+        revelation: tuple[str, dict[str, str]] | None = None,
     ) -> Crowd | None:
         blocs = "\n".join(f"- {b.name}: {b.character}" for b in self.polis.blocs)
         speeches = "\n\n".join(
@@ -286,10 +299,16 @@ class Agora:
             f"{scene}\n\nSPEECHES\n{speeches}\n\nREPLIES\n{replies}\n\n"
         )
         if before is not None:
-            secrets = "\n".join(f"- {t.speaker}: {t.opening.secret_aim}" for t in turns)
+            if revelation is None:
+                revelation = (
+                    "each speaker's hidden aim",
+                    {t.speaker: t.opening.secret_aim for t in turns},
+                )
+            what, facts = revelation
+            read_out = "\n".join(f"- {name}: {fact}" for name, fact in facts.items())
             prompt += (
                 f"Before this you were moved so:\n{before.model_dump_json()}\n\n"
-                f"Now each speaker's hidden aim is proved and read aloud to everyone:\n{secrets}\n\n"
+                f"Now {what} is proved and read aloud to everyone:\n{read_out}\n\n"
                 f"Revise your reaction. Keep a number unchanged if the revelation gives that bloc "
                 f"no reason to care.\n"
             )
@@ -415,9 +434,7 @@ class Agora:
         motion: Motion = assembly.motion(chosen)
         outcome = roll(motion, self._dice(assembly, "fate"))
         after = advance(polis, state, outcome, self._dice(assembly, "years"))
-        self.chronicle.append(
-            f"- {assembly.year}, {assembly.title}: Athens voted to: {motion.text}. {outcome.text}"
-        )
+        self.record(assembly, motion, outcome.text)
         for t in turns:
             result = "won" if t.motion == chosen else "lost"
             self.diaries.setdefault(t.speaker, []).append(
@@ -438,6 +455,8 @@ class Agora:
             "shouts_after_secrets": (
                 {b: r.shout for b, r in exposed.blocs.items()} if exposed else {}
             ),
+            "sway": crowd.model_dump()["blocs"] if crowd else {},
+            "sway_after_secrets": exposed.model_dump()["blocs"] if exposed else {},
             "law": law,
             "votes": {"silent": silent, "spoken": spoken, "revealed": revealed, "final": final},
             "struck": [m.id for m in assembly.motions if ballot and m.id not in ballot],
