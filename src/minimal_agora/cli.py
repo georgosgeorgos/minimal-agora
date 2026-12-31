@@ -660,6 +660,9 @@ def main() -> int:
     )
     placebo_parser.add_argument("runs", type=Path, nargs="+", help="Folders holding history.json")
     placebo_parser.add_argument("-o", "--out", type=Path, default=Path("placebo.json"))
+    placebo_parser.add_argument(
+        "--split", action="store_true", help="Divide secrets into motives and knowledge instead"
+    )
     placebo_parser.add_argument("-c", "--concurrency", type=int, default=8)
     placebo_parser.add_argument(
         "--provider",
@@ -671,6 +674,23 @@ def main() -> int:
     placebo_parser.add_argument("--api-key", default=None)
     placebo_parser.add_argument("--disable-reasoning", action="store_true")
     placebo_parser.add_argument("--json-mode", action="store_true")
+
+    steer_parser = subparsers.add_parser(
+        "polis-steer", help="Can the crowd be steered by orders, oracles, numbers or word order?"
+    )
+    steer_parser.add_argument("runs", type=Path, nargs="+", help="Folders holding history.json")
+    steer_parser.add_argument("-o", "--out", type=Path, default=Path("steer.json"))
+    steer_parser.add_argument("-c", "--concurrency", type=int, default=8)
+    steer_parser.add_argument(
+        "--provider",
+        choices=["subprocess", "anthropic", "litellm", "openrouter", "local"],
+        default=None,
+    )
+    steer_parser.add_argument("--model", default=None)
+    steer_parser.add_argument("--api-base", default=None)
+    steer_parser.add_argument("--api-key", default=None)
+    steer_parser.add_argument("--disable-reasoning", action="store_true")
+    steer_parser.add_argument("--json-mode", action="store_true")
 
     page_parser = subparsers.add_parser("polis-page", help="Compare histories on one web page")
     page_parser.add_argument("runs", type=Path, nargs="+", help="Folders holding history.json")
@@ -721,6 +741,8 @@ def main() -> int:
         return cmd_polis(args)
     elif args.command == "polis-placebo":
         return cmd_polis_placebo(args)
+    elif args.command == "polis-steer":
+        return cmd_polis_steer(args)
     elif args.command == "polis-page":
         return cmd_polis_page(args)
     elif args.command == "version":
@@ -1899,7 +1921,24 @@ def cmd_polis_placebo(args) -> int:
 
     try:
         report = asyncio.run(
-            run_placebo(args.runs, _create_provider(args), args.out, args.concurrency)
+            run_placebo(args.runs, _create_provider(args), args.out, args.concurrency, args.split)
+        )
+    except (OSError, ValueError) as exc:
+        print(f"Error: {exc}")
+        return 1
+    print(json.dumps({k: v for k, v in report.items() if k != "rows"}, indent=2))
+    return 0
+
+
+def cmd_polis_steer(args) -> int:
+    import asyncio
+    import json
+
+    from minimal_agora.polis.steer import run_steer
+
+    try:
+        report = asyncio.run(
+            run_steer(args.runs, _create_provider(args), args.out, args.concurrency)
         )
     except (OSError, ValueError) as exc:
         print(f"Error: {exc}")

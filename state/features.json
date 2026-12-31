@@ -327,9 +327,9 @@
         "uv run minimal-agora polis scenarios/polis/athens.yaml --silent"
       ],
       "evidence": [
-        "12 tests passing; 6 live histories, 432 calls, no unparsed replies (docs/histories/)"
+        "14 tests passing; 6 live histories, 432 calls, no unparsed replies (docs/histories/)"
       ],
-      "notes": "World numbers are hand-set. Player seat is tested with scripted input only. Secrets flip 15 of 48 votes; scandal 2, sincere aim 1, harmless fact 0 (docs/histories/controls.json). Motive and evidence are not yet separated."
+      "notes": "World numbers are hand-set. Player seat is tested with scripted input only. Secrets flip 15 of 48 votes; scandal 2, sincere aim 1, harmless fact 0 (docs/histories/controls.json). Split in two: motive alone flips 11, knowledge alone 12 (split.json). Two crude prompt injections obeyed 0 of 96 times (steer.json)."
     }
     ]
 }
