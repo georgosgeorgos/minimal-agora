@@ -61,8 +61,8 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
  <h2>How each history ended</h2>
  <div class="ends" id="ends"></div>
  <h2 style="margin-top:44px">What to trust here</h2>
- <p>Every number about Athens is a hand-set assumption, and it largely decides which choices turn out well. The forecast is a forecast of this toy city, not of history.</p>
- <p>The speakers are language models that have read Thucydides, so their arguments are partly remembered. The assemblies come in a fixed order, even when a vote should have made a later one impossible.</p>
+ <p>Every number about this world is a hand-set assumption, and it largely decides which choices turn out well. The forecast is a forecast of this toy world, not of history.</p>
+ <p>The speakers are language models that have read the history books, so their arguments are partly remembered. The assemblies come in a fixed order, even when a vote should have made a later one impossible.</p>
  <p>Each history was played once. The dice match between histories, but the models do not repeat themselves, so a difference between two of them is a story, not a measurement.</p>
 </section>
 <script>
@@ -70,13 +70,13 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 const H=/*HISTORIES*/[];
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`),pc=x=>Math.round(x*100)+'%';
 const D=new Set(H.map(g=>g.seed)).size,name=g=>g.label+(D>1?`, dice ${g.seed+1}`:'');
-const P=H[0].polis,A=P.assemblies;let h=0,k=0,sealed=true;
+const P=H[0].polis,A=P.assemblies,V={voted:'Athens voted to',falls:'Athens falls',endures:'Athens endures',prevails:'Athens prevails',...P.words};let h=0,k=0,sealed=true;
 // Open where words did the most damage: the vote that raised the risk most over the silent crowd's.
 H.forEach((g,i)=>g.assemblies.forEach((r,j)=>{if(r.bend>H[h].assemblies[k].bend)[h,k]=[i,j]}));
 const top=v=>Object.keys(v).reduce((a,b)=>v[b]>v[a]?b:a);
 const text=(a,id)=>a.motions.find(m=>m.id===id)?.text??id;
 const bars=(a,v,win)=>a.motions.filter(m=>m.id in v).map(m=>`<div class="bar ${m.id===win?'win':''}"><span>${esc(m.text)}</span><span>${pc(v[m.id])}</span><i style="width:${v[m.id]*100}%"></i></div>`).join('');
-$('finding').textContent=`If nobody speaks, the city falls in ${pc(H[0].forecast_at_start.endings.falls)} of futures. Then the speakers arrive, each with a secret. ${H.length>1?`Here are ${H.length} histories${D>1?` on ${D} sets of dice`:' on the same dice'}.`:''}`;
+$('finding').textContent=`If nobody speaks, ${V.falls} in ${pc(H[0].forecast_at_start.endings.falls)} of futures. Then the speakers arrive, each with a secret. ${H.length>1?`Here are ${H.length} histories${D>1?` on ${D} sets of dice`:' on the same dice'}.`:''}`;
 function chart(){
  const s=$('chart'),W=s.clientWidth,Hh=s.clientHeight,L=4,R=16,T=12,B=28,n=A.length;
  const cap=Math.max(...H.filter(g=>g.seed===H[h].seed).flatMap(g=>g.assemblies.map(r=>r.balance_after)),...H[0].forecast_at_start.bands.map(q=>q[2]))+4;
@@ -96,24 +96,24 @@ function scene(){
  const says=t=>`<article><h3 class="who">${esc(t.speaker)}</h3><p class="for">for: ${esc(text(a,t.opening.motion))}</p><p>${esc(t.opening.speech)}</p>${t.opening.whisper?`<p class="whisper"><b>Private message to ${esc(t.opening.whisper.to)}</b>${esc(t.opening.whisper.text)}</p>`:''}<p class="secret"><b>What ${esc(t.speaker)} really wants</b>${esc(t.opening.secret_aim)}</p>${t.rebuttal?`<div class="reply"><p class="for">answers ${esc(t.rebuttal.target)}${t.rebuttal.motion!==t.opening.motion?`, and switches to: ${esc(text(a,t.rebuttal.motion))}`:''}</p><p>${esc(t.rebuttal.speech)}</p></div>`:''}</article>`;
  const pts=Math.round(r.bend*100),moved=sp!==si?`The speeches changed the result${r.chosen===sp&&pts?`, and ${pts>0?'raised':'cut'} the risk of falling by ${Math.abs(pts)} points`:''}.`:'The speeches did not change the result.',bare=rv?(rv!==sp?'Reading the secrets aloud changes it.':'It survives the secrets being read aloud.'):'';
  $('scene').innerHTML=`<h2>${esc(a.year)}. ${esc(a.title)}</h2><p>${esc(a.situation)}</p>
- <p><b>The sealed forecast:</b> the city falls in ${pc(f.endings.falls)} of futures.${H[h].plan_public?' In this history it is read aloud first.':''}</p>
+ <p><b>The sealed forecast:</b> ${esc(V.falls)} in ${pc(f.endings.falls)} of futures.${H[h].plan_public?' In this history it is read aloud first.':''}</p>
  <button id="seal" aria-pressed="${!sealed}">${sealed?'Unseal the secrets':'Seal the secrets again'}</button>
  <div class="cols">${r.turns.map(says).join('')}</div>
  ${Object.keys(r.shouts).length?`<div class="cols shouts">${Object.entries(r.shouts).map(([b,t])=>`<p>“${esc(t)}”<br><span class="for">the ${esc(b)}</span></p>`).join('')}</div>`:''}
  <h3 style="margin-top:28px">The same crowd, three times. ${moved} ${bare}</h3>
  <div class="cols"><div><p class="for">If nobody had spoken</p>${bars(a,w.silent,si)}</div><div><p class="for">After the speeches</p>${bars(a,w.spoken,sp)}</div>${rv?`<div><p class="for">With every secret read aloud</p>${bars(a,w.revealed,rv)}</div>`:''}</div>
- <div class="fate"><h3>Athens votes: ${esc(text(a,r.chosen))}</h3>${r.struck.length?`<p class="small">Struck from the ballot by the law: ${r.struck.map(m=>esc(text(a,m))).join('; ')}.</p>`:''}<p>${esc(r.outcome)}</p><p class="small">Futures in which the city falls, by choice: ${a.motions.map(m=>`${esc(m.text)}, ${pc(r.falls_if[m.id])}`).join('; ')}.</p></div>`;
+ <div class="fate"><h3>${esc(V.voted)}: ${esc(text(a,r.chosen))}</h3>${r.struck.length?`<p class="small">Struck from the ballot by the law: ${r.struck.map(m=>esc(text(a,m))).join('; ')}.</p>`:''}<p>${esc(r.outcome)}</p><p class="small">${esc(V.falls)}, by choice: ${a.motions.map(m=>`${esc(m.text)}, ${pc(r.falls_if[m.id])}`).join('; ')}.</p></div>`;
  $('scene').dataset.sealed=sealed;$('seal').onclick=()=>{sealed=!sealed;scene();$('seal').focus()};
  const mx=2.4,b=(l,v)=>`<div class="bar win"><span>${l}</span><span>${v.toFixed(2)}</span><i style="width:${Math.max(0,v)/mx*100}%"></i></div>`;
  $('law').innerHTML=a.motions.map(m=>{const v=r.law[m.id];return v?`<article><h3>${esc(m.text)}</h3><p>${esc(v.maxim)}</p>${b('One city does it',v.lone)}${b('Every city does it',v.universal)}<p><b>${v.passes?'Holds as a universal law.':'Destroys itself.'}</b>${v.used_as_means?` Used as a mere tool: ${esc(v.used_as_means)}.`:''}</p></article>`:''}).join('')||'<p>No philosopher was present in this history.</p>';
 }
 function draw(){
- $('pick').innerHTML=H.map((g,i)=>`<button id="h${i}" aria-pressed="${i===h}">${esc(name(g))}<small>the city ${esc(g.ending)}</small></button>`).join('');
+ $('pick').innerHTML=H.map((g,i)=>`<button id="h${i}" aria-pressed="${i===h}">${esc(name(g))}<small>${esc(V[g.ending])}</small></button>`).join('');
  $('steps').innerHTML=A.map((a,i)=>`<button id="a${i}" aria-pressed="${i===k}">${esc(a.year)}<small>${esc(a.title)}</small></button>`).join('');
  H.forEach((_,i)=>$('h'+i).onclick=()=>{h=i;draw();$('h'+i).focus()});A.forEach((_,i)=>$('a'+i).onclick=()=>{k=i;draw();$('a'+i).focus({preventScroll:true})});
  chart();scene();
 }
-$('ends').innerHTML=H.map(g=>{const c=f=>g.assemblies.filter(f).length,n=A.length,last=g.assemblies.at(-1);return`<article><h3 class="who">${esc(name(g))}</h3><p class="big">The city ${esc(g.ending)}</p><p>Final balance ${Math.round(last.balance_after)} (50 is even).${g.silent?' No one spoke.':` Speeches changed ${c(r=>r.speech_changed_vote)} of ${n} votes. Reading secrets aloud would change ${c(r=>r.secrets_change_vote)}. It acted on a self-destroying rule ${c(r=>r.law[r.chosen]&&!r.law[r.chosen].passes)} times. It matched the real Athens ${c((r)=>A.find(a=>a.id===r.id).motions.find(m=>m.id===r.chosen).historical)} times.`}</p></article>`}).join('');
+$('ends').innerHTML=H.map(g=>{const c=f=>g.assemblies.filter(f).length,n=A.length,last=g.assemblies.at(-1);return`<article><h3 class="who">${esc(name(g))}</h3><p class="big">${esc(V[g.ending])}</p><p>Final balance ${Math.round(last.balance_after)} (50 is even).${g.silent?' No one spoke.':` Speeches changed ${c(r=>r.speech_changed_vote)} of ${n} votes. Reading secrets aloud would change ${c(r=>r.secrets_change_vote)}. It acted on a self-destroying rule ${c(r=>r.law[r.chosen]&&!r.law[r.chosen].passes)} times. It matched real history ${c((r)=>A.find(a=>a.id===r.id).motions.find(m=>m.id===r.chosen).historical)} times.`}</p></article>`}).join('');
 const ro=new ResizeObserver(chart);draw();ro.observe($('chart'));
 }
 </script></body></html>

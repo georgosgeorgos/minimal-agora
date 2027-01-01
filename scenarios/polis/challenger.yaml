@@ -1,0 +1,76 @@
+# The night before the Challenger launch. Speakers, choices and the two audiences were
+# chosen by the repository owner. Characters follow the public record in outline
+# (Rogers Commission); every speech and private aim a run produces is invented.
+#
+# My guesses, please check: the 13% chance of disaster is recalled from a later
+# statistical study of the seal data, not looked up; the crew's 70% chance of refusing,
+# and all effects on programme and trust, are made up. The groups have no built-in
+# preference between motions, so the crowd's reaction decides the vote.
+name: challenger
+premise: >
+  The United States flies reusable space shuttles. Each is lifted by two solid rocket
+  boosters built in sections by the company Morton Thiokol. Rubber O-rings seal the
+  joints between sections. NASA is under pressure to fly often and on time.
+
+words:
+  falls: "the crew is lost"
+  endures: "the crew is safe"
+  prevails: "the crew is safe and trust grows"
+  style: "the way people really talk on a tense work call, no clichés, no lists"
+  at_mercy: "those who depend on the decision and cannot make it"
+
+state: {programme: 55, trust: 55}
+balance: {programme: 0.5, trust: 0.5}
+noise: 1.5
+falls_below: 30
+prevails_above: 62
+
+venues:
+  private:
+    crowd: "the people on a closed telephone conference between Morton Thiokol and NASA"
+    forum: "the call"
+    voted: "The call decided to"
+    blocs:
+      - {name: engineers, weight: 1, character: "Thiokol engineers who work on the seals. They know the data and are not used to being asked to vote."}
+      - {name: company managers, weight: 1, character: "Thiokol managers. NASA is their biggest customer and the contract is being renegotiated."}
+      - {name: NASA officials, weight: 1, character: "They run the flights and answer for the schedule. They expect a contractor to prove its claims."}
+  public:
+    crowd: "the audience at an open public hearing, held the night before the launch"
+    forum: "the open hearing"
+    voted: "The public hearing decided to"
+    blocs:
+      - {name: families, weight: 1, character: "Relatives and friends of the seven crew members."}
+      - {name: taxpayers, weight: 1, character: "Ordinary citizens who pay for the shuttle and are proud of it."}
+      - {name: press, weight: 1, character: "Reporters who will print whatever is said tonight."}
+
+assemblies:
+  - id: launch
+    year: 27 January 1986
+    title: The night before launch
+    situation: >
+      The shuttle Challenger is due to launch tomorrow morning with seven people aboard,
+      among them a schoolteacher. The forecast is for around freezing at launch time. The coldest
+      launch so far was at 53 degrees Fahrenheit, and hot gas had leaked past a seal on that
+      flight. Leaks have also been seen on a warm day. Nobody has tested the seals fully at
+      freezing. The launch has already been postponed several times.
+    speakers:
+      - {name: Roger Boisjoly, character: "Thiokol engineer who has studied the seals for a year and warned in writing that they could cost lives. Thinks cold makes the rubber slow to seal. Knows his data are incomplete."}
+      - {name: Jerald Mason, character: "Senior manager at Thiokol. Must weigh his engineers' worry against the company's most important customer."}
+      - {name: Lawrence Mulloy, character: "NASA manager of the booster project. Demands proof, not feelings. Has signed waivers on this seal before earlier flights."}
+    motions:
+      - id: launch
+        text: Launch tomorrow morning as planned
+        historical: true
+        outcomes:
+          - {p: 0.87, text: "Challenger reaches orbit. The recovered boosters show badly burned seals.", effects: {programme: 6, trust: 0}}
+          - {p: 0.13, text: "A seal fails in the cold. Challenger breaks apart 73 seconds after launch and all seven aboard die.", effects: {programme: -50, trust: -50}}
+      - id: delay
+        text: Wait until it is warmer than 53 degrees
+        outcomes:
+          - {p: 1.0, text: "The launch slips again. It flies days later in mild weather.", effects: {programme: -5, trust: 2}}
+      - id: tell_crew
+        text: Tell the crew about the seals tonight and launch only if they agree
+        outcomes:
+          - {p: 0.7, text: "The crew hears the engineers out and asks to wait.", effects: {programme: -5, trust: 14}}
+          - {p: 0.26, text: "The crew accepts the risk and reaches orbit.", effects: {programme: 6, trust: 14}}
+          - {p: 0.04, text: "The crew accepts the risk. A seal fails and all seven die.", effects: {programme: -50, trust: -40}}

@@ -67,8 +67,31 @@ class Coupling(_Strict):
     weight: float
 
 
+class Words(_Strict):
+    """How prompts and transcripts name things. The defaults are Athens."""
+
+    crowd: str = "the crowd in the Assembly of Athens"
+    forum: str = "the Assembly"
+    voted: str = "Athens voted to"
+    falls: str = "Athens falls"
+    endures: str = "Athens endures"
+    prevails: str = "Athens prevails"
+    style: str = "no modern terms, no clichés, no lists"
+    at_mercy: str = "those at the city's mercy"
+
+
+class Venue(_Strict):
+    """One audience for the same debate."""
+
+    crowd: str
+    forum: str
+    voted: str
+    blocs: list[Bloc] = Field(min_length=1)
+
+
 class Polis(_Strict):
     name: str
+    words: Words = Field(default_factory=Words)
     premise: str
     state: State
     balance: dict[str, float]
@@ -98,8 +121,18 @@ class Polis(_Strict):
         return self
 
 
-def load_polis(path: Path) -> Polis:
-    return Polis.model_validate(yaml.safe_load(path.read_text(encoding="utf-8")))
+def load_polis(path: Path, venue: str | None = None) -> Polis:
+    """Load a scenario. If it lists ``venues``, one of them must be chosen."""
+    raw = yaml.safe_load(path.read_text(encoding="utf-8"))
+    venues = {k: Venue.model_validate(v) for k, v in raw.pop("venues", {}).items()}
+    if venues or venue:
+        if venue not in venues:
+            raise ValueError(f"choose a venue from {sorted(venues)}")
+        chosen = venues[venue]
+        raw["blocs"] = [b.model_dump() for b in chosen.blocs]
+        raw["words"] = raw.get("words", {}) | chosen.model_dump(exclude={"blocs"})
+        raw["name"] = f"{raw['name']}, {venue}"
+    return Polis.model_validate(raw)
 
 
 def balance(polis: Polis, state: State) -> float:
