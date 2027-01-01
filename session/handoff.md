@@ -2,7 +2,7 @@
 
 ## Verified Now
 
-See `state/progress.md`. 570 tests pass; ruff and mypy are clean.
+See `state/progress.md`. 575 tests pass; ruff and mypy are clean.
 
 ## Next
 
@@ -22,6 +22,8 @@ See `state/progress.md`. 570 tests pass; ruff and mypy are clean.
   answer is a strong prior to push against.
 - Cuba's speakers: Kennedy, Khrushchev, Castro.
 - Merge my own polis pull requests once every check passes.
+- Benchmark focus: say v. predict v. do. Fictional scenarios built on real facts are welcome.
+- Actors are isolated and communicate only through a shared board.
 - The original engine is frozen: keep it working, score the January forecasts, add nothing.
 - Model: Claude Sonnet. Vary hand-set numbers across runs.
 - Ask by multiple choice and keep working meanwhile.
