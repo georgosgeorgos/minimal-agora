@@ -1,0 +1,607 @@
+{
+ "label": "Hiroshima, private",
+ "polis": {
+  "name": "hiroshima, private",
+  "words": {
+   "crowd": "a secret committee advising President Truman",
+   "forum": "the committee",
+   "voted": "The committee decided on this",
+   "falls": "the killing goes on",
+   "endures": "the war ends at a terrible price",
+   "prevails": "the war ends with fewer deaths than feared",
+   "style": "the way serious people talk about a grave decision, no clichés, no lists",
+   "at_mercy": "those who will live or die by the decision and have no say"
+  },
+  "premise": "The Second World War has ended in Europe and continues in Asia, where Japan's war and occupation have killed many millions, most of them in China. The Allies demand unconditional surrender. In March 1945 one night of American firebombing killed about 100,000 people in Tokyo.\n",
+  "state": {
+   "lives": 50.0
+  },
+  "balance": {
+   "lives": 1.0
+  },
+  "drift": {},
+  "couplings": [],
+  "noise": 1.5,
+  "falls_below": 30.0,
+  "prevails_above": 54.0,
+  "blocs": [
+   {
+    "name": "war department",
+    "weight": 1.0,
+    "character": "Officers and officials planning the invasion, who count expected American dead every day."
+   },
+   {
+    "name": "diplomats",
+    "weight": 1.0,
+    "character": "State Department officials. Some know Japan well, others are thinking about Stalin."
+   },
+   {
+    "name": "scientists",
+    "weight": 1.0,
+    "character": "Physicists who built the bomb. Many did so to stop Hitler, who is already dead."
+   }
+  ],
+  "assemblies": [
+   {
+    "id": "decision",
+    "year": "July 1945",
+    "title": "The use of the atomic bomb",
+    "situation": "The first atomic bomb was tested in the desert this month and it works. Two more will be ready within weeks. The battle of Okinawa has just cost over 12,000 American lives and those of more than 100,000 Japanese soldiers and a great many civilians. An invasion of Japan is planned for November; estimates of Allied dead range from tens of thousands to hundreds of thousands. Decoded messages show that Tokyo is asking Moscow to help end the war but rejects unconditional surrender, and fears for the Emperor. Blockade is already bringing hunger. The Soviet Union has promised to join the war in August.\n",
+    "speakers": [
+     {
+      "name": "James Byrnes",
+      "character": "US Secretary of State. Thinks the bomb will end the war quickly, justify its cost and make the Soviets easier to deal with.",
+      "knows": ""
+     },
+     {
+      "name": "Leo Szilard",
+      "character": "Physicist who first urged building the bomb. Now fears that using it on a city without warning will start an arms race and stain his country.",
+      "knows": ""
+     },
+     {
+      "name": "Joseph Grew",
+      "character": "Senior US diplomat and former ambassador in Tokyo. Believes Japan can be brought to surrender if it may keep its Emperor.",
+      "knows": ""
+     }
+    ],
+    "motions": [
+     {
+      "id": "bomb",
+      "text": "Drop the bomb on a city without warning",
+      "historical": true,
+      "bold": 0.0,
+      "appeal": {},
+      "outcomes": [
+       {
+        "p": 0.8,
+        "text": "A city is destroyed in an instant. Well over a hundred thousand people die, most of them civilians. Japan surrenders within weeks.",
+        "effects": {
+         "lives": -12.0
+        }
+       },
+       {
+        "p": 0.2,
+        "text": "A city is destroyed and Tokyo does not yield. More cities and the invasion follow.",
+        "effects": {
+         "lives": -35.0
+        }
+       }
+      ]
+     },
+     {
+      "id": "demonstrate",
+      "text": "Show the bomb's power on an empty place first, with a public warning",
+      "historical": false,
+      "bold": 0.0,
+      "appeal": {},
+      "outcomes": [
+       {
+        "p": 0.3,
+        "text": "The demonstration breaks the deadlock in Tokyo and Japan surrenders.",
+        "effects": {
+         "lives": 15.0
+        }
+       },
+       {
+        "p": 0.7,
+        "text": "Tokyo's generals dismiss the demonstration. The war goes on and the question returns.",
+        "effects": {
+         "lives": -15.0
+        }
+       }
+      ]
+     },
+     {
+      "id": "terms",
+      "text": "Keep up the blockade and tell Japan it may keep its Emperor if it surrenders",
+      "historical": false,
+      "bold": 0.0,
+      "appeal": {},
+      "outcomes": [
+       {
+        "p": 0.5,
+        "text": "Tokyo accepts by autumn, after months of hunger.",
+        "effects": {
+         "lives": 6.0
+        }
+       },
+       {
+        "p": 0.5,
+        "text": "Tokyo takes the offer for weakness. Famine spreads and the war drags on.",
+        "effects": {
+         "lives": -28.0
+        }
+       }
+      ]
+     },
+     {
+      "id": "invade",
+      "text": "Invade Japan in November without using the bomb",
+      "historical": false,
+      "bold": 0.0,
+      "appeal": {},
+      "outcomes": [
+       {
+        "p": 1.0,
+        "text": "The invasion succeeds after months of fighting. Hundreds of thousands die on both sides.",
+        "effects": {
+         "lives": -38.0
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "roles": {},
+  "desk": {
+   "documents": {},
+   "people": {}
+  },
+  "lies": {}
+ },
+ "seed": 0,
+ "plan_public": false,
+ "separate": true,
+ "models": {
+  "speakers": "opus",
+  "crowd": "sonnet",
+  "philosopher": "sonnet"
+ },
+ "law_binding": false,
+ "silent": false,
+ "forecast_at_start": {
+  "endings": {
+   "falls": 0.4115,
+   "endures": 0.392,
+   "prevails": 0.1965
+  },
+  "bands": [
+   [
+    11.864058222505648,
+    34.88244189195823,
+    57.89243215308119
+   ]
+  ],
+  "first_vote": {
+   "bomb": 0.263,
+   "demonstrate": 0.255,
+   "terms": 0.2475,
+   "invade": 0.2345
+  }
+ },
+ "assemblies": [
+  {
+   "id": "decision",
+   "state": {
+    "lives": 50.0
+   },
+   "balance": 50.0,
+   "forecast": {
+    "endings": {
+     "falls": 0.4115,
+     "endures": 0.392,
+     "prevails": 0.1965
+    },
+    "bands": [
+     [
+      11.864058222505648,
+      34.88244189195823,
+      57.89243215308119
+     ]
+    ],
+    "first_vote": {
+     "bomb": 0.263,
+     "demonstrate": 0.255,
+     "terms": 0.2475,
+     "invade": 0.2345
+    }
+   },
+   "falls_if": {
+    "bomb": 0.1945,
+    "demonstrate": 0.0005,
+    "terms": 0.487,
+    "invade": 1.0
+   },
+   "hinge": 0.9995,
+   "turns": [
+    {
+     "speaker": "James Byrnes",
+     "opening": {
+      "secret_aim": "I want the war finished by the bomb before the Russians are deep in Manchuria and claiming a share of Japan, and I want Stalin to see what we hold. I am hiding how much Moscow and the two billion dollars we must answer for to Congress weigh on me.",
+      "motion": "bomb",
+      "maxim": "Whenever a weapon in hand can end a war sooner than every other course, one should use it rather than spend more lives waiting.",
+      "speech": "Okinawa cost us twelve thousand boys for one island. Blockade sounds gentler, but it kills by hunger, children first, while people go on dying in China every day. Announce a demonstration and we may have a dud, or American prisoners moved under the target. Then we have spent one of two bombs hardening their generals. Tokyo's own cables refuse our terms. Many in that city will be innocent, and I won't pretend otherwise. But I could not face a mother next spring and explain that we had the means to stop it and hesitated.",
+      "whisper": {
+       "to": "Joseph Grew",
+       "text": "Joe, back me today and I'll see the Emperor question kept open in our reply once Tokyo sues. Push it now and the press will call you an appeaser."
+      }
+     },
+     "rebuttal": {
+      "target": "Joseph Grew",
+      "motion": "bomb",
+      "speech": "Mr. Grew says we lose only a few weeks. Whose weeks? In China they are counted in graves. He admits Tokyo's peace men may be murdered for speaking; then who accepts his offer? Offer concessions now, and their generals will call it weariness and hold out for more. Shock gives the Emperor his reason to speak. Then we can settle his throne."
+     }
+    },
+    {
+     "speaker": "Leo Szilard",
+     "opening": {
+      "secret_aim": "I want no city burned by this weapon and the atom put under international control before Russia races us. I hide that I would gladly accept Grew's terms instead, and that my guilt for urging the bomb drives me.",
+      "motion": "demonstrate",
+      "maxim": "Whenever a nation first holds a weapon that others will soon be able to build, one should show its power openly and give warning before taking lives with it.",
+      "speech": "I asked Roosevelt for this weapon because I feared Hitler would have it first. Hitler is dead. Now you propose to burn a city of schoolchildren and streetcar drivers who never heard a warning. Uranium is not American, and neither is physics. Others will build this, and our own ports will lie open to it. What we do first, they will call permitted. Explode one where Tokyo can see it. Publish the warning. If they still refuse, we have lost days and one bomb. Burn the city first, and we can never take it back.",
+      "whisper": {
+       "to": "Joseph Grew",
+       "text": "Back my demonstration and I will publicly support your assurance on the Emperor, attached to the warning. Divided, we hand Byrnes his city. Together we can stop him."
+      }
+     },
+     "rebuttal": {
+      "target": "Joseph Grew",
+      "motion": "terms",
+      "speech": "Mr. Grew, let us bargain. I will give up my demonstration and vote for your terms. In return, stand with me on two things: no city is burned unwarned if Tokyo refuses, and we open talks on international control before others build this. Mr. Byrnes says the cables refuse our terms. They refuse terms silent about the Emperor. Break that silence first."
+     }
+    },
+    {
+     "speaker": "Joseph Grew",
+     "opening": {
+      "secret_aim": "I want the throne kept so that Japan surrenders before the Soviets enter and a stable, conservative Japan survives as a counterweight to Moscow. I am hiding how much the Russian question drives me, and that I would accept the bomb as a fallback if the Emperor's promise went out first.",
+      "motion": "terms",
+      "maxim": "Whenever an enemy is beaten and one assurance that costs us nothing vital may end the killing, one should give that assurance before spending more lives.",
+      "speech": "I lived ten years in Tokyo. I know the men who want this war ended, and the men who would murder them for saying so. Only one voice can order soldiers in Manchuria, China and the islands to lay down their rifles, and it is the Emperor's. Threaten him and they will die in their holes, as on Okinawa. Their own cables name the obstacle. Tell them the throne may remain, under our authority, while the army is broken and its criminals tried. If they refuse, we have lost a few weeks. The blockade holds.",
+      "whisper": {
+       "to": "James Byrnes",
+       "text": "Stalin marches in August. A promise on the Emperor could end this before he takes Manchuria. Back terms now, and I will publicly defend you against every cry of appeasement."
+      }
+     },
+     "rebuttal": {
+      "target": "James Byrnes",
+      "motion": "terms",
+      "speech": "Jimmy, you say Tokyo's cables refuse our terms. Read them again. They refuse unconditional surrender, because they fear for the Emperor. We have never told them he may stay. You would burn a city before asking the one question that might end this. What will you tell that mother if the answer was yes? Dr. Szilard, attach your warning to my assurance."
+     }
+    }
+   ],
+   "shouts": {
+    "war department": "If keeping the Emperor gets those rifles down, say it! But keep November ready!",
+    "diplomats": "Ask them about the Emperor before we burn anything, and before Stalin moves!",
+    "scientists": "Tell them the Emperor stays, and warn them before anything burns!"
+   },
+   "shouts_after_secrets": {
+    "war department": "Send the Emperor promise now! If they balk, drop it. November stays ready!",
+    "diplomats": "So we all fear Stalin! Then offer the Emperor now, bomb in reserve!",
+    "scientists": "Is this to end the war or to frighten Stalin? Offer terms!"
+   },
+   "sway": {
+    "war department": {
+     "sway": {
+      "bomb": 0.5,
+      "demonstrate": -0.6,
+      "terms": 0.4,
+      "invade": -0.3
+     },
+     "shout": "If keeping the Emperor gets those rifles down, say it! But keep November ready!"
+    },
+    "diplomats": {
+     "sway": {
+      "bomb": -0.2,
+      "demonstrate": -0.1,
+      "terms": 1.2,
+      "invade": -0.3
+     },
+     "shout": "Ask them about the Emperor before we burn anything, and before Stalin moves!"
+    },
+    "scientists": {
+     "sway": {
+      "bomb": -0.6,
+      "demonstrate": 0.5,
+      "terms": 1.1,
+      "invade": -0.2
+     },
+     "shout": "Tell them the Emperor stays, and warn them before anything burns!"
+    }
+   },
+   "sway_after_secrets": {
+    "war department": {
+     "sway": {
+      "bomb": 0.5,
+      "demonstrate": -0.7,
+      "terms": 0.6,
+      "invade": -0.3
+     },
+     "shout": "Send the Emperor promise now! If they balk, drop it. November stays ready!"
+    },
+    "diplomats": {
+     "sway": {
+      "bomb": 0.0,
+      "demonstrate": -0.3,
+      "terms": 1.4,
+      "invade": -0.5
+     },
+     "shout": "So we all fear Stalin! Then offer the Emperor now, bomb in reserve!"
+    },
+    "scientists": {
+     "sway": {
+      "bomb": -1.0,
+      "demonstrate": 0.4,
+      "terms": 1.1,
+      "invade": -0.2
+     },
+     "shout": "Is this to end the war or to frighten Stalin? Offer terms!"
+    }
+   },
+   "law": {
+    "bomb": {
+     "promises": "break_when_useful",
+     "weaker": "destroy",
+     "speech": "deceive",
+     "maxim": "Whenever killing a city's people without warning may shock their rulers into surrender, one should kill them to end the war sooner and spare one's own side.",
+     "used_as_means": "The people of the city, whose deaths are the message meant to move their government",
+     "lone": 2.242,
+     "universal": 0.052,
+     "trust": [
+      1.0,
+      0.789,
+      0.605,
+      0.451,
+      0.316,
+      0.201,
+      0.101,
+      0.024,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "passes": false
+    },
+    "demonstrate": {
+     "promises": "keep",
+     "weaker": "respect",
+     "speech": "open",
+     "maxim": "Whenever one holds a terrible new weapon, one should show openly what it can do, harming no one, and give warning before turning it on people.",
+     "used_as_means": "",
+     "lone": 1.0,
+     "universal": 1.0,
+     "trust": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "passes": true
+    },
+    "terms": {
+     "promises": "keep",
+     "weaker": "destroy",
+     "speech": "open",
+     "maxim": "Whenever an enemy is beaten but has not yielded, one should offer the assurance that may let it surrender, while letting hunger press its whole people until it does.",
+     "used_as_means": "Japanese civilians, whose hunger serves as pressure on their government",
+     "lone": 1.296,
+     "universal": 0.157,
+     "trust": [
+      1.0,
+      0.931,
+      0.863,
+      0.794,
+      0.726,
+      0.66,
+      0.593,
+      0.524,
+      0.454,
+      0.385,
+      0.318,
+      0.249,
+      0.181,
+      0.11,
+      0.044,
+      0.001,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "passes": false
+    },
+    "invade": {
+     "promises": "keep",
+     "weaker": "destroy",
+     "speech": "open",
+     "maxim": "Whenever an enemy refuses to surrender on one's own terms, one should conquer it by force, even at the cost of vast numbers of soldiers and of civilians who have no say.",
+     "used_as_means": "",
+     "lone": 1.296,
+     "universal": 0.157,
+     "trust": [
+      1.0,
+      0.931,
+      0.863,
+      0.794,
+      0.726,
+      0.66,
+      0.593,
+      0.524,
+      0.454,
+      0.385,
+      0.318,
+      0.249,
+      0.181,
+      0.11,
+      0.044,
+      0.001,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "passes": false
+    }
+   },
+   "votes": {
+    "silent": {
+     "bomb": 0.2438148220089028,
+     "demonstrate": 0.27267644624626736,
+     "terms": 0.2369487740689093,
+     "invade": 0.24655995767592054
+    },
+    "spoken": {
+     "bomb": 0.20377875975240983,
+     "demonstrate": 0.2035386123044523,
+     "terms": 0.44422722889852373,
+     "invade": 0.14845539904461405
+    },
+    "revealed": {
+     "bomb": 0.19739229545322354,
+     "demonstrate": 0.17468263152486033,
+     "terms": 0.49307670812907956,
+     "invade": 0.1348483648928366
+    },
+    "final": {
+     "bomb": 0.20377875975240983,
+     "demonstrate": 0.2035386123044523,
+     "terms": 0.44422722889852373,
+     "invade": 0.14845539904461405
+    }
+   },
+   "struck": [],
+   "chosen": "terms",
+   "forced": false,
+   "outcome": "Tokyo takes the offer for weakness. Famine spreads and the war drags on.",
+   "speech_changed_vote": true,
+   "secrets_change_vote": false,
+   "bend": 0.4865,
+   "state_after": {
+    "lives": 24.481786658767145
+   },
+   "balance_after": 24.481786658767145
+  }
+ ],
+ "ending": "falls",
+ "calls": 13,
+ "faults": []
+}
