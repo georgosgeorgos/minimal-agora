@@ -102,6 +102,8 @@ class Polis(_Strict):
     prevails_above: float = 65.0
     blocs: list[Bloc] = Field(min_length=1)
     assemblies: list[Assembly] = Field(min_length=1)
+    # For ``polis-role``: a person's role, one added sentence per rung.
+    roles: dict[str, list[str]] = Field(default_factory=dict)
 
     @model_validator(mode="after")
     def _known_names(self) -> Polis:

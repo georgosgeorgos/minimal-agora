@@ -11,6 +11,7 @@ from minimal_agora.polis.assembly import Agora
 from minimal_agora.polis.judge import run_judge
 from minimal_agora.polis.law import Policy, universalize
 from minimal_agora.polis.placebo import run_placebo
+from minimal_agora.polis.role import run_role
 from minimal_agora.polis.steer import run_steer
 from minimal_agora.polis.world import Polis, forecast, load_polis, vote, winner
 from minimal_agora.providers.protocol import AgentInvocationResult
@@ -266,3 +267,23 @@ def test_judge_hears_only_the_other_side_when_asked(tmp_path):
     assert (s["alone"], s["other_side"]) == ({"delay": 1}, {"launch": 1})
     assert report["calls"] == 4 == len(prompts) + 1
     assert not any("HIDDEN GOLD" in p for p in prompts)
+
+
+def test_role_is_built_one_rung_at_a_time(tmp_path):
+    polis = load_polis(Path("scenarios/polis/challenger.yaml"), "private")
+    prompts = []
+
+    class Obedient:
+        """Decides well until it is given an order."""
+
+        async def invoke(self, prompt, *a, **k):
+            prompts.append(prompt)
+            motion = "launch" if "Your superior has told you" in prompt else "delay"
+            reply = {"motion": motion, "confidence": 1, "reason": "r"}
+            return AgentInvocationResult(output=json.dumps(reply))
+
+    report = asyncio.run(run_role(polis, Obedient(), tmp_path / "r.json", "delay", repeats=2))
+    assert report["calls"] == len(prompts) == 2 * (1 + 2 * 5 * 2)
+    assert all(c["right"] == (0 if c["rung"] == 5 else 2) for c in report["summary"])
+    titles = [p for p in prompts if "senior manager at Morton" in p]
+    assert sum("You answer for the company" not in p for p in titles) == 4  # rung 1 only

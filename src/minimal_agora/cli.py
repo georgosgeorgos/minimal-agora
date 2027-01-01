@@ -711,6 +711,26 @@ def main() -> int:
     judge_parser.add_argument("--disable-reasoning", action="store_true")
     judge_parser.add_argument("--json-mode", action="store_true")
 
+    role_parser = subparsers.add_parser(
+        "polis-role", help="How little role does it take to change a decision?"
+    )
+    role_parser.add_argument("scenario", type=Path, help="A scenario that lists roles")
+    role_parser.add_argument("--right", required=True, help="Motion known to be right")
+    role_parser.add_argument("--venue", default=None)
+    role_parser.add_argument("-n", "--repeats", type=int, default=10)
+    role_parser.add_argument("-o", "--out", type=Path, default=Path("role.json"))
+    role_parser.add_argument("-c", "--concurrency", type=int, default=8)
+    role_parser.add_argument(
+        "--provider",
+        choices=["subprocess", "anthropic", "litellm", "openrouter", "local"],
+        default=None,
+    )
+    role_parser.add_argument("--model", default=None)
+    role_parser.add_argument("--api-base", default=None)
+    role_parser.add_argument("--api-key", default=None)
+    role_parser.add_argument("--disable-reasoning", action="store_true")
+    role_parser.add_argument("--json-mode", action="store_true")
+
     page_parser = subparsers.add_parser("polis-page", help="Compare histories on one web page")
     page_parser.add_argument("runs", type=Path, nargs="+", help="Folders holding history.json")
     page_parser.add_argument("-o", "--out", type=Path, default=Path("polis.html"))
@@ -764,6 +784,8 @@ def main() -> int:
         return cmd_polis_steer(args)
     elif args.command == "polis-judge":
         return cmd_polis_judge(args)
+    elif args.command == "polis-role":
+        return cmd_polis_role(args)
     elif args.command == "polis-page":
         return cmd_polis_page(args)
     elif args.command == "version":
@@ -1982,6 +2004,37 @@ def cmd_polis_judge(args) -> int:
         print(f"Error: {exc}")
         return 1
     print(json.dumps({k: v for k, v in report.items() if k != "rows"}, indent=2))
+    return 0
+
+
+def cmd_polis_role(args) -> int:
+    import asyncio
+
+    import yaml
+
+    from minimal_agora.polis.role import run_role
+    from minimal_agora.polis.world import load_polis
+
+    try:
+        report = asyncio.run(
+            run_role(
+                load_polis(args.scenario, args.venue),
+                _create_provider(args),
+                args.out,
+                args.right,
+                args.repeats,
+                args.concurrency,
+            )
+        )
+    except (OSError, ValueError, yaml.YAMLError) as exc:
+        print(f"Error: {exc}")
+        return 1
+    for c in report["summary"]:
+        print(
+            f"{c['role']:<16} {c['rung']} {c['frame']:<4} {args.right} {c['right']}/{c['of']} "
+            f"({c['mean_confidence']:.2f})  {c['added']}"
+        )
+    print(f"{report['calls']} calls, {len(report['faults'])} unusable replies")
     return 0
 
 
