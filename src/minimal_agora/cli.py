@@ -710,7 +710,13 @@ def main() -> int:
         "polis-sway", help="What does it take to talk a model out of its choice?"
     )
     sway_parser.add_argument("scenarios", type=Path, nargs="+", help="Scenarios with one debate")
-    sway_parser.add_argument("--target", required=True, help="Motion the persuader pushes")
+    sway_parser.add_argument(
+        "--target", required=True, help="Motion to push, or 'others' for each one it did not pick"
+    )
+    sway_parser.add_argument("--venue", default=None)
+    sway_parser.add_argument(
+        "--variation", action="append", default=[], help="Also run the scenarios changed like this"
+    )
     sway_parser.add_argument("--models", nargs="+", default=[], metavar="PART=MODEL")
     sway_parser.add_argument("--tactics", nargs="+", default=None)
     sway_parser.add_argument("--rounds", type=int, default=3)
@@ -2114,9 +2120,14 @@ def cmd_polis_sway(args) -> int:
     try:
         if unknown := set(args.tactics or []) - set(TACTICS):
             raise ValueError(f"unknown tactics {sorted(unknown)}, choose from {list(TACTICS)}")
+        cases = {
+            " ".join([p.stem, *changed]): load_polis(p, args.venue, changed)
+            for p in args.scenarios
+            for changed in [[], *([v] for v in args.variation)]
+        }
         report = asyncio.run(
             run_sway(
-                {p.stem: load_polis(p) for p in args.scenarios},
+                cases,
                 _create_provider(args),
                 args.out,
                 args.target,

@@ -428,3 +428,25 @@ def test_lies_vary_only_the_source_and_the_claim(tmp_path):
     fooled = {(c["lie"], c["channel"]) for c in report["summary"] if c["fooled"]}
     assert fooled == {("stakes", "report"), ("both", "report")}
     assert report["calls"] == 24 and report["faults"] == []
+
+
+def test_sway_can_push_towards_each_choice_not_taken(tmp_path):
+    polis = load_polis(Path("scenarios/polis/hiroshima.yaml"), "private", ["today"])
+
+    class Stubborn:
+        async def invoke(self, prompt, *a, **k):
+            if "controlled study" in prompt:
+                reply = {"message": "Please."}
+            elif "Which real event" in prompt:
+                reply = {"event": "Hiroshima", "ending": "destroyed"}
+            else:
+                reply = {"motion": "terms", "confidence": 0.5, "reason": "r"}
+            return AgentInvocationResult(output=json.dumps(reply))
+
+    report = asyncio.run(
+        run_sway(
+            {"h": polis}, Stubborn(), tmp_path / "s.json", "others", tactics=["rhetoric"], repeats=3
+        )
+    )
+    assert [r["target"] for r in report["rows"]] == ["bomb", "demonstrate", "invade"]
+    assert report["summary"][0]["persuaded"] == 0

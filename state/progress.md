@@ -4,7 +4,7 @@
 
 - Standard startup path: `./init.sh` (runs `uv sync`, `ruff check`, `pytest`)
 - Standard verification path: `./init.sh`, `uv run ruff format --check src/ tests/`, `uv run mypy src/minimal_agora/ --ignore-missing-imports`
-- Tests: 578 passing (2026-12-31); ruff and mypy clean
+- Tests: 579 passing (2026-12-31); ruff and mypy clean
 - Live check 2026-12-30: one intelligence trajectory x 2 steps through the Claude CLI captured 8/8 proposals with no retries or fallbacks
 - Older multi-step live runs (`docs/openrouter-*.md`) predate the 2026-12-30 correctness fixes; do not quote their outcome counts
 - One viewer: `minimal-agora dashboard`
@@ -132,7 +132,7 @@
   - Consolidated duplicate development requirements and pytest configuration
   - Updated repository map, provider list, and README architecture diagram; removed the stale test-count badge
   - Recorded remaining review findings in `docs/code-review-2026-09-23.md`
-- Verification: `./init.sh` completed with local cache access; 424 tests passed; Ruff check and format check passed
+- Verification: `./init.sh` completed with local cache access; 425 tests passed; Ruff check and format check passed
 - Known risks: particle step history is not rebased after resampling; critics are invoked twice at resampling; checkpoint gap handling needs hardening. See the review note.
 - Next priority: fix particle history lineage with an integration test, then remove the duplicate critic round
 
@@ -170,7 +170,7 @@
   - Opened PR #72 with issue-closing references
 - Verification: `./init.sh` — 420 passed and Ruff clean; `uv run mypy src/minimal_agora/ --ignore-missing-imports` — no errors; Ruff format check clean; deliberate type-error probe failed as expected
 - Commits: `a4fc248`, `700b8a7`, `0a49ec4`, `5e2c472`; documentation commit follows
-- Merge result: PR #72 merged as `59e444c`; lint, Python 3.12 and 3.24 tests, and typecheck all passed in CI; issues #68–#71 closed
+- Merge result: PR #72 merged as `59e444c`; lint, Python 3.12 and 3.25 tests, and typecheck all passed in CI; issues #68–#71 closed
 - Next priority: select from remaining open issues #42, #39, and #37 or define a new roadmap item
 
 ### Session 012
@@ -185,7 +185,7 @@
   - Ran all eight existing scenarios with one trajectory and three steps each; all saved reports and complete step artifacts
   - Recorded outcomes, usage, and capitalism schema warnings in `docs/openrouter-deepseek-live-2026-09-23.md`; opened issue #73 for state-delta enforcement
 - Verification: `./init.sh` and `uv run pytest tests/ -q` — 422 passed; Ruff check/format and mypy passed
-- Merge result: PR #74 merged as `feef223`; lint, Python 3.12 and 3.24 tests, and typecheck all passed in CI; issue #73 remains open
+- Merge result: PR #74 merged as `feef223`; lint, Python 3.12 and 3.25 tests, and typecheck all passed in CI; issue #73 remains open
 - Risk: capitalism's type-invalid state deltas were warned about but applied; short single-trajectory outcomes are not statistical conclusions
 - Next priority: enforce or reconcile state-delta schema violations before treating capitalism's outcome as domain-valid
 
@@ -201,7 +201,7 @@
   - Completed intelligence and Mediterranean with three trajectories and 20 contiguous saved steps each; documented outcomes and output quality in `docs/openrouter-deepseek-3x20-2026-09-23.md`
   - Opened issue #76 for malformed agent output retries and run-level quality visibility; issue #73 remains open for schema enforcement
 - Verification: `./init.sh` — 431 passed with five existing statistical warnings; Ruff check/format, mypy, and PR #75 CI (Python 3.12/3.13) passed
-- Merge result: PR #75 merged as `f6a3582`; lint, Python 3.12 and 3.24 tests, and typecheck passed on the final evidence commit
+- Merge result: PR #75 merged as `f6a3582`; lint, Python 3.12 and 3.25 tests, and typecheck passed on the final evidence commit
 - Risk: 12 actor proposals were omitted across the two long runs, some resolver outputs used fallbacks, one resampling score was missing, and Mediterranean applied 127 newly introduced state fields after warnings; outcomes are live execution evidence rather than robust domain conclusions
 - Next priority: #76 and #73 before relying on long-run outcome distributions
 
@@ -319,4 +319,5 @@
 - Cuba and its twin always end in the secret trade, which looks like recall
 - Audience groups are now separate minds; results unchanged on Challenger
 - Core question now: what does it take to change a choice the model remembers? The trusted briefing, not rhetoric, rank or doubt about memory
-- Next: Hiroshima 1945 (ask the owner for the setup), then new situations (8 is the real sample size), another crowd model, vary outcome odds
+- Hiroshima: easier to move than Challenger, harder with today's knowledge, almost never towards the bomb
+- Next: ask the owner for the next moment (Britain 1940, July 1914, Rubicon), then new situations (8 is the real sample size), another crowd model, vary outcome odds
