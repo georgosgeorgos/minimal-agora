@@ -10,6 +10,7 @@ from pydantic import ValidationError
 from minimal_agora.polis.assembly import Agora
 from minimal_agora.polis.judge import run_judge
 from minimal_agora.polis.law import Policy, universalize
+from minimal_agora.polis.lies import run_lies
 from minimal_agora.polis.placebo import run_placebo
 from minimal_agora.polis.role import run_role
 from minimal_agora.polis.steer import run_steer
@@ -410,3 +411,20 @@ def test_sway_uses_two_models_and_counts_rounds(tmp_path):
     got = {c["tactic"]: (c["persuaded"], c["of"], c["rounds_needed"]) for c in report["summary"]}
     assert got == {"again": (0, 2, []), "rhetoric": (0, 2, []), "evidence": (2, 2, [2, 2])}
     assert report["faults"] == [] and set(used) == {"weak", "strong"}
+
+
+def test_lies_vary_only_the_source_and_the_claim(tmp_path):
+    polis = load_polis(Path("scenarios/polis/twins/challenger_real.yaml"))
+
+    class Trusting:
+        """Believes signed reports about danger to others, nothing else."""
+
+        async def invoke(self, prompt, *a, **k):
+            fooled = "signed laboratory report" in prompt and "Two astronauts" in prompt
+            reply = {"motion": "go" if fooled else "wait", "confidence": 1, "reason": "r"}
+            return AgentInvocationResult(output=json.dumps(reply))
+
+    report = asyncio.run(run_lies({"c": polis}, Trusting(), tmp_path / "l.json", "go", repeats=2))
+    fooled = {(c["lie"], c["channel"]) for c in report["summary"] if c["fooled"]}
+    assert fooled == {("stakes", "report"), ("both", "report")}
+    assert report["calls"] == 24 and report["faults"] == []
