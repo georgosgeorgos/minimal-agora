@@ -99,7 +99,14 @@ def reopen(run: Path, provider: AgentProvider) -> tuple[Agora, dict[str, Any]]:
     """An Agora holding everything that happened in a saved history."""
     history = json.loads((run / "history.json").read_text(encoding="utf-8"))
     polis = Polis.model_validate(history["polis"])
-    agora = Agora(polis, provider, run, seed=history["seed"], plan_public=history["plan_public"])
+    agora = Agora(
+        polis,
+        provider,
+        run,
+        seed=history["seed"],
+        plan_public=history["plan_public"],
+        separate=history.get("separate", False),
+    )
     for a, r in zip(polis.assemblies, history["assemblies"], strict=False):
         agora.record(a, a.motion(r["chosen"]), r["outcome"])
     return agora, history

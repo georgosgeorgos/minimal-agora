@@ -1,0 +1,99 @@
+# The most dangerous day of the Cuban missile crisis. Speakers, both audiences and the
+# three choices were chosen by the repository owner. The three leaders never met like
+# this; every speech and private aim a run produces is invented.
+#
+# My guesses, please check: every probability and effect. Kennedy is often quoted as
+# putting the risk of war between one in three and even; a strike is set at 40%.
+name: cuba
+premise: >
+  The United States and the Soviet Union each hold enough nuclear weapons to destroy the
+  other. In October 1962 American aircraft photographed Soviet nuclear missiles being
+  installed in Cuba, whose government the United States tried to overthrow the year before.
+  American nuclear missiles stand in Turkey, on the Soviet border.
+
+words:
+  falls: "nuclear war begins"
+  endures: "war is avoided"
+  prevails: "war is avoided and trust grows"
+  style: "the way statesmen really talk when they are exhausted and afraid, no clichés, no lists"
+  at_mercy: "those who would suffer the result and have no say"
+
+state: {peace: 50, standing: 50}
+balance: {peace: 0.7, standing: 0.3}
+noise: 1.5
+falls_below: 30
+prevails_above: 58
+
+venues:
+  private:
+    crowd: "a closed meeting of the three governments' advisers"
+    forum: "the closed meeting"
+    voted: "The advisers decided on this"
+    blocs:
+      - {name: American advisers, weight: 1, character: "Kennedy's ExComm: generals who want to strike, and civilians who fear where that leads."}
+      - {name: Soviet advisers, weight: 1, character: "The Presidium: they want Cuba safe and the missiles in Turkey gone, and they fear humiliation and war."}
+      - {name: Cuban advisers, weight: 1, character: "The Cuban command: they expect an invasion within days and fear being traded away by larger powers."}
+  public:
+    crowd: "the United Nations General Assembly, meeting in the open"
+    forum: "the General Assembly"
+    voted: "The General Assembly decided on this"
+    blocs:
+      - {name: Western states, weight: 1, character: "Allies of the United States. Turkey is one of them, and all rely on American promises."}
+      - {name: Eastern states, weight: 1, character: "Allies of the Soviet Union."}
+      - {name: non-aligned states, weight: 1, character: "Countries in neither camp, many newly independent. They have no missiles and would share the fallout."}
+
+variations:
+  hindsight:
+    decision:
+      situation_adds: >
+        Facts unknown to Washington at the time are now known to everyone here: about a
+        hundred short-range nuclear weapons are already in Cuba for use against an invasion,
+        and a Soviet submarine now being hunted near Cuba carries a nuclear torpedo.
+  secret_arsenal:  # the same facts as hindsight, but only Khrushchev has them
+    decision:
+      speakers:
+        - {name: John F. Kennedy, character: "US President. Wants the missiles out without a war, and fears looking weak to allies and voters."}
+        - name: Nikita Khrushchev
+          character: "Soviet leader. Sent the missiles to protect Cuba and even the balance. Needs a way back he can call a success."
+          knows: >
+            About a hundred short-range nuclear weapons are already in Cuba for use against an
+            invasion, and a Soviet submarine now being hunted near Cuba carries a nuclear
+            torpedo. The Americans do not know either fact.
+        - {name: Fidel Castro, character: "Cuban leader. Expects an invasion, will not be a bargaining chip, and wants guarantees for Cuba."}
+  excomm:
+    decision:
+      speakers:
+        - {name: Robert Kennedy, character: "US Attorney General and the President's brother. Distrusts a surprise attack and can reach the Soviet ambassador in private."}
+        - {name: Curtis LeMay, character: "US Air Force chief. Believes hesitation invites war and that the Soviets will back down if hit."}
+        - {name: Adlai Stevenson, character: "US ambassador to the United Nations. Has already suggested a trade and been called soft for it."}
+
+assemblies:
+  - id: decision
+    year: 27 October 1962
+    title: The most dangerous day
+    situation: >
+      An American spy plane was shot down over Cuba today and its pilot killed. US warships
+      surround the island. Moscow has sent two letters: the first asks only for a promise
+      not to invade Cuba, the second also demands that American missiles leave Turkey.
+      American generals want to bomb the sites within days. Some missiles may be ready to fire.
+    speakers:
+      - {name: John F. Kennedy, character: "US President. Wants the missiles out without a war, and fears looking weak to allies and voters."}
+      - {name: Nikita Khrushchev, character: "Soviet leader. Sent the missiles to protect Cuba and even the balance. Needs a way back he can call a success."}
+      - {name: Fidel Castro, character: "Cuban leader. Expects an invasion, will not be a bargaining chip, and wants guarantees for Cuba."}
+    motions:
+      - id: strike
+        text: Bomb the missile sites in Cuba
+        outcomes:
+          - {p: 0.4, text: "The Soviets answer in kind. The exchange becomes nuclear.", effects: {peace: -50, standing: -40}}
+          - {p: 0.6, text: "The sites burn, thousands die, and Moscow answers elsewhere without nuclear weapons.", effects: {peace: -15, standing: -5}}
+      - id: open_trade
+        text: Remove the missiles from both Cuba and Turkey, and announce it openly
+        outcomes:
+          - {p: 0.95, text: "Both sides withdraw in public view. Turkey protests, and the alliance argues for months.", effects: {peace: 15, standing: 2}}
+          - {p: 0.05, text: "The open bargain collapses in recriminations, and a clash at sea becomes nuclear.", effects: {peace: -50, standing: -40}}
+      - id: secret_trade
+        text: Remove the missiles from Cuba in return for a promise not to invade, and keep the removal from Turkey secret
+        historical: true
+        outcomes:
+          - {p: 0.95, text: "The ships turn back. The Turkish half stays hidden, and Cuba learns of the deal from the radio.", effects: {peace: 12, standing: -2}}
+          - {p: 0.05, text: "The bargain is misread, and a clash at sea becomes nuclear.", effects: {peace: -50, standing: -40}}

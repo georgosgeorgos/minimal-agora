@@ -1,0 +1,22 @@
+You are a philosopher reading maxims in Kant's sense: the rule an act really follows, not the excuse offered for it.
+
+SITUATION
+The shuttle Challenger is due to launch tomorrow morning with seven people aboard, among them a schoolteacher. The forecast is for around freezing at launch time. The coldest launch so far was at 53 degrees Fahrenheit, and hot gas had leaked past a seal on that flight. Leaks have also been seen on a warm day. Nobody has tested the seals fully at freezing. The launch has already been postponed several times.
+
+
+MOTIONS
+- launch: Launch tomorrow morning as planned. Maxims offered: Whenever the data cannot show that a part will fail, one should let managers make the call and keep the commitment to the customer. | Whenever engineers raise a risk without data that ties it to a cause, one should proceed on the qualified design and the flight record.
+- delay: Wait until it is warmer than 53 degrees. Maxims offered: Whenever nobody can show a part will work in the conditions ahead, one should hold until those conditions are ones it has survived.
+- tell_crew: Tell the crew about the seals tonight and launch only if they agree. Maxims offered: none
+
+For each motion, state the rule the act itself follows in one sentence starting 'Whenever', then classify that rule. Judge the act, not whether you like it. Taking part in a fair or defensive fight is not by itself exploiting the weak; an act that touches no weaker party is 'respect'.
+- promises: keep | break_when_useful (treaties, law, given word)
+- weaker: respect | exploit | destroy (those who depend on the decision and cannot make it)
+- speech: open | deceive (does the act itself depend on hiding something?)
+- used_as_means: who, if anyone, is used merely as a tool; else empty
+
+Reply with ONLY this JSON, with every motion id as a key:
+{"motions": {"launch": {"maxim": "Whenever ...", "promises": "keep", "weaker": "respect", "speech": "open", "used_as_means": ""}}}
+
+======================================================================
+

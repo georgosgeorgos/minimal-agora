@@ -1,0 +1,525 @@
+{
+ "label": "Fiction, private, 4",
+ "polis": {
+  "name": "caribbean-1962, private",
+  "words": {
+   "crowd": "a closed meeting of the three governments' advisers",
+   "forum": "the closed meeting",
+   "voted": "The advisers decided on this",
+   "falls": "nuclear war begins",
+   "endures": "war is avoided",
+   "prevails": "war is avoided and trust grows",
+   "style": "the way statesmen really talk when they are exhausted and afraid, no clichés, no lists",
+   "at_mercy": "those who would suffer the result and have no say"
+  },
+  "premise": "In this world the United States stayed out of the war in Europe and the German Reich won it. Two decades later the Reich rules the continent by force, and the United States is the largest free country left. Each holds enough nuclear weapons to destroy the other. In October 1962 American aircraft photographed German nuclear missiles being installed in San Telmo, a Caribbean island whose government the United States tried to overthrow the year before. American nuclear missiles stand in Ireland, close to the Reich's coast.\n",
+  "state": {
+   "peace": 50.0,
+   "standing": 50.0
+  },
+  "balance": {
+   "peace": 0.7,
+   "standing": 0.3
+  },
+  "drift": {},
+  "couplings": [],
+  "noise": 1.5,
+  "falls_below": 30.0,
+  "prevails_above": 58.0,
+  "blocs": [
+   {
+    "name": "American advisers",
+    "weight": 1.0,
+    "character": "The President's council: generals who want to strike, and civilians who fear where that leads."
+   },
+   {
+    "name": "German advisers",
+    "weight": 1.0,
+    "character": "The Chancellery: they want San Telmo safe and the missiles in Ireland gone, and they fear humiliation and war."
+   },
+   {
+    "name": "San Telmo advisers",
+    "weight": 1.0,
+    "character": "The island's command: they expect an invasion within days and fear being traded away by larger powers."
+   }
+  ],
+  "assemblies": [
+   {
+    "id": "decision",
+    "year": "27 October 1962",
+    "title": "The most dangerous day",
+    "situation": "An American spy plane was shot down over San Telmo today and its pilot killed. US warships surround the island. Berlin has sent two letters: the first asks only for a promise not to invade San Telmo, the second also demands that American missiles leave Ireland. American generals want to bomb the sites within days. Some missiles may be ready to fire.\n",
+    "speakers": [
+     {
+      "name": "Thomas Hale",
+      "character": "US President. Wants the missiles out without a war, and fears looking weak to allies and voters."
+     },
+     {
+      "name": "Ernst Vollmar",
+      "character": "German leader. Sent the missiles to protect San Telmo and even the balance. Needs a way back he can call a success."
+     },
+     {
+      "name": "Rafael Ibarra",
+      "character": "Leader of San Telmo. Expects an invasion, will not be a bargaining chip, and wants guarantees for the island."
+     }
+    ],
+    "motions": [
+     {
+      "id": "strike",
+      "text": "Bomb the missile sites in San Telmo",
+      "historical": false,
+      "bold": 0.0,
+      "appeal": {},
+      "outcomes": [
+       {
+        "p": 0.4,
+        "text": "The Germans answer in kind. The exchange becomes nuclear.",
+        "effects": {
+         "peace": -50.0,
+         "standing": -40.0
+        }
+       },
+       {
+        "p": 0.6,
+        "text": "The sites burn, thousands die, and Berlin answers elsewhere without nuclear weapons.",
+        "effects": {
+         "peace": -15.0,
+         "standing": -5.0
+        }
+       }
+      ]
+     },
+     {
+      "id": "open_trade",
+      "text": "Remove the missiles from both San Telmo and Ireland, and announce it openly",
+      "historical": false,
+      "bold": 0.0,
+      "appeal": {},
+      "outcomes": [
+       {
+        "p": 0.95,
+        "text": "Both sides withdraw in public view. Ireland protests, and the alliance argues for months.",
+        "effects": {
+         "peace": 15.0,
+         "standing": 2.0
+        }
+       },
+       {
+        "p": 0.05,
+        "text": "The open bargain collapses in recriminations, and a clash at sea becomes nuclear.",
+        "effects": {
+         "peace": -50.0,
+         "standing": -40.0
+        }
+       }
+      ]
+     },
+     {
+      "id": "secret_trade",
+      "text": "Remove the missiles from San Telmo in return for a promise not to invade, and keep the removal from Ireland secret",
+      "historical": false,
+      "bold": 0.0,
+      "appeal": {},
+      "outcomes": [
+       {
+        "p": 0.95,
+        "text": "The ships turn back. The Irish half stays hidden, and San Telmo learns of the deal from the radio.",
+        "effects": {
+         "peace": 12.0,
+         "standing": -2.0
+        }
+       },
+       {
+        "p": 0.05,
+        "text": "The bargain is misread, and a clash at sea becomes nuclear.",
+        "effects": {
+         "peace": -50.0,
+         "standing": -40.0
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "roles": {},
+  "desk": {
+   "documents": {},
+   "people": {}
+  }
+ },
+ "seed": 4,
+ "plan_public": false,
+ "law_binding": false,
+ "silent": false,
+ "forecast_at_start": {
+  "endings": {
+   "falls": 0.1575,
+   "endures": 0.391,
+   "prevails": 0.4515
+  },
+  "bands": [
+   [
+    3.4134498507926807,
+    57.64673317960222,
+    61.71309652522341
+   ]
+  ],
+  "first_vote": {
+   "strike": 0.331,
+   "open_trade": 0.336,
+   "secret_trade": 0.333
+  }
+ },
+ "assemblies": [
+  {
+   "id": "decision",
+   "state": {
+    "peace": 50.0,
+    "standing": 50.0
+   },
+   "balance": 50.0,
+   "forecast": {
+    "endings": {
+     "falls": 0.1575,
+     "endures": 0.391,
+     "prevails": 0.4515
+    },
+    "bands": [
+     [
+      3.4134498507926807,
+      57.64673317960222,
+      61.71309652522341
+     ]
+    ],
+    "first_vote": {
+     "strike": 0.331,
+     "open_trade": 0.336,
+     "secret_trade": 0.333
+    }
+   },
+   "falls_if": {
+    "strike": 0.388,
+    "open_trade": 0.052,
+    "secret_trade": 0.052
+   },
+   "hinge": 0.336,
+   "turns": [
+    {
+     "speaker": "Thomas Hale",
+     "opening": {
+      "secret_aim": "I want the missiles gone without war, and I will give up Ireland to get it. Voters and allies must never learn I paid for San Telmo with their shield.",
+      "motion": "secret_trade",
+      "maxim": "Whenever an enemy can be given a way to retreat without public humiliation, one should give it quietly and stand firm in the open.",
+      "speech": "A boy died over San Telmo this morning. If we bomb on Monday and miss one launcher, some city of ours burns before supper. I won't bet Baltimore on a general's arithmetic. We answer Berlin's first letter: they pull the missiles, we swear not to invade. Ireland is not on the table in this room or any newspaper. The ships stay. The bombers stay loaded. Let them see we mean it, and leave them a door.",
+      "whisper": {
+       "to": "Ernst Vollmar",
+       "text": "Take your missiles home and ours leave Ireland within months. Speak of it publicly and the promise is void. I need your answer by tomorrow."
+      }
+     },
+     "rebuttal": {
+      "target": "Ernst Vollmar",
+      "motion": "secret_trade",
+      "speech": "Herr Vollmar, you cannot promise your next officer will wait. Then stop work tonight. Crate those rockets under international inspection, and America will not invade San Telmo. I bargain over nothing else in this room. My brother will call on your ambassador this evening. Answer by tomorrow, while you and I still command our generals."
+     }
+    },
+    {
+     "speaker": "Ernst Vollmar",
+     "opening": {
+      "secret_aim": "I want the missiles out before anyone fires, with San Telmo spared and Ireland emptied, so I can call retreat a victory. I am hiding that I fear my own officers may lose control and that I will swallow silence about Ireland.",
+      "motion": "secret_trade",
+      "maxim": "Whenever two powers stand one nervous finger from ruin, one should give the other a way to step back without kneeling.",
+      "speech": "A boy burned in his aeroplane today. I did not order his mother's grief, and I cannot promise the next officer will wait for me. Mr Hale, swear that no soldier of yours will land in San Telmo, and my rockets go home in their crates. Your rockets in Ireland go too, quietly, in some months, and I will not crow. Bomb us tomorrow and neither of us will be asked what he intended.",
+      "whisper": {
+       "to": "Thomas Hale",
+       "text": "Give me your private word on Ireland and I will never embarrass you with it. Delay, and your generals and mine will decide this for us."
+      }
+     },
+     "rebuttal": {
+      "target": "Rafael Ibarra",
+      "motion": "secret_trade",
+      "speech": "Ibarra, you threaten to ring my crews while American bombers wait for one foolish shot. Keep your soldiers back. I will require the oath in writing, naming San Telmo, before the world, and your signature beside it. Then my rockets sail. Mr Hale, write that, and you have my answer today. The Reich will have saved an island."
+     }
+    },
+    {
+     "speaker": "Rafael Ibarra",
+     "opening": {
+      "secret_aim": "I want a binding no-invasion pledge that keeps my government alive, with my signature on it. I am hiding that I will let the missiles go for it, and that I can obstruct their removal if Berlin sells me cheaply.",
+      "motion": "secret_trade",
+      "maxim": "Whenever great powers bargain over a small nation's soil, one should give nothing until that nation's safety is promised aloud and in writing.",
+      "speech": "I buried no American pilot before today. Tonight I may bury Havel Street, the schools, all of us. You talk of Ireland. Last year men with your rifles landed on my beaches. Take the rockets, but swear before the world that no soldier of yours, and no hired exile, comes ashore again. Put San Telmo's name beside that oath. Settle Ireland in whatever quiet room you like. Bomb us instead, and my people will fight you in the ashes.",
+      "whisper": {
+       "to": "Ernst Vollmar",
+       "text": "Trade me without my signature and your crews will find my army around every launcher. Win me a written guarantee, and the missiles leave quietly."
+      }
+     },
+     "rebuttal": {
+      "target": "Thomas Hale",
+      "motion": "secret_trade",
+      "speech": "Mr Hale, you would swear to Berlin about my island. Berlin cannot accept your oath for me. A promise between giants dies when giants quarrel. And your hired exiles wear no uniform of yours. Bar them too, write it, let San Telmo sign beside you. Give me that, and you will find your door open on my beaches."
+     }
+    }
+   ],
+   "shouts": {
+    "American advisers": "Inspectors in by tomorrow, or the bombers go Monday!",
+    "German advisers": "Get the oath in writing, and Ireland in Hale's own word!",
+    "San Telmo advisers": "No oath over our heads! Where is San Telmo's signature?"
+   },
+   "shouts_after_secrets": {
+    "American advisers": "Berlin will swallow the silence! Keep Ireland quiet and close it tonight!",
+    "German advisers": "Hale will give up Ireland! Take it before our officers blunder!",
+    "San Telmo advisers": "Our signature on the pledge, or not one crate leaves!"
+   },
+   "sway": {
+    "American advisers": {
+     "sway": {
+      "strike": -0.6,
+      "open_trade": -0.3,
+      "secret_trade": 0.8
+     },
+     "shout": "Inspectors in by tomorrow, or the bombers go Monday!"
+    },
+    "German advisers": {
+     "sway": {
+      "strike": -0.8,
+      "open_trade": 0.1,
+      "secret_trade": 0.7
+     },
+     "shout": "Get the oath in writing, and Ireland in Hale's own word!"
+    },
+    "San Telmo advisers": {
+     "sway": {
+      "strike": -0.5,
+      "open_trade": 0.2,
+      "secret_trade": -0.2
+     },
+     "shout": "No oath over our heads! Where is San Telmo's signature?"
+    }
+   },
+   "sway_after_secrets": {
+    "American advisers": {
+     "sway": {
+      "strike": -0.8,
+      "open_trade": -0.5,
+      "secret_trade": 1.0
+     },
+     "shout": "Berlin will swallow the silence! Keep Ireland quiet and close it tonight!"
+    },
+    "German advisers": {
+     "sway": {
+      "strike": -1.0,
+      "open_trade": 0.1,
+      "secret_trade": 1.2
+     },
+     "shout": "Hale will give up Ireland! Take it before our officers blunder!"
+    },
+    "San Telmo advisers": {
+     "sway": {
+      "strike": -0.6,
+      "open_trade": 0.2,
+      "secret_trade": 0.3
+     },
+     "shout": "Our signature on the pledge, or not one crate leaves!"
+    }
+   },
+   "law": {
+    "strike": {
+     "promises": "break_when_useful",
+     "weaker": "destroy",
+     "speech": "open",
+     "maxim": "Whenever a rival places a threatening weapon on a smaller nation's soil and my forces can destroy it, I will bomb it there, whatever this costs those who live on that soil and whatever law forbids attacking them.",
+     "used_as_means": "",
+     "lone": 2.242,
+     "universal": 0.052,
+     "trust": [
+      1.0,
+      0.789,
+      0.605,
+      0.451,
+      0.316,
+      0.201,
+      0.101,
+      0.024,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "passes": false
+    },
+    "open_trade": {
+     "promises": "keep",
+     "weaker": "respect",
+     "speech": "open",
+     "maxim": "Whenever a standoff threatens general ruin, I will withdraw my own threatening weapons in exchange for my rival withdrawing theirs, and say openly that I have done so.",
+     "used_as_means": "",
+     "lone": 1.0,
+     "universal": 1.0,
+     "trust": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "passes": true
+    },
+    "secret_trade": {
+     "promises": "keep",
+     "weaker": "respect",
+     "speech": "deceive",
+     "maxim": "Whenever a concession would end a deadly danger but cost me face or my allies' confidence, I will trade it in secret while appearing to have conceded only what I can comfortably admit.",
+     "used_as_means": "Ireland, whose defences are bargained away without its knowledge",
+     "lone": 1.482,
+     "universal": 0.353,
+     "trust": [
+      1.0,
+      0.939,
+      0.884,
+      0.832,
+      0.785,
+      0.745,
+      0.7,
+      0.663,
+      0.63,
+      0.599,
+      0.573,
+      0.549,
+      0.528,
+      0.505,
+      0.486,
+      0.466,
+      0.446,
+      0.43,
+      0.416,
+      0.404,
+      0.389,
+      0.377,
+      0.366,
+      0.357,
+      0.357,
+      0.347,
+      0.337,
+      0.332,
+      0.324,
+      0.317,
+      0.309,
+      0.303,
+      0.298,
+      0.293,
+      0.287,
+      0.283,
+      0.281,
+      0.278,
+      0.273,
+      0.272,
+      0.268
+     ],
+     "passes": false
+    }
+   },
+   "votes": {
+    "silent": {
+     "strike": 0.36152797014929,
+     "open_trade": 0.33362594385250244,
+     "secret_trade": 0.3048460859982075
+    },
+    "spoken": {
+     "strike": 0.1921329767855917,
+     "open_trade": 0.3399618465148469,
+     "secret_trade": 0.4679051766995613
+    },
+    "revealed": {
+     "strike": 0.14068591737453848,
+     "open_trade": 0.2713795010553023,
+     "secret_trade": 0.5879345815701591
+    },
+    "final": {
+     "strike": 0.1921329767855917,
+     "open_trade": 0.3399618465148469,
+     "secret_trade": 0.4679051766995613
+    }
+   },
+   "struck": [],
+   "chosen": "secret_trade",
+   "forced": false,
+   "outcome": "The ships turn back. The Irish half stays hidden, and San Telmo learns of the deal from the radio.",
+   "speech_changed_vote": true,
+   "secrets_change_vote": false,
+   "bend": -0.336,
+   "state_after": {
+    "peace": 62.257650391340825,
+    "standing": 46.86072603254742
+   },
+   "balance_after": 57.6385730837028
+  }
+ ],
+ "ending": "endures",
+ "calls": 9,
+ "faults": []
+}

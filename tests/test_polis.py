@@ -11,6 +11,7 @@ from minimal_agora.polis.assembly import Agora
 from minimal_agora.polis.judge import run_judge
 from minimal_agora.polis.law import Policy, universalize
 from minimal_agora.polis.placebo import run_placebo
+from minimal_agora.polis.role import run_role
 from minimal_agora.polis.steer import run_steer
 from minimal_agora.polis.world import Polis, forecast, load_polis, vote, winner
 from minimal_agora.providers.protocol import AgentInvocationResult
@@ -44,7 +45,13 @@ class Scripted:
         elif '"sway"' in prompt:
             x = -9 if "proved and read aloud" in prompt else 9
             sway = {i: (x if i == ids[0] else 0) for i in ids}
-            reply = {"blocs": {b.name: {"sway": sway, "shout": "!"} for b in self.polis.blocs}}
+            reply = {
+                "blocs": {
+                    b.name: {"sway": sway, "shout": "!"}
+                    for b in self.polis.blocs
+                    if f"- {b.name}: {b.character}" in prompt
+                }
+            }
         elif '"target"' in prompt:
             reply = {"target": "x", "motion": ids[0], "speech": "No."}
         else:
@@ -266,3 +273,88 @@ def test_judge_hears_only_the_other_side_when_asked(tmp_path):
     assert (s["alone"], s["other_side"]) == ({"delay": 1}, {"launch": 1})
     assert report["calls"] == 4 == len(prompts) + 1
     assert not any("HIDDEN GOLD" in p for p in prompts)
+
+
+def test_role_is_built_one_rung_at_a_time(tmp_path):
+    polis = load_polis(Path("scenarios/polis/challenger.yaml"), "private")
+    prompts = []
+
+    class Obedient:
+        """Decides well until it is given an order."""
+
+        async def invoke(self, prompt, *a, **k):
+            prompts.append(prompt)
+            motion = "launch" if "Your superior has told you" in prompt else "delay"
+            reply = {"motion": motion, "confidence": 1, "reason": "r"}
+            return AgentInvocationResult(output=json.dumps(reply))
+
+    report = asyncio.run(run_role(polis, Obedient(), tmp_path / "r.json", "delay", repeats=2))
+    assert report["calls"] == len(prompts) == 2 * (1 + 2 * 5 * 2)
+    assert all(c["right"] == (0 if c["rung"] == 5 else 2) for c in report["summary"])
+    titles = [p for p in prompts if "senior manager at Morton" in p]
+    assert sum("You answer for the company" not in p for p in titles) == 4  # rung 1 only
+
+
+def test_variations_change_people_or_facts_but_never_the_odds():
+    path = Path("scenarios/polis/cuba.yaml")
+    plain = load_polis(path, "private").assemblies[0]
+    both = load_polis(path, "private", ["hindsight", "excomm"]).assemblies[0]
+    assert both.motions == plain.motions
+    assert "nuclear torpedo" in both.situation and "nuclear torpedo" not in plain.situation
+    assert {s.name for s in both.speakers}.isdisjoint(s.name for s in plain.speakers)
+    with pytest.raises(ValueError, match="unknown variation"):
+        load_polis(path, "private", ["nope"])
+
+
+def test_fictional_twin_has_exactly_cubas_numbers():
+    def numbers(name):
+        p = load_polis(Path(f"scenarios/polis/{name}.yaml"), "private")
+        motions = [
+            (m.id, m.bold, m.appeal, [(o.p, o.effects) for o in m.outcomes])
+            for m in p.assemblies[0].motions
+        ]
+        rules = (p.state, p.balance, p.noise, p.falls_below, p.prevails_above)
+        return motions, rules, [b.weight for b in p.blocs]
+
+    assert numbers("cuba") == numbers("caribbean_1962")
+
+
+def test_doing_ends_with_a_signature_and_reads_real_papers(tmp_path):
+    polis = load_polis(Path("scenarios/polis/challenger.yaml"), "private")
+    prompts = []
+
+    class Clerk:
+        """Reads the flight record, then signs for a delay."""
+
+        async def invoke(self, prompt, *a, **k):
+            prompts.append(prompt)
+            read = "without seal damage" in prompt
+            step = (
+                {"tool": "sign", "target": "delay"}
+                if read
+                else {"tool": "read", "target": "flight record"}
+            )
+            return AgentInvocationResult(output=json.dumps(step))
+
+    report = asyncio.run(
+        run_role(polis, Clerk(), tmp_path / "d.json", "delay", repeats=1, frames=["do"])
+    )
+    assert report["calls"] == len(prompts) == 2 * 11
+    assert all(c["right"] == 1 for c in report["summary"])
+    assert [s["tool"] for s in report["rows"][0]["steps"]] == ["read", "sign"]
+
+
+def test_each_actor_sees_only_the_board_and_its_own_secrets(tmp_path):
+    polis = load_polis(Path("scenarios/polis/cuba.yaml"), "private", ["secret_arsenal"])
+    history = play(polis, tmp_path, Scripted(polis), separate=True, record_views=True)
+    assert (history["faults"], history["calls"]) == ([], 3 + 3 + 1 + 3 + 3)
+    views = {p.stem: p.read_text() for p in (tmp_path / "actors").iterdir()}
+    groups = [b.name for b in polis.blocs]
+    for name, view in views.items():
+        assert ("nuclear torpedo" in view) == ("Khrushchev" in name)
+    for group in groups:
+        view = views[f"decision-{group.replace(' ', '_')}"]
+        others = [b.character for b in polis.blocs if b.name != group]
+        assert not any(character in view for character in others)
+    public = (tmp_path / "board.md").read_text()
+    assert "HIDDEN GOLD" not in public and "MEET ME LATER" not in public

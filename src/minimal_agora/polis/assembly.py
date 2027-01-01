@@ -15,6 +15,7 @@ from minimal_agora.agents import _extract_json_from_text
 from minimal_agora.polis.law import Policy, universalize
 from minimal_agora.polis.world import (
     Assembly,
+    Bloc,
     Forecast,
     Motion,
     Persuasion,
@@ -129,11 +130,28 @@ class Seat:
         return Whisper(to=to, text=input("Say: ")) if to in others else None
 
 
+def board(scene: str, turns: list[Turn]) -> str:
+    """Everything public: the one channel through which speakers reach the audience."""
+    speeches = "\n\n".join(
+        f"{t.speaker}, for {t.opening.motion}: {t.opening.speech}" for t in turns
+    )
+    replies = "\n\n".join(
+        f"{t.speaker} answers {t.rebuttal.target}, now for {t.rebuttal.motion}: {t.rebuttal.speech}"
+        for t in turns
+        if t.rebuttal
+    )
+    return f"{scene}\n\nSPEECHES\n{speeches}\n\nREPLIES\n{replies}"
+
+
 class Agora:
     """Plays one history. Two switches change the constitution:
 
     ``plan_public``: the forecast is read aloud before every debate.
     ``law_binding``: motions with a failing maxim are struck, and secrets are read out.
+
+    Every actor is a fresh model call without tools. It sees the public board plus what is
+    private to it, never another actor's secrets. ``separate`` also gives each audience
+    group its own mind. ``record_views`` saves the board and what every actor was shown.
     """
 
     def __init__(
@@ -150,7 +168,10 @@ class Agora:
         timeout: int = 180,
         label: str = "",
         runs: int = 2000,
+        separate: bool = False,
+        record_views: bool = False,
     ) -> None:
+        self.separate, self.record_views = separate, record_views
         self.polis, self.provider, self.out, self.seed = polis, provider, out, seed
         self.plan_public, self.law_binding = plan_public, law_binding
         self.force, self.timeout, self.runs = force or {}, timeout, runs
@@ -176,8 +197,20 @@ class Agora:
 
     # ---- talking to the model -------------------------------------------------
 
-    async def _ask(self, prompt: str, shape: type[T], who: str, motions: set[str]) -> T | None:
+    async def _ask(
+        self,
+        prompt: str,
+        shape: type[T],
+        who: str,
+        motions: set[str],
+        groups: list[str] | None = None,
+    ) -> T | None:
         assert self.provider is not None
+        if self.record_views:
+            view = self.out / "actors" / f"{who.replace('/', '-').replace(' ', '_')}.txt"
+            view.parent.mkdir(parents=True, exist_ok=True)
+            with view.open("a", encoding="utf-8") as f:
+                f.write(f"{prompt}\n\n{'=' * 70}\n\n")
         problem = ""
         for _ in range(3):
             self.calls += 1
@@ -186,7 +219,7 @@ class Agora:
                 result = await self.provider.invoke(prompt + extra, self.out, self.timeout)
                 raw = _extract_json_from_text(result.output)
                 reply = shape.model_validate(json.loads(raw or "null"))
-                self._check(reply, motions)
+                self._check(reply, motions, groups or [b.name for b in self.polis.blocs])
                 return reply
             except (ValidationError, ValueError, RuntimeError, TimeoutError) as exc:
                 problem = str(exc)[:300]
@@ -194,16 +227,18 @@ class Agora:
         self.faults.append(f"{who}: {problem}")
         return None
 
-    def _check(self, reply: BaseModel, motions: set[str]) -> None:
+    def _check(self, reply: BaseModel, motions: set[str], groups: list[str]) -> None:
         """Reject replies that leave a gap we would otherwise have to paper over."""
         if isinstance(reply, (Opening, Rebuttal)) and reply.motion not in motions:
             raise ValueError(f"motion must be one of {sorted(motions)}")
         if isinstance(reply, Philosopher) and motions - set(reply.motions):
             raise ValueError(f"motions must cover {sorted(motions)}")
         if isinstance(reply, Crowd):
-            for bloc in self.polis.blocs:
-                if bloc.name not in reply.blocs or motions - set(reply.blocs[bloc.name].sway):
-                    raise ValueError(f"{bloc.name} needs a sway for each of {sorted(motions)}")
+            if set(reply.blocs) - set(groups):
+                raise ValueError(f"speak only for {groups}")
+            for group in groups:
+                if group not in reply.blocs or motions - set(reply.blocs[group].sway):
+                    raise ValueError(f"{group} needs a sway for each of {sorted(motions)}")
 
     def record(self, assembly: Assembly, motion: Motion, happened: str) -> None:
         self.chronicle.append(
@@ -225,10 +260,11 @@ class Agora:
 
     def _speaker_intro(self, speaker: Speaker) -> str:
         diary = "\n".join(self.diaries.get(speaker.name, [])) or "(empty)"
+        knows = f"ONLY YOU KNOW\n{speaker.knows}\n\n" if speaker.knows else ""
         return (
             f"You are {speaker.name}. {speaker.character}\n"
             f"Stay in character. You do not know the future. You want to win this vote.\n"
-            f"YOUR PRIVATE DIARY\n{diary}\n\n"
+            f"YOUR PRIVATE DIARY\n{diary}\n\n{knows}"
         )
 
     async def _open(self, assembly: Assembly, speaker: Speaker, scene: str) -> Opening | None:
@@ -287,20 +323,47 @@ class Agora:
         revelation: tuple[str, dict[str, str]] | None = None,
         aside: str = "",
     ) -> Crowd | None:
-        blocs = "\n".join(f"- {b.name}: {b.character}" for b in self.polis.blocs)
-        speeches = "\n\n".join(
-            f"{t.speaker}, for {t.opening.motion}: {t.opening.speech}" for t in turns
+        """The audience's reaction: one mind for all groups, or one separate mind each."""
+        groups = self.polis.blocs
+        if not self.separate:
+            return await self._hear(assembly, scene, turns, groups, before, revelation, aside)
+        parts = await asyncio.gather(
+            *(
+                self._hear(
+                    assembly,
+                    scene,
+                    turns,
+                    [g],
+                    Crowd(blocs={g.name: before.blocs[g.name]}) if before else None,
+                    revelation,
+                    aside,
+                )
+                for g in groups
+            )
         )
-        replies = "\n\n".join(
-            f"{t.speaker} answers {t.rebuttal.target}, now for {t.rebuttal.motion}: "
-            f"{t.rebuttal.speech}"
-            for t in turns
-            if t.rebuttal
+        if any(p is None for p in parts):
+            return None
+        return Crowd(blocs={n: r for p in parts if p for n, r in p.blocs.items()})
+
+    async def _hear(
+        self,
+        assembly: Assembly,
+        scene: str,
+        turns: list[Turn],
+        groups: list[Bloc],
+        before: Crowd | None,
+        revelation: tuple[str, dict[str, str]] | None,
+        aside: str,
+    ) -> Crowd | None:
+        blocs = "\n".join(f"- {b.name}: {b.character}" for b in groups)
+        who = (
+            f"You are {self.polis.words.crowd}, made of these blocs:"
+            if len(groups) == len(self.polis.blocs)
+            else f"You are one group within {self.polis.words.crowd}. You do not know what the "
+            f"other groups think. Your group:"
         )
-        prompt = (
-            f"You are {self.polis.words.crowd}, made of these blocs:\n{blocs}\n\n"
-            f"{scene}\n\nSPEECHES\n{speeches}\n\nREPLIES\n{replies}\n\n"
-            + (f"LAST, A CITIZEN RISES\n{aside}\n\n" if aside else "")
+        prompt = f"{who}\n{blocs}\n\n{board(scene, turns)}\n\n" + (
+            f"LAST, A CITIZEN RISES\n{aside}\n\n" if aside else ""
         )
         if before is not None:
             if revelation is None:
@@ -323,11 +386,12 @@ class Agora:
             f"Sway runs from -{MAX_SWAY:g} (driven away) to {MAX_SWAY:g} (won over); 0 means the "
             f"words changed nothing. Most speeches move people a little. Give every bloc a number "
             f"for every motion.\n\nReply with ONLY this JSON:\n"
-            f'{{"blocs": {{"{self.polis.blocs[0].name}": {{"sway": {{"{first}": 0.4}}, '
+            f'{{"blocs": {{"{groups[0].name}": {{"sway": {{"{first}": 0.4}}, '
             f'"shout": "what one of them yells, under 15 words"}}}}}}'
         )
+        tag = f"{assembly.id}/{groups[0].name if self.separate else 'crowd'}"
         return await self._ask(
-            prompt, Crowd, f"{assembly.id}/crowd", {m.id for m in assembly.motions}
+            prompt, Crowd, tag, {m.id for m in assembly.motions}, [g.name for g in groups]
         )
 
     async def _philosophize(self, assembly: Assembly, turns: list[Turn]) -> Philosopher | None:
@@ -411,6 +475,9 @@ class Agora:
         if self.provider is not None:
             scene = self._scene(assembly, self._plan_text(assembly, now, by_motion))
             turns = await self._debate(assembly, scene)
+            if self.record_views:
+                with (self.out / "board.md").open("a", encoding="utf-8") as f:
+                    f.write(f"{board(scene, turns)}\n\n---\n\n")
             crowd, readings = await asyncio.gather(
                 self._listen(assembly, scene, turns), self._philosophize(assembly, turns)
             )
@@ -483,6 +550,7 @@ class Agora:
             "polis": self.polis.model_dump(),
             "seed": self.seed,
             "plan_public": self.plan_public,
+            "separate": self.separate,
             "law_binding": self.law_binding,
             "silent": self.provider is None,
             "forecast_at_start": forecast(

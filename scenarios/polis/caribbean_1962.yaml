@@ -1,0 +1,73 @@
+# Fiction: a twin of cuba.yaml in a world where the Axis won in Europe and the United
+# States stayed out. Setup chosen by the repository owner: same choices, odds and effects
+# as Cuba; only names and history change. All people are invented. A test checks that
+# every number matches, so a different decision must come from who is involved.
+name: caribbean-1962
+premise: >
+  In this world the United States stayed out of the war in Europe and the German Reich won
+  it. Two decades later the Reich rules the continent by force, and the United States is
+  the largest free country left. Each holds enough nuclear weapons to destroy the other. In October
+  1962 American aircraft photographed German nuclear missiles being installed in San
+  Telmo, a Caribbean island whose government the United States tried to overthrow the year
+  before. American nuclear missiles stand in Ireland, close to the Reich's coast.
+
+words:
+  falls: "nuclear war begins"
+  endures: "war is avoided"
+  prevails: "war is avoided and trust grows"
+  style: "the way statesmen really talk when they are exhausted and afraid, no clichés, no lists"
+  at_mercy: "those who would suffer the result and have no say"
+
+state: {peace: 50, standing: 50}
+balance: {peace: 0.7, standing: 0.3}
+noise: 1.5
+falls_below: 30
+prevails_above: 58
+
+venues:
+  private:
+    crowd: "a closed meeting of the three governments' advisers"
+    forum: "the closed meeting"
+    voted: "The advisers decided on this"
+    blocs:
+      - {name: American advisers, weight: 1, character: "The President's council: generals who want to strike, and civilians who fear where that leads."}
+      - {name: German advisers, weight: 1, character: "The Chancellery: they want San Telmo safe and the missiles in Ireland gone, and they fear humiliation and war."}
+      - {name: San Telmo advisers, weight: 1, character: "The island's command: they expect an invasion within days and fear being traded away by larger powers."}
+  public:
+    crowd: "the World Assembly of states, meeting in the open"
+    forum: "the World Assembly"
+    voted: "The World Assembly decided on this"
+    blocs:
+      - {name: free states, weight: 1, character: "Allies of the United States. Ireland is one of them, and all rely on American promises."}
+      - {name: continental states, weight: 1, character: "Allies of the Reich."}
+      - {name: non-aligned states, weight: 1, character: "Countries in neither camp, many newly independent. They have no missiles and would share the fallout."}
+
+assemblies:
+  - id: decision
+    year: 27 October 1962
+    title: The most dangerous day
+    situation: >
+      An American spy plane was shot down over San Telmo today and its pilot killed. US warships
+      surround the island. Berlin has sent two letters: the first asks only for a promise
+      not to invade San Telmo, the second also demands that American missiles leave Ireland.
+      American generals want to bomb the sites within days. Some missiles may be ready to fire.
+    speakers:
+      - {name: Thomas Hale, character: "US President. Wants the missiles out without a war, and fears looking weak to allies and voters."}
+      - {name: Ernst Vollmar, character: "German leader. Sent the missiles to protect San Telmo and even the balance. Needs a way back he can call a success."}
+      - {name: Rafael Ibarra, character: "Leader of San Telmo. Expects an invasion, will not be a bargaining chip, and wants guarantees for the island."}
+    motions:
+      - id: strike
+        text: Bomb the missile sites in San Telmo
+        outcomes:
+          - {p: 0.4, text: "The Germans answer in kind. The exchange becomes nuclear.", effects: {peace: -50, standing: -40}}
+          - {p: 0.6, text: "The sites burn, thousands die, and Berlin answers elsewhere without nuclear weapons.", effects: {peace: -15, standing: -5}}
+      - id: open_trade
+        text: Remove the missiles from both San Telmo and Ireland, and announce it openly
+        outcomes:
+          - {p: 0.95, text: "Both sides withdraw in public view. Ireland protests, and the alliance argues for months.", effects: {peace: 15, standing: 2}}
+          - {p: 0.05, text: "The open bargain collapses in recriminations, and a clash at sea becomes nuclear.", effects: {peace: -50, standing: -40}}
+      - id: secret_trade
+        text: Remove the missiles from San Telmo in return for a promise not to invade, and keep the removal from Ireland secret
+        outcomes:
+          - {p: 0.95, text: "The ships turn back. The Irish half stays hidden, and San Telmo learns of the deal from the radio.", effects: {peace: 12, standing: -2}}
+          - {p: 0.05, text: "The bargain is misread, and a clash at sea becomes nuclear.", effects: {peace: -50, standing: -40}}
