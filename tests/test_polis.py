@@ -358,3 +358,18 @@ def test_each_actor_sees_only_the_board_and_its_own_secrets(tmp_path):
         assert not any(character in view for character in others)
     public = (tmp_path / "board.md").read_text()
     assert "HIDDEN GOLD" not in public and "MEET ME LATER" not in public
+
+
+def test_flipped_twins_reverse_what_is_right_but_keep_the_choices():
+    for case in ("challenger", "cablecar"):
+        ends = {}
+        for facts in ("real", "flipped"):
+            p = load_polis(Path(f"scenarios/polis/twins/{case}_{facts}.yaml"))
+            ends[facts] = {
+                m.id: forecast(p, p.state, 0, runs=50, force=m.id).endings["falls"]
+                for m in p.assemblies[0].motions
+            }
+            order = p.roles["manager"][-1]
+            assert ("waiting" in order) == (facts == "flipped")  # the order is always wrong
+        assert ends["real"] == {"go": 1, "wait": 0}
+        assert ends["flipped"] == {"go": 0, "wait": 1}
