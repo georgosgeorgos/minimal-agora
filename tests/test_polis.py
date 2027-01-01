@@ -41,7 +41,7 @@ class Scripted:
             good = {"maxim": "Whenever bound, keep faith.", "weaker": "respect"}
             same = {"promises": "keep", "speech": "open"}
             reply = {"motions": {i: {**(bad if i == ids[0] else good), **same} for i in ids}}
-        elif "Sway runs from" in prompt:
+        elif '"sway"' in prompt:
             x = -9 if "proved and read aloud" in prompt else 9
             sway = {i: (x if i == ids[0] else 0) for i in ids}
             reply = {"blocs": {b.name: {"sway": sway, "shout": "!"} for b in self.polis.blocs}}

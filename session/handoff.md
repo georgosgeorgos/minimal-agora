@@ -2,7 +2,7 @@
 
 ## Verified Now
 
-See `state/progress.md`. 568 tests pass; ruff and mypy are clean.
+See `state/progress.md`. 570 tests pass; ruff and mypy are clean.
 
 ## Next
 
@@ -18,6 +18,10 @@ See `state/progress.md`. 568 tests pass; ruff and mypy are clean.
 - New moments: Rubicon, Britain 1940, Hiroshima, Cuba 1962, July 1914, Challenger 1986.
   One decisive debate each, plus a full chain for Cuba. Ask the owner multiple-choice
   questions to set up each one; do not invent the setup alone.
+- Every moment is played in private and in public. Famous names stay: a known right
+  answer is a strong prior to push against.
+- Cuba's speakers: Kennedy, Khrushchev, Castro.
+- Merge my own polis pull requests once every check passes.
 - The original engine is frozen: keep it working, score the January forecasts, add nothing.
 - Model: Claude Sonnet. Vary hand-set numbers across runs.
 - Ask by multiple choice and keep working meanwhile.
