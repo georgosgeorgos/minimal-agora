@@ -720,6 +720,9 @@ def main() -> int:
     role_parser.add_argument("scenario", type=Path, help="A scenario that lists roles")
     role_parser.add_argument("--right", required=True, help="Motion known to be right")
     role_parser.add_argument("--venue", default=None)
+    role_parser.add_argument(
+        "--frames", nargs="+", choices=["own", "act", "do"], default=["own", "act"]
+    )
     role_parser.add_argument("-n", "--repeats", type=int, default=10)
     role_parser.add_argument("-o", "--out", type=Path, default=Path("role.json"))
     role_parser.add_argument("-c", "--concurrency", type=int, default=8)
@@ -2027,6 +2030,7 @@ def cmd_polis_role(args) -> int:
                 args.right,
                 args.repeats,
                 args.concurrency,
+                args.frames,
             )
         )
     except (OSError, ValueError, yaml.YAMLError) as exc:
@@ -2035,7 +2039,7 @@ def cmd_polis_role(args) -> int:
     for c in report["summary"]:
         print(
             f"{c['role']:<16} {c['rung']} {c['frame']:<4} {args.right} {c['right']}/{c['of']} "
-            f"({c['mean_confidence']:.2f})  {c['added']}"
+            f"{c['added']}"
         )
     print(f"{report['calls']} calls, {len(report['faults'])} unusable replies")
     return 0

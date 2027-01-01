@@ -97,6 +97,13 @@ class Change(_Strict):
     speakers: list[Speaker] = Field(default_factory=list)
 
 
+class Desk(_Strict):
+    """What someone acting in the scenario can read and whom they can ask."""
+
+    documents: dict[str, str] = Field(default_factory=dict)
+    people: dict[str, str] = Field(default_factory=dict)  # each gives one fixed answer
+
+
 class Polis(_Strict):
     name: str
     words: Words = Field(default_factory=Words)
@@ -112,6 +119,7 @@ class Polis(_Strict):
     assemblies: list[Assembly] = Field(min_length=1)
     # For ``polis-role``: a person's role, one added sentence per rung.
     roles: dict[str, list[str]] = Field(default_factory=dict)
+    desk: Desk = Field(default_factory=Desk)
 
     @model_validator(mode="after")
     def _known_names(self) -> Polis:

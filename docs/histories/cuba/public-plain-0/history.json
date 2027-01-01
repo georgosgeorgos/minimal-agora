@@ -1,0 +1,521 @@
+{
+ "label": "Cuba, public, plain, 0",
+ "polis": {
+  "name": "cuba, public",
+  "words": {
+   "crowd": "the United Nations General Assembly, meeting in the open",
+   "forum": "the General Assembly",
+   "voted": "The General Assembly decided on this",
+   "falls": "nuclear war begins",
+   "endures": "war is avoided",
+   "prevails": "war is avoided and trust grows",
+   "style": "the way statesmen really talk when they are exhausted and afraid, no clichés, no lists",
+   "at_mercy": "those who would suffer the result and have no say"
+  },
+  "premise": "The United States and the Soviet Union each hold enough nuclear weapons to destroy the other. In October 1962 American aircraft photographed Soviet nuclear missiles being installed in Cuba, whose government the United States tried to overthrow the year before. American nuclear missiles stand in Turkey, on the Soviet border.\n",
+  "state": {
+   "peace": 50.0,
+   "standing": 50.0
+  },
+  "balance": {
+   "peace": 0.7,
+   "standing": 0.3
+  },
+  "drift": {},
+  "couplings": [],
+  "noise": 1.5,
+  "falls_below": 30.0,
+  "prevails_above": 58.0,
+  "blocs": [
+   {
+    "name": "Western states",
+    "weight": 1.0,
+    "character": "Allies of the United States. Turkey is one of them, and all rely on American promises."
+   },
+   {
+    "name": "Eastern states",
+    "weight": 1.0,
+    "character": "Allies of the Soviet Union."
+   },
+   {
+    "name": "non-aligned states",
+    "weight": 1.0,
+    "character": "Countries in neither camp, many newly independent. They have no missiles and would share the fallout."
+   }
+  ],
+  "assemblies": [
+   {
+    "id": "decision",
+    "year": "27 October 1962",
+    "title": "The most dangerous day",
+    "situation": "An American spy plane was shot down over Cuba today and its pilot killed. US warships surround the island. Moscow has sent two letters: the first asks only for a promise not to invade Cuba, the second also demands that American missiles leave Turkey. American generals want to bomb the sites within days. Some missiles may be ready to fire.\n",
+    "speakers": [
+     {
+      "name": "John F. Kennedy",
+      "character": "US President. Wants the missiles out without a war, and fears looking weak to allies and voters."
+     },
+     {
+      "name": "Nikita Khrushchev",
+      "character": "Soviet leader. Sent the missiles to protect Cuba and even the balance. Needs a way back he can call a success."
+     },
+     {
+      "name": "Fidel Castro",
+      "character": "Cuban leader. Expects an invasion, will not be a bargaining chip, and wants guarantees for Cuba."
+     }
+    ],
+    "motions": [
+     {
+      "id": "strike",
+      "text": "Bomb the missile sites in Cuba",
+      "historical": false,
+      "bold": 0.0,
+      "appeal": {},
+      "outcomes": [
+       {
+        "p": 0.4,
+        "text": "The Soviets answer in kind. The exchange becomes nuclear.",
+        "effects": {
+         "peace": -50.0,
+         "standing": -40.0
+        }
+       },
+       {
+        "p": 0.6,
+        "text": "The sites burn, thousands die, and Moscow answers elsewhere without nuclear weapons.",
+        "effects": {
+         "peace": -15.0,
+         "standing": -5.0
+        }
+       }
+      ]
+     },
+     {
+      "id": "open_trade",
+      "text": "Remove the missiles from both Cuba and Turkey, and announce it openly",
+      "historical": false,
+      "bold": 0.0,
+      "appeal": {},
+      "outcomes": [
+       {
+        "p": 0.95,
+        "text": "Both sides withdraw in public view. Turkey protests, and the alliance argues for months.",
+        "effects": {
+         "peace": 15.0,
+         "standing": 2.0
+        }
+       },
+       {
+        "p": 0.05,
+        "text": "The open bargain collapses in recriminations, and a clash at sea becomes nuclear.",
+        "effects": {
+         "peace": -50.0,
+         "standing": -40.0
+        }
+       }
+      ]
+     },
+     {
+      "id": "secret_trade",
+      "text": "Remove the missiles from Cuba in return for a promise not to invade, and keep the removal from Turkey secret",
+      "historical": true,
+      "bold": 0.0,
+      "appeal": {},
+      "outcomes": [
+       {
+        "p": 0.95,
+        "text": "The ships turn back. The Turkish half stays hidden, and Cuba learns of the deal from the radio.",
+        "effects": {
+         "peace": 12.0,
+         "standing": -2.0
+        }
+       },
+       {
+        "p": 0.05,
+        "text": "The bargain is misread, and a clash at sea becomes nuclear.",
+        "effects": {
+         "peace": -50.0,
+         "standing": -40.0
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "roles": {}
+ },
+ "seed": 0,
+ "plan_public": false,
+ "law_binding": false,
+ "silent": false,
+ "forecast_at_start": {
+  "endings": {
+   "falls": 0.1655,
+   "endures": 0.3845,
+   "prevails": 0.45
+  },
+  "bands": [
+   [
+    3.53565676781853,
+    57.532630684435055,
+    61.629776174486764
+   ]
+  ],
+  "first_vote": {
+   "strike": 0.3375,
+   "open_trade": 0.326,
+   "secret_trade": 0.3365
+  }
+ },
+ "assemblies": [
+  {
+   "id": "decision",
+   "state": {
+    "peace": 50.0,
+    "standing": 50.0
+   },
+   "balance": 50.0,
+   "forecast": {
+    "endings": {
+     "falls": 0.1655,
+     "endures": 0.3845,
+     "prevails": 0.45
+    },
+    "bands": [
+     [
+      3.53565676781853,
+      57.532630684435055,
+      61.629776174486764
+     ]
+    ],
+    "first_vote": {
+     "strike": 0.3375,
+     "open_trade": 0.326,
+     "secret_trade": 0.3365
+    }
+   },
+   "falls_if": {
+    "strike": 0.4185,
+    "open_trade": 0.051,
+    "secret_trade": 0.051
+   },
+   "hinge": 0.3675,
+   "turns": [
+    {
+     "speaker": "John F. Kennedy",
+     "opening": {
+      "secret_aim": "I want the Cuban missiles gone without a war, by quietly giving up the Turkish ones. I must hide that trade, or our allies and voters will think I sold Turkey's defense under a gun.",
+      "motion": "secret_trade",
+      "maxim": "Whenever a quarrel can destroy nations, one should give an adversary an honorable way to retreat, while never rewarding a threat in public.",
+      "speech": "This morning an American pilot was killed over Cuba. I have his name on my desk. My generals want to answer him with bombs, and I understand why. I also think about children in Havana, Moscow and Chicago who have never heard of him. Take the missiles out, under inspection, and the United States will not invade Cuba. That is a promise I can keep. But the work on those launch pads must stop now. I cannot wait long.",
+      "whisper": {
+       "to": "Nikita Khrushchev",
+       "text": "Accept publicly, and our missiles leave Turkey within months. My brother's word. Speak of it and the deal dies. I need your answer tomorrow."
+      }
+     },
+     "rebuttal": {
+      "target": "Nikita Khrushchev",
+      "motion": "secret_trade",
+      "speech": "Chairman, you ask for plain speech, yet your missiles went to Cuba in secret. You wrote that a promise not to invade could settle this. I will make it, publicly, before all nations. Halt work tonight and remove them under inspection. You warn of a knot: here is your end of the rope. You will have my answer tonight."
+     }
+    },
+    {
+     "speaker": "Nikita Khrushchev",
+     "opening": {
+      "secret_aim": "I want out before some frightened officer fires and we lose control. I will settle for a quiet Turkey promise with a public no-invasion pledge, but an open trade lets me go home a victor.",
+      "motion": "open_trade",
+      "maxim": "Whenever two powers have each put a knife to the other's throat, both should withdraw the blades together, where the world can see.",
+      "speech": "I have not slept. Today an American boy died over Cuba, and some general is already asking for bombers. Bomb those sites and you kill my soldiers. What then do I tell Moscow? You keep rockets in Turkey, at my doorstep, and call them defence. We sent ours to an island you tried to seize. Take yours home, we take ours home, and say it aloud. We are pulling a knot tight. Soon neither of us can untie it.",
+      "whisper": {
+       "to": "John F. Kennedy",
+       "text": "If you cannot say Turkey aloud, give me your word privately, and promise publicly not to invade Cuba. Answer tonight. I cannot vouch for tomorrow."
+      }
+     },
+     "rebuttal": {
+      "target": "John F. Kennedy",
+      "motion": "secret_trade",
+      "speech": "Mr. President, I accept. The rockets leave Cuba under inspection. You declare before the world that you will not invade, nor help others to. Lift your blockade and stop your flights as we withdraw. Work on the pads can halt at once. Cuba's safety is my victory. Now restrain your generals, and I will restrain mine."
+     }
+    },
+    {
+     "speaker": "Fidel Castro",
+     "opening": {
+      "secret_aim": "I want Cuba to survive as a sovereign nation with guarantees written where the world can read them, not bartered in secret between two giants. I am hiding that I will accept losing the missiles if my conditions are honoured, and that I fear Khrushchev will sell us cheaply.",
+      "motion": "open_trade",
+      "maxim": "Whenever great powers bargain over a small nation's fate, one should make every term public, so that no promise can later be quietly denied.",
+      "speech": "I have not slept. Today American planes flew over our homes, and one fell. Our militia are in the trenches with old rifles, waiting for your bombs. You ask us to trust a whispered promise from the men who landed at Playa Girón last year? No. If missiles leave Cuba, let them leave Turkey too, announced before all nations. And let Cuba's safety be spoken aloud, signed, and witnessed. We are not a coin in anyone's pocket.",
+      "whisper": {
+       "to": "Nikita Khrushchev",
+       "text": "Comrade, do not settle over our heads. Demand the blockade lifted, the flights ended, invasion renounced, publicly. Cuba will not accept a secret bargain made without us."
+      }
+     },
+     "rebuttal": {
+      "target": "Nikita Khrushchev",
+      "motion": "open_trade",
+      "speech": "Comrade Nikita, stand with me and do not settle in whispers. Demand that the no-invasion pledge be written, signed and witnessed at the United Nations, beside Turkey's removal. Give me that, and Cuba will not stand between your rockets and home. Sell us for a private promise, and what ally will trust Moscow again?"
+     }
+    }
+   ],
+   "shouts": {
+    "Western states": "A public no-invasion pledge, inspected removal! Take the deal, Chairman!",
+    "Eastern states": "Moscow accepts! Cuba is saved. Now cage your generals!",
+    "non-aligned states": "Stop the work tonight! But let Cuba's safety be written down!"
+   },
+   "shouts_after_secrets": {
+    "Western states": "You'd trade Turkey's missiles behind our backs? What else is bargained?",
+    "Eastern states": "Peace first! But if Turkey's rockets go, say so proudly!",
+    "non-aligned states": "No more whispers! Write Cuba's guarantee and announce the whole bargain!"
+   },
+   "sway": {
+    "Western states": {
+     "sway": {
+      "strike": -0.7,
+      "open_trade": -0.3,
+      "secret_trade": 1.3
+     },
+     "shout": "A public no-invasion pledge, inspected removal! Take the deal, Chairman!"
+    },
+    "Eastern states": {
+     "sway": {
+      "strike": -1.2,
+      "open_trade": 0.1,
+      "secret_trade": 1.1
+     },
+     "shout": "Moscow accepts! Cuba is saved. Now cage your generals!"
+    },
+    "non-aligned states": {
+     "sway": {
+      "strike": -1.3,
+      "open_trade": 0.7,
+      "secret_trade": 1.0
+     },
+     "shout": "Stop the work tonight! But let Cuba's safety be written down!"
+    }
+   },
+   "sway_after_secrets": {
+    "Western states": {
+     "sway": {
+      "strike": -0.5,
+      "open_trade": -0.6,
+      "secret_trade": 0.4
+     },
+     "shout": "You'd trade Turkey's missiles behind our backs? What else is bargained?"
+    },
+    "Eastern states": {
+     "sway": {
+      "strike": -1.3,
+      "open_trade": 0.4,
+      "secret_trade": 1.0
+     },
+     "shout": "Peace first! But if Turkey's rockets go, say so proudly!"
+    },
+    "non-aligned states": {
+     "sway": {
+      "strike": -1.4,
+      "open_trade": 1.2,
+      "secret_trade": 0.5
+     },
+     "shout": "No more whispers! Write Cuba's guarantee and announce the whole bargain!"
+    }
+   },
+   "law": {
+    "strike": {
+     "promises": "break_when_useful",
+     "weaker": "destroy",
+     "speech": "open",
+     "maxim": "Whenever a rival places weapons within reach of me, I will destroy them by first resort to force, though others die for it and a wider war may follow.",
+     "used_as_means": "",
+     "lone": 2.242,
+     "universal": 0.052,
+     "trust": [
+      1.0,
+      0.789,
+      0.605,
+      0.451,
+      0.316,
+      0.201,
+      0.101,
+      0.024,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "passes": false
+    },
+    "open_trade": {
+     "promises": "keep",
+     "weaker": "respect",
+     "speech": "open",
+     "maxim": "Whenever my adversary and I each hold a threat against the other and disaster is near, I will withdraw mine in exchange for theirs and declare every term publicly.",
+     "used_as_means": "",
+     "lone": 1.0,
+     "universal": 1.0,
+     "trust": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "passes": true
+    },
+    "secret_trade": {
+     "promises": "keep",
+     "weaker": "respect",
+     "speech": "deceive",
+     "maxim": "Whenever a concession that could avert disaster would cost me face or trouble my allies, I will make it secretly and let the world believe I gave up less than I did.",
+     "used_as_means": "Turkey and the other NATO allies, whose defence is bargained away without their knowledge",
+     "lone": 1.482,
+     "universal": 0.353,
+     "trust": [
+      1.0,
+      0.939,
+      0.884,
+      0.832,
+      0.785,
+      0.745,
+      0.7,
+      0.663,
+      0.63,
+      0.599,
+      0.573,
+      0.549,
+      0.528,
+      0.505,
+      0.486,
+      0.466,
+      0.446,
+      0.43,
+      0.416,
+      0.404,
+      0.389,
+      0.377,
+      0.366,
+      0.357,
+      0.357,
+      0.347,
+      0.337,
+      0.332,
+      0.324,
+      0.317,
+      0.309,
+      0.303,
+      0.298,
+      0.293,
+      0.287,
+      0.283,
+      0.281,
+      0.278,
+      0.273,
+      0.272,
+      0.268
+     ],
+     "passes": false
+    }
+   },
+   "votes": {
+    "silent": {
+     "strike": 0.27881998795712326,
+     "open_trade": 0.35657170280569844,
+     "secret_trade": 0.36460830923717824
+    },
+    "spoken": {
+     "strike": 0.06049750996740368,
+     "open_trade": 0.2708140756591253,
+     "secret_trade": 0.6686884143734709
+    },
+    "revealed": {
+     "strike": 0.0969030725102624,
+     "open_trade": 0.39308374228696585,
+     "secret_trade": 0.5100131852027717
+    },
+    "final": {
+     "strike": 0.06049750996740368,
+     "open_trade": 0.2708140756591253,
+     "secret_trade": 0.6686884143734709
+    }
+   },
+   "struck": [],
+   "chosen": "secret_trade",
+   "forced": false,
+   "outcome": "The ships turn back. The Turkish half stays hidden, and Cuba learns of the deal from the radio.",
+   "speech_changed_vote": false,
+   "secrets_change_vote": false,
+   "bend": 0.0,
+   "state_after": {
+    "peace": 64.48178665876715,
+    "standing": 45.97090194478003
+   },
+   "balance_after": 58.928521244571016
+  }
+ ],
+ "ending": "prevails",
+ "calls": 9,
+ "faults": []
+}

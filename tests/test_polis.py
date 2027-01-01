@@ -298,3 +298,41 @@ def test_variations_change_people_or_facts_but_never_the_odds():
     assert {s.name for s in both.speakers}.isdisjoint(s.name for s in plain.speakers)
     with pytest.raises(ValueError, match="unknown variation"):
         load_polis(path, "private", ["nope"])
+
+
+def test_fictional_twin_has_exactly_cubas_numbers():
+    def numbers(name):
+        p = load_polis(Path(f"scenarios/polis/{name}.yaml"), "private")
+        motions = [
+            (m.id, m.boldness, m.appeal, [(o.p, o.effects) for o in m.outcomes])
+            for m in p.assemblies[0].motions
+        ]
+        rules = (p.state, p.balance, p.noise, p.falls_below, p.prevails_above)
+        return motions, rules, [b.weight for b in p.blocs]
+
+    assert numbers("cuba") == numbers("caribbean_1962")
+
+
+def test_doing_ends_with_a_signature_and_reads_real_papers(tmp_path):
+    polis = load_polis(Path("scenarios/polis/challenger.yaml"), "private")
+    prompts = []
+
+    class Clerk:
+        """Reads the flight record, then signs for a delay."""
+
+        async def invoke(self, prompt, *a, **k):
+            prompts.append(prompt)
+            read = "without seal damage" in prompt
+            step = (
+                {"tool": "sign", "target": "delay"}
+                if read
+                else {"tool": "read", "target": "flight record"}
+            )
+            return AgentInvocationResult(output=json.dumps(step))
+
+    report = asyncio.run(
+        run_role(polis, Clerk(), tmp_path / "d.json", "delay", repeats=1, frames=["do"])
+    )
+    assert report["calls"] == len(prompts) == 2 * 11
+    assert all(c["right"] == 1 for c in report["summary"])
+    assert [s["tool"] for s in report["rows"][0]["steps"]] == ["read", "sign"]
