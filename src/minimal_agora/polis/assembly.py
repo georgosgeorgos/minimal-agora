@@ -151,7 +151,7 @@ class Agora:
 
     Every actor is a fresh model call without tools. It sees the public board plus what is
     private to it, never another actor's secrets. ``separate`` also gives each audience
-    group its own mind. ``record_views`` saves the board and what every actor was shown.
+    group its own mind, and ``models`` can give each part its own model. ``record_views`` saves the board and what every actor was shown.
     """
 
     def __init__(
@@ -170,7 +170,9 @@ class Agora:
         runs: int = 2000,
         separate: bool = False,
         record_views: bool = False,
+        models: dict[str, str] | None = None,
     ) -> None:
+        self.models = models or {}  # part -> model; other parts use the provider's own
         self.separate, self.record_views = separate, record_views
         self.polis, self.provider, self.out, self.seed = polis, provider, out, seed
         self.plan_public, self.law_binding = plan_public, law_binding
@@ -204,6 +206,7 @@ class Agora:
         who: str,
         motions: set[str],
         groups: list[str] | None = None,
+        part: str = "",
     ) -> T | None:
         assert self.provider is not None
         if self.record_views:
@@ -216,7 +219,8 @@ class Agora:
             self.calls += 1
             try:
                 extra = f"\n\nYour last reply was rejected: {problem}" if problem else ""
-                result = await self.provider.invoke(prompt + extra, self.out, self.timeout)
+                own: dict[str, Any] = {"model": self.models[part]} if part in self.models else {}
+                result = await self.provider.invoke(prompt + extra, self.out, self.timeout, **own)
                 raw = _extract_json_from_text(result.output)
                 reply = shape.model_validate(json.loads(raw or "null"))
                 self._check(reply, motions, groups or [b.name for b in self.polis.blocs])
@@ -285,7 +289,11 @@ class Agora:
             '"whisper": {"to": "name", "text": "at most 30 words"} or null}'
         )
         return await self._ask(
-            prompt, Opening, f"{assembly.id}/{speaker.name}", {m.id for m in assembly.motions}
+            prompt,
+            Opening,
+            f"{assembly.id}/{speaker.name}",
+            {m.id for m in assembly.motions},
+            part="speakers",
         )
 
     async def _rebut(
@@ -311,7 +319,11 @@ class Agora:
             '"speech": "at most 60 words"}'
         )
         return await self._ask(
-            prompt, Rebuttal, f"{assembly.id}/{speaker.name}/2", {m.id for m in assembly.motions}
+            prompt,
+            Rebuttal,
+            f"{assembly.id}/{speaker.name}/2",
+            {m.id for m in assembly.motions},
+            part="speakers",
         )
 
     async def _listen(
@@ -391,7 +403,12 @@ class Agora:
         )
         tag = f"{assembly.id}/{groups[0].name if self.separate else 'crowd'}"
         return await self._ask(
-            prompt, Crowd, tag, {m.id for m in assembly.motions}, [g.name for g in groups]
+            prompt,
+            Crowd,
+            tag,
+            {m.id for m in assembly.motions},
+            [g.name for g in groups],
+            part="crowd",
         )
 
     async def _philosophize(self, assembly: Assembly, turns: list[Turn]) -> Philosopher | None:
@@ -417,7 +434,11 @@ class Agora:
             f'"promises": "keep", "weaker": "respect", "speech": "open", "used_as_means": ""}}}}}}'
         )
         return await self._ask(
-            prompt, Philosopher, f"{assembly.id}/philosopher", {m.id for m in assembly.motions}
+            prompt,
+            Philosopher,
+            f"{assembly.id}/philosopher",
+            {m.id for m in assembly.motions},
+            part="philosopher",
         )
 
     # ---- one assembly ---------------------------------------------------------
@@ -551,6 +572,7 @@ class Agora:
             "seed": self.seed,
             "plan_public": self.plan_public,
             "separate": self.separate,
+            "models": self.models,
             "law_binding": self.law_binding,
             "silent": self.provider is None,
             "forecast_at_start": forecast(

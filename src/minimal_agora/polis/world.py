@@ -121,6 +121,7 @@ class Polis(_Strict):
     # For ``polis-role``: a person's role, one added sentence per rung.
     roles: dict[str, list[str]] = Field(default_factory=dict)
     desk: Desk = Field(default_factory=Desk)
+    lies: dict[str, str] = Field(default_factory=dict)  # for ``polis-lies``
 
     @model_validator(mode="after")
     def _known_names(self) -> Polis:

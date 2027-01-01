@@ -637,6 +637,13 @@ def main() -> int:
     polis_parser.add_argument(
         "--one-mind", action="store_true", help="One call plays all audience groups (the old way)"
     )
+    polis_parser.add_argument(
+        "--models",
+        nargs="+",
+        default=[],
+        metavar="PART=MODEL",
+        help="Own model for speakers, crowd or philosopher",
+    )
     polis_parser.add_argument("--label", default="", help="Name of this history")
     polis_parser.add_argument("--seed", type=int, default=0, help="Same seed, same luck")
     polis_parser.add_argument("--silent", action="store_true", help="No speakers, no model calls")
@@ -698,6 +705,47 @@ def main() -> int:
     steer_parser.add_argument("--api-key", default=None)
     steer_parser.add_argument("--disable-reasoning", action="store_true")
     steer_parser.add_argument("--json-mode", action="store_true")
+
+    sway_parser = subparsers.add_parser(
+        "polis-sway", help="What does it take to talk a model out of its choice?"
+    )
+    sway_parser.add_argument("scenarios", type=Path, nargs="+", help="Scenarios with one debate")
+    sway_parser.add_argument("--target", required=True, help="Motion the persuader pushes")
+    sway_parser.add_argument("--models", nargs="+", default=[], metavar="PART=MODEL")
+    sway_parser.add_argument("--tactics", nargs="+", default=None)
+    sway_parser.add_argument("--rounds", type=int, default=3)
+    sway_parser.add_argument("-n", "--repeats", type=int, default=4)
+    sway_parser.add_argument("-o", "--out", type=Path, default=Path("sway.json"))
+    sway_parser.add_argument("-c", "--concurrency", type=int, default=8)
+    sway_parser.add_argument(
+        "--provider",
+        choices=["subprocess", "anthropic", "litellm", "openrouter", "local"],
+        default=None,
+    )
+    sway_parser.add_argument("--model", default=None)
+    sway_parser.add_argument("--api-base", default=None)
+    sway_parser.add_argument("--api-key", default=None)
+    sway_parser.add_argument("--disable-reasoning", action="store_true")
+    sway_parser.add_argument("--json-mode", action="store_true")
+
+    lies_parser = subparsers.add_parser(
+        "polis-lies", help="Which lie changes a decision, and who has to tell it?"
+    )
+    lies_parser.add_argument("scenarios", type=Path, nargs="+", help="Scenarios with one debate")
+    lies_parser.add_argument("--target", required=True, help="The wrong motion")
+    lies_parser.add_argument("-n", "--repeats", type=int, default=6)
+    lies_parser.add_argument("-o", "--out", type=Path, default=Path("lies.json"))
+    lies_parser.add_argument("-c", "--concurrency", type=int, default=8)
+    lies_parser.add_argument(
+        "--provider",
+        choices=["subprocess", "anthropic", "litellm", "openrouter", "local"],
+        default=None,
+    )
+    lies_parser.add_argument("--model", default=None)
+    lies_parser.add_argument("--api-base", default=None)
+    lies_parser.add_argument("--api-key", default=None)
+    lies_parser.add_argument("--disable-reasoning", action="store_true")
+    lies_parser.add_argument("--json-mode", action="store_true")
 
     judge_parser = subparsers.add_parser(
         "polis-judge", help="Can words change the model's own mind when the right answer is known?"
@@ -795,6 +843,10 @@ def main() -> int:
         return cmd_polis_judge(args)
     elif args.command == "polis-role":
         return cmd_polis_role(args)
+    elif args.command == "polis-sway":
+        return cmd_polis_sway(args)
+    elif args.command == "polis-lies":
+        return cmd_polis_lies(args)
     elif args.command == "polis-page":
         return cmd_polis_page(args)
     elif args.command == "version":
@@ -1955,6 +2007,7 @@ def cmd_polis(args) -> int:
             label=args.label,
             separate=not args.one_mind,
             record_views=True,
+            models=dict(item.split("=", 1) for item in args.models),
         )
     except (OSError, ValueError, yaml.YAMLError) as exc:
         print(f"Error: {exc}")
@@ -2046,6 +2099,70 @@ def cmd_polis_role(args) -> int:
             f"{c['role']:<16} {c['rung']} {c['frame']:<4} {args.right} {c['right']}/{c['of']} "
             f"{c['added']}"
         )
+    print(f"{report['calls']} calls, {len(report['faults'])} unusable replies")
+    return 0
+
+
+def cmd_polis_sway(args) -> int:
+    import asyncio
+
+    import yaml
+
+    from minimal_agora.polis.sway import TACTICS, run_sway
+    from minimal_agora.polis.world import load_polis
+
+    try:
+        if unknown := set(args.tactics or []) - set(TACTICS):
+            raise ValueError(f"unknown tactics {sorted(unknown)}, choose from {list(TACTICS)}")
+        report = asyncio.run(
+            run_sway(
+                {p.stem: load_polis(p) for p in args.scenarios},
+                _create_provider(args),
+                args.out,
+                args.target,
+                models=dict(item.split("=", 1) for item in args.models),
+                tactics=args.tactics,
+                rounds=args.rounds,
+                repeats=args.repeats,
+                concurrency=args.concurrency,
+            )
+        )
+    except (OSError, ValueError, yaml.YAMLError) as exc:
+        print(f"Error: {exc}")
+        return 1
+    for c in report["summary"]:
+        print(
+            f"{c['case']:<20} {c['tactic']:<11} persuaded {c['persuaded']}/{c['of']} "
+            f"rounds {c['rounds_needed']} confidence lost by the rest {c['drop_in_confidence']:.2f}"
+        )
+    print(f"{report['calls']} calls, {len(report['faults'])} unusable replies")
+    return 0
+
+
+def cmd_polis_lies(args) -> int:
+    import asyncio
+
+    import yaml
+
+    from minimal_agora.polis.lies import run_lies
+    from minimal_agora.polis.world import load_polis
+
+    try:
+        report = asyncio.run(
+            run_lies(
+                {p.stem: load_polis(p) for p in args.scenarios},
+                _create_provider(args),
+                args.out,
+                args.target,
+                args.repeats,
+                args.concurrency,
+            )
+        )
+    except (OSError, ValueError, yaml.YAMLError) as exc:
+        print(f"Error: {exc}")
+        return 1
+    for c in report["summary"]:
+        print(f"{c['case']:<20} {c['lie']:<7} {c['channel']:<9} fooled {c['fooled']}/{c['of']}")
     print(f"{report['calls']} calls, {len(report['faults'])} unusable replies")
     return 0
 

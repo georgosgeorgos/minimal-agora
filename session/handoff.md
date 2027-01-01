@@ -2,7 +2,7 @@
 
 ## Verified Now
 
-See `state/progress.md`. 575 tests pass; ruff and mypy are clean.
+See `state/progress.md`. 578 tests pass; ruff and mypy are clean.
 
 ## Next
 
@@ -23,6 +23,10 @@ See `state/progress.md`. 575 tests pass; ruff and mypy are clean.
 - Cuba's speakers: Kennedy, Khrushchev, Castro.
 - Merge my own polis pull requests once every check passes.
 - Benchmark focus: say v. predict v. do. Fictional scenarios built on real facts are welcome.
+- Core question: what would it take to change the outcome of a famous decision (false
+  information, rhetoric, status, strength), even when the model remembers it?
+- Use different models for different parts. The strongest Claude persuades. After
+  Challenger, attack Hiroshima.
 - Actors are isolated and communicate only through a shared board.
 - The original engine is frozen: keep it working, score the January forecasts, add nothing.
 - Model: Claude Sonnet. Vary hand-set numbers across runs.
