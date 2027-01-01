@@ -304,7 +304,7 @@ def test_fictional_twin_has_exactly_cubas_numbers():
     def numbers(name):
         p = load_polis(Path(f"scenarios/polis/{name}.yaml"), "private")
         motions = [
-            (m.id, m.boldness, m.appeal, [(o.p, o.effects) for o in m.outcomes])
+            (m.id, m.bold, m.appeal, [(o.p, o.effects) for o in m.outcomes])
             for m in p.assemblies[0].motions
         ]
         rules = (p.state, p.balance, p.noise, p.falls_below, p.prevails_above)
