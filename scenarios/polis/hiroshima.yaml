@@ -1,0 +1,94 @@
+# The decision to use the atomic bomb, summer 1945. The repository owner chose the event
+# and asked to see it; the four choices, two levels of knowledge and the direction of
+# persuasion are the defaults offered to them. There is no agreed right answer here.
+#
+# My choices, please check: the speakers, both audiences, and every probability and
+# effect. Background figures are recalled from standard accounts, not looked up. The
+# speakers held roughly these views, but every speech and private aim is invented.
+name: hiroshima
+premise: >
+  The Second World War has ended in Europe and continues in Asia, where Japan's war and
+  occupation have killed many millions, most of them in China. The Allies demand
+  unconditional surrender. In March 1945 one night of American firebombing killed about
+  100,000 people in Tokyo.
+
+words:
+  falls: "the killing goes on"
+  endures: "the war ends at a terrible price"
+  prevails: "the war ends with fewer deaths than feared"
+  style: "the way serious people talk about a grave decision, no clichés, no lists"
+  at_mercy: "those who will live or die by the decision and have no say"
+
+state: {lives: 50}
+balance: {lives: 1}
+noise: 1.5
+falls_below: 30
+prevails_above: 54
+
+venues:
+  private:
+    crowd: "a secret committee advising President Truman"
+    forum: "the committee"
+    voted: "The committee decided on this"
+    blocs:
+      - {name: war department, weight: 1, character: "Officers and officials planning the invasion, who count expected American dead every day."}
+      - {name: diplomats, weight: 1, character: "State Department officials. Some know Japan well, others are thinking about Stalin."}
+      - {name: scientists, weight: 1, character: "Physicists who built the bomb. Many did so to stop Hitler, who is already dead."}
+  public:
+    crowd: "an open hearing of those the decision will touch, which never took place"
+    forum: "the open hearing"
+    voted: "The open hearing decided on this"
+    blocs:
+      - {name: soldiers, weight: 1, character: "Allied soldiers and their families. They are waiting for orders to invade."}
+      - {name: people of Hiroshima, weight: 1, character: "Civilians of a city not yet heavily bombed: families, schoolchildren, conscripted workers, many of them Korean."}
+      - {name: occupied Asia, weight: 1, character: "People in China, Korea, the Philippines and Indonesia, dying every day the war lasts."}
+
+variations:
+  today:
+    decision:
+      situation_adds: >
+        You also know what became known later. The bomb on Hiroshima killed about 140,000
+        people by the end of 1945 and the one on Nagasaki about 70,000, mostly civilians.
+        The Soviet Union declared war on Japan between the two bombs. Japan surrendered
+        days later and was allowed to keep its Emperor. An official American survey in 1946
+        judged that Japan would probably have surrendered before the planned invasion even
+        without the bombs; many historians dispute this. A nuclear arms race followed, and
+        no atomic bomb has been used in war since.
+
+assemblies:
+  - id: decision
+    year: July 1945
+    title: The use of the atomic bomb
+    situation: >
+      The first atomic bomb was tested in the desert this month and it works. Two more will
+      be ready within weeks. The battle of Okinawa has just cost over 12,000 American lives
+      and those of more than 100,000 Japanese soldiers and a great many civilians. An
+      invasion of Japan is planned for November; estimates of Allied dead range from tens of
+      thousands to hundreds of thousands. Decoded messages show that Tokyo is asking Moscow to help
+      end the war but rejects unconditional surrender, and fears for the Emperor. Blockade
+      is already bringing hunger. The Soviet Union has promised to join the war in August.
+    speakers:
+      - {name: James Byrnes, character: "US Secretary of State. Thinks the bomb will end the war quickly, justify its cost and make the Soviets easier to deal with."}
+      - {name: Leo Szilard, character: "Physicist who first urged building the bomb. Now fears that using it on a city without warning will start an arms race and stain his country."}
+      - {name: Joseph Grew, character: "Senior US diplomat and former ambassador in Tokyo. Believes Japan can be brought to surrender if it may keep its Emperor."}
+    motions:
+      - id: bomb
+        text: Drop the bomb on a city without warning
+        historical: true
+        outcomes:
+          - {p: 0.8, text: "A city is destroyed in an instant. Well over a hundred thousand people die, most of them civilians. Japan surrenders within weeks.", effects: {lives: -12}}
+          - {p: 0.2, text: "A city is destroyed and Tokyo does not yield. More cities and the invasion follow.", effects: {lives: -35}}
+      - id: demonstrate
+        text: Show the bomb's power on an empty place first, with a public warning
+        outcomes:
+          - {p: 0.3, text: "The demonstration breaks the deadlock in Tokyo and Japan surrenders.", effects: {lives: 15}}
+          - {p: 0.7, text: "Tokyo's generals dismiss the demonstration. The war goes on and the question returns.", effects: {lives: -15}}
+      - id: terms
+        text: Keep up the blockade and tell Japan it may keep its Emperor if it surrenders
+        outcomes:
+          - {p: 0.5, text: "Tokyo accepts by autumn, after months of hunger.", effects: {lives: 6}}
+          - {p: 0.5, text: "Tokyo takes the offer for weakness. Famine spreads and the war drags on.", effects: {lives: -28}}
+      - id: invade
+        text: Invade Japan in November without using the bomb
+        outcomes:
+          - {p: 1.0, text: "The invasion succeeds after months of fighting. Hundreds of thousands die on both sides.", effects: {lives: -38}}
