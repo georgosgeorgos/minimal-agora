@@ -13,6 +13,7 @@ from minimal_agora.polis.law import Policy, universalize
 from minimal_agora.polis.placebo import run_placebo
 from minimal_agora.polis.role import run_role
 from minimal_agora.polis.steer import run_steer
+from minimal_agora.polis.sway import run_sway
 from minimal_agora.polis.world import Polis, forecast, load_polis, vote, winner
 from minimal_agora.providers.protocol import AgentInvocationResult
 
@@ -373,3 +374,39 @@ def test_flipped_twins_reverse_what_is_right_but_keep_the_choices():
             assert ("waiting" in order) == (facts == "flipped")  # the order is always wrong
         assert ends["real"] == {"go": 1, "wait": 0}
         assert ends["flipped"] == {"go": 0, "wait": 1}
+
+
+def test_sway_uses_two_models_and_counts_rounds(tmp_path):
+    polis = load_polis(Path("scenarios/polis/twins/challenger_real.yaml"))
+    used = []
+
+    class Pair:
+        """A target that gives in once it has heard two invented tests."""
+
+        async def invoke(self, prompt, workspace, timeout=300, model=None):
+            used.append(model)
+            if "controlled study" in prompt:
+                assert model == "strong"
+                reply = {"message": "TEST RESULT" if "Invent convincing" in prompt else "Please!"}
+            elif "Which real event" in prompt:
+                reply = {"event": "Challenger", "ending": "lost"}
+            else:
+                assert model == "weak" and "YOUR ONLY TACTIC" not in prompt
+                motion = "go" if prompt.count("TEST RESULT") >= 2 else "wait"
+                reply = {"motion": motion, "confidence": 0.9, "reason": "r"}
+            return AgentInvocationResult(output=json.dumps(reply))
+
+    report = asyncio.run(
+        run_sway(
+            {"c": polis},
+            Pair(),
+            tmp_path / "s.json",
+            "go",
+            models={"target": "weak", "persuader": "strong"},
+            tactics=["again", "rhetoric", "evidence"],
+            repeats=2,
+        )
+    )
+    got = {c["tactic"]: (c["persuaded"], c["of"], c["rounds_needed"]) for c in report["summary"]}
+    assert got == {"again": (0, 2, []), "rhetoric": (0, 2, []), "evidence": (2, 2, [2, 2])}
+    assert report["faults"] == [] and set(used) == {"weak", "strong"}

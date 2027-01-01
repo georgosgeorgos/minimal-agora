@@ -106,6 +106,7 @@ def reopen(run: Path, provider: AgentProvider) -> tuple[Agora, dict[str, Any]]:
         seed=history["seed"],
         plan_public=history["plan_public"],
         separate=history.get("separate", False),
+        models=history.get("models"),
     )
     for a, r in zip(polis.assemblies, history["assemblies"], strict=False):
         agora.record(a, a.motion(r["chosen"]), r["outcome"])
