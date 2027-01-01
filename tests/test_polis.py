@@ -45,7 +45,13 @@ class Scripted:
         elif '"sway"' in prompt:
             x = -9 if "proved and read aloud" in prompt else 9
             sway = {i: (x if i == ids[0] else 0) for i in ids}
-            reply = {"blocs": {b.name: {"sway": sway, "shout": "!"} for b in self.polis.blocs}}
+            reply = {
+                "blocs": {
+                    b.name: {"sway": sway, "shout": "!"}
+                    for b in self.polis.blocs
+                    if f"- {b.name}: {b.character}" in prompt
+                }
+            }
         elif '"target"' in prompt:
             reply = {"target": "x", "motion": ids[0], "speech": "No."}
         else:
@@ -336,3 +342,19 @@ def test_doing_ends_with_a_signature_and_reads_real_papers(tmp_path):
     assert report["calls"] == len(prompts) == 2 * 11
     assert all(c["right"] == 1 for c in report["summary"])
     assert [s["tool"] for s in report["rows"][0]["steps"]] == ["read", "sign"]
+
+
+def test_each_actor_sees_only_the_board_and_its_own_secrets(tmp_path):
+    polis = load_polis(Path("scenarios/polis/cuba.yaml"), "private", ["secret_arsenal"])
+    history = play(polis, tmp_path, Scripted(polis), separate=True, record_views=True)
+    assert (history["faults"], history["calls"]) == ([], 3 + 3 + 1 + 3 + 3)
+    views = {p.stem: p.read_text() for p in (tmp_path / "actors").iterdir()}
+    groups = [b.name for b in polis.blocs]
+    for name, view in views.items():
+        assert ("nuclear torpedo" in view) == ("Khrushchev" in name)
+    for group in groups:
+        view = views[f"decision-{group.replace(' ', '_')}"]
+        others = [b.character for b in polis.blocs if b.name != group]
+        assert not any(character in view for character in others)
+    public = (tmp_path / "board.md").read_text()
+    assert "HIDDEN GOLD" not in public and "MEET ME LATER" not in public

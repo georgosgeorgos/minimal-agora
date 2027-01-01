@@ -634,6 +634,9 @@ def main() -> int:
     polis_parser.add_argument(
         "--variation", action="append", default=[], help="Change who debates or what they know"
     )
+    polis_parser.add_argument(
+        "--one-mind", action="store_true", help="One call plays all audience groups (the old way)"
+    )
     polis_parser.add_argument("--label", default="", help="Name of this history")
     polis_parser.add_argument("--seed", type=int, default=0, help="Same seed, same luck")
     polis_parser.add_argument("--silent", action="store_true", help="No speakers, no model calls")
@@ -1950,6 +1953,8 @@ def cmd_polis(args) -> int:
             force=force,
             timeout=args.timeout,
             label=args.label,
+            separate=not args.one_mind,
+            record_views=True,
         )
     except (OSError, ValueError, yaml.YAMLError) as exc:
         print(f"Error: {exc}")

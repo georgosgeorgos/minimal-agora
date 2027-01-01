@@ -40,6 +40,7 @@ class Motion(_Strict):
 class Speaker(_Strict):
     name: str
     character: str
+    knows: str = ""  # a fact shown to this speaker alone
 
 
 class Assembly(_Strict):
