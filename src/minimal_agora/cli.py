@@ -631,6 +631,9 @@ def main() -> int:
     polis_parser.add_argument("scenario", type=Path, help="e.g. scenarios/polis/athens.yaml")
     polis_parser.add_argument("-o", "--out", type=Path, default=Path("runs/polis"))
     polis_parser.add_argument("--venue", default=None, help="Audience, if the scenario has several")
+    polis_parser.add_argument(
+        "--variation", action="append", default=[], help="Change who debates or what they know"
+    )
     polis_parser.add_argument("--label", default="", help="Name of this history")
     polis_parser.add_argument("--seed", type=int, default=0, help="Same seed, same luck")
     polis_parser.add_argument("--silent", action="store_true", help="No speakers, no model calls")
@@ -1934,7 +1937,7 @@ def cmd_polis(args) -> int:
     try:
         force = dict(item.split("=", 1) for item in args.force)
         agora = Agora(
-            load_polis(args.scenario, args.venue),
+            load_polis(args.scenario, args.venue, args.variation),
             None if args.silent else _create_provider(args),
             args.out,
             seed=args.seed,

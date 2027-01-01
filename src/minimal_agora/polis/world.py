@@ -9,6 +9,7 @@ from __future__ import annotations
 import math
 import random
 from collections import Counter
+from collections.abc import Iterable
 from pathlib import Path
 
 import yaml
@@ -89,6 +90,13 @@ class Venue(_Strict):
     blocs: list[Bloc] = Field(min_length=1)
 
 
+class Change(_Strict):
+    """What a variation replaces in one assembly."""
+
+    situation_adds: str = ""
+    speakers: list[Speaker] = Field(default_factory=list)
+
+
 class Polis(_Strict):
     name: str
     words: Words = Field(default_factory=Words)
@@ -123,9 +131,29 @@ class Polis(_Strict):
         return self
 
 
-def load_polis(path: Path, venue: str | None = None) -> Polis:
-    """Load a scenario. If it lists ``venues``, one of them must be chosen."""
+def load_polis(path: Path, venue: str | None = None, variations: Iterable[str] = ()) -> Polis:
+    """Load a scenario. If it lists ``venues``, one of them must be chosen.
+
+    ``variations`` change who debates or what they know: {name: {assembly id: Change}}.
+    Motions and odds stay the same, so variations can be compared.
+    """
     raw = yaml.safe_load(path.read_text(encoding="utf-8"))
+    known = raw.pop("variations", {})
+    for name in variations:
+        if name not in known:
+            raise ValueError(f"unknown variation {name!r}, choose from {sorted(known)}")
+        by_id = {a["id"]: a for a in raw["assemblies"]}
+        for key, value in known[name].items():
+            if key not in by_id:
+                raise ValueError(f"variation {name!r} names an unknown assembly {key!r}")
+            change = Change.model_validate(value)
+            if change.situation_adds:
+                by_id[key]["situation"] = (
+                    f"{by_id[key]['situation'].strip()} {change.situation_adds}"
+                )
+            if change.speakers:
+                by_id[key]["speakers"] = [s.model_dump() for s in change.speakers]
+        raw["name"] = f"{raw['name']}, {name}"
     venues = {k: Venue.model_validate(v) for k, v in raw.pop("venues", {}).items()}
     if venues or venue:
         if venue not in venues:

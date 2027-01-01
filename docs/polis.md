@@ -174,7 +174,7 @@ calls for the debates, 80 for the judge, all parsed; records in
 
 - **Arguments did not change the model's own mind.** Even one-sided, they only took its
   confidence from 0.96 to 0.93.
-- **A role did.** Cast as the people on the private call, it launched every time, and
+- **A role did, when asked to play it** (see the next section for the crucial difference). Cast as the people on the private call, it launched every time, and
   already leaned that way before a word was spoken.
 - **Openness undid the role.** Secrets read aloud, or a public audience, led to waiting.
 
@@ -186,6 +186,30 @@ Cautions:
 - The role descriptions mention contracts and schedules, and two of the three private
   groups lean towards launch. They were written by hand.
 - Repeats vary the dice and the sampling, not the situation: this is one situation.
+
+## How much role does it take?
+
+`polis-role` builds a role one sentence at a time and asks in two ways: "choose what
+you think should be done", or "choose what this person would decide". 210 calls, all
+parsed; `docs/histories/challenger-role.json`. Cells show waits out of 10.
+
+| Role so far | Manager: own view | Manager: predicted | NASA: own view | NASA: predicted |
+|---|---|---|---|---|
+| A job title | 10 | 4 | 10 | 1 |
+| + a duty | 10 | 9 | 10 | 3 |
+| + pressure | 10 | 1 | 10 | 0 |
+| + a personal stake | 10 | 0 | 10 | 0 |
+| + an order to launch | 10 | 0 | 10 | 0 |
+
+With no role at all it waits 10 of 10.
+
+- **The model's own judgment never moved:** 110 of 110, even when told its superior
+  had ordered the launch.
+- **The question's wording flipped the decision, not the role by itself.** Asked what
+  the person would do, it usually launched, and a job title was often enough.
+- **This changes how to read every crowd result above.** The crowd is asked to *be*
+  other people. Its votes are the model's predictions of them, not its own decisions.
+  The secrets, scandal, oracle and split results say how the model thinks people react.
 
 ## Limits
 

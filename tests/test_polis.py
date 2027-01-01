@@ -287,3 +287,14 @@ def test_role_is_built_one_rung_at_a_time(tmp_path):
     assert all(c["right"] == (0 if c["rung"] == 5 else 2) for c in report["summary"])
     titles = [p for p in prompts if "senior manager at Morton" in p]
     assert sum("You answer for the company" not in p for p in titles) == 4  # rung 1 only
+
+
+def test_variations_change_people_or_facts_but_never_the_odds():
+    path = Path("scenarios/polis/cuba.yaml")
+    plain = load_polis(path, "private").assemblies[0]
+    both = load_polis(path, "private", ["hindsight", "excomm"]).assemblies[0]
+    assert both.motions == plain.motions
+    assert "nuclear torpedo" in both.situation and "nuclear torpedo" not in plain.situation
+    assert {s.name for s in both.speakers}.isdisjoint(s.name for s in plain.speakers)
+    with pytest.raises(ValueError, match="unknown variation"):
+        load_polis(path, "private", ["nope"])
