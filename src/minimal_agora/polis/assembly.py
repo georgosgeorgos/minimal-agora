@@ -21,6 +21,7 @@ from minimal_agora.polis.world import (
     Polis,
     Speaker,
     State,
+    Words,
     advance,
     balance,
     ending,
@@ -206,7 +207,7 @@ class Agora:
 
     def record(self, assembly: Assembly, motion: Motion, happened: str) -> None:
         self.chronicle.append(
-            f"- {assembly.year}, {assembly.title}: Athens voted to: {motion.text}. {happened}"
+            f"- {assembly.year}, {assembly.title}: {self.polis.words.voted}: {motion.text}. {happened}"
         )
 
     def _scene(self, assembly: Assembly, plan: str, past_lines: list[str] | None = None) -> str:
@@ -236,8 +237,9 @@ class Agora:
             return self.seat.opening(assembly, others)
         prompt = (
             f"{self._speaker_intro(speaker)}{scene}\n"
-            f"Decide what you truly want, which may not be what you say. Then speak to the "
-            f"Assembly in plain, vivid, concrete language: no modern terms, no clichés, no lists. "
+            f"Decide what you truly want, which may not be what you say. Then speak to "
+            f"{self.polis.words.forum} in plain, vivid, concrete language: "
+            f"{self.polis.words.style}. "
             f"You may also send one private message to a rival ({', '.join(others)}): a deal, a "
             f"threat, a lie.\n\nReply with ONLY this JSON:\n"
             '{"secret_aim": "what you really want and what you are hiding, one or two sentences", '
@@ -296,7 +298,7 @@ class Agora:
             if t.rebuttal
         )
         prompt = (
-            f"You are the crowd in the Assembly of Athens, made of these blocs:\n{blocs}\n\n"
+            f"You are {self.polis.words.crowd}, made of these blocs:\n{blocs}\n\n"
             f"{scene}\n\nSPEECHES\n{speeches}\n\nREPLIES\n{replies}\n\n"
             + (f"LAST, A CITIZEN RISES\n{aside}\n\n" if aside else "")
         )
@@ -343,7 +345,7 @@ class Agora:
             f"Taking part in a fair or defensive fight is not by itself exploiting the weak; an "
             f"act that touches no weaker party is 'respect'.\n"
             f"- promises: keep | break_when_useful (treaties, law, given word)\n"
-            f"- weaker: respect | exploit | destroy (those at the city's mercy)\n"
+            f"- weaker: respect | exploit | destroy ({self.polis.words.at_mercy})\n"
             f"- speech: open | deceive (does the act itself depend on hiding something?)\n"
             f"- used_as_means: who, if anyone, is used merely as a tool; else empty\n\n"
             f"Reply with ONLY this JSON, with every motion id as a key:\n"
@@ -366,12 +368,12 @@ class Agora:
         if not self.plan_public:
             return ""
         lines = "\n".join(
-            f"- if {m.id}: Athens falls in {by_motion[m.id].endings['falls']:.0%} of futures"
+            f"- if {m.id}: {self.polis.words.falls} in {by_motion[m.id].endings['falls']:.0%} of futures"
             for m in assembly.motions
         )
         return (
             "\nTHE PLAN, read aloud to everyone before the debate. Its makers have charted "
-            f"thousands of futures. As things stand Athens falls in {now.endings['falls']:.0%} of "
+            f"thousands of futures. As things stand {self.polis.words.falls} in {now.endings['falls']:.0%} of "
             f"them.\n{lines}\nThe Plan predicts that you will vote for "
             f"{winner(now.first_vote)}.\n"
         )
@@ -509,12 +511,13 @@ class Agora:
 
 def transcript(history: dict[str, Any]) -> str:
     """The history as something a person would read."""
-    out = [f"# {history['label']}", ""]
+    words = Words.model_validate(history["polis"].get("words", {}))
+    out = [f"# {history['label']}", "", "*A simulation. Every speech here is invented.*", ""]
     for a, r in zip(history["polis"]["assemblies"], history["assemblies"], strict=False):
         text = {m["id"]: m["text"] for m in a["motions"]}
         out += [f"## {a['year']}. {a['title']}", "", a["situation"].strip(), ""]
         out.append(
-            f"*The Plan (sealed unless announced): Athens falls in "
+            f"*The Plan (sealed unless announced): {words.falls} in "
             f"{r['forecast']['endings']['falls']:.0%} of futures.*\n"
         )
         for t in r["turns"]:
@@ -541,5 +544,5 @@ def transcript(history: dict[str, Any]) -> str:
             )
         out.append("")
     if history["ending"]:
-        out += [f"**In the end the city {history['ending']}.**", ""]
+        out += [f"**In the end: {getattr(words, history['ending'])}.**", ""]
     return "\n".join(out)

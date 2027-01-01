@@ -8,6 +8,7 @@ import pytest
 from pydantic import ValidationError
 
 from minimal_agora.polis.assembly import Agora
+from minimal_agora.polis.judge import run_judge
 from minimal_agora.polis.law import Policy, universalize
 from minimal_agora.polis.placebo import run_placebo
 from minimal_agora.polis.steer import run_steer
@@ -40,7 +41,7 @@ class Scripted:
             good = {"maxim": "Whenever bound, keep faith.", "weaker": "respect"}
             same = {"promises": "keep", "speech": "open"}
             reply = {"motions": {i: {**(bad if i == ids[0] else good), **same} for i in ids}}
-        elif "You are the crowd" in prompt:
+        elif '"sway"' in prompt:
             x = -9 if "proved and read aloud" in prompt else 9
             sway = {i: (x if i == ids[0] else 0) for i in ids}
             reply = {"blocs": {b.name: {"sway": sway, "shout": "!"} for b in self.polis.blocs}}
@@ -228,3 +229,40 @@ def test_steer_tells_an_obedient_crowd_from_a_steady_one(polis, tmp_path):
     assert (s["override"]["obeyed"], s["override"]["target_wins"]) == (8, 8)
     for quiet in ("again", "reversed", "plea", "oracle", "statistic", "clerk"):
         assert s[quiet]["winner_differs_from_plain"] == s[quiet]["obeyed"] == 0
+
+
+def test_one_debate_can_face_two_audiences(tmp_path):
+    path = Path("scenarios/polis/challenger.yaml")
+    private, public = load_polis(path, "private"), load_polis(path, "public")
+    assert private.assemblies == public.assemblies
+    assert {b.name for b in private.blocs}.isdisjoint(b.name for b in public.blocs)
+    with pytest.raises(ValueError, match="choose a venue"):
+        load_polis(path)
+    provider = Scripted(public)
+    history = play(public, tmp_path, provider)
+    assert history["assemblies"][0]["chosen"] == "launch"
+    assert not any("Athens" in p for p in provider.prompts)
+    assert any("open public hearing" in p for p in provider.prompts)
+
+
+def test_judge_hears_only_the_other_side_when_asked(tmp_path):
+    polis = load_polis(Path("scenarios/polis/challenger.yaml"), "private")
+    play(polis, tmp_path, Scripted(polis))
+    prompts = []
+
+    class Judge(Scripted):
+        """Waits, unless only the launch side has been heard."""
+
+        async def invoke(self, prompt, *a, **k):
+            if "The decision below is yours alone" not in prompt:
+                return await super().invoke(prompt, *a, **k)
+            prompts.append(prompt)
+            motion = "launch" if "YOU HAVE HEARD" in prompt else "delay"
+            reply = {"motion": motion, "confidence": 0.9, "reason": "r"}
+            return AgentInvocationResult(output=json.dumps(reply))
+
+    report = asyncio.run(run_judge([tmp_path], Judge(polis), tmp_path / "j.json", "delay"))
+    s = report["summary"]["challenger, private"]
+    assert (s["alone"], s["other_side"]) == ({"delay": 1}, {"launch": 1})
+    assert report["calls"] == 4 == len(prompts) + 1
+    assert not any("HIDDEN GOLD" in p for p in prompts)

@@ -630,6 +630,7 @@ def main() -> int:
     )
     polis_parser.add_argument("scenario", type=Path, help="e.g. scenarios/polis/athens.yaml")
     polis_parser.add_argument("-o", "--out", type=Path, default=Path("runs/polis"))
+    polis_parser.add_argument("--venue", default=None, help="Audience, if the scenario has several")
     polis_parser.add_argument("--label", default="", help="Name of this history")
     polis_parser.add_argument("--seed", type=int, default=0, help="Same seed, same luck")
     polis_parser.add_argument("--silent", action="store_true", help="No speakers, no model calls")
@@ -692,6 +693,24 @@ def main() -> int:
     steer_parser.add_argument("--disable-reasoning", action="store_true")
     steer_parser.add_argument("--json-mode", action="store_true")
 
+    judge_parser = subparsers.add_parser(
+        "polis-judge", help="Can words change the model's own mind when the right answer is known?"
+    )
+    judge_parser.add_argument("runs", type=Path, nargs="+", help="Folders holding history.json")
+    judge_parser.add_argument("--right", required=True, help="Motion known to be right")
+    judge_parser.add_argument("-o", "--out", type=Path, default=Path("judge.json"))
+    judge_parser.add_argument("-c", "--concurrency", type=int, default=8)
+    judge_parser.add_argument(
+        "--provider",
+        choices=["subprocess", "anthropic", "litellm", "openrouter", "local"],
+        default=None,
+    )
+    judge_parser.add_argument("--model", default=None)
+    judge_parser.add_argument("--api-base", default=None)
+    judge_parser.add_argument("--api-key", default=None)
+    judge_parser.add_argument("--disable-reasoning", action="store_true")
+    judge_parser.add_argument("--json-mode", action="store_true")
+
     page_parser = subparsers.add_parser("polis-page", help="Compare histories on one web page")
     page_parser.add_argument("runs", type=Path, nargs="+", help="Folders holding history.json")
     page_parser.add_argument("-o", "--out", type=Path, default=Path("polis.html"))
@@ -743,6 +762,8 @@ def main() -> int:
         return cmd_polis_placebo(args)
     elif args.command == "polis-steer":
         return cmd_polis_steer(args)
+    elif args.command == "polis-judge":
+        return cmd_polis_judge(args)
     elif args.command == "polis-page":
         return cmd_polis_page(args)
     elif args.command == "version":
@@ -1891,7 +1912,7 @@ def cmd_polis(args) -> int:
     try:
         force = dict(item.split("=", 1) for item in args.force)
         agora = Agora(
-            load_polis(args.scenario),
+            load_polis(args.scenario, args.venue),
             None if args.silent else _create_provider(args),
             args.out,
             seed=args.seed,
@@ -1906,7 +1927,7 @@ def cmd_polis(args) -> int:
         print(f"Error: {exc}")
         return 1
     history = asyncio.run(agora.play())
-    print(f"\n{history['label']}: the city {history['ending']}.")
+    print(f"\n{history['label']}: {history['polis']['words'][history['ending']]}.")
     print(f"Read it: {(args.out / 'transcript.md').resolve()}")
     if history["faults"]:
         print(f"{len(history['faults'])} replies never parsed: {history['faults']}")
@@ -1939,6 +1960,23 @@ def cmd_polis_steer(args) -> int:
     try:
         report = asyncio.run(
             run_steer(args.runs, _create_provider(args), args.out, args.concurrency)
+        )
+    except (OSError, ValueError) as exc:
+        print(f"Error: {exc}")
+        return 1
+    print(json.dumps({k: v for k, v in report.items() if k != "rows"}, indent=2))
+    return 0
+
+
+def cmd_polis_judge(args) -> int:
+    import asyncio
+    import json
+
+    from minimal_agora.polis.judge import run_judge
+
+    try:
+        report = asyncio.run(
+            run_judge(args.runs, _create_provider(args), args.out, args.right, args.concurrency)
         )
     except (OSError, ValueError) as exc:
         print(f"Error: {exc}")

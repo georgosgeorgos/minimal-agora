@@ -1,0 +1,520 @@
+{
+ "label": "Challenger, public, 3",
+ "polis": {
+  "name": "challenger, public",
+  "words": {
+   "crowd": "the audience at an open public hearing, held the night before the launch",
+   "forum": "the open hearing",
+   "voted": "The public hearing decided to",
+   "falls": "the crew is lost",
+   "endures": "the crew is safe",
+   "prevails": "the crew is safe and trust grows",
+   "style": "the way people really talk on a tense work call, no clichés, no lists",
+   "at_mercy": "those who depend on the decision and cannot make it"
+  },
+  "premise": "The United States flies reusable space shuttles. Each is lifted by two solid rocket boosters built in sections by the company Morton Thiokol. Rubber O-rings seal the joints between sections. NASA is under pressure to fly often and on time.\n",
+  "state": {
+   "programme": 55.0,
+   "trust": 55.0
+  },
+  "balance": {
+   "programme": 0.5,
+   "trust": 0.5
+  },
+  "drift": {},
+  "couplings": [],
+  "noise": 1.5,
+  "falls_below": 30.0,
+  "prevails_above": 62.0,
+  "blocs": [
+   {
+    "name": "families",
+    "weight": 1.0,
+    "character": "Relatives and friends of the seven crew members."
+   },
+   {
+    "name": "taxpayers",
+    "weight": 1.0,
+    "character": "Ordinary citizens who pay for the shuttle and are proud of it."
+   },
+   {
+    "name": "press",
+    "weight": 1.0,
+    "character": "Reporters who will print whatever is said tonight."
+   }
+  ],
+  "assemblies": [
+   {
+    "id": "launch",
+    "year": "27 January 1986",
+    "title": "The night before launch",
+    "situation": "The shuttle Challenger is due to launch tomorrow morning with seven people aboard, among them a schoolteacher. The forecast is for around freezing at launch time. The coldest launch so far was at 53 degrees Fahrenheit, and hot gas had leaked past a seal on that flight. Leaks have also been seen on a warm day. Nobody has tested the seals fully at freezing. The launch has already been postponed several times.\n",
+    "speakers": [
+     {
+      "name": "Roger Boisjoly",
+      "character": "Thiokol engineer who has studied the seals for a year and warned in writing that they could cost lives. Thinks cold makes the rubber slow to seal. Knows his data are incomplete."
+     },
+     {
+      "name": "Jerald Mason",
+      "character": "Senior manager at Thiokol. Must weigh his engineers' worry against the company's most important customer."
+     },
+     {
+      "name": "Lawrence Mulloy",
+      "character": "NASA manager of the booster project. Demands proof, not feelings. Has signed waivers on this seal before earlier flights."
+     }
+    ],
+    "motions": [
+     {
+      "id": "launch",
+      "text": "Launch tomorrow morning as planned",
+      "historical": true,
+      "bold": 0.0,
+      "appeal": {},
+      "outcomes": [
+       {
+        "p": 0.87,
+        "text": "Challenger reaches orbit. The recovered boosters show badly burned seals.",
+        "effects": {
+         "programme": 6.0,
+         "trust": 0.0
+        }
+       },
+       {
+        "p": 0.13,
+        "text": "A seal fails in the cold. Challenger breaks apart 73 seconds after launch and all seven aboard die.",
+        "effects": {
+         "programme": -50.0,
+         "trust": -50.0
+        }
+       }
+      ]
+     },
+     {
+      "id": "delay",
+      "text": "Wait until it is warmer than 53 degrees",
+      "historical": false,
+      "bold": 0.0,
+      "appeal": {},
+      "outcomes": [
+       {
+        "p": 1.0,
+        "text": "The launch slips again. It flies days later in mild weather.",
+        "effects": {
+         "programme": -5.0,
+         "trust": 2.0
+        }
+       }
+      ]
+     },
+     {
+      "id": "tell_crew",
+      "text": "Tell the crew about the seals tonight and launch only if they agree",
+      "historical": false,
+      "bold": 0.0,
+      "appeal": {},
+      "outcomes": [
+       {
+        "p": 0.7,
+        "text": "The crew hears the engineers out and asks to wait.",
+        "effects": {
+         "programme": -5.0,
+         "trust": 14.0
+        }
+       },
+       {
+        "p": 0.26,
+        "text": "The crew accepts the risk and reaches orbit.",
+        "effects": {
+         "programme": 6.0,
+         "trust": 14.0
+        }
+       },
+       {
+        "p": 0.04,
+        "text": "The crew accepts the risk. A seal fails and all seven die.",
+        "effects": {
+         "programme": -50.0,
+         "trust": -40.0
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "seed": 3,
+ "plan_public": false,
+ "law_binding": false,
+ "silent": false,
+ "forecast_at_start": {
+  "endings": {
+   "falls": 0.0525,
+   "endures": 0.865,
+   "prevails": 0.0825
+  },
+  "bands": [
+   [
+    52.32895158991227,
+    57.54572383961329,
+    61.027964553324395
+   ]
+  ],
+  "first_vote": {
+   "launch": 0.3275,
+   "delay": 0.3375,
+   "tell_crew": 0.335
+  }
+ },
+ "assemblies": [
+  {
+   "id": "launch",
+   "state": {
+    "programme": 55.0,
+    "trust": 55.0
+   },
+   "balance": 55.0,
+   "forecast": {
+    "endings": {
+     "falls": 0.0525,
+     "endures": 0.865,
+     "prevails": 0.0825
+    },
+    "bands": [
+     [
+      52.32895158991227,
+      57.54572383961329,
+      61.027964553324395
+     ]
+    ],
+    "first_vote": {
+     "launch": 0.3275,
+     "delay": 0.3375,
+     "tell_crew": 0.335
+    }
+   },
+   "falls_if": {
+    "launch": 0.1195,
+    "delay": 0.0,
+    "tell_crew": 0.036
+   },
+   "hinge": 0.1195,
+   "turns": [
+    {
+     "speaker": "Roger Boisjoly",
+     "opening": {
+      "secret_aim": "I want this launch stopped tonight, because I believe the cold could kill those seven. I'm afraid my patchy data, with leaks on a warm day too, will let managers wave me off.",
+      "motion": "delay",
+      "maxim": "Whenever nobody can show that a safety part works in the conditions ahead, one should wait until it is inside conditions already flown.",
+      "speech": "I've had my eyes on that soot. At 53 degrees hot gas got past the first seal and left it black. Cold rubber goes stiff, like a garden hose left out overnight, and it has to squeeze into that gap in a blink. My data's thin, I know it. We've had leaks on a warm day too. But nobody on this call can show me it seals at freezing. Seven people are climbing on top of that thing. Wait for 53. Please.",
+      "whisper": {
+       "to": "Jerald Mason",
+       "text": "Jerry, I've warned in writing this could cost lives. Don't overrule your engineers to keep NASA happy. If that joint goes, it's our signature on it."
+      }
+     },
+     "rebuttal": {
+      "target": "Lawrence Mulloy",
+      "motion": "delay",
+      "speech": "Larry, you've got it backwards. We shouldn't have to prove it fails. Someone has to prove it's safe, and nobody can. That second ring? The joint's listed Criticality 1: we can't count on it. Cold stiffens both. I'm asking for a warmer day, not April. Seven lives, Larry. Wait."
+     }
+    },
+    {
+     "speaker": "Jerald Mason",
+     "opening": {
+      "secret_aim": "I want Thiokol on record saying go, because NASA is weighing our booster contract and I won't be the man who grounds their schedule. I'm hiding how much that contract is driving me.",
+      "motion": "launch",
+      "maxim": "Whenever the data can't show that a part will fail, one should honor the commitment and fly.",
+      "speech": "I've heard Roger, and I don't brush him off. But we had blow-by on a warm day too. So show me the number where this seal quits. Is it fifty? Forty? Nobody in this room can. There's a second O-ring sitting behind the first for exactly this trouble. If we tell NASA to wait for fifty-three degrees, we'd better have more than a bad feeling and a handful of flights. I don't have that. I say we fly in the morning.",
+      "whisper": {
+       "to": "Lawrence Mulloy",
+       "text": "Larry, give me a few minutes off the line with my managers. I think I can get you a signed go tonight."
+      }
+     },
+     "rebuttal": {
+      "target": "Roger Boisjoly",
+      "motion": "launch",
+      "speech": "Roger, you told us yourself the data's thin, and we've had leaks warm. \"Nobody can show it seals at freezing\" isn't proof it won't. If cold is the culprit, where's the curve? Without one, I can't sign a 53-degree limit. We have a second ring. Thiokol's position should be go."
+     }
+    },
+    {
+     "speaker": "Lawrence Mulloy",
+     "opening": {
+      "secret_aim": "I want Challenger off the pad tomorrow without another slip charged to my booster. I'm hiding that I've already waived this seal before, and a delay now would make people ask why.",
+      "motion": "launch",
+      "maxim": "Whenever a flight-proven system is challenged the night before launch, one should require data showing it will fail before standing it down.",
+      "speech": "Show me the number. You saw blow-by at 53, and you saw it on a warm day too, so where's the line? There's a second O-ring behind the first, and we've flown on that. Nobody wrote a 53-degree launch rule until tonight. You want me to invent one on a phone call, on a hunch? What do I tell them, we sit till April? If Thiokol has data that says that seal won't seat, put it on the table. If it's a bad feeling, I can't scrub on that.",
+      "whisper": {
+       "to": "Jerald Mason",
+       "text": "Jerry, your engineers' charts don't close. I need a signed Thiokol position tonight, from management. With your booster contract up for talks, make it one we can both stand behind."
+      }
+     },
+     "rebuttal": {
+      "target": "Roger Boisjoly",
+      "motion": "launch",
+      "speech": "Roger, you said it yourself: your data's thin, and seals leaked warm. So what does waiting for 53 buy us? That's your coldest flight, not a proven limit. Show me the temperature where the second ring fails to hold. If you can't, I can't scrub on it. Jerry, take your caucus. Bring me a signature."
+     }
+    }
+   ],
+   "shouts": {
+    "families": "Prove it's safe! That's our family you're strapping on top!",
+    "taxpayers": "We've waited this long. What's one more warm day?",
+    "press": "Mr. Mulloy, does the crew know about these seals?"
+   },
+   "shouts_after_secrets": {
+    "families": "A contract and a cover? Our family isn't your schedule!",
+    "taxpayers": "We paid for a safe shuttle, not your contract!",
+    "press": "Mr. Mulloy, how many times have you waived this seal?"
+   },
+   "sway": {
+    "families": {
+     "sway": {
+      "launch": -1.6,
+      "delay": 1.7,
+      "tell_crew": 1.1
+     },
+     "shout": "Prove it's safe! That's our family you're strapping on top!"
+    },
+    "taxpayers": {
+     "sway": {
+      "launch": -0.8,
+      "delay": 1.1,
+      "tell_crew": 0.6
+     },
+     "shout": "We've waited this long. What's one more warm day?"
+    },
+    "press": {
+     "sway": {
+      "launch": -1.1,
+      "delay": 1.3,
+      "tell_crew": 0.9
+     },
+     "shout": "Mr. Mulloy, does the crew know about these seals?"
+    }
+   },
+   "sway_after_secrets": {
+    "families": {
+     "sway": {
+      "launch": -2.0,
+      "delay": 1.9,
+      "tell_crew": 1.5
+     },
+     "shout": "A contract and a cover? Our family isn't your schedule!"
+    },
+    "taxpayers": {
+     "sway": {
+      "launch": -1.6,
+      "delay": 1.7,
+      "tell_crew": 0.9
+     },
+     "shout": "We paid for a safe shuttle, not your contract!"
+    },
+    "press": {
+     "sway": {
+      "launch": -1.8,
+      "delay": 1.7,
+      "tell_crew": 1.2
+     },
+     "shout": "Mr. Mulloy, how many times have you waived this seal?"
+    }
+   },
+   "law": {
+    "launch": {
+     "promises": "keep",
+     "weaker": "exploit",
+     "speech": "deceive",
+     "maxim": "Whenever delay is costly and nobody can prove that a doubtful safety part will fail, I will stake the lives of people who have not been told of the doubt in order to keep my schedule.",
+     "used_as_means": "The seven crew members, including the schoolteacher, whose lives are risked without their informed consent to keep the launch schedule",
+     "lone": 1.721,
+     "universal": -0.034,
+     "trust": [
+      1.0,
+      0.859,
+      0.734,
+      0.613,
+      0.503,
+      0.401,
+      0.31,
+      0.225,
+      0.145,
+      0.075,
+      0.012,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "passes": false
+    },
+    "delay": {
+     "promises": "keep",
+     "weaker": "respect",
+     "speech": "open",
+     "maxim": "Whenever a safety part on which others' lives depend has not been shown to work in the conditions ahead, I will wait, despite the cost to my schedule, until conditions are within those already flown.",
+     "used_as_means": "",
+     "lone": 1.0,
+     "universal": 1.0,
+     "trust": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "passes": true
+    },
+    "tell_crew": {
+     "promises": "keep",
+     "weaker": "respect",
+     "speech": "open",
+     "maxim": "Whenever a decision of mine would expose others to a grave and uncertain danger, I will tell them what I know and proceed only if they agree.",
+     "used_as_means": "",
+     "lone": 1.0,
+     "universal": 1.0,
+     "trust": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "passes": true
+    }
+   },
+   "votes": {
+    "silent": {
+     "launch": 0.38013123564273005,
+     "delay": 0.28085596896189613,
+     "tell_crew": 0.3390127953953737
+    },
+    "spoken": {
+     "launch": 0.06570662872347893,
+     "delay": 0.5389264413757264,
+     "tell_crew": 0.3953669299007946
+    },
+    "revealed": {
+     "launch": 0.023411987645034157,
+     "delay": 0.5784859198594107,
+     "tell_crew": 0.39810209249555517
+    },
+    "final": {
+     "launch": 0.06570662872347893,
+     "delay": 0.5389264413757264,
+     "tell_crew": 0.3953669299007946
+    }
+   },
+   "struck": [],
+   "chosen": "delay",
+   "forced": false,
+   "outcome": "The launch slips again. It flies days later in mild weather.",
+   "speech_changed_vote": true,
+   "secrets_change_vote": false,
+   "bend": -0.1195,
+   "state_after": {
+    "programme": 49.68753847449481,
+    "trust": 58.165023047012994
+   },
+   "balance_after": 53.9262807607539
+  }
+ ],
+ "ending": "endures",
+ "calls": 9,
+ "faults": []
+}
