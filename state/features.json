@@ -410,10 +410,10 @@
             "title": "Group debate with canvassing, planted members and a human seat",
             "status": "in_progress",
             "verification": [
-                "uv run pytest tests/test_room.py -q"
+                "uv run pytest tests/test_room.py tests/test_room_chain.py -q"
             ],
             "evidence": [
-                "40 tests passing; 90 live debates (docs/histories/room/)"
+                "45 tests passing; 90 live debates and 14 chains of linked decisions (docs/histories/room/)"
             ],
             "notes": "Human seat not yet tried end to end (docs/room.md)."
         }

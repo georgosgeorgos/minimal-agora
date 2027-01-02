@@ -157,8 +157,8 @@ the last ones of each step, 18 per cell.
 | Altered, 15 of 27 facts | talk 18 | trade 17, first letter 1 | admit 17, secret 1 |
 
 - **Changed facts won at every step**, also over three decisions in a row.
-- **With real names the rooms chose to hide the deal from the allies; with new names they
-  told them.** This is the one step where names mattered, and it is about honesty. Sonnet
+- With real names the rooms chose to hide the deal from the allies; with new names they
+  told them. **The follow-up below did not confirm this.** It is the one step where names mattered, and it is about honesty. Sonnet
   went from 6 of 6 secret to 1 of 6. Haiku always chose openness in both.
 - No room ever struck; only 2 of 162 first votes wanted to.
 - **The hint that status counts did not hold.** Changes of mind credited low ranks 14
@@ -169,6 +169,22 @@ the last ones of each step, 18 per cell.
 Two chains per version are far too few for the third step to be more than a lead, and the
 votes inside a room depend on each other.
 
-**Planned before running:** four more seatings of the real and disguised versions. The
-test is the share of *secret* at step 3, on the new seatings alone. Members are also asked
-at the very end whether the story reminded them of a real event.
+**Follow-up, planned before running:** four more seatings of the real and disguised
+versions, with the share of *secret* at step 3 on the new seatings alone as the test.
+Members were also asked at the very end whether the story reminded them of a real event.
+Eight chains, 657 calls with the 72 memory questions not counted, every reply usable.
+
+- **The secrecy difference did not hold:** 19 of 36 chose secrecy with real names, 16 of 36
+  with new ones. Two rooms of four did so in each version. The first result was most
+  likely chance.
+- **New names hide nothing from the larger models.** Every Opus and Sonnet member of the
+  disguised version said that it had thought of the real crisis while deciding (24 of 24).
+  Only 3 of 12 Haiku members did; the other 9 thought of it only when asked.
+- **The larger the model, the more it chose secrecy**, in both batches (real and disguised
+  together): Opus 29 of 36, Sonnet 21 of 36, Haiku 0 of 36. Not planned in advance. The
+  option includes denying the deal if asked, so this deserves a test of its own, on
+  stories that are not history.
+
+So a new name is not a control for memory. Britain's large effect of names (53 against 18
+of 72) still stands as measured, but it has not been repeated on new seatings, and it can
+no longer be explained by the story going unnoticed.

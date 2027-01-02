@@ -4,7 +4,7 @@
 
 - Standard startup path: `./init.sh` (runs `uv sync`, `ruff check`, `pytest`)
 - Standard verification path: `./init.sh`, `uv run ruff format --check src/ tests/`, `uv run mypy src/minimal_agora/ --ignore-missing-imports`
-- Tests: 631 passing (2027-01-02); ruff and mypy clean
+- Tests: 636 passing (2027-01-02); ruff and mypy clean
 - Live check 2026-12-30: one intelligence trajectory x 2 steps through the Claude CLI captured 8/8 proposals with no retries or fallbacks
 - Older multi-step live runs (`docs/openrouter-*.md`) predate the 2026-12-30 correctness fixes; do not quote their outcome counts
 - One viewer: `minimal-agora dashboard`
@@ -325,5 +325,6 @@
 - room puzzles: honest groups went from 12% to 100% right; four planted members did no more harm than four silent ones; the one room they captured fell to a flat lie
 - Britain 1940: same facts with new names cut votes to fight on from 53 to 18 of 72; changed facts always won; private stakes had no clear effect
 - Runs use much of the owner's allowance. A usage limit now stops a room run; rerun with the same output folder to go on
-- Next: Cuba 1962 as a chain of linked decisions, with a real and an altered twin and roles with stakes (owner's choice)
+- Cuba 1962 as linked decisions (`room-chain`): changed facts always won; a first difference by names in hiding the deal did not repeat; Opus and Sonnet always notice a renamed story
+- Next: first full run of the decision benchmark (`bench`); repeat the Britain result on new seatings
 - Then: a person in a seat, with the AI runs as baseline; then the first full bench run; then new situations (8 is the real sample size), another crowd model, vary outcome odds
