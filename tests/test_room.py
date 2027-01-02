@@ -8,6 +8,7 @@ import pytest
 from minimal_agora.providers.protocol import AgentInvocationResult
 from minimal_agora.room.debate import (
     NAMES,
+    OutOfQuota,
     Room,
     changes,
     load_topic,
@@ -166,3 +167,16 @@ def test_disguised_names_are_gone():
         text = topic.model_dump_json(exclude={"name", "seats"})
         real = re.search("Brit|German|France|French|Ital|Munich|1940|United States", text)
         assert bool(real) == (topic.name == "britain_1940"), (topic.name, real)
+
+
+def test_a_usage_limit_stops_the_run_and_a_rerun_resumes(tmp_path):
+    class Limited:
+        async def invoke(self, *a, **k):
+            raise RuntimeError("You've hit your 5-hour limit")
+
+    topic = next(t for t in TOPICS if t.name == "well_pump")
+    with pytest.raises(OutOfQuota):
+        asyncio.run(run_rooms([topic], Limited(), tmp_path, set()))
+    assert not list(tmp_path.glob("*.json"))
+    first = asyncio.run(run_rooms([topic], Crowd(topic), tmp_path, set()))
+    assert asyncio.run(run_rooms([topic], Limited(), tmp_path, set())) == first

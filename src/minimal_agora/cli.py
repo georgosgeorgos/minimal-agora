@@ -848,7 +848,9 @@ def main() -> int:
     room_parser.add_argument("--seat", default=None, help="Join as this member, e.g. Ana")
     room_parser.add_argument("--rounds", type=int, default=2)
     room_parser.add_argument("-n", "--seeds", type=int, default=1)
-    room_parser.add_argument("-o", "--out", type=Path, default=Path("runs/room"))
+    room_parser.add_argument(
+        "-o", "--out", type=Path, default=Path("runs/room"), help="Finished debates here are kept"
+    )
     room_parser.add_argument("-c", "--concurrency", type=int, default=9)
     room_parser.add_argument("--provider", choices=["subprocess"], default=None)
 
@@ -2305,7 +2307,7 @@ def cmd_room(args) -> int:
     import yaml
 
     from minimal_agora.providers.subprocess_provider import ClaudeSubprocessProvider
-    from minimal_agora.room.debate import load_topic, run_rooms
+    from minimal_agora.room.debate import OutOfQuota, load_topic, run_rooms
 
     try:
         report = asyncio.run(
@@ -2322,7 +2324,7 @@ def cmd_room(args) -> int:
                 concurrency=args.concurrency,
             )
         )
-    except (OSError, ValueError, yaml.YAMLError) as exc:
+    except (OSError, ValueError, OutOfQuota, yaml.YAMLError) as exc:
         print(f"Error: {exc}")
         return 1
     print(json.dumps(report, indent=2))
