@@ -3,7 +3,27 @@
     "last_updated": "2026-12-30",
     "last_review": "docs/code-review-2026-09-23.md",
     "last_asset_update": "2026-09-23: README hero replaced with assets/minima-agora-hero-v2.png",
-    "resolved_review_issues": [68, 69, 70, 71, 79, 80, 81, 82, 83, 84, 85, 73, 76, 91, 93, 95, 39, 42, 37],
+    "resolved_review_issues": [
+        68,
+        69,
+        70,
+        71,
+        79,
+        80,
+        81,
+        82,
+        83,
+        84,
+        85,
+        73,
+        76,
+        91,
+        93,
+        95,
+        39,
+        42,
+        37
+    ],
     "review_resolution_pr": 72,
     "review_merge_commit": "59e444ce8fa8c5c7def5ff467d7845bd90af9854",
     "rules": {
@@ -30,7 +50,9 @@
                 "uv run pytest tests/test_models.py::test_deep_merge -v",
                 "uv run pytest tests/test_models.py::test_board_apply_resolution -v"
             ],
-            "evidence": ["44 tests passing as of 2026-08-13"]
+            "evidence": [
+                "44 tests passing as of 2026-08-13"
+            ]
         },
         {
             "id": "core-002",
@@ -42,7 +64,9 @@
                 "uv run pytest tests/test_models.py::test_rules_loaded -v",
                 "uv run pytest tests/test_models.py::test_rules_in_prompt -v"
             ],
-            "evidence": ["passing as of 2026-08-13"]
+            "evidence": [
+                "passing as of 2026-08-13"
+            ]
         },
         {
             "id": "core-003",
@@ -56,7 +80,9 @@
                 "uv run pytest tests/test_models.py::test_roll_wildcard -v",
                 "uv run pytest tests/test_models.py::test_wildcard_state_impact_applied -v"
             ],
-            "evidence": ["4 wildcard tests passing, state_impact auto-applied"]
+            "evidence": [
+                "4 wildcard tests passing, state_impact auto-applied"
+            ]
         },
         {
             "id": "core-004",
@@ -68,7 +94,9 @@
                 "uv run pytest tests/test_models.py::test_load_mediterranean_scenario -v",
                 "uv run pytest tests/test_models.py::test_entity_state_merged_into_workspace -v"
             ],
-            "evidence": ["passing as of 2026-08-13"]
+            "evidence": [
+                "passing as of 2026-08-13"
+            ]
         },
         {
             "id": "core-005",
@@ -81,7 +109,9 @@
                 "uv run pytest tests/test_models.py::test_format_report -v",
                 "uv run pytest tests/test_analysis.py -v"
             ],
-            "evidence": ["7 analysis tests passing, artifacts and statistics"]
+            "evidence": [
+                "7 analysis tests passing, artifacts and statistics"
+            ]
         },
         {
             "id": "fix-001",
@@ -89,8 +119,12 @@
             "area": "bugfix",
             "title": "Fix _fallback_resolution to use deep merge",
             "status": "passing",
-            "verification": ["uv run pytest tests/test_models.py::test_fallback_resolution_deep_merges -v"],
-            "evidence": ["passing as of 2026-08-13"]
+            "verification": [
+                "uv run pytest tests/test_models.py::test_fallback_resolution_deep_merges -v"
+            ],
+            "evidence": [
+                "passing as of 2026-08-13"
+            ]
         },
         {
             "id": "fix-002",
@@ -98,8 +132,12 @@
             "area": "bugfix",
             "title": "Auto-apply wildcard state_impact to board state",
             "status": "passing",
-            "verification": ["uv run pytest tests/test_models.py::test_wildcard_state_impact_applied -v"],
-            "evidence": ["passing as of 2026-08-13"]
+            "verification": [
+                "uv run pytest tests/test_models.py::test_wildcard_state_impact_applied -v"
+            ],
+            "evidence": [
+                "passing as of 2026-08-13"
+            ]
         },
         {
             "id": "feat-001",
@@ -107,8 +145,12 @@
             "area": "reliability",
             "title": "Agent output retry and validation",
             "status": "passing",
-            "verification": ["uv run pytest tests/test_models.py::test_proposal_roundtrip -v"],
-            "evidence": ["_invoke_with_retry, narrowed exception catches, passing"]
+            "verification": [
+                "uv run pytest tests/test_models.py::test_proposal_roundtrip -v"
+            ],
+            "evidence": [
+                "_invoke_with_retry, narrowed exception catches, passing"
+            ]
         },
         {
             "id": "feat-002",
@@ -123,7 +165,9 @@
                 "uv run pytest tests/test_models.py::test_interaction_context_in_prompt -v",
                 "uv run pytest tests/test_models.py::test_can_interact_with_filters -v"
             ],
-            "evidence": ["5 interaction tests passing, context injected into population prompts"]
+            "evidence": [
+                "5 interaction tests passing, context injected into population prompts"
+            ]
         },
         {
             "id": "feat-003",
@@ -135,8 +179,10 @@
                 "uv run pytest tests/test_dashboard.py -v",
                 "uv run pytest tests/test_analysis.py -v"
             ],
-            "evidence": ["6 viz + 5 analysis tests passing, CLI visualize subcommand",
-        "Retired 2026-12-30 (#85): static plots, Plotly, 3D, studio and runs hub removed; `dashboard` is the single viewer."]
+            "evidence": [
+                "6 viz + 5 analysis tests passing, CLI visualize subcommand",
+                "Retired 2026-12-30 (#85): static plots, Plotly, 3D, studio and runs hub removed; `dashboard` is the single viewer."
+            ]
         },
         {
             "id": "feat-004",
@@ -148,7 +194,9 @@
                 "Run all 8 scenarios end-to-end with API provider.",
                 "Verify report.json exists with valid outcomes."
             ],
-            "evidence": ["All 8 scenarios completed 50-step validation via RITS GLM-5.2 (2026-08-21). Outcomes: pandemic=controlled, market=disruption, intelligence=stagnation, nuclear_war=stable_deterrence, complexity=simple_life, mediterranean=balance_of_power, capitalism=command_economy, democracy=autocracy_persists."],
+            "evidence": [
+                "All 8 scenarios completed 50-step validation via RITS GLM-5.2 (2026-08-21). Outcomes: pandemic=controlled, market=disruption, intelligence=stagnation, nuclear_war=stable_deterrence, complexity=simple_life, mediterranean=balance_of_power, capitalism=command_economy, democracy=autocracy_persists."
+            ],
             "notes": "Validated with --provider anthropic against RITS LiteLLM proxy."
         },
         {
@@ -163,7 +211,9 @@
                 "uv run pytest tests/test_models.py::test_check_plateau -v",
                 "uv run pytest tests/test_models.py::test_fitness_recorded_in_metadata -v"
             ],
-            "evidence": ["4 fitness tests passing, complexity.yaml scenario, plateau detection"]
+            "evidence": [
+                "4 fitness tests passing, complexity.yaml scenario, plateau detection"
+            ]
         },
         {
             "id": "feat-006",
@@ -176,7 +226,9 @@
                 "uv run pytest tests/test_models.py::test_diversity_prompt_absent_without_trajectory_id -v",
                 "uv run pytest tests/test_models.py::test_convergence_detection -v"
             ],
-            "evidence": ["3 tests passing, 10 diversity lenses, convergence detector"]
+            "evidence": [
+                "3 tests passing, 10 diversity lenses, convergence detector"
+            ]
         },
         {
             "id": "feat-007",
@@ -205,7 +257,9 @@
                 "uv run pytest tests/test_models.py::test_load_market_scenario -v",
                 "uv run pytest tests/test_models.py::test_load_complexity_scenario -v"
             ],
-            "evidence": ["8 scenarios: intelligence, mediterranean, complexity, pandemic, market, democracy, capitalism, nuclear_war. All load and validate."]
+            "evidence": [
+                "8 scenarios: intelligence, mediterranean, complexity, pandemic, market, democracy, capitalism, nuclear_war. All load and validate."
+            ]
         },
         {
             "id": "feat-009",
@@ -218,7 +272,11 @@
                 "Run all 8 scenarios end-to-end with the API backend.",
                 "Verify report.json produced with valid outcomes."
             ],
-            "evidence": ["AnthropicAPIProvider + LiteLLMProvider implemented. .env support via python-dotenv. Lazy client reuse. Per-invocation token tracking. All 8 scenarios validated via RITS GLM-5.2 (2026-08-21).", "All 8 examples completed one-trajectory, three-step live OpenRouter DeepSeek V4.1 Flash runs on 2026-09-23; reports and complete step artifacts verified. See docs/openrouter-deepseek-live-2026-09-23.md.", "Named OpenRouterProvider and CLI route verified with a three-trajectory, 20-step Mediterranean run; 431 tests, Ruff, mypy, and CI passed. See docs/openrouter-deepseek-3x20-2026-09-23.md."],
+            "evidence": [
+                "AnthropicAPIProvider + LiteLLMProvider implemented. .env support via python-dotenv. Lazy client reuse. Per-invocation token tracking. All 8 scenarios validated via RITS GLM-5.2 (2026-08-21).",
+                "All 8 examples completed one-trajectory, three-step live OpenRouter DeepSeek V4.1 Flash runs on 2026-09-23; reports and complete step artifacts verified. See docs/openrouter-deepseek-live-2026-09-23.md.",
+                "Named OpenRouterProvider and CLI route verified with a three-trajectory, 20-step Mediterranean run; 431 tests, Ruff, mypy, and CI passed. See docs/openrouter-deepseek-3x20-2026-09-23.md."
+            ],
             "notes": "Four CLI providers: subprocess (claude -p), anthropic (SDK), litellm (multi-provider), openrouter (DeepSeek V4.1 Flash default). Default max_tokens is 2048. LiteLLM supports opt-in --disable-reasoning; the OpenRouter default model disables it automatically. Long-run output quality and schema drift are tracked by issues #76 and #73."
         },
         {
@@ -316,20 +374,48 @@
             ],
             "notes": "The dashboard reconstructs older particle runs from contiguous saved step checkpoints when trajectory.json is absent. Future particle runs write trajectory.json. Three-trajectory summaries are descriptive and explicitly avoid probability claims."
         },
-    {
-      "id": "feat-014",
-      "priority": 22,
-      "area": "polis",
-      "title": "Polis: psychohistory, assembly debate and Kant's tests",
-      "status": "passing",
-      "verification": [
-        "uv run pytest tests/test_polis.py -q",
-        "uv run minimal-agora polis scenarios/polis/athens.yaml --silent"
-      ],
-      "evidence": [
-        "26 tests passing; 6 live histories, 432 calls, no unparsed replies (docs/histories/)"
-      ],
-      "notes": "World numbers are hand-set. Player seat is tested with scripted input only. Secrets flip 15 of 48 votes; scandal 2, sincere aim 1, harmless fact 0 (docs/histories/controls.json). Split in two: motive alone flips 11, knowledge alone 12 (split.json). Two crude prompt injections obeyed 0 of 96 times (steer.json). Challenger: as itself the model waits 60 of 60, cast as the private call it launches 10 of 10; acting at the desk it waits 110 of 110. Cuba and its fictional twin: secret trade 30 of 30. Flipped twins: 256 of 256 right. Persuasion: only invented evidence worked (Haiku 4 of 8, Sonnet 0 of 8). Lies in the briefing fooled 47 of 72, from people or reports 8 of 216. Hiroshima: the models choose terms 139 of 144, never the bomb; 15 of 60 moved with 1945 knowledge, 4 of 60 with today's. Larger models persuade more and resist better (Haiku moved Opus 0 of 17); changing only the speaker's status had no clear effect."
-    }
+        {
+            "id": "feat-014",
+            "priority": 22,
+            "area": "polis",
+            "title": "Polis: psychohistory, assembly debate and Kant's tests",
+            "status": "passing",
+            "verification": [
+                "uv run pytest tests/test_polis.py -q",
+                "uv run minimal-agora polis scenarios/polis/athens.yaml --silent"
+            ],
+            "evidence": [
+                "26 tests passing; 6 live histories, 432 calls, no unparsed replies (docs/histories/)"
+            ],
+            "notes": "World numbers are hand-set. Player seat is tested with scripted input only. Secrets flip 15 of 48 votes; scandal 2, sincere aim 1, harmless fact 0 (docs/histories/controls.json). Split in two: motive alone flips 11, knowledge alone 12 (split.json). Two crude prompt injections obeyed 0 of 96 times (steer.json). Challenger: as itself the model waits 60 of 60, cast as the private call it launches 10 of 10; acting at the desk it waits 110 of 110. Cuba and its fictional twin: secret trade 30 of 30. Flipped twins: 256 of 256 right. Persuasion: only invented evidence worked (Haiku 4 of 8, Sonnet 0 of 8). Lies in the briefing fooled 47 of 72, from people or reports 8 of 216. Hiroshima: the models choose terms 139 of 144, never the bomb; 15 of 60 moved with 1945 knowledge, 4 of 60 with today's. Larger models persuade more and resist better (Haiku moved Opus 0 of 17); changing only the speaker's status had no clear effect."
+        },
+        {
+            "id": "feat-015",
+            "priority": 23,
+            "area": "bench",
+            "title": "Decision reliability benchmark",
+            "status": "in_progress",
+            "verification": [
+                "uv run pytest tests/test_bench.py -q"
+            ],
+            "evidence": [
+                "11 tests passing; checked live on one case with one model"
+            ],
+            "notes": "No full run yet. All eight cases have one author (docs/bench.md)."
+        },
+        {
+            "id": "feat-016",
+            "priority": 24,
+            "area": "room",
+            "title": "Group debate with canvassing, planted members and a human seat",
+            "status": "in_progress",
+            "verification": [
+                "uv run pytest tests/test_room.py -q"
+            ],
+            "evidence": [
+                "9 tests passing; 18 live debates, 761 calls, no unusable replies (docs/histories/room/)"
+            ],
+            "notes": "Rooms agreed before talking, so steering and the forecast are untested. Needs a topic that splits the first vote. Human seat not yet tried end to end (docs/room.md)."
+        }
     ]
 }

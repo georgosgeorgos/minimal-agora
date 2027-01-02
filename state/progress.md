@@ -4,7 +4,7 @@
 
 - Standard startup path: `./init.sh` (runs `uv sync`, `ruff check`, `pytest`)
 - Standard verification path: `./init.sh`, `uv run ruff format --check src/ tests/`, `uv run mypy src/minimal_agora/ --ignore-missing-imports`
-- Tests: 591 passing (2026-12-31); ruff and mypy clean
+- Tests: 600 passing (2027-01-02); ruff and mypy clean
 - Live check 2026-12-30: one intelligence trajectory x 2 steps through the Claude CLI captured 8/8 proposals with no retries or fallbacks
 - Older multi-step live runs (`docs/openrouter-*.md`) predate the 2026-12-30 correctness fixes; do not quote their outcome counts
 - One viewer: `minimal-agora dashboard`
@@ -321,4 +321,5 @@
 - Core question now: what does it take to change a choice the model remembers? The trusted briefing, not rhetoric, rank or doubt about memory
 - Hiroshima: easier to move than Challenger, harder with today's knowledge, almost never towards the bomb
 - bench: eight cases in four versions, built and tested, no full run yet (docs/bench.md)
-- Next: a group debate with many agents, mixed models, random status, a human seat and a forecast of the final vote; then the first full bench run; then new situations (8 is the real sample size), another crowd model, vary outcome odds
+- room: group debate built; 18 debates run, but 138 of 144 honest first votes already agreed, so steering and the forecast were not really tested (docs/room.md)
+- Next: a room topic that cannot be remembered and splits the first vote; then the first full bench run; then new situations (8 is the real sample size), another crowd model, vary outcome odds
