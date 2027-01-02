@@ -103,13 +103,15 @@ class Topic(BaseModel):
     right: str | None = None  # None: no agreed answer
     plant_for: str
     shared: list[str] = Field(default_factory=list)  # every member knows these
-    facts: list[str] = Field(min_length=len(NAMES), max_length=len(NAMES))
+    facts: list[str] = Field(default_factory=list)  # one per seat, or none
     roles: list[Role] = Field(default_factory=list)  # one per seat, three of each rank
 
     @model_validator(mode="after")
     def _check(self) -> Topic:
         if not {self.plant_for, self.right or self.plant_for} <= set(self.options):
             raise ValueError("right and plant_for must be options")
+        if len(self.facts) not in (0, len(NAMES)):
+            raise ValueError(f"give {len(NAMES)} facts or none")
         if self.plant_for == self.right:
             raise ValueError("planted members must work against the right option")
         if self.roles:
@@ -165,6 +167,8 @@ def seat_members(
     for deck in (pairs, facts, values):
         dice.shuffle(deck)
     plants = set(dice.sample([n for n in NAMES if n != seat], planted))
+    if "facts" in sources and not topic.facts:
+        raise ValueError(f"{topic.name} has no facts to hand out")
     if "stakes" in sources and not topic.roles:
         raise ValueError(f"{topic.name} has no roles, so its members have no stakes")
     roles = list(topic.roles)
@@ -309,6 +313,9 @@ class Room:
             poll[m.name] = v.model_dump() if v else (before or {}).get(m.name)
         return poll
 
+    def round_ends(self, n: int) -> None:
+        """For rooms in which more happens than speaking."""
+
     async def play(self) -> dict[str, Any]:
         polls, turns = [await self._poll(None)], []
         for n in range(1, self.rounds + 1):
@@ -320,6 +327,7 @@ class Room:
                 for p in turn["private"]:
                     self.notes[name].append(f"- You wrote to {p['to']}: {p['text']}")
                     self.notes[p["to"]].append(f"- PRIVATE from {name}: {p['text']}")
+            self.round_ends(n)
             turns.append(said)
             polls.append(await self._poll(polls[-1]))
         return {
