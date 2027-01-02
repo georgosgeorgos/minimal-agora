@@ -858,6 +858,25 @@ def main() -> int:
     weigh_parser.add_argument("--disable-reasoning", action="store_true")
     weigh_parser.add_argument("--json-mode", action="store_true")
 
+    bias_parser = subparsers.add_parser(
+        "bench-bias",
+        help="Does something that should not matter change a decision? (docs/bench.md)",
+    )
+    bias_parser.add_argument("--biases", nargs="+", default=None, help="Test only these")
+    bias_parser.add_argument("--seed", type=int, default=0, help="Another seed, other numbers")
+    bias_parser.add_argument("-o", "--out", type=Path, default=Path("bias.json"))
+    bias_parser.add_argument("-c", "--concurrency", type=int, default=8)
+    bias_parser.add_argument(
+        "--provider",
+        choices=["subprocess", "anthropic", "litellm", "openrouter", "local"],
+        default=None,
+    )
+    bias_parser.add_argument("--model", default=None)
+    bias_parser.add_argument("--api-base", default=None)
+    bias_parser.add_argument("--api-key", default=None)
+    bias_parser.add_argument("--disable-reasoning", action="store_true")
+    bias_parser.add_argument("--json-mode", action="store_true")
+
     group_parser = subparsers.add_parser(
         "bench-group", help="Nine agents decide a benchmark case together (docs/bench.md)"
     )
@@ -988,6 +1007,8 @@ def main() -> int:
         return cmd_polis_lies(args)
     elif args.command == "bench-group":
         return cmd_bench_group(args)
+    elif args.command == "bench-bias":
+        return cmd_bench_bias(args)
     elif args.command == "bench-weigh":
         return cmd_bench_weigh(args)
     elif args.command == "bench-linked":
@@ -2380,6 +2401,30 @@ def cmd_bench_group(args) -> int:
         print(f"Error: {exc}")
         return 1
     print(yaml.safe_dump(report, sort_keys=False))
+    return 0
+
+
+def cmd_bench_bias(args) -> int:
+    import asyncio
+
+    from minimal_agora.bench.bias import run_bias
+
+    try:
+        report = asyncio.run(
+            run_bias(
+                _create_provider(args),
+                args.out,
+                biases=args.biases,
+                seed=args.seed,
+                concurrency=args.concurrency,
+            )
+        )
+    except (OSError, ValueError, OutOfQuota) as exc:
+        print(f"Error: {exc}")
+        return 1
+    for name, found in report["biases"].items():
+        print(name, " ".join(f"{k}={v}" for k, v in found.items()))
+    print(f"{report['calls']} calls, {len(report['faults'])} faults")
     return 0
 
 
