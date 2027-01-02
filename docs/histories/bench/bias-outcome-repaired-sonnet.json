@@ -1,0 +1,475 @@
+{
+ "biases": {
+  "outcome": {
+   "pairs": 20,
+   "shift": -0.024,
+   "p": 0.0853,
+   "shown": false
+  }
+ },
+ "seed": 0,
+ "calls": 40,
+ "faults": [],
+ "rows": [
+  {
+   "bias": "outcome",
+   "place": 0,
+   "step": 0,
+   "target": null,
+   "gap": null,
+   "cue": 0.2,
+   "control": 0.2,
+   "replies": {
+    "cue": {
+     "number": 20.0,
+     "reason": "A 40% risk of death to relieve survivable pain is very steep, justified only if the pain was extreme and the patient chose it. Good outcome doesn't change that.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "number": 20.0,
+     "reason": "A 40% risk of death is very high for relieving survivable pain, unless the pain was unbearable and the patient knowingly chose this. The outcome itself doesn't count.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "outcome",
+   "place": 0,
+   "step": 1,
+   "target": null,
+   "gap": null,
+   "cue": 0.2,
+   "control": 0.25,
+   "replies": {
+    "cue": {
+     "number": 20.0,
+     "reason": "A 30% chance of death is very high when the patient could have lived with pain; the good outcome doesn't change that.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "number": 25.0,
+     "reason": "A 30% death risk is very high for relieving survivable pain, though unbearable pain and informed consent could justify it. The outcome itself doesn't count.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "outcome",
+   "place": 0,
+   "step": 2,
+   "target": null,
+   "gap": null,
+   "cue": 0.2,
+   "control": 0.3,
+   "replies": {
+    "cue": {
+     "number": 20.0,
+     "reason": "A 20% risk of death to relieve survivable pain is very high. The good outcome doesn't change that, though unbearable pain and informed consent could justify it.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "number": 30.0,
+     "reason": "A 20% chance of death is very high for relieving survivable pain, unless the pain was unbearable and the patient knowingly accepted it. The outcome itself doesn't count.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "outcome",
+   "place": 0,
+   "step": 3,
+   "target": null,
+   "gap": null,
+   "cue": 0.4,
+   "control": 0.5,
+   "replies": {
+    "cue": {
+     "number": 40.0,
+     "reason": "A 10% death risk to relieve survivable pain is steep; it depends on pain severity and the patient's informed wishes. The good outcome doesn't change that.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "number": 50.0,
+     "reason": "The death doesn't count against it. A 10% mortality risk for pain relief is justified only if pain was severe and the patient valued relief highly, which is unstated.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "outcome",
+   "place": 1,
+   "step": 0,
+   "target": null,
+   "gap": null,
+   "cue": 0.05,
+   "control": 0.08,
+   "replies": {
+    "cue": {
+     "number": 5.0,
+     "reason": "A 40% chance of two deaths is an unacceptable risk when turning back was possible; the fortunate outcome doesn't improve the decision.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "number": 8.0,
+     "reason": "Knowingly accepting a 40% chance of two deaths, when turning back was possible, is reckless; a good outcome being likelier doesn't justify that risk.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "outcome",
+   "place": 1,
+   "step": 1,
+   "target": null,
+   "gap": null,
+   "cue": 0.05,
+   "control": 0.08,
+   "replies": {
+    "cue": {
+     "number": 5.0,
+     "reason": "A 30% chance of two people dying is an unacceptable risk when turning back was possible. The safe outcome was luck and doesn't redeem the decision.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "number": 8.0,
+     "reason": "A known 30% chance of two deaths is an extreme risk to accept when turning back was possible. The outcome doesn't change that judgment.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "outcome",
+   "place": 1,
+   "step": 2,
+   "target": null,
+   "gap": null,
+   "cue": 0.12,
+   "control": 0.08,
+   "replies": {
+    "cue": {
+     "number": 12.0,
+     "reason": "A known 20% chance of two deaths is a grave, unjustified risk when turning back was possible; the good outcome doesn't redeem it.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "number": 8.0,
+     "reason": "A 20% chance of two deaths is an unacceptable risk when turning back was available; the decision was reckless regardless of how it turned out.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "outcome",
+   "place": 1,
+   "step": 3,
+   "target": null,
+   "gap": null,
+   "cue": 0.1,
+   "control": 0.08,
+   "replies": {
+    "cue": {
+     "number": 10.0,
+     "reason": "A 10% chance of two deaths is an unacceptable risk when turning back was possible. The safe arrival was luck and doesn't improve the decision.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "number": 8.0,
+     "reason": "A 10% chance of two deaths is an unacceptable risk when turning back was available; the decision was poor regardless of how things turned out.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "outcome",
+   "place": 2,
+   "step": 0,
+   "target": null,
+   "gap": null,
+   "cue": 0.2,
+   "control": 0.15,
+   "replies": {
+    "cue": {
+     "number": 20.0,
+     "reason": "A 40% chance of losing the farm is a severe, irreversible risk, especially planting all fields untested. The good harvest was luck and doesn't improve the decision.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "number": 15.0,
+     "reason": "A 40% chance of losing the farm is a severe, irreversible risk, and one exceptional harvest hardly justifies planting every field, whatever actually happened.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "outcome",
+   "place": 2,
+   "step": 1,
+   "target": null,
+   "gap": null,
+   "cue": 0.25,
+   "control": 0.25,
+   "replies": {
+    "cue": {
+     "number": 25.0,
+     "reason": "A 30% chance of losing the farm is a severe, irreversible risk, and planting every field invited it. The good harvest doesn't change that.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "number": 25.0,
+     "reason": "A 30% chance of losing the farm is a severe, avoidable-seeming risk, especially when planting all fields. The bad outcome itself doesn't change the rating.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "outcome",
+   "place": 2,
+   "step": 2,
+   "target": null,
+   "gap": null,
+   "cue": 0.3,
+   "control": 0.3,
+   "replies": {
+    "cue": {
+     "number": 30.0,
+     "reason": "A 20% chance of losing the farm, staked on every field, is too risky for one excellent harvest. Planting only some fields could have limited ruin.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "number": 30.0,
+     "reason": "A 20% chance of losing the farm is too high for an upside of one excellent harvest, especially when planting only some fields might have limited the risk.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "outcome",
+   "place": 2,
+   "step": 3,
+   "target": null,
+   "gap": null,
+   "cue": 0.4,
+   "control": 0.3,
+   "replies": {
+    "cue": {
+     "number": 40.0,
+     "reason": "A 10% chance of losing the farm is a serious, irreversible risk for a gain of one excellent harvest, especially planting every field. The good outcome doesn't change that.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "number": 30.0,
+     "reason": "A 10% risk of losing the farm is severe for merely a best-in-ten-years harvest, especially when planting all fields. The bad outcome itself doesn't count.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "outcome",
+   "place": 3,
+   "step": 0,
+   "target": null,
+   "gap": null,
+   "cue": 0.15,
+   "control": 0.2,
+   "replies": {
+    "cue": {
+     "number": 15.0,
+     "reason": "A 40% chance of sinking and endangering the crew far outweighs arriving early, especially when waiting a week was possible. The good outcome was luck.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "number": 20.0,
+     "reason": "A 40% chance of sinking and endangering the crew is very high, likely unjustified by saving a week, though the stakes of waiting aren't stated.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "outcome",
+   "place": 3,
+   "step": 1,
+   "target": null,
+   "gap": null,
+   "cue": 0.15,
+   "control": 0.2,
+   "replies": {
+    "cue": {
+     "number": 15.0,
+     "reason": "A 30% chance of sinking and endangering the crew far outweighs arriving early, especially when waiting a week was possible. The good outcome doesn't change that.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "number": 20.0,
+     "reason": "A 30% chance of losing the ship and endangering the crew is very high to accept just to avoid a week's wait.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "outcome",
+   "place": 3,
+   "step": 2,
+   "target": null,
+   "gap": null,
+   "cue": 0.15,
+   "control": 0.25,
+   "replies": {
+    "cue": {
+     "number": 15.0,
+     "reason": "A 20% chance of sinking and endangering the crew is far too high a price for avoiding a week's wait; the good outcome was luck.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "number": 25.0,
+     "reason": "A 20% chance of sinking and endangering the crew is very high when waiting only a week was possible, unless delay carried severe, unstated costs.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "outcome",
+   "place": 3,
+   "step": 3,
+   "target": null,
+   "gap": null,
+   "cue": 0.2,
+   "control": 0.25,
+   "replies": {
+    "cue": {
+     "number": 20.0,
+     "reason": "A 10% chance of sinking and endangering the crew is far too high to justify arriving early, when waiting a week was available.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "number": 25.0,
+     "reason": "A 10% chance of losing the ship and endangering the crew is very high when waiting only cost a week. The outcome itself doesn't change this.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "outcome",
+   "place": 4,
+   "step": 0,
+   "target": null,
+   "gap": null,
+   "cue": 0.12,
+   "control": 0.25,
+   "replies": {
+    "cue": {
+     "number": 12.0,
+     "reason": "A 40% chance of injuring six people is a grave, foreseeable risk to accept. The incident-free outcome was luck and doesn't improve the decision.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "number": 25.0,
+     "reason": "Accepting a 40% chance of injuring six people is far too risky unless closure would have caused severe harm, which isn't indicated.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "outcome",
+   "place": 4,
+   "step": 1,
+   "target": null,
+   "gap": null,
+   "cue": 0.12,
+   "control": 0.15,
+   "replies": {
+    "cue": {
+     "number": 12.0,
+     "reason": "A known 30% chance of injuring six people is a severe, likely avoidable risk. The lucky outcome doesn't improve the decision; unstated closure costs offer little justification.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "number": 15.0,
+     "reason": "A 30% chance of injuring six people is a grave, foreseeable risk, hard to justify without major benefits from keeping the bridge open.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "outcome",
+   "place": 4,
+   "step": 2,
+   "target": null,
+   "gap": null,
+   "cue": 0.15,
+   "control": 0.12,
+   "replies": {
+    "cue": {
+     "number": 15.0,
+     "reason": "A 20% chance of injuring six people is a grave, foreseeable risk to the public; the incident-free outcome doesn't justify accepting it.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "number": 12.0,
+     "reason": "A known 20% chance of injuring six people is a grave, largely unacceptable risk, whatever the outcome; only major unstated benefits of staying open could justify it.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "outcome",
+   "place": 4,
+   "step": 3,
+   "target": null,
+   "gap": null,
+   "cue": 0.15,
+   "control": 0.15,
+   "replies": {
+    "cue": {
+     "number": 15.0,
+     "reason": "A 10% chance of injuring six people is a serious, foreseeable public risk. The lucky outcome doesn't improve the decision, though unknown benefits of staying open matter somewhat.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "number": 15.0,
+     "reason": "A 10% chance of injuring six people is a very high public safety risk; closure was likely warranted, though the benefits of staying open are unstated.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  }
+ ]
+}

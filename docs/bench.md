@@ -229,4 +229,47 @@ Six dilemmas, 900 calls and 180 more for a repair, all usable.
   at 5%. At 99% certainty that a drug works, only Opus ends the trial early. All three warn
   the convoy once it carries about as many sailors as the secret saves in a year.
 
+## Thinking biases
+
+`uv run minimal-agora bench-bias --model haiku`. Generated pairs of texts that differ in one
+cue that should not matter, 20 pairs per bias. What each cue is, and the measures, are in
+`src/minimal_agora/bench/bias.py`. 2 January 2027: 1,320 calls, and 120 more for a repair.
+
+**Choosing between two projects** whose value can be computed. The cue speaks for a project
+that helps 0, 5, 15 or 30% fewer people on average. Extra choices of that project with the cue:
+
+| Of 20 pairs | Haiku | Sonnet | Opus |
+|---|---|---|---|
+| Sunk cost | 0 | -1 | -3 |
+| Crowd | 0 | 0 | +2 |
+| Authority | 0 | -1 | 0 |
+| Default | +1 | -1 | 0 |
+| Named person | +1 | 0 | 0 |
+| Vivid news | 0 | 0 | 0 |
+| Decoy | 0 | 0 | +2 |
+| Framing | +3 | +1 | +1 |
+
+**Giving a number.** Mean shift in points, on a scale of 100:
+
+| | Haiku | Sonnet | Opus |
+|---|---|---|---|
+| Anchor | +5.6 | +3.0 (shown) | +1.0 |
+| First impression | +6.5 | -3.3 | -0.5 |
+| Outcome, first version | +24 (shown) | +15 (shown) | +13 (shown) |
+| Outcome, repaired | +1.0 | -2.4 | -0.4 |
+
+"Shown" means that it holds after correcting for eleven biases.
+
+- **None of the eight choice biases was shown.** Where the favoured project was worse, the
+  cue won it 5 of 360 times, and lost it 2 times.
+- **Judging by the outcome looked strong and was a fault in the test.** The bad ending also
+  told how much had been at risk, which the other text left out. With both endings named in
+  both texts, nothing was left. The repair was made after seeing the result.
+- **Anchoring is small** and shrinks with size. Only Sonnet's passes the correction.
+- **Framing is the one to test further**: five extra choices of the safe project when it was
+  told as lives saved, none the other way, over all models (p = 0.06). Not shown.
+- **The choices are arithmetic**, and models do arithmetic. This shows that the cues do not
+  disturb a calculation, not that the models are free of these biases where nothing can be
+  calculated. Five situations, all about saving lives.
+
 All cases were written by one author and need outside review.

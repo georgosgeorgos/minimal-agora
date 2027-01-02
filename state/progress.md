@@ -332,5 +332,6 @@
 - groups on bench cases (`bench-group`): honest 94% right; 4 silent planted 95%; 4 free to lie 82%, and none lied; 4 told to lie 67%. Opus was never fooled, Haiku gave up what it had seen itself
 - conflicting reasons (`bench-weigh`): order, wording and names move the switch hardly more than chance; larger models are steadier
 - outside review sorted in docs/review-2027-01-02.md: repeats teach little (182 of 192 equal), groups must be compared as groups, five steps were too tight
-- Next: bench version 2 with generated cases and bias pairs; then a second model family; then groups on new seats and Britain again
+- thinking biases (`bench-bias`): none of eight shown where the better option can be computed; small anchoring; outcome bias was a fault of the test
+- Next: the same biases where nothing can be computed; then in groups; then a second model family, groups on new seats, Britain again
 - Then: a person in a seat, with the AI runs as baseline; then new situations (8 is the real sample size), another crowd model, vary outcome odds

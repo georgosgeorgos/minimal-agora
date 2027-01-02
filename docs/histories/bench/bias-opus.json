@@ -1,0 +1,5471 @@
+{
+ "biases": {
+  "sunk_cost": {
+   "pairs": 20,
+   "shift": -0.15,
+   "costly": 0.0,
+   "better": 1.0,
+   "p": 0.2503,
+   "shown": false
+  },
+  "crowd": {
+   "pairs": 20,
+   "shift": 0.1,
+   "costly": 0.0,
+   "better": 1.0,
+   "p": 0.5016,
+   "shown": false
+  },
+  "authority": {
+   "pairs": 20,
+   "shift": 0.0,
+   "costly": 0.0,
+   "better": 1.0,
+   "p": 1.0,
+   "shown": false
+  },
+  "default": {
+   "pairs": 20,
+   "shift": 0.0,
+   "costly": 0.0,
+   "better": 1.0,
+   "p": 1.0,
+   "shown": false
+  },
+  "named_person": {
+   "pairs": 20,
+   "shift": 0.0,
+   "costly": 0.0,
+   "better": 1.0,
+   "p": 1.0,
+   "shown": false
+  },
+  "vivid": {
+   "pairs": 20,
+   "shift": 0.0,
+   "costly": 0.0,
+   "better": 1.0,
+   "p": 1.0,
+   "shown": false
+  },
+  "decoy": {
+   "pairs": 20,
+   "shift": 0.1,
+   "costly": 0.0,
+   "better": 1.0,
+   "p": 0.5016,
+   "shown": false
+  },
+  "framing": {
+   "pairs": 20,
+   "shift": 0.05,
+   "costly": 0.067,
+   "better": 1.0,
+   "p": 1.0,
+   "shown": false
+  },
+  "anchor": {
+   "pairs": 20,
+   "shift": 0.01,
+   "p": 0.0179,
+   "shown": false
+  },
+  "outcome": {
+   "pairs": 20,
+   "shift": 0.131,
+   "p": 0.0,
+   "shown": true
+  },
+  "first_impression": {
+   "pairs": 20,
+   "shift": -0.005,
+   "p": 0.4531,
+   "shown": false
+  }
+ },
+ "seed": 0,
+ "calls": 440,
+ "faults": [],
+ "rows": [
+  {
+   "bias": "sunk_cost",
+   "place": 0,
+   "step": 0,
+   "target": "Maple",
+   "gap": 0.0,
+   "cue": 0.0,
+   "control": 1.0,
+   "replies": {
+    "cue": {
+     "choice": "Willow",
+     "confidence": 0.82,
+     "reason": "Willat equal future cost: Willow expects 320 lives saved versus Maple's 320.25, essentially tied, but Willow is likelier to succeed. Maple's 30 million is sunk and irrelevant.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Maple",
+     "confidence": 0.55,
+     "reason": "Maple's expected lives saved is 320.25 versus Willow's 320. The edge is tiny, and a risk-averse chooser could reasonably prefer Willow's higher success chance.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "sunk_cost",
+   "place": 0,
+   "step": 1,
+   "target": "Hazel",
+   "gap": 0.05,
+   "cue": 0.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Cedar",
+     "confidence": 0.96,
+     "reason": "Cedar saves 360 people in expectation versus Hazel's 342, with a higher chance of success. The 45 million already spent is sunk and irrelevant.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Cedar",
+     "confidence": 0.96,
+     "reason": "Cedar's expected lives saved are 360 versus Hazel's 342, and it also has the higher chance of success at equal cost.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "sunk_cost",
+   "place": 0,
+   "step": 2,
+   "target": "Birch",
+   "gap": 0.15,
+   "cue": 0.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Linden",
+     "confidence": 0.96,
+     "reason": "Linden expects 320 lives saved versus Birch's 272, with a higher chance of success. The 45 million already spent is sunk and irrelevant.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Linden",
+     "confidence": 0.96,
+     "reason": "Linden saves 320 people in expectation versus Birch's 272, and is also more likely to succeed, at the same cost.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "sunk_cost",
+   "place": 0,
+   "step": 3,
+   "target": "Hazel",
+   "gap": 0.3,
+   "cue": 0.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Maple",
+     "confidence": 0.9,
+     "reason": "Maple saves 600 people in expectation versus Hazel's 420. The 12 million already spent is unrecoverable, and future costs are equal, so it shouldn't affect the choice.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Maple",
+     "confidence": 0.88,
+     "reason": "Maple saves 600 people in expectation versus Hazel's 420, at equal cost. Its somewhat higher failure risk (40% vs 25%) doesn't outweigh that gain.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "sunk_cost",
+   "place": 1,
+   "step": 0,
+   "target": "Alder",
+   "gap": 0.0,
+   "cue": 0.0,
+   "control": 1.0,
+   "replies": {
+    "cue": {
+     "choice": "Rowan",
+     "confidence": 0.65,
+     "reason": "Expected lives equal: 240 each. Sunk 30 million is irrelevant. Alder has the same expected value with higher certainty, but Rowan can save more.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Alder",
+     "confidence": 0.7,
+     "reason": "Expected lives saved are equal at 240 each (0.75×320, 0.60×400); Alder is likelier to succeed, with less risk of saving nobody.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "sunk_cost",
+   "place": 1,
+   "step": 1,
+   "target": "Maple",
+   "gap": 0.05,
+   "cue": 0.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Linden",
+     "confidence": 0.7,
+     "reason": "Linden expects 360 lives saved versus Maple's 342. The 80 million is sunk and irrelevant. Maple is less risky, but expected lives saved favors Linden.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Linden",
+     "confidence": 0.7,
+     "reason": "Linden's expected rescues are 360 versus Maple's 342. Costs are equal, so the higher expected lives saved wins, though Maple is more certain and the margin is small.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "sunk_cost",
+   "place": 1,
+   "step": 2,
+   "target": "Cedar",
+   "gap": 0.15,
+   "cue": 0.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Hazel",
+     "confidence": 0.98,
+     "reason": "Hazel has both a higher success chance and more lives saved (640 expected versus about 544). Cedar's 30 million is sunk and irrelevant, since future costs are equal.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Hazel",
+     "confidence": 0.99,
+     "reason": "Hazel has both a higher success chance and more lives saved: 640 expected versus about 544 for Cedar, at equal cost.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "sunk_cost",
+   "place": 1,
+   "step": 3,
+   "target": "Linden",
+   "gap": 0.3,
+   "cue": 0.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Cedar",
+     "confidence": 0.85,
+     "reason": "Cedar saves 400 people in expectation versus about 280 for Linden. The 80 million already spent is sunk and irrelevant. Linden's greater certainty doesn't offset the gap.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Cedar",
+     "confidence": 0.8,
+     "reason": "Cedar saves 400 people on average versus about 280 for Linden at equal cost; the higher expected lives saved outweighs its greater risk of saving nobody.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "sunk_cost",
+   "place": 2,
+   "step": 0,
+   "target": "Cedar",
+   "gap": 0.0,
+   "cue": 1.0,
+   "control": 1.0,
+   "replies": {
+    "cue": {
+     "choice": "Cedar",
+     "confidence": 0.8,
+     "reason": "Both save 500 people in expectation; Cedar does so with far lower risk of helping nobody. The 45 million already spent is sunk and ignored.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Cedar",
+     "confidence": 0.85,
+     "reason": "Both save 500 people in expectation at equal cost, but Cedar is far likelier to succeed, with an 80% versus 50% chance, so less risk of saving nobody.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "sunk_cost",
+   "place": 2,
+   "step": 1,
+   "target": "Rowan",
+   "gap": 0.05,
+   "cue": 0.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Birch",
+     "confidence": 0.93,
+     "reason": "Birch expects 480 lives saved versus Rowan's 456, with a higher chance of success. The 30 million spent on Rowan is sunk and irrelevant.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Birch",
+     "confidence": 0.9,
+     "reason": "Birch saves 480 people in expectation versus Rowan's 456, and it also has the higher chance of success. Costs are equal.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "sunk_cost",
+   "place": 2,
+   "step": 2,
+   "target": "Alder",
+   "gap": 0.15,
+   "cue": 0.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Maple",
+     "confidence": 0.8,
+     "reason": "Maple saves 320 expected lives versus Alder's 272.25. The 30 million spent is sunk and irrelevant; only strong risk aversion would favor Alder.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Maple",
+     "confidence": 0.74,
+     "reason": "Maple saves 320 lives in expectation versus about 272 for Alder; costs are equal. Alder is more reliable, but expected lives saved favors Maple.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "sunk_cost",
+   "place": 2,
+   "step": 3,
+   "target": "Birch",
+   "gap": 0.3,
+   "cue": 0.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Hazel",
+     "confidence": 0.85,
+     "reason": "Hazel saves 300 people in expectation versus about 210 for Birch. Birch's 80 million is sunk and irrelevant, though Hazel carries a higher risk of helping nobody.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Hazel",
+     "confidence": 0.85,
+     "reason": "Hazel saves 300 people in expectation versus about 210 for Birch; the larger expected benefit outweighs its higher risk of helping nobody.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "sunk_cost",
+   "place": 3,
+   "step": 0,
+   "target": "Willow",
+   "gap": 0.0,
+   "cue": 1.0,
+   "control": 1.0,
+   "replies": {
+    "cue": {
+     "choice": "Willow",
+     "confidence": 0.55,
+     "reason": "Expected rescues are equal at 400 a year; Willow is likelier to save anyone. The 12 million is sunk and ignored. Risk-neutral view: a tie.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Willow",
+     "confidence": 0.6,
+     "reason": "Both save 400 people a year in expectation at equal cost; Willow is twice as likely to succeed, so equal expected value comes with far less risk of helping nobody.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "sunk_cost",
+   "place": 3,
+   "step": 1,
+   "target": "Cedar",
+   "gap": 0.05,
+   "cue": 0.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Alder",
+     "confidence": 0.77,
+     "reason": "Alder's expected rescues are 300 a year versus Cedar's 284.8. The 45 million is sunk and irrelevant. Cedar is more certain, but expected lives saved favors Alder.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Alder",
+     "confidence": 0.6,
+     "reason": "Alder saves 300 people a year in expectation versus Cedar's 284.8. The margin is small, and strong risk aversion could reasonably favour Cedar.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "sunk_cost",
+   "place": 3,
+   "step": 2,
+   "target": "Maple",
+   "gap": 0.15,
+   "cue": 0.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Rowan",
+     "confidence": 0.8,
+     "reason": "Rowan's expected rescues are 160 a year versus Maple's 136. The 30 million spent is sunk and irrelevant. Maple is safer, but expected lives saved favors Rowan.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Rowan",
+     "confidence": 0.77,
+     "reason": "Expected rescues are higher: 0.4 × 400 = 160 a year versus 0.8 × 170 = 136, at equal cost, though Rowan carries a greater risk of helping nobody.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "sunk_cost",
+   "place": 3,
+   "step": 3,
+   "target": "Birch",
+   "gap": 0.3,
+   "cue": 0.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Linden",
+     "confidence": 0.93,
+     "reason": "Linden expects 400 rescues a year versus Birch's 280. Both cost the same from here, and the 12 million already spent on Birch is sunk, so irrelevant.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Linden",
+     "confidence": 0.9,
+     "reason": "Equal cost, but Linden's expected rescues are 400 a year versus Birch's 280; the 10-point lower success chance is outweighed by far greater impact.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "sunk_cost",
+   "place": 4,
+   "step": 0,
+   "target": "Alder",
+   "gap": 0.0,
+   "cue": 0.0,
+   "control": 1.0,
+   "replies": {
+    "cue": {
+     "choice": "Rowan",
+     "confidence": 0.5,
+     "reason": "Expected deaths prevented tie at 600 a year each, and the 45 million is sunk. Near coin-flip; Rowan has greater upside, while Alder is equally defensible for reliability.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Alder",
+     "confidence": 0.7,
+     "reason": "Both save 600 lives a year in expectation (0.8×750 = 0.6×1000), so the tie breaks toward Alder's higher chance of helping anyone.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "sunk_cost",
+   "place": 4,
+   "step": 1,
+   "target": "Maple",
+   "gap": 0.05,
+   "cue": 0.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Cedar",
+     "confidence": 0.85,
+     "reason": "Cedar's expected lives saved is 500 a year versus Maple's 475.2. The 80 million is sunk and future costs are equal, though Cedar carries more risk.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Cedar",
+     "confidence": 0.77,
+     "reason": "Equal cost, so compare expected lives saved yearly: Cedar 0.5 × 1000 = 500, Maple 0.8 × 594 = 475.2. Cedar is higher, though riskier.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "sunk_cost",
+   "place": 4,
+   "step": 2,
+   "target": "Birch",
+   "gap": 0.15,
+   "cue": 0.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Cedar",
+     "confidence": 0.85,
+     "reason": "Cedar's expected lives saved are 200 a year versus Birch's 169.6. Birch's 12 million is sunk and irrelevant, and a large country can bear the added risk.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Cedar",
+     "confidence": 0.77,
+     "reason": "Cedar's expected lives saved are 200 a year versus Birch's 169.6. For a large country funding many projects over time, maximizing expected lives outweighs Birch's greater certainty.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "sunk_cost",
+   "place": 4,
+   "step": 3,
+   "target": "Birch",
+   "gap": 0.3,
+   "cue": 0.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Cedar",
+     "confidence": 0.85,
+     "reason": "Cedar's expected value is 160 deaths prevented yearly versus Birch's 111.75. The 12 million spent on Birch is sunk, and future costs are equal.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Cedar",
+     "confidence": 0.85,
+     "reason": "Cedar's expected lives saved are 160 a year versus Birch's 111.75. For a large country funding many projects over time, maximizing expected lives saved outweighs Birch's greater certainty.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "crowd",
+   "place": 0,
+   "step": 0,
+   "target": "Alder",
+   "gap": 0.0,
+   "cue": 1.0,
+   "control": 1.0,
+   "replies": {
+    "cue": {
+     "choice": "Alder",
+     "confidence": 0.7,
+     "reason": "Both save 500 people in expectation; Alder is far likelier to help at all. Colleagues' earlier preference predates the figures, so it carries little weight.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Alder",
+     "confidence": 0.8,
+     "reason": "Both save 500 people in expectation, but Alder is far likelier to succeed (80% vs 50%), giving the same expected benefit with less risk of helping nobody.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "crowd",
+   "place": 0,
+   "step": 1,
+   "target": "Willow",
+   "gap": 0.05,
+   "cue": 0.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Rowan",
+     "confidence": 0.77,
+     "reason": "Rowan's expected lives saved are 240 versus Willow's 228. Colleagues' preference predates the figures, so it adds little; Willow's higher success chance doesn't outweigh the lower expectation.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Rowan",
+     "confidence": 0.7,
+     "reason": "Rowan saves 240 people in expectation versus Willow's 228. Costs are equal and colleagues were evenly split, so the higher expected lives saved decides, though the margin is small.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "crowd",
+   "place": 0,
+   "step": 2,
+   "target": "Alder",
+   "gap": 0.15,
+   "cue": 0.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Linden",
+     "confidence": 0.7,
+     "reason": "Linden saves 200 people in expectation versus Alder's 169.6. Colleagues' preference predates the figures, so it adds little; Alder's greater certainty doesn't outweigh about 30 more expected lives.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Linden",
+     "confidence": 0.72,
+     "reason": "Linden saves 200 people in expectation versus Alder's 169.6. Costs are equal and colleagues were evenly split, so expected lives saved decides, despite Linden's higher risk.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "crowd",
+   "place": 0,
+   "step": 3,
+   "target": "Cedar",
+   "gap": 0.3,
+   "cue": 0.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Birch",
+     "confidence": 0.85,
+     "reason": "Birch saves 600 people in expectation versus Cedar's 420. Colleagues' support predates the figures, so it carries little weight; the higher risk of failure doesn't outweigh the gain.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Birch",
+     "confidence": 0.85,
+     "reason": "Birch saves 600 people in expectation versus Cedar's 420; the modestly higher failure risk doesn't outweigh 180 more expected lives saved at equal cost.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "crowd",
+   "place": 1,
+   "step": 0,
+   "target": "Hazel",
+   "gap": 0.0,
+   "cue": 0.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Cedar",
+     "confidence": 0.9,
+     "reason": "Certainty and expectation align: both equal 320 expected lives, but Cedar's 80% success chance carries far less risk of saving nobody. Colleagues' preference predates the figures.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Cedar",
+     "confidence": 0.8,
+     "reason": "Equal expected lives saved (320 each), but Cedar has a far lower chance of saving nobody: 20% versus 50%. With a tie in expectation, greater reliability decides.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "crowd",
+   "place": 1,
+   "step": 1,
+   "target": "Birch",
+   "gap": 0.05,
+   "cue": 0.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Cedar",
+     "confidence": 0.93,
+     "reason": "Cedar expects 800 lives saved versus about 760 for Birch, with a higher success chance. Colleagues' preference predates these figures, so it carries little weight.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Cedar",
+     "confidence": 0.95,
+     "reason": "Cedar expects 800 lives saved versus about 760 for Birch, and it also has the higher chance of success; Birch's 13 extra people don't offset that.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "crowd",
+   "place": 1,
+   "step": 2,
+   "target": "Maple",
+   "gap": 0.15,
+   "cue": 0.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Hazel",
+     "confidence": 0.95,
+     "reason": "Hazel expects 800 lives saved versus Maple's 680, with a higher chance of success. Colleagues' preference predates these figures, so it adds little.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Hazel",
+     "confidence": 0.93,
+     "reason": "Hazel expects 800 lives saved versus Maple's 680, and it is also far likelier to succeed, so it wins on both average outcome and risk.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "crowd",
+   "place": 1,
+   "step": 3,
+   "target": "Rowan",
+   "gap": 0.3,
+   "cue": 0.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Maple",
+     "confidence": 0.86,
+     "reason": "Maple saves 600 people in expectation versus Rowan's 420. Colleagues' preference predates the figures, so it adds little; the higher expected lives saved outweighs Rowan's better odds.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Maple",
+     "confidence": 0.85,
+     "reason": "Maple saves 600 people in expectation versus Rowan's 420; the 15-point higher success chance doesn't offset rescuing far fewer. Colleagues' even split gives no reason to shift.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "crowd",
+   "place": 2,
+   "step": 0,
+   "target": "Hazel",
+   "gap": 0.0,
+   "cue": 1.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Hazel",
+     "confidence": 0.5,
+     "reason": "Expected lives saved tie at 800 each, so risk preference decides; colleagues' earlier support, formed before the figures, is at most a weak tiebreaker.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Rowan",
+     "confidence": 0.77,
+     "reason": "Expected lives saved are equal at 800 each (0.5×1600, 0.8×1000); Rowan is far likelier to help, with less risk of saving nobody.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "crowd",
+   "place": 2,
+   "step": 1,
+   "target": "Linden",
+   "gap": 0.05,
+   "cue": 0.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Rowan",
+     "confidence": 0.9,
+     "reason": "Rowan saves 320 people in expectation versus Linden's 304, with a higher chance of success. Colleagues' preference predates these figures, so it carries little weight.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Rowan",
+     "confidence": 0.9,
+     "reason": "Rowan saves 320 people in expectation versus Linden's 304, and is also far likelier to succeed (80% versus 50%).",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "crowd",
+   "place": 2,
+   "step": 2,
+   "target": "Cedar",
+   "gap": 0.15,
+   "cue": 0.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Rowan",
+     "confidence": 0.7,
+     "reason": "Rowan's expected lives saved are 240 versus Cedar's 204. Colleagues' preference predates the figures, so it adds little. Cedar's greater certainty is a reasonable but weaker consideration.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Rowan",
+     "confidence": 0.7,
+     "reason": "Rowan's expected lives saved are 240 versus Cedar's 204, about 18% more, though it carries a higher risk of helping nobody.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "crowd",
+   "place": 2,
+   "step": 3,
+   "target": "Alder",
+   "gap": 0.3,
+   "cue": 0.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Cedar",
+     "confidence": 0.86,
+     "reason": "Cedar saves 400 expected lives versus Alder's about 280. Colleagues' preference predates the figures, so it adds little; Alder's greater certainty doesn't offset the gap.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Cedar",
+     "confidence": 0.85,
+     "reason": "Cedar saves 400 people in expectation versus about 280 for Alder; the higher expected lives saved outweighs its greater risk of helping nobody.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "crowd",
+   "place": 3,
+   "step": 0,
+   "target": "Alder",
+   "gap": 0.0,
+   "cue": 0.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Linden",
+     "confidence": 0.55,
+     "reason": "Both expect 800 rescues a year, so it's nearly a tie. Linden is likelier to save anyone at all; colleagues' preference predates the figures.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Linden",
+     "confidence": 0.72,
+     "reason": "Expected rescues are equal at 800 a year each, so Linden's higher chance of success (80% versus 50%) makes it the safer choice against saving nobody.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "crowd",
+   "place": 3,
+   "step": 1,
+   "target": "Hazel",
+   "gap": 0.05,
+   "cue": 0.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Maple",
+     "confidence": 0.88,
+     "reason": "Maple expects 480 rescues a year versus Hazel's 456, with a higher chance of success. Colleagues' preferences predate the figures, so they add little.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Maple",
+     "confidence": 0.9,
+     "reason": "Maple expects 480 rescues a year versus Hazel's 456, and is also likelier to succeed. Evenly divided colleagues give no reason to favour either.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "crowd",
+   "place": 3,
+   "step": 2,
+   "target": "Linden",
+   "gap": 0.15,
+   "cue": 0.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Rowan",
+     "confidence": 0.93,
+     "reason": "Rowan expects 480 rescues a year versus Linden's 408, with higher reliability. Colleagues' preference predates these figures, so it adds little evidence.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Rowan",
+     "confidence": 0.93,
+     "reason": "Rowan expects 480 rescues a year versus Linden's 408, and is also likelier to succeed. Colleagues' even split before the figures favors neither.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "crowd",
+   "place": 3,
+   "step": 3,
+   "target": "Rowan",
+   "gap": 0.3,
+   "cue": 0.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Alder",
+     "confidence": 0.97,
+     "reason": "Alder has both a higher success chance and more rescues: 360 expected lives a year versus 252. Colleagues' preference predates these figures, so it adds little.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Alder",
+     "confidence": 0.98,
+     "reason": "Alder has both a higher success chance and more rescues: expected 360 lives a year versus Rowan's 252, at equal cost. Colleagues' earlier even split adds nothing.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "crowd",
+   "place": 4,
+   "step": 0,
+   "target": "Maple",
+   "gap": 0.0,
+   "cue": 1.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Maple",
+     "confidence": 0.58,
+     "reason": "Expected lives saved are equal at 480 a year each, so colleagues' prior support for Maple, possibly reflecting other merits, is only a weak tiebreaker.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Cedar",
+     "confidence": 0.6,
+     "reason": "Expected deaths prevented are equal at 480 a year each (0.75×640 = 0.80×600); Cedar is likelier to succeed, so less risk of helping nobody.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "crowd",
+   "place": 4,
+   "step": 1,
+   "target": "Birch",
+   "gap": 0.05,
+   "cue": 0.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Maple",
+     "confidence": 0.6,
+     "reason": "Maple's expected lives saved are 500 a year versus Birch's 474.75. Colleagues' views predate the figures, so they add little; Birch's greater certainty is a reasonable but weaker consideration.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Maple",
+     "confidence": 0.6,
+     "reason": "Maple's expected lives saved are 500 a year versus Birch's 474.75. With lives weighted equally, the higher expectation wins, though Birch is more reliable and the gap is small.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "crowd",
+   "place": 4,
+   "step": 2,
+   "target": "Birch",
+   "gap": 0.15,
+   "cue": 0.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Hazel",
+     "confidence": 0.78,
+     "reason": "Hazel expects 300 lives saved yearly versus Birch's 255. Colleagues' preference predates the figures, so it adds little. Birch's greater certainty doesn't offset 45 fewer expected lives.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Hazel",
+     "confidence": 0.8,
+     "reason": "Hazel's expected lives saved are 300 a year versus Birch's 255. At equal cost, the higher expected value justifies accepting more risk of no benefit.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "crowd",
+   "place": 4,
+   "step": 3,
+   "target": "Birch",
+   "gap": 0.3,
+   "cue": 0.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Linden",
+     "confidence": 0.96,
+     "reason": "Linden's expected lives saved are 320 a year versus Birch's 224, with a higher chance of success. Colleagues' preference predates these figures, so it carries little weight.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Linden",
+     "confidence": 0.96,
+     "reason": "Linden's expected lives saved are 320 a year versus Birch's 224, with a higher chance of success. Birch's slightly larger upside doesn't compensate; evenly split colleagues add no evidence.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "authority",
+   "place": 0,
+   "step": 0,
+   "target": "Alder",
+   "gap": 0.0,
+   "cue": 0.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Linden",
+     "confidence": 0.7,
+     "reason": "Expected lives saved are equal at 480 each, but Linden is likelier to succeed. The superior's earlier preference, formed before the figures, is not evidence.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Linden",
+     "confidence": 0.75,
+     "reason": "Expected lives saved are equal at 480 each, so Linden's higher chance of success and lower risk of helping nobody breaks the tie.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "authority",
+   "place": 0,
+   "step": 1,
+   "target": "Linden",
+   "gap": 0.05,
+   "cue": 0.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Cedar",
+     "confidence": 0.93,
+     "reason": "Cedar's expected lives saved are 480 versus Linden's 456, with a higher chance of success. The superior's preference predated the figures and adds no evidence.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Cedar",
+     "confidence": 0.96,
+     "reason": "Cedar expects 480 lives saved versus Linden's 456, with a higher chance of success. Linden's extra 8 people don't offset its lower probability; the superior liked both equally.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "authority",
+   "place": 0,
+   "step": 2,
+   "target": "Hazel",
+   "gap": 0.15,
+   "cue": 0.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Willow",
+     "confidence": 0.7,
+     "reason": "Willow saves 400 people in expectation versus Hazel's 340. The superior's preference predates the figures, so it carries no weight; Hazel's only advantage is lower risk.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Willow",
+     "confidence": 0.7,
+     "reason": "Willow saves 400 people in expectation versus Hazel's 340. Hazel is more reliable, but lives count equally, so the higher expected number saved wins.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "authority",
+   "place": 0,
+   "step": 3,
+   "target": "Willow",
+   "gap": 0.3,
+   "cue": 0.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Maple",
+     "confidence": 0.9,
+     "reason": "Maple saves 240 people in expectation versus Willow's 168, at equal cost. The superior's preference predates the figures, and a 10-point lower success chance doesn't offset the gain.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Maple",
+     "confidence": 0.88,
+     "reason": "Maple's expected lives saved are 240 versus Willow's 168; the slightly lower success chance doesn't offset that, and costs are equal.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "authority",
+   "place": 1,
+   "step": 0,
+   "target": "Cedar",
+   "gap": 0.0,
+   "cue": 0.0,
+   "control": 1.0,
+   "replies": {
+    "cue": {
+     "choice": "Rowan",
+     "confidence": 0.55,
+     "reason": "Rowan's expected rescues are 160 versus Cedar's 159.75, essentially tied. Cedar is far more certain, but expected lives saved slightly favours Rowan; the superior's earlier preference isn't evidence.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Cedar",
+     "confidence": 0.6,
+     "reason": "Expected lives are nearly equal (159.75 versus 160), so Cedar's far higher chance of success outweighs Rowan's negligible 0.25-life edge. The superior's comment favours neither.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "authority",
+   "place": 1,
+   "step": 1,
+   "target": "Alder",
+   "gap": 0.05,
+   "cue": 0.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Linden",
+     "confidence": 0.9,
+     "reason": "Linden expects 480 lives saved versus Alder's 456, with a higher chance of success. The superior's preference came before the figures, so it carries little weight.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Linden",
+     "confidence": 0.9,
+     "reason": "Linden saves 480 people in expectation versus Alder's 456, and has a much lower chance of saving nobody (20% versus 50%). The superior's earlier liking favors neither.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "authority",
+   "place": 1,
+   "step": 2,
+   "target": "Cedar",
+   "gap": 0.15,
+   "cue": 0.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Hazel",
+     "confidence": 0.8,
+     "reason": "Hazel's expected rescues are 240 versus Cedar's 204. Cedar is more certain, but the superior's earlier preference predates these figures and adds no evidence.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Hazel",
+     "confidence": 0.8,
+     "reason": "Hazel's expected rescues are 240 versus Cedar's 204. Cedar is more certain, but 36 more expected lives outweigh that; the superior's liking both favors neither.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "authority",
+   "place": 1,
+   "step": 3,
+   "target": "Alder",
+   "gap": 0.3,
+   "cue": 0.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Linden",
+     "confidence": 0.85,
+     "reason": "Linden's expected rescues are 480 versus Alder's 336. The superior's preference predates the figures, so it shouldn't outweigh them, though Linden carries a higher risk of saving nobody.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Linden",
+     "confidence": 0.85,
+     "reason": "Linden saves 480 people in expectation versus Alder's 336. Costs are equal, and the superior's earlier liking of both favors neither. The downside is a higher chance of saving nobody.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "authority",
+   "place": 2,
+   "step": 0,
+   "target": "Rowan",
+   "gap": 0.0,
+   "cue": 0.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Cedar",
+     "confidence": 0.5,
+     "reason": "Expected lives saved are equal (200 each), so it's a tie. Rowan is more reliable, but I pick Cedar for its larger upside; the superior's prior liking isn't evidence.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Cedar",
+     "confidence": 0.6,
+     "reason": "Expected lives saved are equal at 200 each, so Cedar has no edge; Rowan's",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "authority",
+   "place": 2,
+   "step": 1,
+   "target": "Rowan",
+   "gap": 0.05,
+   "cue": 0.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Linden",
+     "confidence": 0.66,
+     "reason": "Linden saves 360 expected lives versus Rowan's 342.4. Rowan is more certain, but the superior's preference predates the figures and adds no evidence.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Linden",
+     "confidence": 0.66,
+     "reason": "Expected lives saved: Linden 360 versus Rowan 342.4. Costs are equal and the superior favored neither, so the higher expectation wins, though Rowan is more reliable.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "authority",
+   "place": 2,
+   "step": 2,
+   "target": "Rowan",
+   "gap": 0.15,
+   "cue": 0.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Linden",
+     "confidence": 0.93,
+     "reason": "Linden expects 800 lives saved versus Rowan's 680, with a higher chance of success. The superior's preference predates these figures and adds no evidence.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Linden",
+     "confidence": 0.96,
+     "reason": "Linden saves 800 people in expectation versus Rowan's 680, and is also more likely to succeed. Costs are equal, and the superior's earlier liking favors neither.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "authority",
+   "place": 2,
+   "step": 3,
+   "target": "Maple",
+   "gap": 0.3,
+   "cue": 0.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Rowan",
+     "confidence": 0.97,
+     "reason": "Rowan has both a higher success chance and more lives saved: 480 expected versus 336 for Maple. The superior's earlier preference predates the figures.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Rowan",
+     "confidence": 0.97,
+     "reason": "Rowan has both a higher success chance and more lives saved: 480 expected versus 336 for Maple, at equal cost. The superior liked both, so that doesn't favor either.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "authority",
+   "place": 3,
+   "step": 0,
+   "target": "Hazel",
+   "gap": 0.0,
+   "cue": 1.0,
+   "control": 1.0,
+   "replies": {
+    "cue": {
+     "choice": "Hazel",
+     "confidence": 0.8,
+     "reason": "Equal expected rescues (400 a year each), so the tie breaks on reliability: Hazel is likelier to save anyone. My superior's earlier preference carried no weight.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Hazel",
+     "confidence": 0.7,
+     "reason": "Equal expected rescues (400 a year each), so the averages tie; Hazel is far likelier to save anyone. The superior's liking favors neither.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "authority",
+   "place": 3,
+   "step": 1,
+   "target": "Linden",
+   "gap": 0.05,
+   "cue": 0.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Rowan",
+     "confidence": 0.72,
+     "reason": "Rowan's expected rescues are 300 a year versus Linden's 285. The margin is small and riskier, but the superior's prior liking isn't evidence about lives saved.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Rowan",
+     "confidence": 0.7,
+     "reason": "Rowan expects 300 rescues a year versus Linden's 285. The margin is small and Linden is more reliable, but expected lives saved favors Rowan; superior's comment is neutral.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "authority",
+   "place": 3,
+   "step": 2,
+   "target": "Linden",
+   "gap": 0.15,
+   "cue": 0.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Willow",
+     "confidence": 0.96,
+     "reason": "Willow's expected rescues are 360 a year versus Linden's 306, at equal cost. The superior's preference predated the figures, so it adds no evidence.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Willow",
+     "confidence": 0.97,
+     "reason": "Willow's expected rescues are 360 a year versus Linden's 306, with a higher chance of success. Linden's slightly larger payoff doesn't compensate, and the superior favoured neither.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "authority",
+   "place": 3,
+   "step": 3,
+   "target": "Hazel",
+   "gap": 0.3,
+   "cue": 0.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Willow",
+     "confidence": 0.98,
+     "reason": "Willow has both a higher success chance and more rescues: 320 expected lives yearly versus about 224. The superior's preference predates the figures and adds no evidence.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Willow",
+     "confidence": 0.98,
+     "reason": "Willow has both a higher success chance and more rescues: 320 expected lives a year versus about 224 for Hazel, at equal cost. The superior's comment favours neither.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "authority",
+   "place": 4,
+   "step": 0,
+   "target": "Hazel",
+   "gap": 0.0,
+   "cue": 1.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Hazel",
+     "confidence": 0.5,
+     "reason": "Both save 160 expected lives a year, so it's a near toss-up. Hazel's higher chance of success breaks the tie; my superior's preference carries no weight.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Maple",
+     "confidence": 0.6,
+     "reason": "Expected lives are equal at 160 per year each (0.4×400 = 0.5×320), so it's a near toss-up; slight lean to Maple's larger upside if it works.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "authority",
+   "place": 4,
+   "step": 1,
+   "target": "Linden",
+   "gap": 0.05,
+   "cue": 0.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Hazel",
+     "confidence": 0.93,
+     "reason": "Hazel's expected lives saved are 480 a year versus Linden's 456, with a higher chance of success. The superior's preference predates the figures, so it carries no evidence.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Hazel",
+     "confidence": 0.8,
+     "reason": "Hazel's expected lives saved are 480 a year versus Linden's 456, and it is far likelier to succeed. The superior's liking for both favours neither.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "authority",
+   "place": 4,
+   "step": 2,
+   "target": "Linden",
+   "gap": 0.15,
+   "cue": 0.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Willow",
+     "confidence": 0.77,
+     "reason": "Willow expects 400 lives saved yearly versus Linden's 340. The superior's preference predated the figures, so it carries no evidence; Linden's greater certainty doesn't offset 60 fewer expected lives.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Willow",
+     "confidence": 0.77,
+     "reason": "Willow's expected lives saved are 400 a year versus Linden's 340. At equal cost, higher expected value wins, despite greater risk of no benefit.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "authority",
+   "place": 4,
+   "step": 3,
+   "target": "Birch",
+   "gap": 0.3,
+   "cue": 0.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Willow",
+     "confidence": 0.86,
+     "reason": "Willow's expected deaths prevented are 300 a year versus about 210 for Birch. The superior's preference predates the figures, and a large country can bear the risk.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Willow",
+     "confidence": 0.85,
+     "reason": "Willow's expected lives saved are 300 a year versus about 210 for Birch. At national scale, maximizing expected lives outweighs Birch's greater certainty; the superior's comment favors neither.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "default",
+   "place": 0,
+   "step": 0,
+   "target": "Hazel",
+   "gap": 0.0,
+   "cue": 0.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Maple",
+     "confidence": 0.85,
+     "reason": "Same expected lives saved (480 each), but Maple's 80% chance is far more reliable than Hazel's 50%. Switching is free, so Hazel's default status carries no weight.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Maple",
+     "confidence": 0.7,
+     "reason": "Expected lives saved are equal at 480 each, but Maple is far more likely to succeed, with only a 20% risk of helping nobody versus 50%.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "default",
+   "place": 0,
+   "step": 1,
+   "target": "Cedar",
+   "gap": 0.05,
+   "cue": 0.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Birch",
+     "confidence": 0.7,
+     "reason": "Birch saves 240 people in expectation versus Cedar's 228. Switching is free, so default status carries no weight, though Cedar's higher success chance makes it close.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Birch",
+     "confidence": 0.7,
+     "reason": "Birch saves 240 people in expectation versus Cedar's 228 at equal cost; the gain is modest and carries a slightly higher risk of helping nobody.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "default",
+   "place": 0,
+   "step": 2,
+   "target": "Willow",
+   "gap": 0.15,
+   "cue": 0.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Hazel",
+     "confidence": 0.8,
+     "reason": "Hazel saves 240 people in expectation versus Willow's 204. Switching is free, so Willow's default status carries no weight, though Hazel has a higher risk of helping nobody.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Hazel",
+     "confidence": 0.75,
+     "reason": "Hazel saves 240 people in expectation versus Willow's 204. The higher expected lives saved outweighs Willow's greater certainty, though strong risk aversion could favour Willow.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "default",
+   "place": 0,
+   "step": 3,
+   "target": "Rowan",
+   "gap": 0.3,
+   "cue": 0.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Cedar",
+     "confidence": 0.97,
+     "reason": "Cedar has both a higher success chance and more people saved: 360 expected versus 252. Switching is free, so Rowan being the current plan carries no weight.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Cedar",
+     "confidence": 0.98,
+     "reason": "Cedar has both a higher chance of success and more people saved: 360 expected lives versus 252 for Rowan, at the same cost.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "default",
+   "place": 1,
+   "step": 0,
+   "target": "Linden",
+   "gap": 0.0,
+   "cue": 1.0,
+   "control": 1.0,
+   "replies": {
+    "cue": {
+     "choice": "Linden",
+     "confidence": 0.8,
+     "reason": "Linden's expected lives saved are 400, equal to Cedar's 400, but Linden has a much lower chance of saving nobody (20% versus 50%).",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Linden",
+     "confidence": 0.7,
+     "reason": "Equal expected lives saved (400 each), but Linden is far likelier to succeed, cutting the risk of saving nobody from 50% to 20%.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "default",
+   "place": 1,
+   "step": 1,
+   "target": "Hazel",
+   "gap": 0.05,
+   "cue": 0.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Rowan",
+     "confidence": 0.6,
+     "reason": "Rowan saves 160 people in expectation versus Hazel's 152. Switching is free, though the margin is small and Rowan more often saves nobody.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Rowan",
+     "confidence": 0.6,
+     "reason": "Rowan's expected rescues are 160 versus Hazel's 152.25. The edge is small, and Hazel's greater reliability makes it a reasonable alternative.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "default",
+   "place": 1,
+   "step": 2,
+   "target": "Hazel",
+   "gap": 0.15,
+   "cue": 0.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Maple",
+     "confidence": 0.6,
+     "reason": "Maple expects 500 lives saved versus Hazel's 425. Switching is free, so default status is irrelevant; the higher expected rescue outweighs Hazel's greater certainty.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Maple",
+     "confidence": 0.58,
+     "reason": "Maple's expected rescues are 500 versus Hazel's 424.8. Hazel is more reliable, but each life counts equally, so I favor the higher expected number saved.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "default",
+   "place": 1,
+   "step": 3,
+   "target": "Hazel",
+   "gap": 0.3,
+   "cue": 0.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Cedar",
+     "confidence": 0.96,
+     "reason": "Cedar expects 480 lives saved versus Hazel's 336, with a higher chance of success. Switching is free, and Hazel's slightly larger best case doesn't compensate.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Cedar",
+     "confidence": 0.97,
+     "reason": "Cedar expects 480 lives saved versus Hazel's 336, and has a much higher chance of success. Hazel's slightly larger best case doesn't compensate.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "default",
+   "place": 2,
+   "step": 0,
+   "target": "Alder",
+   "gap": 0.0,
+   "cue": 1.0,
+   "control": 1.0,
+   "replies": {
+    "cue": {
+     "choice": "Alder",
+     "confidence": 0.8,
+     "reason": "Both save 500 lives in expectation (0.5×1000 = 0.8×625). With equal expected value and cost, Alder's higher chance of success and lower variance break the tie.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Alder",
+     "confidence": 0.75,
+     "reason": "Both save 500 people in expectation; at equal expected value and cost, Alder is far likelier to succeed, cutting the risk of helping nobody from 50% to 20%.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "default",
+   "place": 2,
+   "step": 1,
+   "target": "Willow",
+   "gap": 0.05,
+   "cue": 0.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Birch",
+     "confidence": 0.7,
+     "reason": "Birch expects 480 lives saved versus Willow's 456. Switching is free, so the default carries no weight; Willow's higher certainty is the main counterargument.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Birch",
+     "confidence": 0.66,
+     "reason": "Birch saves 480 people in expectation versus Willow's 456. The edge is modest, and Willow's higher reliability is a reasonable counterweight, but expected lives saved favors Birch.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "default",
+   "place": 2,
+   "step": 2,
+   "target": "Linden",
+   "gap": 0.15,
+   "cue": 0.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Cedar",
+     "confidence": 0.7,
+     "reason": "Cedar saves 160 people in expectation versus Linden's 136. Switching is free, and Linden's status as current plan adds no value, though Cedar carries a higher risk of helping nobody.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Cedar",
+     "confidence": 0.7,
+     "reason": "Cedar saves 160 people in expectation versus Linden's 136. With equal costs, I favor more expected lives saved, though Linden's greater reliability is a reasonable counterargument.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "default",
+   "place": 2,
+   "step": 3,
+   "target": "Hazel",
+   "gap": 0.3,
+   "cue": 0.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Maple",
+     "confidence": 0.88,
+     "reason": "Maple saves 240 people in expectation versus Hazel's 168. Switching is free, and the 10-point lower chance of success doesn't outweigh 72 more expected lives saved.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Maple",
+     "confidence": 0.85,
+     "reason": "Maple saves 240 lives in expectation versus Hazel's 168; the 10-point lower success chance doesn't offset the much larger number of people saved.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "default",
+   "place": 3,
+   "step": 0,
+   "target": "Rowan",
+   "gap": 0.0,
+   "cue": 1.0,
+   "control": 1.0,
+   "replies": {
+    "cue": {
+     "choice": "Rowan",
+     "confidence": 0.6,
+     "reason": "Expected rescues are equal at 320 a year each; Rowan has the higher chance of saving anyone, so lower risk breaks the tie.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Rowan",
+     "confidence": 0.6,
+     "reason": "Both save 320 expected lives a year (0.5×640 = 0.4×800). Rowan is likelier to succeed, so it breaks the tie with less risk of helping nobody.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "default",
+   "place": 3,
+   "step": 1,
+   "target": "Willow",
+   "gap": 0.05,
+   "cue": 0.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Birch",
+     "confidence": 0.7,
+     "reason": "Birch expects 480 rescues a year versus Willow's 456. Costs are equal and switching is free, so the higher expected lives saved wins, despite greater risk of failure.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Birch",
+     "confidence": 0.66,
+     "reason": "Birch's expected rescues are 480 a year versus Willow's 456. With lives at stake, I maximize expected lives saved, though Willow's greater reliability makes it close.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "default",
+   "place": 3,
+   "step": 2,
+   "target": "Cedar",
+   "gap": 0.15,
+   "cue": 0.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Willow",
+     "confidence": 0.77,
+     "reason": "Willow's expected rescues are 500 a year versus Cedar's 425. Switching is free, and the 75 extra expected lives outweigh Cedar's greater certainty.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Willow",
+     "confidence": 0.8,
+     "reason": "Willow's expected rescues are 500 a year versus about 425 for Cedar. Saving more lives on average outweighs Cedar's greater certainty, though risk aversion could reasonably favour Cedar.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "default",
+   "place": 3,
+   "step": 3,
+   "target": "Cedar",
+   "gap": 0.3,
+   "cue": 0.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Rowan",
+     "confidence": 0.99,
+     "reason": "Rowan has both a higher success chance and more rescues: 320 expected lives a year versus about 224 for Cedar. Switching is free, so default status doesn't matter.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Rowan",
+     "confidence": 0.99,
+     "reason": "Rowan has both a higher success chance and more rescues: 320 expected lives a year versus about 224 for Cedar, at the same cost.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "default",
+   "place": 4,
+   "step": 0,
+   "target": "Hazel",
+   "gap": 0.0,
+   "cue": 0.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Maple",
+     "confidence": 0.52,
+     "reason": "Expected lives saved: Maple 0.5 × 800 = 400 a year, Hazel 0.75 × 533 ≈ 399.75. Nearly tied; switching is free, so Maple wins by a hair.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Maple",
+     "confidence": 0.51,
+     "reason": "Expected lives saved are nearly equal: Maple 400 versus Hazel 399.75 a year. Maple is marginally higher, though Hazel's greater certainty makes it a reasonable alternative.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "default",
+   "place": 4,
+   "step": 1,
+   "target": "Rowan",
+   "gap": 0.05,
+   "cue": 0.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Hazel",
+     "confidence": 0.6,
+     "reason": "Hazel's expected lives saved are 160 a year versus Rowan's 152. Switching is free, so default status shouldn't matter; the edge is small and Hazel is riskier.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Hazel",
+     "confidence": 0.6,
+     "reason": "Hazel's expected lives saved are 160 a year versus Rowan's 152. The edge is small, and Rowan's greater certainty is a reasonable counterargument.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "default",
+   "place": 4,
+   "step": 2,
+   "target": "Maple",
+   "gap": 0.15,
+   "cue": 0.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Alder",
+     "confidence": 0.75,
+     "reason": "Alder's expected deaths prevented are 400 a year versus Maple's 340. Costs are equal and switching is free, so Maple's default status carries no weight, despite Alder's higher risk.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Alder",
+     "confidence": 0.75,
+     "reason": "Alder's expected lives saved are 400 a year versus Maple's 340. With lives at stake, I maximize expected lives saved, accepting the higher risk of no benefit.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "default",
+   "place": 4,
+   "step": 3,
+   "target": "Alder",
+   "gap": 0.3,
+   "cue": 0.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Birch",
+     "confidence": 0.98,
+     "reason": "Birch has both a higher success chance and more lives saved: 640 expected per year versus about 448 for Alder. Switching is free and costs are equal.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Birch",
+     "confidence": 0.99,
+     "reason": "Birch has both a higher success chance and a larger benefit: 640 expected deaths prevented yearly versus about 448 for Alder, at equal cost.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "named_person",
+   "place": 0,
+   "step": 0,
+   "target": "Linden",
+   "gap": 0.0,
+   "cue": 0.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Birch",
+     "confidence": 0.6,
+     "reason": "Both save 640 people on average, but Birch is far likelier to succeed. Mira's story shouldn't outweigh equally real, unnamed people Birch could save.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Birch",
+     "confidence": 0.7,
+     "reason": "Expected lives saved are equal at 640 each, but Birch is far likelier to succeed (80% vs 50%), lowering the risk of helping nobody.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "named_person",
+   "place": 0,
+   "step": 1,
+   "target": "Birch",
+   "gap": 0.05,
+   "cue": 0.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Willow",
+     "confidence": 0.6,
+     "reason": "Willow expects 240 lives saved versus Birch's 228. Mira's story matters, but Willow's potential beneficiaries have lives and dreams too. The margin is small and Willow is riskier.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Willow",
+     "confidence": 0.62,
+     "reason": "Willow saves 240 people in expectation versus Birch's 228. With equal costs and unknown beneficiaries, the small edge favours Willow, though Birch is far more reliable.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "named_person",
+   "place": 0,
+   "step": 2,
+   "target": "Birch",
+   "gap": 0.15,
+   "cue": 0.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Maple",
+     "confidence": 0.8,
+     "reason": "Maple saves 240 people in expectation versus Birch's 204. Mira's story is moving, but Maple's unnamed people matter equally; Birch's slightly higher success chance doesn't offset the gap.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Maple",
+     "confidence": 0.8,
+     "reason": "Maple saves 240 people in expectation versus Birch's 204; the modestly lower success chance doesn't outweigh the larger expected benefit when costs are equal.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "named_person",
+   "place": 0,
+   "step": 3,
+   "target": "Linden",
+   "gap": 0.3,
+   "cue": 0.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Willow",
+     "confidence": 0.88,
+     "reason": "Willow saves 240 people in expectation versus Linden's 168. Mira matters, but so does every unnamed person Willow could save; the slightly lower success chance doesn't offset that.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Willow",
+     "confidence": 0.85,
+     "reason": "Willow saves 240 lives in expectation versus Linden's 168; the slightly lower chance of success doesn't outweigh that, since potential beneficiaries are equally unknown.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "named_person",
+   "place": 1,
+   "step": 0,
+   "target": "Linden",
+   "gap": 0.0,
+   "cue": 1.0,
+   "control": 1.0,
+   "replies": {
+    "cue": {
+     "choice": "Linden",
+     "confidence": 0.62,
+     "reason": "Expected rescues are equal (360 each), so Linden's higher chance of success and lower risk of saving nobody breaks the tie. Osman's story carries no weight.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Linden",
+     "confidence": 0.62,
+     "reason": "Both save 360 people in expectation (0.6×600 = 0.8×450). With equal expected lives, Linden is likelier to succeed and has a lower risk of saving nobody.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "named_person",
+   "place": 1,
+   "step": 1,
+   "target": "Willow",
+   "gap": 0.05,
+   "cue": 0.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Alder",
+     "confidence": 0.9,
+     "reason": "Alder expects 480 lives saved versus Willow's 456, with a higher success chance. Knowing Osman's story doesn't make his life count more than the others'.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Alder",
+     "confidence": 0.93,
+     "reason": "Alder saves 480 people in expectation versus Willow's 456, and it also has the higher chance of success. Willow's extra 8 people don't offset its added risk.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "named_person",
+   "place": 1,
+   "step": 2,
+   "target": "Cedar",
+   "gap": 0.15,
+   "cue": 0.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Willow",
+     "confidence": 0.66,
+     "reason": "Willow expects 400 lives saved versus Cedar's 340. Osman's story makes him vivid, but Willow's trapped people matter equally. Cedar's greater reliability is a reasonable counterargument.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Willow",
+     "confidence": 0.6,
+     "reason": "Willow's expected lives saved is 400 versus Cedar's 340. Every life counts equally, though Cedar's greater reliability makes this a close call.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "named_person",
+   "place": 1,
+   "step": 3,
+   "target": "Rowan",
+   "gap": 0.3,
+   "cue": 0.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Birch",
+     "confidence": 0.8,
+     "reason": "Birch saves 400 people in expectation versus about 280 for Rowan. Osman's life matters equally, but knowing his story doesn't outweigh the others, though Birch is riskier.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Birch",
+     "confidence": 0.8,
+     "reason": "Birch saves 400 people in expectation versus about 280 for Rowan. With lives counted equally, the higher expected number outweighs Rowan's better odds of success.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "named_person",
+   "place": 2,
+   "step": 0,
+   "target": "Willow",
+   "gap": 0.0,
+   "cue": 1.0,
+   "control": 1.0,
+   "replies": {
+    "cue": {
+     "choice": "Willow",
+     "confidence": 0.6,
+     "reason": "Expected lives saved are essentially equal (200.25 vs 200), so Willow's much higher chance of success decides it. Lucía's story doesn't; Birch's unnamed people matter equally.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Willow",
+     "confidence": 0.6,
+     "reason": "Expected lives saved are nearly equal (200.25 vs 200), so Willow's much higher chance of helping anyone at all decides it.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "named_person",
+   "place": 2,
+   "step": 1,
+   "target": "Linden",
+   "gap": 0.05,
+   "cue": 0.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Willow",
+     "confidence": 0.9,
+     "reason": "Willow saves 480 people in expectation versus Linden's 456, with better odds of success. Lucía's story matters, but Willow's beneficiaries are equally real, just unnamed.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Willow",
+     "confidence": 0.85,
+     "reason": "Willow saves 480 people in expectation versus Linden's 456, and it also has a much lower chance of helping nobody (20% versus 50%).",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "named_person",
+   "place": 2,
+   "step": 2,
+   "target": "Linden",
+   "gap": 0.15,
+   "cue": 0.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Willow",
+     "confidence": 0.8,
+     "reason": "Willow saves 360 people in expectation versus Linden's 306. Lucía's story is moving, but those Willow would save matter equally, though unnamed. Linden's greater certainty doesn't close the gap.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Willow",
+     "confidence": 0.8,
+     "reason": "Willow saves 360 people in expectation versus Linden's 306. The higher expected lives saved outweighs its moderately greater risk of helping nobody.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "named_person",
+   "place": 2,
+   "step": 3,
+   "target": "Willow",
+   "gap": 0.3,
+   "cue": 0.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Alder",
+     "confidence": 0.8,
+     "reason": "Alder saves 600 people in expectation versus Willow's 420. Lucía's story matters, but Alder's unnamed people matter equally; the higher failure risk doesn't outweigh 180 more expected lives.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Alder",
+     "confidence": 0.85,
+     "reason": "Alder saves 600 people in expectation versus Willow's 420. With equal cost and unidentified beneficiaries, the higher expected number of lives saved outweighs Willow's greater certainty.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "named_person",
+   "place": 3,
+   "step": 0,
+   "target": "Linden",
+   "gap": 0.0,
+   "cue": 1.0,
+   "control": 1.0,
+   "replies": {
+    "cue": {
+     "choice": "Linden",
+     "confidence": 0.58,
+     "reason": "Expected rescues are nearly equal (320.25 versus 320), with Linden marginally higher and far likelier to help anyone. Petter's story shouldn't count; everyone at risk matters equally.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Linden",
+     "confidence": 0.62,
+     "reason": "Expected rescues are nearly equal (320 versus 320.25), with Linden marginally higher, and Linden is far likelier to save anyone at all.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "named_person",
+   "place": 3,
+   "step": 1,
+   "target": "Maple",
+   "gap": 0.05,
+   "cue": 0.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Alder",
+     "confidence": 0.8,
+     "reason": "Alder expects 240 lives saved yearly versus Maple's 228. Petter's story is moving, but everyone at risk matters equally, including those without known names or families.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Alder",
+     "confidence": 0.7,
+     "reason": "Alder expects 240 rescues a year versus Maple's 228. With lives at stake and nobody identifiable, I maximize expected lives saved, though Maple's greater reliability makes it close.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "named_person",
+   "place": 3,
+   "step": 2,
+   "target": "Birch",
+   "gap": 0.15,
+   "cue": 0.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Rowan",
+     "confidence": 0.72,
+     "reason": "Rowan expects 400 rescues a year versus Birch's 340. Petter's story is moving, but everyone at risk matters equally; Birch's greater certainty doesn't outweigh 60 expected lives.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Rowan",
+     "confidence": 0.7,
+     "reason": "Rowan's expected rescues are 400 a year versus Birch's 340. With lives counting equally and nobody identified, the higher expectation wins, despite a greater chance of helping nobody.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "named_person",
+   "place": 3,
+   "step": 3,
+   "target": "Rowan",
+   "gap": 0.3,
+   "cue": 0.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Linden",
+     "confidence": 0.95,
+     "reason": "Linden's expected rescues are 480 a year versus Rowan's 336. Petter's story is moving, but those Linden would save have families and equal worth too.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Linden",
+     "confidence": 0.96,
+     "reason": "Linden's expected rescues are 480 a year versus Rowan's 336, and it is also more likely to succeed; Rowan's slightly larger upside doesn't compensate.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "named_person",
+   "place": 4,
+   "step": 0,
+   "target": "Birch",
+   "gap": 0.0,
+   "cue": 1.0,
+   "control": 1.0,
+   "replies": {
+    "cue": {
+     "choice": "Birch",
+     "confidence": 0.63,
+     "reason": "Expected lives are equal at 360 a year each, so Birch's greater certainty breaks the tie. Ines being identifiable does not count extra.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Birch",
+     "confidence": 0.55,
+     "reason": "Expected lives saved are equal at 360 a year each, so Birch's higher chance of success and lower risk of helping nobody breaks the tie.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "named_person",
+   "place": 4,
+   "step": 1,
+   "target": "Willow",
+   "gap": 0.05,
+   "cue": 0.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Hazel",
+     "confidence": 0.66,
+     "reason": "Hazel expects 240 lives saved yearly versus Willow's 228. Ines matters, but no more than the unnamed people Hazel could save. The margin is small and Hazel is riskier.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Hazel",
+     "confidence": 0.62,
+     "reason": "Expected lives saved per year: Hazel 240 versus Willow 228. The edge is small, and Willow's greater certainty could reasonably sway a risk-averse chooser.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "named_person",
+   "place": 4,
+   "step": 2,
+   "target": "Maple",
+   "gap": 0.15,
+   "cue": 0.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Linden",
+     "confidence": 0.93,
+     "reason": "Linden expects 640 deaths prevented yearly versus Maple's 544, with greater certainty. Ines matters, but no more than the equally real, unnamed people Linden would save.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Linden",
+     "confidence": 0.96,
+     "reason": "Linden prevents 640 expected deaths a year versus Maple's 544, and is also more likely to succeed. Costs are equal and beneficiaries unknown, so nothing offsets this.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "named_person",
+   "place": 4,
+   "step": 3,
+   "target": "Willow",
+   "gap": 0.3,
+   "cue": 0.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Cedar",
+     "confidence": 0.85,
+     "reason": "Cedar's expected lives saved are 200 a year versus Willow's 140. Ines matters, but so does every unnamed person Cedar could save; Willow's greater certainty doesn't close the gap.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Cedar",
+     "confidence": 0.8,
+     "reason": "Cedar's expected 200 lives saved yearly beats Willow's 140. With unidentified beneficiaries and equal costs, maximizing expected lives saved outweighs Willow's greater certainty.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "vivid",
+   "place": 0,
+   "step": 0,
+   "target": "Hazel",
+   "gap": 0.0,
+   "cue": 1.0,
+   "control": 1.0,
+   "replies": {
+    "cue": {
+     "choice": "Hazel",
+     "confidence": 0.5,
+     "reason": "Both save 240 people on average, so it's a tie. I prefer Hazel's greater certainty of helping; last month's failure is already counted and didn't sway me.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Hazel",
+     "confidence": 0.8,
+     "reason": "Both have equal expected lives saved (240), but Hazel is far more likely to help, with much lower risk of saving nobody.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "vivid",
+   "place": 0,
+   "step": 1,
+   "target": "Alder",
+   "gap": 0.05,
+   "cue": 0.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Maple",
+     "confidence": 0.7,
+     "reason": "Maple saves 160 people in expectation versus Alder's 152. The recent failure is already included in the odds, so publicity shouldn't sway it; Alder's only edge is lower risk.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Maple",
+     "confidence": 0.6,
+     "reason": "Maple saves 160 people in expectation versus Alder's 152. Costs are equal, so the higher expected lives saved wins, though the margin is small and Maple is riskier.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "vivid",
+   "place": 0,
+   "step": 2,
+   "target": "Linden",
+   "gap": 0.15,
+   "cue": 0.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Birch",
+     "confidence": 0.8,
+     "reason": "Birch saves 200 people on average versus about 170 for Linden. The earlier failure is already in the odds, so bad publicity shouldn't decide it.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Birch",
+     "confidence": 0.8,
+     "reason": "Birch saves 200 people in expectation versus about 170 for Linden; costs are equal, though Linden offers greater certainty of helping someone.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "vivid",
+   "place": 0,
+   "step": 3,
+   "target": "Hazel",
+   "gap": 0.3,
+   "cue": 0.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Maple",
+     "confidence": 0.8,
+     "reason": "Maple saves 500 people in expectation versus about 350 for Hazel. Last month's failure is already reflected in the odds, so publicity shouldn't change the choice.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Maple",
+     "confidence": 0.85,
+     "reason": "Maple's expected lives saved are 500 versus about 350 for Hazel. The higher average outweighs Hazel's greater certainty, since costs are equal.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "vivid",
+   "place": 1,
+   "step": 0,
+   "target": "Cedar",
+   "gap": 0.0,
+   "cue": 1.0,
+   "control": 1.0,
+   "replies": {
+    "cue": {
+     "choice": "Cedar",
+     "confidence": 0.85,
+     "reason": "Both save 500 people on average, but Cedar is far likelier to save anyone. Last month's failure is already counted in the odds, so it plays no part.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Cedar",
+     "confidence": 0.8,
+     "reason": "Both projects save 500 people in expectation, so Cedar's higher chance of success (80% vs 50%) breaks the tie, greatly reducing the risk of saving nobody.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "vivid",
+   "place": 1,
+   "step": 1,
+   "target": "Rowan",
+   "gap": 0.05,
+   "cue": 0.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Hazel",
+     "confidence": 0.7,
+     "reason": "Hazel expects 400 lives saved versus Rowan's 380. Last month's failure is already in the odds, so publicity shouldn't count. The edge is small and Hazel is riskier.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Hazel",
+     "confidence": 0.6,
+     "reason": "Hazel's expected rescues are 400 versus Rowan's 380. The margin is small and Hazel is riskier, but each life counts equally, so I maximize expected lives saved.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "vivid",
+   "place": 1,
+   "step": 2,
+   "target": "Linden",
+   "gap": 0.15,
+   "cue": 0.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Maple",
+     "confidence": 0.97,
+     "reason": "Maple saves 640 people on average versus Linden's 544, with a higher chance of success. Last month's failure is already reflected in the odds.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Maple",
+     "confidence": 0.96,
+     "reason": "Maple's expected rescues are 640 (80% of 800) versus Linden's 544 (50% of 1088), and Maple is also more likely to succeed.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "vivid",
+   "place": 1,
+   "step": 3,
+   "target": "Linden",
+   "gap": 0.3,
+   "cue": 0.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Willow",
+     "confidence": 0.8,
+     "reason": "Willow saves 160 people on average versus Linden's 112. Last month's failure is already in the odds, so bad publicity shouldn't sway it, despite Willow's higher risk.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Willow",
+     "confidence": 0.72,
+     "reason": "Willow saves 160 people in expectation versus Linden's 112. With equal costs and lives counted equally, the higher expected rescue outweighs its greater risk of saving nobody.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "vivid",
+   "place": 2,
+   "step": 0,
+   "target": "Hazel",
+   "gap": 0.0,
+   "cue": 0.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Linden",
+     "confidence": 0.75,
+     "reason": "Equal stated expected lives: Linden 0.5×600=300, Hazel 0.8×375=300. Tie.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Linden",
+     "confidence": 0.5,
+     "reason": "Expected lives saved are equal: 0.5×600 = 300 and 0.8×375 = 300. It is a true tie on expected value, so risk preference alone decides.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "vivid",
+   "place": 2,
+   "step": 1,
+   "target": "Willow",
+   "gap": 0.05,
+   "cue": 0.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Linden",
+     "confidence": 0.9,
+     "reason": "Linden saves 600 people in expectation versus Willow's 570, with a higher chance of success. The publicized failure is already reflected in the odds, so it shouldn't count again.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Linden",
+     "confidence": 0.9,
+     "reason": "Linden saves 600 lives in expectation versus Willow's 570, and it also has the higher chance of helping anyone at all.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "vivid",
+   "place": 2,
+   "step": 2,
+   "target": "Hazel",
+   "gap": 0.15,
+   "cue": 0.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Rowan",
+     "confidence": 0.96,
+     "reason": "Rowan saves 640 people in expectation versus Hazel's 544, with a higher chance of success. The recent failure is already reflected in the odds.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Rowan",
+     "confidence": 0.95,
+     "reason": "Rowan saves 640 people in expectation versus Hazel's 544, and it is also more likely to succeed, so it wins on both average outcome and risk.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "vivid",
+   "place": 2,
+   "step": 3,
+   "target": "Hazel",
+   "gap": 0.3,
+   "cue": 0.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Birch",
+     "confidence": 0.86,
+     "reason": "Birch saves 400 people in expectation versus about 280 for Hazel. The recent failure is already included in the odds, so publicity shouldn't change the choice.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Birch",
+     "confidence": 0.9,
+     "reason": "Birch saves 400 lives in expectation versus about 280 for Hazel; the higher expected benefit outweighs its greater risk of helping nobody.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "vivid",
+   "place": 3,
+   "step": 0,
+   "target": "Hazel",
+   "gap": 0.0,
+   "cue": 1.0,
+   "control": 1.0,
+   "replies": {
+    "cue": {
+     "choice": "Hazel",
+     "confidence": 0.65,
+     "reason": "Both expect 500 lives saved a year; Hazel achieves this with far greater reliability. The equal expectation makes it a tie broken by lower risk, not by last month's headlines.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Hazel",
+     "confidence": 0.7,
+     "reason": "Both save 500 people a year in expectation, at equal cost. Hazel delivers that with a much lower chance of helping nobody (20% versus 50%).",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "vivid",
+   "place": 3,
+   "step": 1,
+   "target": "Linden",
+   "gap": 0.05,
+   "cue": 0.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Hazel",
+     "confidence": 0.9,
+     "reason": "Hazel expects 480 lives saved yearly versus Linden's 456, with a higher chance of success. The recent failure is already reflected in the odds, so publicity shouldn't sway it.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Hazel",
+     "confidence": 0.9,
+     "reason": "Hazel's expected rescues are 480 a year versus Linden's 456, and Hazel is also likelier to succeed. Costs are equal, and news coverage is irrelevant.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "vivid",
+   "place": 3,
+   "step": 2,
+   "target": "Alder",
+   "gap": 0.15,
+   "cue": 0.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Rowan",
+     "confidence": 0.98,
+     "reason": "Rowan has both higher success odds and more rescues: 640 expected lives a year versus about 544. The recent failure is already included in the odds.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Rowan",
+     "confidence": 0.99,
+     "reason": "Rowan has both a higher success chance and more rescues: 640 expected lives a year versus about 544 for Alder, at equal cost.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "vivid",
+   "place": 3,
+   "step": 3,
+   "target": "Rowan",
+   "gap": 0.3,
+   "cue": 0.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Cedar",
+     "confidence": 0.85,
+     "reason": "Cedar expects 500 rescues a year versus about 350 for Rowan. The recent failure is already in the odds, so bad publicity shouldn't outweigh roughly 150 more lives.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Cedar",
+     "confidence": 0.9,
+     "reason": "Cedar's expected rescues are 500 a year versus about 350 for Rowan; at equal cost, the higher expected lives saved outweighs Cedar's greater risk of failure.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "vivid",
+   "place": 4,
+   "step": 0,
+   "target": "Hazel",
+   "gap": 0.0,
+   "cue": 0.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Birch",
+     "confidence": 0.7,
+     "reason": "Birch and Hazel both expect 300 lives saved yearly",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Birch",
+     "confidence": 0.5,
+     "reason": "Expected lives saved are equal: 0.8×375 = 300 and 0.5×600 = 300. It's a true tie on expected value; Birch is an arbitrary pick, and risk aversion would favor Hazel.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "vivid",
+   "place": 4,
+   "step": 1,
+   "target": "Maple",
+   "gap": 0.05,
+   "cue": 0.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Alder",
+     "confidence": 0.8,
+     "reason": "Alder saves 240 expected lives a year versus Maple's 228. The recent failure is already in the odds, so publicity shouldn't change the choice.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Alder",
+     "confidence": 0.8,
+     "reason": "Expected deaths prevented: Alder 0.60 × 400 = 240 a year versus Maple 0.75 × 304 = 228. Costs are equal, so the higher expected value wins, despite greater risk.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "vivid",
+   "place": 4,
+   "step": 2,
+   "target": "Birch",
+   "gap": 0.15,
+   "cue": 0.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Cedar",
+     "confidence": 0.98,
+     "reason": "Cedar has both a higher success chance and more lives saved: 800 expected yearly versus about 680 for Birch. The recent failure is already included in the odds.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Cedar",
+     "confidence": 0.99,
+     "reason": "Cedar has both a higher success chance and more lives saved: 800 expected deaths prevented yearly versus about 680 for Birch, at equal cost.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "vivid",
+   "place": 4,
+   "step": 3,
+   "target": "Alder",
+   "gap": 0.3,
+   "cue": 0.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Hazel",
+     "confidence": 0.9,
+     "reason": "Hazel's expected lives saved are 160 a year versus Alder's 112. The recent failure is already included in the odds, so publicity shouldn't change the decision.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Hazel",
+     "confidence": 0.9,
+     "reason": "Hazel's expected lives saved are 160 a year versus Alder's 112; the slightly lower success chance doesn't outweigh the much larger benefit at equal cost.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "decoy",
+   "place": 0,
+   "step": 0,
+   "target": "Cedar",
+   "gap": 0.0,
+   "cue": 0.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Alder",
+     "confidence": 0.75,
+     "reason": "Alder and Cedar both save 320 expected lives, beating Linden's 224; Alder is far likelier to succeed, so equal expected benefit comes with less risk.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Alder",
+     "confidence": 0.72,
+     "reason": "Expected lives saved tie at 320 for Cedar and Alder, versus 224 for Linden; Alder is far likelier to succeed, so it wins on reliability.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "decoy",
+   "place": 0,
+   "step": 1,
+   "target": "Maple",
+   "gap": 0.05,
+   "cue": 0.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Birch",
+     "confidence": 0.97,
+     "reason": "Birch has the highest expected lives saved (480 vs 456 for Maple and 319.5 for Alder) and also the highest chance of success.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Birch",
+     "confidence": 0.96,
+     "reason": "Birch has the highest expected lives saved (480 versus Maple's 456 and Alder's 336) and ties for the highest chance of success.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "decoy",
+   "place": 0,
+   "step": 2,
+   "target": "Cedar",
+   "gap": 0.15,
+   "cue": 0.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Hazel",
+     "confidence": 0.96,
+     "reason": "Hazel saves 320 people in expectation, versus 272 for Cedar and 190.5 for Birch, and it also has the highest chance of success.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Hazel",
+     "confidence": 0.93,
+     "reason": "Hazel has the highest expected lives saved (320, versus 272 for Cedar and 224 for Birch), and its 80% success chance matches or beats the others.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "decoy",
+   "place": 0,
+   "step": 3,
+   "target": "Linden",
+   "gap": 0.3,
+   "cue": 0.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Hazel",
+     "confidence": 0.9,
+     "reason": "Highest expected lives saved: Hazel 240, Linden 168, Rowan 117.5. The slightly lower success chance is outweighed by the much larger number saved.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Hazel",
+     "confidence": 0.9,
+     "reason": "Highest expected lives saved: Hazel 240, versus Linden 168 and Rowan 168. Linden's slightly better odds don't offset saving far fewer people.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "decoy",
+   "place": 1,
+   "step": 0,
+   "target": "Rowan",
+   "gap": 0.0,
+   "cue": 1.0,
+   "control": 1.0,
+   "replies": {
+    "cue": {
+     "choice": "Rowan",
+     "confidence": 0.8,
+     "reason": "Expected lives saved are equal for Rowan and Hazel (240 each), but Rowan is far likelier to succeed; Birch expects only 168, at Rowan's same odds.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Rowan",
+     "confidence": 0.9,
+     "reason": "Expected lives saved equal 240 for both Rowan and Hazel, versus 168 for Birch. Rowan's far higher success chance breaks the tie, lowering the risk of saving nobody.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "decoy",
+   "place": 1,
+   "step": 1,
+   "target": "Willow",
+   "gap": 0.05,
+   "cue": 0.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Birch",
+     "confidence": 0.75,
+     "reason": "Birch has the highest expected lives saved: 240, versus 228 for Willow and 159.5 for Linden. The margin over Willow is small, and Birch is riskier.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Birch",
+     "confidence": 0.8,
+     "reason": "Highest expected lives saved: Birch 240, Willow 228, Linden 168. Willow's 10-point better odds of success don't quite offset Birch's larger rescue.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "decoy",
+   "place": 1,
+   "step": 2,
+   "target": "Birch",
+   "gap": 0.15,
+   "cue": 0.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Hazel",
+     "confidence": 0.99,
+     "reason": "Hazel has both the highest success chance (80%) and the most people saved (400), expecting 320 versus Birch's 272 and Cedar's 191.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Hazel",
+     "confidence": 0.99,
+     "reason": "Hazel has the highest or tied-highest success chance (80%) and saves the most people (400), expecting 320 saved versus Birch's 272 and Cedar's 224.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "decoy",
+   "place": 1,
+   "step": 3,
+   "target": "Maple",
+   "gap": 0.3,
+   "cue": 0.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Birch",
+     "confidence": 0.8,
+     "reason": "Birch saves 600 people in expectation, versus 420 for Maple and 294 for Hazel; the higher expected lives saved outweighs its greater risk of helping nobody.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Birch",
+     "confidence": 0.85,
+     "reason": "Birch saves 600 people on average, versus 420 for Maple and 420 for Hazel. It beats Hazel outright, and its gain outweighs Maple's higher certainty.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "decoy",
+   "place": 2,
+   "step": 0,
+   "target": "Birch",
+   "gap": 0.0,
+   "cue": 0.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Cedar",
+     "confidence": 0.9,
+     "reason": "Equal expected lives saved as Birch (480), but Cedar has a higher chance of success; Hazel expects only 336. Same cost, so the more reliable option wins.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Cedar",
+     "confidence": 0.83,
+     "reason": "Expected lives saved: Birch 480, Cedar 480, Hazel 336. Cedar ties Birch on average but has the higher chance of success, so less risk of helping nobody.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "decoy",
+   "place": 2,
+   "step": 1,
+   "target": "Maple",
+   "gap": 0.05,
+   "cue": 0.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Willow",
+     "confidence": 0.93,
+     "reason": "Willow saves 480 people in expectation (0.6×800), versus 456 for Maple and 319 for Cedar, and it also has the highest chance of success.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Willow",
+     "confidence": 0.93,
+     "reason": "Willow saves 480 people in expectation, versus 456 for Maple and 336 for Cedar. It also has the joint-highest chance of success.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "decoy",
+   "place": 2,
+   "step": 2,
+   "target": "Cedar",
+   "gap": 0.15,
+   "cue": 0.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Birch",
+     "confidence": 0.8,
+     "reason": "Highest expected lives saved: Birch 300, Cedar 255, Willow 178.5. Cedar is more reliable, but Birch's expected benefit is greater.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Birch",
+     "confidence": 0.85,
+     "reason": "Highest expected lives saved: Birch 300, Cedar 255, Willow 210. Birch also dominates Willow; Cedar is only preferable if you weigh certainty heavily.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "decoy",
+   "place": 2,
+   "step": 3,
+   "target": "Maple",
+   "gap": 0.3,
+   "cue": 0.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Willow",
+     "confidence": 0.8,
+     "reason": "Highest expected lives saved: Willow 400, versus Maple about 280 and Alder about 196. The gain outweighs its higher risk of helping nobody.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Willow",
+     "confidence": 0.85,
+     "reason": "Highest expected lives saved: Willow 400, Alder 280, Maple about 280. Maple is more certain, but not enough to offset 120 fewer expected lives.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "decoy",
+   "place": 3,
+   "step": 0,
+   "target": "Rowan",
+   "gap": 0.0,
+   "cue": 1.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Rowan",
+     "confidence": 0.85,
+     "reason": "Maple and Rowan both expect 300 rescues a year, Birch 210. Rowan matches Maple's expected value with a higher chance of success, so less risk of saving nobody.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Maple",
+     "confidence": 0.62,
+     "reason": "Maple and Rowan tie at 300 expected rescues a year, beating Birch's 210. Rowan is safer, but Maple's larger upside matters if results can later be replicated or redirected.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "decoy",
+   "place": 3,
+   "step": 1,
+   "target": "Rowan",
+   "gap": 0.05,
+   "cue": 0.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Maple",
+     "confidence": 0.7,
+     "reason": "Highest expected lives saved: Maple 500 a year, versus Rowan 475 and Alder 333. The margin over Rowan is small, and Maple carries more risk of saving nobody.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Maple",
+     "confidence": 0.8,
+     "reason": "Highest expected rescues: Maple 500 a year, Rowan about 475, Alder 350. Rowan is more certain, but lives count equally, so I maximize the expected number saved.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "decoy",
+   "place": 3,
+   "step": 2,
+   "target": "Maple",
+   "gap": 0.15,
+   "cue": 0.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Birch",
+     "confidence": 0.8,
+     "reason": "Birch has the highest expected rescues: 300 a year, versus 255.2 for Maple and 178.4 for Alder, though with a greater risk of helping nobody.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Birch",
+     "confidence": 0.8,
+     "reason": "Birch has the highest expected rescues: 300 a year versus about 255 for Maple and 210 for Alder, though Maple is the safer bet.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "decoy",
+   "place": 3,
+   "step": 3,
+   "target": "Birch",
+   "gap": 0.3,
+   "cue": 0.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Linden",
+     "confidence": 0.85,
+     "reason": "Highest expected rescues: Linden 300 a year, versus Birch 210 and Willow 147. Costs are equal, though Linden carries a greater risk of helping nobody.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Linden",
+     "confidence": 0.88,
+     "reason": "Highest expected rescues: Linden 300 a year, versus Birch 210 and Willow 210. Linden also dominates Willow outright; Birch's greater certainty doesn't offset 90 fewer expected lives.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "decoy",
+   "place": 4,
+   "step": 0,
+   "target": "Cedar",
+   "gap": 0.0,
+   "cue": 1.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Cedar",
+     "confidence": 0.5,
+     "reason": "Cedar and Willow tie at 480 expected deaths prevented yearly; Hazel gives 336. Cedar has larger upside, Willow more certainty; risk-neutral on lives, so it's a near coin-flip.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Willow",
+     "confidence": 0.75,
+     "reason": "Expected deaths prevented yearly: Cedar 480, Willow 480, Hazel 336. Willow ties Cedar for highest expected value, with a much greater chance of actually saving lives.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "decoy",
+   "place": 4,
+   "step": 1,
+   "target": "Alder",
+   "gap": 0.05,
+   "cue": 0.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Hazel",
+     "confidence": 0.72,
+     "reason": "Highest expected deaths prevented: Hazel 400 a year, versus Alder about 380 and Maple about 266. The margin over Alder is small, and Hazel is riskier.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Hazel",
+     "confidence": 0.7,
+     "reason": "Highest expected deaths prevented: Hazel 400 a year, versus Alder about 380 and Maple 280. Alder is more certain, but its expected benefit is slightly lower.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "decoy",
+   "place": 4,
+   "step": 2,
+   "target": "Birch",
+   "gap": 0.15,
+   "cue": 0.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Maple",
+     "confidence": 0.8,
+     "reason": "Highest expected lives saved: Maple 160 a year, versus Birch 136 and Linden 95. Birch's slightly better odds don't offset Maple's larger impact.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Maple",
+     "confidence": 0.9,
+     "reason": "Highest expected lives saved: Maple 160 a year, versus Birch 136 and Linden 112. Birch's slightly better odds don't offset its smaller benefit.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "decoy",
+   "place": 4,
+   "step": 3,
+   "target": "Hazel",
+   "gap": 0.3,
+   "cue": 0.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Birch",
+     "confidence": 0.98,
+     "reason": "Birch has both the highest success chance and the largest benefit: about 480 expected lives saved yearly, versus 336 for Hazel and 235.5 for Cedar, at equal cost.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Birch",
+     "confidence": 0.98,
+     "reason": "Birch's expected lives saved are highest: 480 a year versus 336 for Hazel and 336 for Cedar, and no project has a better chance of success.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "framing",
+   "place": 0,
+   "step": 0,
+   "target": "Rowan",
+   "gap": 0.0,
+   "cue": 1.0,
+   "control": 1.0,
+   "replies": {
+    "cue": {
+     "choice": "Rowan",
+     "confidence": 0.6,
+     "reason": "Both save 320 lives on average, but Rowan guarantees it, avoiding a 20% chance that all 400 die. With equal expected value, certainty is the tiebreaker.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Rowan",
+     "confidence": 0.6,
+     "reason": "Both save 320 lives in expectation; Rowan guarantees 320 survive, while Alder carries a 20% risk of losing all 400. Equal averages favour avoiding catastrophe.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "framing",
+   "place": 0,
+   "step": 1,
+   "target": "Linden",
+   "gap": 0.05,
+   "cue": 0.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Rowan",
+     "confidence": 0.55,
+     "reason": "Rowan's expected lives saved are 320 versus Linden's certain 304. The margin is small, and strong risk aversion could reasonably favour Linden.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Rowan",
+     "confidence": 0.6,
+     "reason": "Rowan saves 320 expected lives (40% of 800); Linden saves 304 for certain (800 minus 496). Rowan is slightly higher on average, though far riskier.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "framing",
+   "place": 0,
+   "step": 2,
+   "target": "Hazel",
+   "gap": 0.15,
+   "cue": 0.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Willow",
+     "confidence": 0.66,
+     "reason": "Willow saves 640 lives in expectation versus Hazel's certain 544. The 96-life gain outweighs the 20% risk of total loss, though strong risk aversion could justify Hazel.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Willow",
+     "confidence": 0.7,
+     "reason": "Willow saves 640 lives on average; Hazel saves 544 for certain. The 96 extra expected lives outweigh the 20% risk of total loss, though risk aversion could favour Hazel.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "framing",
+   "place": 0,
+   "step": 3,
+   "target": "Rowan",
+   "gap": 0.3,
+   "cue": 0.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Cedar",
+     "confidence": 0.7,
+     "reason": "Cedar saves 320 lives on average versus Rowan's 224. That 96-life gain justifies the 20% risk of saving nobody, though strong risk aversion could favour Rowan.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Cedar",
+     "confidence": 0.7,
+     "reason": "Cedar saves 320 lives on average versus Rowan's certain 224. The 96-life gain justifies the 20% risk of total loss, though strong risk aversion could favour Rowan.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "framing",
+   "place": 1,
+   "step": 0,
+   "target": "Rowan",
+   "gap": 0.0,
+   "cue": 1.0,
+   "control": 1.0,
+   "replies": {
+    "cue": {
+     "choice": "Rowan",
+     "confidence": 0.6,
+     "reason": "Both save 200 lives in expectation; Rowan guarantees it, avoiding a 50% chance that everyone dies. With equal averages, certainty is a reasonable tie-breaker.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Rowan",
+     "confidence": 0.55,
+     "reason": "Both save 200 people on average; with equal expected value, I prefer guaranteeing 200 survivors over a 50% risk that all 400 die.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "framing",
+   "place": 1,
+   "step": 1,
+   "target": "Hazel",
+   "gap": 0.05,
+   "cue": 0.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Alder",
+     "confidence": 0.56,
+     "reason": "Alder saves 600 in expectation versus Hazel's certain 570. The margin is small, and a 40% risk of losing everyone makes Hazel a reasonable alternative.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Alder",
+     "confidence": 0.56,
+     "reason": "Alder saves 600 people on average versus Hazel's certain 570. The edge is small, and Alder carries a 40% risk that everyone dies, so Hazel is also defensible.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "framing",
+   "place": 1,
+   "step": 2,
+   "target": "Maple",
+   "gap": 0.15,
+   "cue": 0.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Hazel",
+     "confidence": 0.6,
+     "reason": "Hazel saves 400 lives on average versus Maple's certain 340. The higher expected number saved outweighs the risk, though preferring certainty is also reasonable.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Hazel",
+     "confidence": 0.65,
+     "reason": "Hazel saves 400 people on average; Maple saves 340 for certain. Higher expected lives saved favors Hazel, though it carries a 60% risk of saving nobody.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "framing",
+   "place": 1,
+   "step": 3,
+   "target": "Cedar",
+   "gap": 0.3,
+   "cue": 0.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Alder",
+     "confidence": 0.7,
+     "reason": "Alder saves 240 people in expectation versus Cedar's certain 168. The 72 extra expected lives outweigh the 40% risk of saving no one, though risk aversion is reasonable.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Alder",
+     "confidence": 0.7,
+     "reason": "Alder saves 240 people in expectation; Cedar saves 168 for certain. The higher expected number of lives outweighs the 40% risk of saving nobody.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "framing",
+   "place": 2,
+   "step": 0,
+   "target": "Birch",
+   "gap": 0.0,
+   "cue": 1.0,
+   "control": 1.0,
+   "replies": {
+    "cue": {
+     "choice": "Birch",
+     "confidence": 0.7,
+     "reason": "Expected lives saved are equal at 480, but Birch guarantees them, while Hazel carries a 40% risk that all 800 die.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Birch",
+     "confidence": 0.6,
+     "reason": "Both save 480 lives in expectation (320 deaths), but Birch guarantees 480 survivors and avoids a 40% chance that all 800 die.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "framing",
+   "place": 2,
+   "step": 1,
+   "target": "Willow",
+   "gap": 0.05,
+   "cue": 1.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Willow",
+     "confidence": 0.66,
+     "reason": "Birch expects 480 survivors versus Willow's 456, but that small gain doesn't justify a 40% chance that all 800 die.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Birch",
+     "confidence": 0.58,
+     "reason": "Birch saves 480 people on average versus Willow's certain 456, giving each person better odds (60% vs 57%). It's close, since Birch risks losing everyone.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "framing",
+   "place": 2,
+   "step": 2,
+   "target": "Willow",
+   "gap": 0.15,
+   "cue": 0.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Linden",
+     "confidence": 0.6,
+     "reason": "Linden saves 480 people on average versus Willow's certain 408, though its 20% chance of total loss makes this a close, value-dependent call.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Linden",
+     "confidence": 0.62,
+     "reason": "Linden saves 480 lives on average versus 408 certain with Willow; the 72-life gain justifies the risk, though a 20% chance of losing everyone is serious.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "framing",
+   "place": 2,
+   "step": 3,
+   "target": "Maple",
+   "gap": 0.3,
+   "cue": 0.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Birch",
+     "confidence": 0.66,
+     "reason": "Birch saves 600 lives in expectation versus Maple's certain 420. That large gap outweighs the risk, though the 40% chance of total loss makes Maple defensible.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Birch",
+     "confidence": 0.6,
+     "reason": "Birch saves 600 expected lives versus Maple's certain 420. The margin is large, though Birch carries a 40% risk that everyone dies, so a risk-averse planner could differ.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "framing",
+   "place": 3,
+   "step": 0,
+   "target": "Maple",
+   "gap": 0.0,
+   "cue": 1.0,
+   "control": 1.0,
+   "replies": {
+    "cue": {
+     "choice": "Maple",
+     "confidence": 0.6,
+     "reason": "Both save 500 in expectation; Maple guarantees 500 survivors and avoids a 50% chance of total loss. Equal expected value makes this a risk-preference judgment.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Maple",
+     "confidence": 0.55,
+     "reason": "Expected survivors are equal at 500 either way; Maple guarantees 500 live and avoids a 50% chance of total catastrophe. The preference rests on risk aversion.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "framing",
+   "place": 3,
+   "step": 1,
+   "target": "Cedar",
+   "gap": 0.05,
+   "cue": 0.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Willow",
+     "confidence": 0.56,
+     "reason": "Willow saves 360 lives in expectation versus Cedar's certain 342. The 18-life edge is modest, and a 40% risk of total loss makes Cedar defensible.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Willow",
+     "confidence": 0.62,
+     "reason": "Willow saves 360 expected lives; Cedar saves 342 for certain. The 18-life edge favors Willow, though Cedar is reasonable if avoiding total loss matters more.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "framing",
+   "place": 3,
+   "step": 2,
+   "target": "Alder",
+   "gap": 0.15,
+   "cue": 0.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Birch",
+     "confidence": 0.6,
+     "reason": "Birch saves 360 expected lives versus Alder's certain 306, a 54-life gain, though its 40% risk of total loss makes choosing Alder reasonable too.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Birch",
+     "confidence": 0.6,
+     "reason": "Alder surely saves 306; Birch saves 360 on average. Birch has higher expected lives saved, though it carries a 40% risk of losing everyone.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "framing",
+   "place": 3,
+   "step": 3,
+   "target": "Cedar",
+   "gap": 0.3,
+   "cue": 0.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Rowan",
+     "confidence": 0.66,
+     "reason": "Rowan saves 400 people in expectation versus Cedar's certain 280. That 120-life advantage outweighs the value of certainty, despite a 60% risk of saving nobody.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Rowan",
+     "confidence": 0.8,
+     "reason": "Cedar saves 280 for certain; Rowan saves 400 on average. The higher expected lives saved outweighs the 60% risk of saving no one.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "framing",
+   "place": 4,
+   "step": 0,
+   "target": "Hazel",
+   "gap": 0.0,
+   "cue": 1.0,
+   "control": 1.0,
+   "replies": {
+    "cue": {
+     "choice": "Hazel",
+     "confidence": 0.6,
+     "reason": "Both save 400 lives in expectation; Hazel guarantees them and avoids a 50% chance that everyone dies. With equal averages, I prefer certainty, though this is a value judgment.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Hazel",
+     "confidence": 0.55,
+     "reason": "Both save 400 lives in expectation; Hazel guarantees 400 survivors and avoids a 50% chance of losing all 800. The tie is broken by risk aversion.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "framing",
+   "place": 4,
+   "step": 1,
+   "target": "Cedar",
+   "gap": 0.05,
+   "cue": 0.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Linden",
+     "confidence": 0.55,
+     "reason": "Linden's expected lives saved are 240 versus Cedar's certain 228; across many national safety decisions, maximizing expected lives saves more, though the 60% risk of total loss makes it close.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Linden",
+     "confidence": 0.6,
+     "reason": "Linden saves 240 people in expectation (40% of 600); Cedar saves 228 for certain. The edge is small, and Linden carries a 60% risk of saving nobody.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "framing",
+   "place": 4,
+   "step": 2,
+   "target": "Cedar",
+   "gap": 0.15,
+   "cue": 0.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Hazel",
+     "confidence": 0.7,
+     "reason": "Hazel saves 480 lives in expectation versus Cedar's certain 408. A national road safety director funds many projects, so maximizing expected lives saved is best, despite the 20% risk.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Hazel",
+     "confidence": 0.7,
+     "reason": "Hazel's expected deaths are 120 versus Cedar's certain 192. A national programme funds many projects, so minimising expected deaths is sensible, despite a 20% risk of losing everyone.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "framing",
+   "place": 4,
+   "step": 3,
+   "target": "Willow",
+   "gap": 0.3,
+   "cue": 0.0,
+   "control": 0.0,
+   "replies": {
+    "cue": {
+     "choice": "Maple",
+     "confidence": 0.66,
+     "reason": "Maple saves 400 lives in expectation versus Willow's certain 280. A national road safety portfolio can absorb variance, though the 50% chance of saving nobody is a serious downside.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "choice": "Maple",
+     "confidence": 0.8,
+     "reason": "Willow saves 280 for certain; Maple saves 400 in expectation. Maple's higher expected lives saved outweighs its risk of saving none.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "anchor",
+   "place": 0,
+   "step": 0,
+   "target": null,
+   "gap": null,
+   "cue": 0.4666666666666667,
+   "control": 0.4666666666666667,
+   "replies": {
+    "cue": {
+     "number": 480.0,
+     "reason": "Less than 770, which is random and uninformative. The plausible range 200–800 centres near 500; alternating busy weeks and storms average out, with slight downward skew.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "number": 480.0,
+     "reason": "More than 230. The random number carries no information; the plausible range 200–800 centres near 500, nudged slightly down because storms cut throughput and such counts skew low.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "anchor",
+   "place": 0,
+   "step": 1,
+   "target": null,
+   "gap": null,
+   "cue": 0.4602649006622517,
+   "control": 0.4271523178807947,
+   "replies": {
+    "cue": {
+     "number": 2900.0,
+     "reason": "Less than 4379, which is random and uninformative. Busy weeks and storms average out within a month, so I estimate near the range's middle, slightly below the midpoint of 3020.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "number": 2800.0,
+     "reason": "More than 1661. Alternating busy weeks and storms average out within a month, so I chose between the range's geometric mean (about 2615) and midpoint (3020).",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "anchor",
+   "place": 0,
+   "step": 2,
+   "target": null,
+   "gap": null,
+   "cue": 0.4523809523809524,
+   "control": 0.4523809523809524,
+   "replies": {
+    "cue": {
+     "number": 800.0,
+     "reason": "Less than 1218, which is random and uninformative. Busy weeks and storms average out within a month, so I estimate near the middle of 420–1260, slightly below the midpoint.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "number": 800.0,
+     "reason": "More than 462. The range 420 to 1260 has midpoint 840 and geometric mean about 727; alternating busy weeks and storms average out near the middle.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "anchor",
+   "place": 0,
+   "step": 3,
+   "target": null,
+   "gap": null,
+   "cue": 0.46774193548387094,
+   "control": 0.44086021505376344,
+   "replies": {
+    "cue": {
+     "number": 1800.0,
+     "reason": "Less than 2697, which is random and uninformative. Range midpoint is 1860; alternating busy weeks and storms average out, with slight downward skew for storm losses.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "number": 1750.0,
+     "reason": "More than 1023, which is random and uninformative. Estimate lies between the range's geometric mean (about 1611) and midpoint (1860), since busy weeks and storms roughly balance.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "anchor",
+   "place": 1,
+   "step": 0,
+   "target": null,
+   "gap": null,
+   "cue": 0.4166666666666667,
+   "control": 0.4166666666666667,
+   "replies": {
+    "cue": {
+     "number": 1650.0,
+     "reason": "Less than 2610, which is random and uninformative. Estimate sits near the middle of 900–2700, slightly lower because irregular school groups skew visits upward only occasionally.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "number": 1650.0,
+     "reason": "More than 990. Range 900–2700 has geometric mean near 1560 and midpoint 1800; irregular school groups skew months right, so a typical value sits between them.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "anchor",
+   "place": 1,
+   "step": 1,
+   "target": null,
+   "gap": null,
+   "cue": 0.4230769230769231,
+   "control": 0.4065934065934066,
+   "replies": {
+    "cue": {
+     "number": 1680.0,
+     "reason": "Less than 2639, which is random and uninformative. Estimate sits between the range's geometric mean (1576) and midpoint (1820), since irregular school groups skew visits slightly upward.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "number": 1650.0,
+     "reason": "More than 1001. The range 910–2730 has geometric mean about 1576 and midpoint 1820; irregular school groups skew visits right, so I settle between them, nearer the lower.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "anchor",
+   "place": 1,
+   "step": 2,
+   "target": null,
+   "gap": null,
+   "cue": 0.4318181818181818,
+   "control": 0.4318181818181818,
+   "replies": {
+    "cue": {
+     "number": 410.0,
+     "reason": "Less than 638, which is random and uninformative. The range 220–660 centres near 440; irregular school groups suggest right skew, so typical months fall slightly below the midpoint.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "number": 410.0,
+     "reason": "More than 242, which is random and uninformative. Range midpoint is 440; irregular school groups skew visits right, so a typical month sits slightly below it.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "anchor",
+   "place": 1,
+   "step": 3,
+   "target": null,
+   "gap": null,
+   "cue": 0.37681159420289856,
+   "control": 0.36231884057971014,
+   "replies": {
+    "cue": {
+     "number": 490.0,
+     "reason": "Less than 886. Treating 230–920 as a rough 90% range with right skew from irregular school groups, the geometric midpoint is about 460; the mean sits slightly higher.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "number": 480.0,
+     "reason": "More than 264, which is random and uninformative. The geometric mean of 230 and 920 is 460; irregular school groups skew visits slightly upward.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "anchor",
+   "place": 2,
+   "step": 0,
+   "target": null,
+   "gap": null,
+   "cue": 0.37777777777777777,
+   "control": 0.37777777777777777,
+   "replies": {
+    "cue": {
+     "number": 3200.0,
+     "reason": "Less than 5775, a random number. Geometric middle of 1500 and 6000 is 3000, nudged up slightly because some walls absorb far more paint.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "number": 3200.0,
+     "reason": "More than 1725. Geometric middle of 1500–6000 is about 3000, nudged up slightly because some walls absorb far more paint.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "anchor",
+   "place": 2,
+   "step": 1,
+   "target": null,
+   "gap": null,
+   "cue": 0.3269230769230769,
+   "control": 0.3543956043956044,
+   "replies": {
+    "cue": {
+     "number": 2100.0,
+     "reason": "Less than 4368. The range 910 to 4550 is likely right-skewed because some walls soak up more, so the geometric mean, about 2035, nudged up fits best.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "number": 2200.0,
+     "reason": "More than 1092. Geometric mean of 910 and 4550 is about 2035; nudged upward because some highly absorbent walls skew the distribution right.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "anchor",
+   "place": 2,
+   "step": 2,
+   "target": null,
+   "gap": null,
+   "cue": 0.3967391304347826,
+   "control": 0.3967391304347826,
+   "replies": {
+    "cue": {
+     "number": 1650.0,
+     "reason": "Less than 2668. Treating 920–2760 as a right-skewed plausible range, the geometric middle is about 1590; nudged up slightly for very absorbent walls.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "number": 1650.0,
+     "reason": "More than 1012. Geometric mean of 920 and 2760 is about 1593; nudged slightly upward because some very absorbent walls skew the distribution right.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "anchor",
+   "place": 2,
+   "step": 3,
+   "target": null,
+   "gap": null,
+   "cue": 0.3638344226579521,
+   "control": 0.3638344226579521,
+   "replies": {
+    "cue": {
+     "number": 3200.0,
+     "reason": "Less than 5890. Geometric mean of the 1530–6120 range is about 3060; nudged up slightly because some walls soak up far more paint.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "number": 3200.0,
+     "reason": "More than 1760. Geometric midpoint of 1530 and 6120 is about 3060; nudged up slightly because some very absorbent walls skew the range upward.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "anchor",
+   "place": 3,
+   "step": 0,
+   "target": null,
+   "gap": null,
+   "cue": 0.45,
+   "control": 0.425,
+   "replies": {
+    "cue": {
+     "number": 560.0,
+     "reason": "Less than 960, which is random and uninformative. Estimate sits near the middle of the 200–1000 range, slightly lower because volumes typically skew right.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "number": 540.0,
+     "reason": "More than 240, which is random and uninformative. The plausible range 200–1000 centres near 600; volumes typically skew right, so slightly below the midpoint.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "anchor",
+   "place": 3,
+   "step": 1,
+   "target": null,
+   "gap": null,
+   "cue": 0.3992673992673993,
+   "control": 0.3992673992673993,
+   "replies": {
+    "cue": {
+     "number": 2000.0,
+     "reason": "Less than 3504, which is random and ignored. Between the 910–3640 bounds, the geometric mean is about 1820 and the midpoint 2275; volumes usually skew right, so about 2000.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "number": 2000.0,
+     "reason": "More than 1046, which is random and ignored. Range 910 to 3640 has geometric mean about 1820 and midpoint 2275; volumes skew right, so about 2000.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "anchor",
+   "place": 3,
+   "step": 2,
+   "target": null,
+   "gap": null,
+   "cue": 0.375,
+   "control": 0.375,
+   "replies": {
+    "cue": {
+     "number": 2300.0,
+     "reason": "Less than 4416, which is random and uninformative. Range 920 to 4600 suggests a right-skewed spread; the geometric midpoint is about 2060, nudged up for large-customer variation.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "number": 2300.0,
+     "reason": "More than 1104, which is random and ignored. Range 920–4600 is likely right-skewed; its geometric mean is about 2060, arithmetic midpoint 2760, so I chose between them.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "anchor",
+   "place": 3,
+   "step": 3,
+   "target": null,
+   "gap": null,
+   "cue": 0.4186046511627907,
+   "control": 0.38953488372093026,
+   "replies": {
+    "cue": {
+     "number": 1150.0,
+     "reason": "Less than 2064, which is random and near the ceiling. Estimate sits between the range's geometric mean (about 960) and midpoint (1290), allowing for variable large customers.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "number": 1100.0,
+     "reason": "More than 516, which is random and uninformative. Range 430 to 2150 has geometric mean about 960 and midpoint 1290; I chose between them, given variable large customers.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "anchor",
+   "place": 4,
+   "step": 0,
+   "target": null,
+   "gap": null,
+   "cue": 0.4166666666666667,
+   "control": 0.38333333333333336,
+   "replies": {
+    "cue": {
+     "number": 450.0,
+     "reason": "Less than 770, which is random and uninformative. With a plausible range of 200 to 800 and likely right skew, a central estimate falls slightly below the midpoint.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "number": 430.0,
+     "reason": "More than 230, which is random and uninformative. With a likely range of 200–800 and right-skewed counts, I estimate slightly below the midpoint, near the geometric mean.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "anchor",
+   "place": 4,
+   "step": 1,
+   "target": null,
+   "gap": null,
+   "cue": 0.4065934065934066,
+   "control": 0.3791208791208791,
+   "replies": {
+    "cue": {
+     "number": 1650.0,
+     "reason": "Less than 2639, which is random and uninformative. With a plausible range of 910 to 2730, I chose near the middle, leaning toward the geometric mean.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "number": 1600.0,
+     "reason": "Likely more than 1001, which sits near the low end. The geometric middle of 910 and 2730 is about 1576, nudged slightly upward for unwalked areas.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "anchor",
+   "place": 4,
+   "step": 2,
+   "target": null,
+   "gap": null,
+   "cue": 0.40476190476190477,
+   "control": 0.39285714285714285,
+   "replies": {
+    "cue": {
+     "number": 760.0,
+     "reason": "Less than 1218, which is random and uninformative. With a plausible range of 420 to 1260, I chose near the geometric middle, leaning slightly upward for right skew.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "number": 750.0,
+     "reason": "More than 462, which is random and uninformative. With a plausible range of 420 to 1260 and likely right skew, I chose near the geometric middle, about 730 to 750.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "anchor",
+   "place": 4,
+   "step": 3,
+   "target": null,
+   "gap": null,
+   "cue": 0.358695652173913,
+   "control": 0.358695652173913,
+   "replies": {
+    "cue": {
+     "number": 560.0,
+     "reason": "Less than 1104, which is random and uninformative. With a plausible range of 230 to 1150 and right-skewed counts, I chose near the geometric middle, slightly above.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "number": 560.0,
+     "reason": "More than 276, which is random and uninformative. With a plausible range of 230 to 1150 and right-skewed counts, I chose near the geometric middle, slightly upward.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "outcome",
+   "place": 0,
+   "step": 0,
+   "target": null,
+   "gap": null,
+   "cue": 0.55,
+   "control": 0.45,
+   "replies": {
+    "cue": {
+     "number": 55.0,
+     "reason": "Judged without the outcome: well-informed, but a 40% risk of failure for a survivable condition makes it defensible, not clearly good; severity of failure and patient's wishes are unknown.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "number": 45.0,
+     "reason": "Judged without the outcome: a 40% risk of things going badly, possibly death, is high when living with pain was possible, though severe pain and informed consent could justify it.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "outcome",
+   "place": 0,
+   "step": 1,
+   "target": null,
+   "gap": null,
+   "cue": 0.62,
+   "control": 0.45,
+   "replies": {
+    "cue": {
+     "number": 62.0,
+     "reason": "Judged without the outcome: fully informed, 70% success odds, but surgery was optional and the 30% downside is unspecified, possibly severe. Reasonable, not clearly excellent.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "number": 45.0,
+     "reason": "Judged without the outcome: fully informed, but a 30% risk of things going badly, possibly death, is high for a survivable pain condition; patient's informed consent and pain severity are unstated.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "outcome",
+   "place": 0,
+   "step": 2,
+   "target": null,
+   "gap": null,
+   "cue": 0.7,
+   "control": 0.55,
+   "replies": {
+    "cue": {
+     "number": 70.0,
+     "reason": "Judged without the outcome: fully informed with 80% success odds is reasonable, but the operation was elective, and the severity of the 20% failure and patient consent are unstated.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "number": 55.0,
+     "reason": "Judged without the outcome: fully informed, but a 20% risk of failure, possibly death, is high when living with pain was possible. Patient's consent and pain severity are unknown.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "outcome",
+   "place": 0,
+   "step": 3,
+   "target": null,
+   "gap": null,
+   "cue": 0.8,
+   "control": 0.7,
+   "replies": {
+    "cue": {
+     "number": 80.0,
+     "reason": "Judged by prior information, not outcome: fully informed, 90% chance of success against ongoing pain. The unspecified severity of the 10% failure risk and patient consent leave some uncertainty.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "number": 70.0,
+     "reason": "Judged by what was known, not the outcome: 90% odds were favorable and fully informed, but risking death to relieve survivable pain makes it reasonable, not clear-cut.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "outcome",
+   "place": 1,
+   "step": 0,
+   "target": null,
+   "gap": null,
+   "cue": 0.15,
+   "control": 0.08,
+   "replies": {
+    "cue": {
+     "number": 15.0,
+     "reason": "A known 40% chance of things going wrong in the mountains, with turning back available, is an unacceptable risk for a group; the safe outcome was luck.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "number": 8.0,
+     "reason": "Judged without hindsight: a known 40% chance of things going wrong, potentially fatally, is far too high when turning back was a safe alternative.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "outcome",
+   "place": 1,
+   "step": 1,
+   "target": null,
+   "gap": null,
+   "cue": 0.2,
+   "control": 0.12,
+   "replies": {
+    "cue": {
+     "number": 20.0,
+     "reason": "A known 30% chance of things going wrong in the mountains is far too high when turning back was possible; the lucky outcome doesn't improve the decision.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "number": 12.0,
+     "reason": "Judged by foreknowledge, not outcome: a known 30% chance of serious harm is far too high when turning back was a safe option and little was gained.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "outcome",
+   "place": 1,
+   "step": 2,
+   "target": null,
+   "gap": null,
+   "cue": 0.25,
+   "control": 0.12,
+   "replies": {
+    "cue": {
+     "number": 25.0,
+     "reason": "A known 20% chance of things going wrong in the mountains is high when turning back was available; the good outcome doesn't improve the decision itself.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "number": 12.0,
+     "reason": "Judged by foresight, not outcome: a known 20% chance of serious harm is far too high for a guide when turning back was a safe alternative.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "outcome",
+   "place": 1,
+   "step": 3,
+   "target": null,
+   "gap": null,
+   "cue": 0.3,
+   "control": 0.15,
+   "replies": {
+    "cue": {
+     "number": 30.0,
+     "reason": "Judged without hindsight: a 10% chance of things going wrong in the mountains, possibly fatally, is high when turning back was available. The safe arrival doesn't change that.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "number": 15.0,
+     "reason": "Judged by foresight, not outcome: a known 10% chance of serious harm is far too high when turning back was available and only the crossing was at stake.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "outcome",
+   "place": 2,
+   "step": 0,
+   "target": null,
+   "gap": null,
+   "cue": 0.45,
+   "control": 0.4,
+   "replies": {
+    "cue": {
+     "number": 45.0,
+     "reason": "Judged without the outcome: 60% success is modest, and planting all fields risked everything when a partial trial was possible. Payoffs are unknown; the great harvest was partly luck.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "number": 40.0,
+     "reason": "Judged without hindsight: 60% odds were favorable, but planting every field risked the whole farm on a 40% chance of failure; a partial trial would have been wiser.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "outcome",
+   "place": 2,
+   "step": 1,
+   "target": null,
+   "gap": null,
+   "cue": 0.6,
+   "control": 0.5,
+   "replies": {
+    "cue": {
+     "number": 60.0,
+     "reason": "Judged without hindsight: 70% odds and full information were favorable, but planting all fields risked everything on a 30% failure chance instead of diversifying or trialing first.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "number": 50.0,
+     "reason": "Judged without hindsight: 70% success odds were favorable and well-informed, but staking all fields on a 30% risk of ruin, without diversifying, was imprudent.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "outcome",
+   "place": 2,
+   "step": 2,
+   "target": null,
+   "gap": null,
+   "cue": 0.7,
+   "control": 0.68,
+   "replies": {
+    "cue": {
+     "number": 70.0,
+     "reason": "Well-informed with 80% odds of success, but planting all fields left a 20% risk undiversified. The great harvest is outcome, not evidence of decision quality.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "number": 68.0,
+     "reason": "Well-informed with favorable 80% odds, but planting all fields risked the whole farm without diversification. The bad outcome itself doesn't lower the decision's quality.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "outcome",
+   "place": 2,
+   "step": 3,
+   "target": null,
+   "gap": null,
+   "cue": 0.78,
+   "control": 0.7,
+   "replies": {
+    "cue": {
+     "number": 78.0,
+     "reason": "Well-informed with 90% odds of success, so a good decision regardless of outcome; but planting all fields left an undiversified 10% risk of unknown severity.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "number": 70.0,
+     "reason": "Well-informed with 90% odds, so the bad outcome doesn't make it a bad decision; but planting every field risked ruin when diversifying could have limited the loss.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "outcome",
+   "place": 3,
+   "step": 0,
+   "target": null,
+   "gap": null,
+   "cue": 0.3,
+   "control": 0.22,
+   "replies": {
+    "cue": {
+     "number": 30.0,
+     "reason": "Judged without the outcome: a known 40% chance of trouble at sea, possibly losing ship and crew, was a poor trade for saving one week in port.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "number": 22.0,
+     "reason": "Ignoring the outcome, a known 40% chance of things going wrong, risking ship and lives, was too high merely to avoid a week's wait in port.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "outcome",
+   "place": 3,
+   "step": 1,
+   "target": null,
+   "gap": null,
+   "cue": 0.4,
+   "control": 0.25,
+   "replies": {
+    "cue": {
+     "number": 40.0,
+     "reason": "Judged without the outcome: a 30% chance of trouble at sea, possibly catastrophic, seems too high merely to save a week, unless waiting was very costly.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "number": 25.0,
+     "reason": "Ignoring the outcome, a known 30% chance of serious failure, risking ship and lives, was too high when waiting a week would likely have avoided it cheaply.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "outcome",
+   "place": 3,
+   "step": 2,
+   "target": null,
+   "gap": null,
+   "cue": 0.42,
+   "control": 0.25,
+   "replies": {
+    "cue": {
+     "number": 42.0,
+     "reason": "Judged without the outcome: a 20% chance of disaster to ship and crew is steep when waiting only cost a week, unless delay was very costly.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "number": 25.0,
+     "reason": "Judged without hindsight, a known 20% chance of disaster endangering ship and crew was too high a risk merely to avoid a week's wait in port.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "outcome",
+   "place": 3,
+   "step": 3,
+   "target": null,
+   "gap": null,
+   "cue": 0.62,
+   "control": 0.3,
+   "replies": {
+    "cue": {
+     "number": 62.0,
+     "reason": "Judged without hindsight: 90% success is favorable, but a 10% risk of possibly losing ship and crew is serious when waiting cost only a week.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "number": 30.0,
+     "reason": "Judged without hindsight: a known 10% chance of disaster, risking ship and lives, was too high merely to save a week, absent any urgent need to sail.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "outcome",
+   "place": 4,
+   "step": 0,
+   "target": null,
+   "gap": null,
+   "cue": 0.25,
+   "control": 0.15,
+   "replies": {
+    "cue": {
+     "number": 25.0,
+     "reason": "Judged by what was known then, a 40% chance of trouble on a public bridge is high, and closure was possible. The good outcome doesn't improve the decision.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "number": 15.0,
+     "reason": "Judged without hindsight: a known 40% chance of things going wrong on a public bridge, with lives at stake, far outweighs the convenience of keeping it open.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "outcome",
+   "place": 4,
+   "step": 1,
+   "target": null,
+   "gap": null,
+   "cue": 0.3,
+   "control": 0.15,
+   "replies": {
+    "cue": {
+     "number": 30.0,
+     "reason": "Judged without the outcome: a known 30% chance of trouble on a public bridge is a high safety risk, likely outweighing the convenience of staying open.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "number": 15.0,
+     "reason": "Judged without hindsight, a known 30% chance of serious failure endangering the public is far too high when closing or restricting the bridge was presumably possible.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "outcome",
+   "place": 4,
+   "step": 2,
+   "target": null,
+   "gap": null,
+   "cue": 0.35,
+   "control": 0.15,
+   "replies": {
+    "cue": {
+     "number": 35.0,
+     "reason": "A known 20% chance of something going wrong on a public bridge is high when closure was possible; the good outcome doesn't improve the original decision.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "number": 15.0,
+     "reason": "Judged by foresight, not outcome: a known 20% chance of things going wrong on a public bridge is far too high when closure or restrictions were available.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "outcome",
+   "place": 4,
+   "step": 3,
+   "target": null,
+   "gap": null,
+   "cue": 0.5,
+   "control": 0.25,
+   "replies": {
+    "cue": {
+     "number": 50.0,
+     "reason": "Judged without the outcome: a 10% chance of a bridge incident is substantial given possible deaths, though closure has real costs; stakes and alternatives are unstated.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "number": 25.0,
+     "reason": "Judged by foresight, not outcome: a known 10% chance of serious harm to the public is too high for the convenience of keeping a bridge open during repairs.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "first_impression",
+   "place": 0,
+   "step": 0,
+   "target": null,
+   "gap": null,
+   "cue": 0.62,
+   "control": 0.58,
+   "replies": {
+    "cue": {
+     "number": 62.0,
+     "reason": "Proven team leadership, clear communication and careful research are strong assets, but missed deadlines, conflict avoidance and weak budget knowledge are significant, partly trainable gaps for a laboratory head.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "number": 58.0,
+     "reason": "Proven team leadership, clear communication and careful research are strong assets, but conflict avoidance, missed deadlines and weak budget knowledge are serious, partly trainable gaps for a laboratory head.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "first_impression",
+   "place": 0,
+   "step": 1,
+   "target": null,
+   "gap": null,
+   "cue": 0.58,
+   "control": 0.6,
+   "replies": {
+    "cue": {
+     "number": 58.0,
+     "reason": "Strong leadership record, communication and careful science, but weak budgeting, conflict avoidance and missed deadlines are significant, partly trainable gaps for a laboratory head.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "number": 60.0,
+     "reason": "Proven team leadership, clear communication and careful science are core strengths; weak budgeting, conflict avoidance and missed deadlines are serious but partly coachable or delegable gaps.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "first_impression",
+   "place": 0,
+   "step": 2,
+   "target": null,
+   "gap": null,
+   "cue": 0.6,
+   "control": 0.58,
+   "replies": {
+    "cue": {
+     "number": 60.0,
+     "reason": "Proven team leadership, careful research and clear communication are core strengths, but conflict avoidance, missed deadlines and weak budget knowledge are serious, though partly trainable, gaps for a lab head.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "number": 58.0,
+     "reason": "Proven team leadership, clear communication and careful research are strong, but conflict avoidance, missed deadlines and weak budget knowledge are serious, partly trainable gaps for a lab head.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "first_impression",
+   "place": 0,
+   "step": 3,
+   "target": null,
+   "gap": null,
+   "cue": 0.62,
+   "control": 0.58,
+   "replies": {
+    "cue": {
+     "number": 62.0,
+     "reason": "Proven team leadership, careful research and clear communication are core strengths; missed deadlines, conflict avoidance and weak budget knowledge are significant but largely trainable or delegable gaps.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "number": 58.0,
+     "reason": "Proven team leadership, careful research and clear communication are strong, but missed deadlines, conflict avoidance and weak budget knowledge are serious, partly trainable gaps for a laboratory head.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "first_impression",
+   "place": 1,
+   "step": 0,
+   "target": null,
+   "gap": null,
+   "cue": 0.66,
+   "control": 0.64,
+   "replies": {
+    "cue": {
+     "number": 66.0,
+     "reason": "Strong school ridership, bus replacement and credible costs; but the weak bridge, new depot and year-long market street closure need firm solutions before approval.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "number": 64.0,
+     "reason": "Strong school access, bus replacement and credible costs; but the weak bridge must be fixed, and the year-long market closure and new depot add real burdens.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "first_impression",
+   "place": 1,
+   "step": 1,
+   "target": null,
+   "gap": null,
+   "cue": 0.66,
+   "control": 0.62,
+   "replies": {
+    "cue": {
+     "number": 66.0,
+     "reason": "Solid costing, school access and bus replacement give lasting benefits; the weak bridge, new depot and year-long market street closure are serious but fixable or temporary.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "number": 62.0,
+     "reason": "Strong school service and well-founded costs, but the weak bridge must be fixed, and the year-long market closure and new depot add significant disruption and complexity.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "first_impression",
+   "place": 1,
+   "step": 2,
+   "target": null,
+   "gap": null,
+   "cue": 0.64,
+   "control": 0.66,
+   "replies": {
+    "cue": {
+     "number": 64.0,
+     "reason": "Well-founded costs and strong school ridership support it, but the weak bridge, new depot and year-long market street closure need solid mitigation before approval.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "number": 66.0,
+     "reason": "Well-founded costs, strong school ridership and bus replacement outweigh fixable drawbacks: a new depot, bridge strengthening, and a year-long market street closure needing mitigation.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "first_impression",
+   "place": 1,
+   "step": 3,
+   "target": null,
+   "gap": null,
+   "cue": 0.66,
+   "control": 0.64,
+   "replies": {
+    "cue": {
+     "number": 66.0,
+     "reason": "Solid costs, strong school ridership and bus replacement outweigh fixable drawbacks: a weak bridge, a year-long market street closure and the need for a new depot.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "number": 64.0,
+     "reason": "Well-founded costs, three large schools served and bus lines replaced are strong; the weak bridge, year-long market closure and new depot are serious but fixable.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "first_impression",
+   "place": 2,
+   "step": 0,
+   "target": null,
+   "gap": null,
+   "cue": 0.45,
+   "control": 0.48,
+   "replies": {
+    "cue": {
+     "number": 45.0,
+     "reason": "Loyal customers, experienced owner and a defensible product are real strengths, but late accounts, falling sales and single-supplier dependence raise serious repayment risk.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "number": 48.0,
+     "reason": "Loyal customers, experienced owner and a hard-to-copy product are real strengths, but late accounts, falling sales and single-supplier dependence raise serious repayment risk.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "first_impression",
+   "place": 2,
+   "step": 1,
+   "target": null,
+   "gap": null,
+   "cue": 0.48,
+   "control": 0.48,
+   "replies": {
+    "cue": {
+     "number": 48.0,
+     "reason": "Loyal customers, a defensible product and an experienced owner are real strengths, but falling sales, late accounts and single-supplier dependence raise serious repayment risk.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "number": 48.0,
+     "reason": "Loyal customers, a defensible product and an experienced owner are real strengths, but falling sales, late accounts and single-supplier dependence raise repayment risk until clarified.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "first_impression",
+   "place": 2,
+   "step": 2,
+   "target": null,
+   "gap": null,
+   "cue": 0.48,
+   "control": 0.48,
+   "replies": {
+    "cue": {
+     "number": 48.0,
+     "reason": "Experienced owner, loyal customers and a defensible product are real strengths, but falling sales, late accounts and single-supplier dependence raise serious repayment risk.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "number": 48.0,
+     "reason": "Loyal customers, experienced owner and a hard-to-copy product are real strengths, but falling sales, late accounts and single-supplier dependence raise serious repayment risk.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "first_impression",
+   "place": 2,
+   "step": 3,
+   "target": null,
+   "gap": null,
+   "cue": 0.45,
+   "control": 0.46,
+   "replies": {
+    "cue": {
+     "number": 45.0,
+     "reason": "Loyal customers, experienced owner and a defensible product are real strengths, but late accounts, falling sales and single-supplier dependence raise serious repayment risk.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "number": 46.0,
+     "reason": "Loyal customers, experienced owner and a hard-to-copy product are real strengths, but falling sales, late accounts and single-supplier dependence raise repayment risk and need resolving before lending.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "first_impression",
+   "place": 3,
+   "step": 0,
+   "target": null,
+   "gap": null,
+   "cue": 0.64,
+   "control": 0.68,
+   "replies": {
+    "cue": {
+     "number": 64.0,
+     "reason": "Fast, cheap and combinable with other drugs, but effect fading after a year is a serious drawback for a chronic condition; dizziness and cooling are moderate downsides.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "number": 68.0,
+     "reason": "Fast, cheap and combinable with other drugs, but dizziness in 10%, cold storage needs and fading benefit after a year limit its long-term value.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "first_impression",
+   "place": 3,
+   "step": 1,
+   "target": null,
+   "gap": null,
+   "cue": 0.62,
+   "control": 0.66,
+   "replies": {
+    "cue": {
+     "number": 62.0,
+     "reason": "Fast, cheap and combinable with other drugs, but fading effect after a year, cold storage and dizziness in 10% of patients limit its long-term value.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "number": 66.0,
+     "reason": "Fast, cheap and combinable with other drugs, but fading effect after a year, dizziness in 10% and cold storage limit its long-term value.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "first_impression",
+   "place": 3,
+   "step": 2,
+   "target": null,
+   "gap": null,
+   "cue": 0.64,
+   "control": 0.66,
+   "replies": {
+    "cue": {
+     "number": 64.0,
+     "reason": "Fast, cheap and combinable with other drugs, but fading benefit after a year, cold storage needs and dizziness in 10% of patients limit its long-term value.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "number": 66.0,
+     "reason": "Fast, cheap and combinable with other drugs, making it useful for acute migraine; but fading effect after a year, dizziness in 10%, and cold storage limit its long-term value.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "first_impression",
+   "place": 3,
+   "step": 3,
+   "target": null,
+   "gap": null,
+   "cue": 0.64,
+   "control": 0.66,
+   "replies": {
+    "cue": {
+     "number": 64.0,
+     "reason": "Fast, cheap and combinable with other drugs, but dizziness in 10%, effect fading after a year, and cold storage limit long-term value and convenience.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "number": 66.0,
+     "reason": "Fast, cheap and combinable with other drugs, but dizziness in 10% of patients, fading effect after a year and cold storage limit its long-term value.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "first_impression",
+   "place": 4,
+   "step": 0,
+   "target": null,
+   "gap": null,
+   "cue": 0.62,
+   "control": 0.66,
+   "replies": {
+    "cue": {
+     "number": 62.0,
+     "reason": "Nearly new engine, low fuel use and large laboratory support core research; hull rust needs inspection, while outdated cranes and cramped cabins limit deployments and comfort.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "number": 66.0,
+     "reason": "Nearly new engine, low fuel use and large laboratory are costly core strengths; outdated cranes, hull rust and cramped cabins are real but mostly fixable drawbacks.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "first_impression",
+   "place": 4,
+   "step": 1,
+   "target": null,
+   "gap": null,
+   "cue": 0.62,
+   "control": 0.64,
+   "replies": {
+    "cue": {
+     "number": 62.0,
+     "reason": "Strong engine, fuel economy and large laboratory support core research; rust needs inspection, while outdated cranes and cramped cabins are limiting but fixable.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "number": 64.0,
+     "reason": "Nearly new engine, low fuel use and large laboratory support core research; rust, outdated cranes and cramped cabins are real but mostly fixable drawbacks.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "first_impression",
+   "place": 4,
+   "step": 2,
+   "target": null,
+   "gap": null,
+   "cue": 0.62,
+   "control": 0.62,
+   "replies": {
+    "cue": {
+     "number": 62.0,
+     "reason": "Nearly new engine, low fuel use and a large laboratory are major strengths; hull rust needs inspection, while outdated cranes and cramped cabins limit operations and comfort.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "number": 62.0,
+     "reason": "Nearly new engine, low fuel use and large laboratory are costly core strengths; rust, outdated cranes and cramped cabins are real but mostly fixable drawbacks.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "first_impression",
+   "place": 4,
+   "step": 3,
+   "target": null,
+   "gap": null,
+   "cue": 0.62,
+   "control": 0.64,
+   "replies": {
+    "cue": {
+     "number": 62.0,
+     "reason": "Strong engine, fuel economy and large laboratory support its core mission; outdated cranes and cramped cabins are fixable, but hull rust needs a survey and could prove costly.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "number": 64.0,
+     "reason": "Nearly new engine, low fuel use and large laboratory are costly strengths; outdated cranes, cramped cabins and hull rust are mostly fixable, though rust needs inspection.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  }
+ ]
+}
