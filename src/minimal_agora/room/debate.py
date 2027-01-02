@@ -475,6 +475,11 @@ def transcript(d: dict[str, Any]) -> str:
     return "\n".join(out)
 
 
+def rooms_at_once(concurrency: int) -> asyncio.Semaphore:
+    """Few debates at a time, so that an interruption costs little: finished ones are kept."""
+    return asyncio.Semaphore(-(-concurrency // len(NAMES)) + 1)
+
+
 async def run_rooms(
     topics: list[Topic],
     provider: AgentProvider,
@@ -493,16 +498,16 @@ async def run_rooms(
     if seat and (seat not in NAMES or len(topics) * seeds > 1):
         raise ValueError(f"a person can join one debate at a time, as one of {NAMES}")
     out.mkdir(parents=True, exist_ok=True)
-    gate = asyncio.Semaphore(concurrency)
+    gate, doors = asyncio.Semaphore(concurrency), rooms_at_once(concurrency)
 
     async def one(topic: Topic, seed: int) -> dict[str, Any]:
         stem = out / f"{topic.name}-{seed}"
         if stem.with_suffix(".json").exists():  # finished in an earlier, interrupted run
             return json.loads(stem.with_suffix(".json").read_text(encoding="utf-8"))
         members = seat_members(topic, sources, seed, planted, seat)
-        debate = await Room(
-            topic, members, provider, out, rounds=rounds, mute=mute, gate=gate
-        ).play()
+        room = Room(topic, members, provider, out, rounds=rounds, mute=mute, gate=gate)
+        async with doors:
+            debate = await room.play()
         debate |= {"seed": seed, "sources": sorted(sources), "mute": mute}
         text = json.dumps(debate, indent=1, ensure_ascii=False)
         stem.with_suffix(".json").write_text(text, encoding="utf-8")

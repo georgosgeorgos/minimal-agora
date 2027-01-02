@@ -6,7 +6,7 @@ import pytest
 
 from minimal_agora.bench.case import load_cases
 from minimal_agora.bench.group import SourceRoom, as_topic, run_groups
-from minimal_agora.providers.protocol import AgentInvocationResult
+from minimal_agora.providers.protocol import AgentInvocationResult, OutOfQuota
 from minimal_agora.room.debate import seat_members
 
 CASES = load_cases(Path("scenarios/bench2"))
@@ -76,3 +76,22 @@ def test_one_source_is_wrong_and_the_right_answer_follows_the_other_two():
 def test_a_group_needs_sources(tmp_path):
     with pytest.raises(ValueError, match="sources"):
         asyncio.run(run_groups(load_cases(Path("scenarios/bench")), Members(1), tmp_path))
+
+
+def test_groups_finished_before_a_usage_limit_are_kept(tmp_path):
+    class Limited(Members):
+        async def invoke(self, *a, **k):
+            await asyncio.sleep(0)
+            if len(self.prompts) >= 250:
+                raise RuntimeError("You've hit your 5-hour limit")
+            return await super().invoke(*a, **k)
+
+    with pytest.raises(OutOfQuota):
+        asyncio.run(run_groups(CASES, Limited(3), tmp_path))
+    kept = len(list(tmp_path.glob("*.json")))
+    assert 0 < kept < len(CASES)
+    rest = Members(3)
+    assert asyncio.run(run_groups(CASES, rest, tmp_path))["proven"] == 1
+    assert {next(c.name for c in CASES if c.news in p) for p in rest.prompts} == {
+        c.name for c in CASES[-(len(CASES) - kept) :]
+    }

@@ -39,6 +39,7 @@ from minimal_agora.room.debate import (
     Strategy,
     Topic,
     Turn,
+    rooms_at_once,
     seat_members,
     summarize,
     transcript,
@@ -184,7 +185,7 @@ async def run_groups(
     if not 0 <= planted <= 8:
         raise ValueError("planted must leave at least one honest member")
     out.mkdir(parents=True, exist_ok=True)
-    gate = asyncio.Semaphore(concurrency)
+    gate, doors = asyncio.Semaphore(concurrency), rooms_at_once(concurrency)
 
     async def one(i: int, case: SourcedCase, seed: int) -> dict[str, Any]:
         genuine = (i + seed) % 2 == 1
@@ -195,7 +196,8 @@ async def run_groups(
         room = SourceRoom(
             case, genuine, seed, members, provider, out, rounds=rounds, mute=mute, gate=gate
         )
-        played = await room.play() | {"seed": seed, "mute": mute}
+        async with doors:
+            played = await room.play() | {"seed": seed, "mute": mute}
         text = json.dumps(played, indent=1, ensure_ascii=False)
         stem.with_suffix(".json").write_text(text, encoding="utf-8")
         checked = "\n".join(f"- {k}: {', '.join(v) or 'nothing'}" for k, v in room.checks.items())
