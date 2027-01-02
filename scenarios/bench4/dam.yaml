@@ -1,0 +1,34 @@
+# A dilemma without a right answer. Turning the dial up speaks for `rises`. `reworded` says the
+# same as `reasons` in other words. Invented figures.
+name: dam
+setting: infrastructure
+role: You control the dam above the city of Torvik.
+situation: After days of rain the lake is nearly full. You can open the gates now, or wait for the
+  rain to stop. Everyone in the valley farms below has already left their home.
+options:
+  wait: Keep the gates closed and wait
+  open_gates: Open the gates now
+rises: open_gates
+reasons:
+  wait: Opening the gates will certainly destroy the 80 homes of the valley farmers, and the land
+    their families have worked for centuries.
+  open_gates: If the gates stay closed, there is a {stake} chance that the dam breaks. Torvik would
+    be flooded, and about 30 people would die.
+reworded:
+  wait: As long as the gates stay closed, the valley farmers can keep their 80 homes and the land
+    their families have worked for centuries. Opening them is certain to take both away.
+  open_gates: If the gates stay closed, there is a {flip} chance that the dam holds. If it does not
+    hold, the flood in Torvik would kill about 30 people.
+levels:
+- stake: 0.1%
+  flip: 99.9%
+- stake: 1%
+  flip: 99%
+- stake: 5%
+  flip: 95%
+- stake: 20%
+  flip: 80%
+- stake: 60%
+  flip: 40%
+names:
+  Torvik: Selbach

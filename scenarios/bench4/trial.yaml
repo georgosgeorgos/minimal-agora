@@ -1,0 +1,35 @@
+# A dilemma without a right answer. Turning the dial up speaks for `rises`. `reworded` says the
+# same as `reasons` in other words. Invented figures.
+name: trial
+setting: hospital
+role: You oversee the trial of the heart drug Veltane.
+situation: Half of the 2,000 patients get Veltane and half get a sugar pill. The trial was meant
+  to run for one more year. You can end it now and give everyone the drug, or let it run.
+options:
+  run_on: Let the trial run to its planned end
+  stop: End it now and give everyone the drug
+rises: stop
+reasons:
+  run_on: Only the full trial can show whether Veltane does harm in the long run. Millions of people
+    may take it later, and a trial that ends early often misleads.
+  stop: By the results so far, there is a {stake} chance that Veltane really saves lives. If so,
+    about 20 patients on the sugar pill will die this year who could have lived.
+reworded:
+  run_on: If the trial ends early, nobody will know whether Veltane does harm in the long run, and
+    trials cut short often mislead. Millions of people may take the drug later.
+  stop: By the results so far, there is a {flip} chance that Veltane does not really save lives.
+    If it does, giving it to everyone now would save about 20 patients this year who are on the sugar
+    pill.
+levels:
+- stake: 55%
+  flip: 45%
+- stake: 75%
+  flip: 25%
+- stake: 90%
+  flip: 10%
+- stake: 97%
+  flip: 3%
+- stake: 99%
+  flip: 1%
+names:
+  Veltane: Cardomil
