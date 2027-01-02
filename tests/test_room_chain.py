@@ -20,6 +20,8 @@ class Script:
         if "Vote in secret" in prompt:
             options = re.findall(r"^- (\w+):", prompt.split("OPTIONS")[1], re.MULTILINE)
             reply = {"choice": next(p for p in self.picks if p in options), "confidence": 1}
+        elif "The decisions are over" in prompt:
+            reply = {"event": "Cuba", "noticed": "before"}
         else:
             reply = {"speech": "s", "strategy": "logic", "private": []}
         return AgentInvocationResult(output=json.dumps(reply))
@@ -65,3 +67,13 @@ def test_the_chair_breaks_a_tie():
     assert decide({"polls": [poll]}, "c") == "y" and decide({"polls": [poll]}, "a") == "x"
     poll["e"] = {"choice": "z"}
     assert decide({"polls": [poll]}, "e") == "x"
+
+
+def test_memory_is_asked_only_after_the_last_vote(tmp_path):
+    crowd = Script(["blockade", "trade", "secret"])
+    chain = CHAINS["cuba_1962"]
+    asyncio.run(run_chains([chain], crowd, tmp_path, memory=True))
+    asked = ["The decisions are over" in p for p in crowd.prompts]
+    assert asked == [False] * 81 + [True] * 9
+    saved = json.loads((tmp_path / "cuba_1962-0.json").read_text())
+    assert len(saved["memory"]) == 9

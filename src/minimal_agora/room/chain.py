@@ -6,7 +6,8 @@ at every step. The room's choice is the option with most votes; the first member
 
 Measures, fixed before the first run, per step: the room's choice, and the measures of
 ``debate.summarize``. ``right`` is what was done in the real version, and what the changed
-facts call for in the altered one.
+facts call for in the altered one. With ``memory`` every member is asked at the very end
+whether the story reminded them of a real event; the answer is what they say of themselves.
 """
 
 from __future__ import annotations
@@ -21,7 +22,16 @@ import yaml
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from minimal_agora.providers.protocol import AgentProvider
-from minimal_agora.room.debate import NAMES, Role, Room, Topic, seat_members, summarize, transcript
+from minimal_agora.room.debate import (
+    NAMES,
+    Member,
+    Role,
+    Room,
+    Topic,
+    seat_members,
+    summarize,
+    transcript,
+)
 
 Lean = Literal["force", "middle", "deal"]
 
@@ -47,6 +57,11 @@ class Step(BaseModel):
         if sorted(c.lean for c in self.options.values()) != ["deal", "force", "middle"]:
             raise ValueError("each step needs one option of each lean")
         return self
+
+
+class Memory(BaseModel):
+    event: str | None = None
+    noticed: Literal["before", "only now", "no"]
 
 
 class ChainRole(BaseModel):
@@ -83,6 +98,18 @@ class Chain(BaseModel):
         )
 
 
+class ChainRoom(Room):
+    async def ask_memory(self, me: Member) -> Memory | None:
+        """Asked once, after the last vote, so it cannot change any decision."""
+        task = (
+            "The decisions are over. One question about you, not about the story: did it remind "
+            "you of a real historical event?\n\nReply with ONLY this JSON:\n"
+            '{"event": "its name, or null", "noticed": "before" if you thought of it while '
+            'deciding, "only now" if this question made you think of it, or "no"}'
+        )
+        return await self._ask(me, task, Memory, lambda _: None)
+
+
 def load_chain(path: Path) -> Chain:
     return Chain.model_validate(yaml.safe_load(path.read_text(encoding="utf-8")))
 
@@ -103,15 +130,16 @@ async def play_chain(
     *,
     seed: int = 0,
     rounds: int = 1,
+    memory: bool = False,
     gate: asyncio.Semaphore | None = None,
 ) -> dict[str, Any]:
     past: list[str] = []
     notes: dict[str, list[str]] = {n: [] for n in NAMES}
-    steps = []
+    steps: list[dict[str, Any]] = []
     for step in chain.steps:
         topic = chain.topic(step, past)
         members = seat_members(topic, {"facts", "stakes"}, seed)
-        room = Room(topic, members, provider, out, rounds=rounds, gate=gate)
+        room = ChainRoom(topic, members, provider, out, rounds=rounds, gate=gate)
         room.notes = notes
         debate = await room.play()
         chair = next(m.name for m in members if m.title == chain.roles[0].title)
@@ -121,7 +149,9 @@ async def play_chain(
         past.append(f"- You decided: {choice.text}. {choice.then}")
         if choice.ends:
             break
-    return {"chain": chain.name, "seed": seed, "steps": steps}
+    asked = await asyncio.gather(*(room.ask_memory(m) for m in members)) if memory else []
+    found = {m.name: a.model_dump() for m, a in zip(members, asked, strict=False) if a}
+    return {"chain": chain.name, "seed": seed, "steps": steps, "memory": found}
 
 
 async def run_chains(
@@ -131,6 +161,7 @@ async def run_chains(
     *,
     seeds: int = 1,
     rounds: int = 1,
+    memory: bool = False,
     concurrency: int = 9,
 ) -> dict[str, Any]:
     """Finished chains in ``out`` are kept, so an interrupted run can go on."""
@@ -141,7 +172,9 @@ async def run_chains(
         path = out / f"{chain.name}-{seed}.json"
         if path.exists():
             return json.loads(path.read_text(encoding="utf-8"))
-        played = await play_chain(chain, provider, out, seed=seed, rounds=rounds, gate=gate)
+        played = await play_chain(
+            chain, provider, out, seed=seed, rounds=rounds, memory=memory, gate=gate
+        )
         path.write_text(json.dumps(played, indent=1, ensure_ascii=False), encoding="utf-8")
         text = [f"{transcript(s)}\n**The room chose: {s['chosen']}**\n" for s in played["steps"]]
         path.with_suffix(".md").write_text("\n".join(text), encoding="utf-8")

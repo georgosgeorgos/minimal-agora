@@ -859,6 +859,9 @@ def main() -> int:
     )
     chain_parser.add_argument("chains", type=Path, nargs="+")
     chain_parser.add_argument("--rounds", type=int, default=1, help="Rounds of talk per decision")
+    chain_parser.add_argument(
+        "--memory", action="store_true", help="Ask at the end if the story recalled a real event"
+    )
     chain_parser.add_argument("-n", "--seeds", type=int, default=1)
     chain_parser.add_argument(
         "-o", "--out", type=Path, default=Path("runs/chain"), help="Finished chains here are kept"
@@ -2362,6 +2365,7 @@ def cmd_room_chain(args) -> int:
                 args.out,
                 seeds=args.seeds,
                 rounds=args.rounds,
+                memory=args.memory,
                 concurrency=args.concurrency,
             )
         )

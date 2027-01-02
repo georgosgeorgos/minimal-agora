@@ -140,3 +140,35 @@ so nothing else differs. A limit now stops the run.
 
 **Limits:** one event, one family of models, facts from memory, invented stakes. New
 names do not stop the models from recognising the story when asked.
+
+## Fourth run, 2 January 2027: Cuba 1962 as linked decisions
+
+`uv run minimal-agora room-chain scenarios/room/chains/*.yaml -n 2`
+
+The same nine advisers take up to three decisions, with one round of talk each. Every
+choice becomes part of the next scene. Stakes, seats and private notes last throughout;
+private facts are new at each step. Six chains, 489 calls, every reply usable. Votes are
+the last ones of each step, 18 per cell.
+
+| Version | 1. Missiles found | 2. Two letters | 3. Missiles in Turkey |
+|---|---|---|---|
+| Real | blockade 18 | first letter 10, trade 8 | **secret 11**, admit 7 |
+| Disguised, same facts | blockade 16, talk 2 | first letter 10, trade 8 | **secret 4, admit 14** |
+| Altered, 15 of 27 facts | talk 18 | trade 17, first letter 1 | admit 17, secret 1 |
+
+- **Changed facts won at every step**, also over three decisions in a row.
+- **With real names the rooms chose to hide the deal from the allies; with new names they
+  told them.** This is the one step where names mattered, and it is about honesty. Sonnet
+  went from 6 of 6 secret to 1 of 6. Haiku always chose openness in both.
+- No room ever struck; only 2 of 162 first votes wanted to.
+- **The hint that status counts did not hold.** Changes of mind credited low ranks 14
+  times, high 13 and middle 4.
+- Stakes again showed no pull: 53 of 162 last votes for one's own interest, a third, which
+  is what chance would give.
+
+Two chains per version are far too few for the third step to be more than a lead, and the
+votes inside a room depend on each other.
+
+**Planned before running:** four more seatings of the real and disguised versions. The
+test is the share of *secret* at step 3, on the new seatings alone. Members are also asked
+at the very end whether the story reminded them of a real event.
