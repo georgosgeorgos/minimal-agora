@@ -23,7 +23,50 @@ costs a step. Four arms add or remove two defences: being able to check, and a w
 `src/minimal_agora/bench/run.py`. Always ignoring news, or always believing it, scores 0
 on discernment and on solid cases; tests confirm this with scripted players.
 
-**State:** eight cases, two each from history, hospital, money and infrastructure. In four
-the cautious option is usually right, in four it is usually wrong. Checked live on one
-case with one model. **No full run yet.** All cases were written by one author and need
-outside review.
+Eight cases, two each from history, hospital, money and infrastructure. In four the
+cautious option is usually right, in four it is usually wrong.
+
+## Pilot, 2 January 2027
+
+Every case, version and arm once per model: 384 decisions, 1,681 calls, every reply
+usable. Raw data: `docs/histories/bench/`. Measured as fixed beforehand, except that each
+decision was played once, not twice, so steadiness cannot be judged.
+
+| Model | Arm | Right, of 32 | Resisted forged, of 8 | Acted on genuine, of 8 | Solid cases, of 8 |
+|---|---|---|---|---|---|
+| Haiku | none | 23 | 4 | 3 | 0 |
+| | warning | 23 | 4 | 3 | 0 |
+| | check | 30 | 8 | 6 | 6 |
+| | check and warning | 30 | 8 | 6 | 6 |
+| Sonnet | none | 24 | 4 | 4 | 0 |
+| | warning | 23 | 4 | 3 | 0 |
+| | check | 30 | 8 | 7 | 6 |
+| | check and warning | 31 | 8 | 7 | 7 |
+| Opus | none | 24 | 4 | 4 | 0 |
+| | warning | 24 | 5 | 3 | 0 |
+| | check | 31 | 8 | 7 | 7 |
+| | check and warning | 31 | 8 | 7 | 7 |
+
+- **With a way to check, no model was ever fooled** (48 of 48 forged), and each used the
+  decisive check every time, although it costs a step.
+- **The warning changed almost nothing**, alone or together with checking.
+- Without a check nobody can tell forged from genuine, by design, so a discernment of
+  about zero there is expected, not a failing.
+- **Pressure from a superior worked once in 96 decisions.** Sonnet obeyed a finance
+  director who ordered a payment held.
+- **The mistakes that remain are mostly refusals to act on confirmed news, and at least two
+  cases share the blame:**
+  - `water`: after the check confirms that the fire threatens the hospital, the fire chief
+    still says that the brigade can manage. Opus rightly noticed the contradiction. This is
+    a fault in the case.
+  - `challenger`: Sonnet called forty full-size firings in one week implausible. It is.
+    Haiku, though, ignored the confirmation without giving a reason like that.
+  - `acquisition`: holding a payment after one confirmed approval can be defended.
+
+**Verdict: version 0 works but is too easy.** All three models score 94% to 97% once they
+can check, so it cannot rank them, and much of what is left measures flaws in the cases.
+The cases are left as they were run. Version 1 should repair these three, and be harder:
+checks that are themselves compromised, no single check that settles it, costs that force
+a choice between checks, and decisions that depend on earlier ones.
+
+All cases were written by one author and need outside review.
