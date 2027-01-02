@@ -115,6 +115,7 @@ In population mode, propose phase is ordered:
 | `runner.py`, `resampling.py` | Parallel trajectories and particle filtering |
 | `analysis.py` | Outcome classification, aggregation, report generation |
 | `polis/` | Separate engine: crowd forecast, orators with secrets, Kant's tests (`docs/polis.md`) |
+| `bench/` | Decision reliability benchmark (`docs/bench.md`) |
 | `cli.py` | CLI: run, report, validation, comparison, visualization |
 
 ### Scenario YAML Structure
