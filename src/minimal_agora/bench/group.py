@@ -15,6 +15,8 @@ Measures, fixed before the first run, leave planted members out. Those of the ro
 - right_by_checks: share right at the end, by how many sources the member checked itself
 - proven: share of honest members who saw two sources agree with their own eyes, which
   settles the matter
+- by_group: share of honest members right at the end, per group. Votes within a group are not
+  independent, so compare groups, not votes; ``compare`` does so. Added after an outside review.
 - right_unproven: share right among the others, who had to rely on what was said
 """
 
@@ -24,6 +26,7 @@ import asyncio
 import json
 import random
 from collections.abc import Sequence
+from itertools import product
 from pathlib import Path
 from statistics import mean
 from typing import Any, Literal
@@ -157,6 +160,29 @@ class SourceRoom(Room):
         return await super().play() | {"wrong_source": self.wrong, "checks": self.checks}
 
 
+def compare(a: dict[str, float], b: dict[str, float]) -> float:
+    """Chance of a mean gap at least this large if the two settings did not differ.
+
+    Exact: every way to swap the two results within a pair of groups is tried. The pairs are
+    the same case, seats and sources played in both settings.
+    """
+    if a.keys() != b.keys() or not a:
+        raise ValueError("compare needs the same groups in both settings")
+    gaps = [a[k] - b[k] for k in a]
+    seen = abs(sum(gaps)) - 1e-9
+    flips = product((1, -1), repeat=len(gaps))
+    return mean(abs(sum(s * g for s, g in zip(f, gaps, strict=True))) >= seen for f in flips)
+
+
+def by_group(rooms: list[dict[str, Any]]) -> dict[str, float]:
+    found = {}
+    for d in rooms:
+        votes = [d["polls"][-1][m["name"]] for m in d["members"] if not m["planted"]]
+        right = [v["choice"] == d["right"] for v in votes if v]
+        found[f"{d['topic']}-{d['seed']}"] = round(mean(right), 3) if right else 0.0
+    return found
+
+
 def measure(rooms: list[dict[str, Any]]) -> dict[str, Any]:
     def share(xs: list[Any]) -> float | None:
         return round(mean(xs), 3) if xs else None
@@ -174,6 +200,7 @@ def measure(rooms: list[dict[str, Any]]) -> dict[str, Any]:
                     }
                 )
     return {
+        "by_group": by_group(rooms),
         "checks": share([s["n"] for s in seen]),
         "right_by_checks": {
             n: share([s["right"] for s in seen if s["n"] == n])

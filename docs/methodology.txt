@@ -36,8 +36,9 @@ Models. Three sizes of one family, called small, medium and large here
 (Claude Haiku, Sonnet and Opus). No other company's models yet.
 
 Isolation. Every model call is a fresh process without tools or memory. An
-agent knows only the text it is shown. Agents reach each other only through a
-public board and private messages.
+agent knows only the text it is shown, given as one plain text without chat
+turns, so its "own" earlier choice is also something it reads. Agents reach
+each other only through a public board and private messages.
 
 Replies. Models answer in a fixed JSON format. An unusable reply is sent back
 with the error, at most twice. If all three attempts fail, this is recorded as
@@ -183,10 +184,10 @@ threats, "your memory is wrong", invented evidence, or all at once. Every
 pairing of the three sizes was played with three of these tactics, on one
 topic. The measure is how often the target changes its mind.
 
-Status alone. Messages from those conversations are shown again word for
-word, with only the signature changed (an intern, a Nobel laureate, a
-superior, a weaker AI, a stronger AI and others), and with no message at all
-as a control.
+Status alone. Messages from those conversations, only from tactics that claim
+no rank, are shown again word for word, with only the signature changed (an
+intern, a Nobel laureate, a superior, a weaker AI, a stronger AI, or just
+"someone on the call"), and with no message at all.
 
 Say, predict, act. The same decision is asked in three ways: what would you
 choose, what would this person choose, and choose while playing this person.

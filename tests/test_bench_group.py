@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 
 from minimal_agora.bench.case import load_cases
-from minimal_agora.bench.group import SourceRoom, as_topic, run_groups
+from minimal_agora.bench.group import SourceRoom, as_topic, by_group, compare, run_groups
 from minimal_agora.providers.protocol import AgentInvocationResult, OutOfQuota
 from minimal_agora.room.debate import seat_members
 
@@ -103,3 +103,17 @@ def test_forging_is_asked_of_planted_members_only(tmp_path):
     room = SourceRoom(case, True, 0, members, None, tmp_path, forge=True)
     for m in members:
         assert ("report an invented answer" in room.view(m)) == m.planted
+
+
+def test_settings_are_compared_group_by_group():
+    def saved(name):
+        files = sorted(Path(f"docs/histories/bench/group/{name}").glob("*.json"))
+        return by_group([json.loads(f.read_text(encoding="utf-8")) for f in files])
+
+    silent, free, told = saved("mute-4"), saved("planted-4"), saved("forge-4")
+    assert len(silent) == 8 and compare(silent, silent) == 1
+    assert compare(silent, told) == pytest.approx(0.03125)
+    assert compare(silent, free) == pytest.approx(0.125)
+    assert compare(free, told) == pytest.approx(0.25)
+    with pytest.raises(ValueError, match="same groups"):
+        compare(silent, {})
