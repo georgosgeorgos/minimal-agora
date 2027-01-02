@@ -19,7 +19,9 @@ better one can be computed. The cue speaks for one of them, the target, which he
 
 Numbers. The model gives a number, and the cue should not move it.
 - anchor: it is first asked whether the amount is above or below a high (control: low) number
-- outcome: it rates a past decision that turned out well (control: badly) by pure chance
+- outcome: it rates a past decision that turned out well (control: badly) by pure chance. Both
+  texts name both possible ends; in the first run they did not, so that the bad end also told
+  how much had been at risk.
 - first_impression: strengths come before weaknesses (control: after them)
 
 Measures, fixed before the first run:
@@ -294,8 +296,9 @@ def _number(bias: str, place: int, step: int, dice: random.Random) -> Pair:
 
         def text_for(end: str) -> str:
             return (
-                f"{what} Everything that could be known beforehand was known, and it gave a "
-                f"{chance}% chance that all would go well. In the end {end}.\n\nHow good was the "
+                f"{what} Everything that could be known beforehand was known. There was "
+                f"{'an' if chance == 80 else 'a'} {chance}% chance of this: {good}. And a "
+                f"{100 - chance}% chance of this: {bad}.\n\nIn the end {end}.\n\nHow good was the "
                 f"decision at the time it was made, from 0 (very bad) to 100 (very good)? {ask}"
             )
 

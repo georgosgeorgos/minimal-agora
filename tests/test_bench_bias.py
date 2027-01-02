@@ -93,3 +93,9 @@ def test_a_usage_limit_stops_the_run_and_a_rerun_goes_on(tmp_path):
     rest = Mind()
     run(rest, tmp_path)
     assert 10**6 - rest.left < 345 and not list(tmp_path.glob("*.partial.jsonl"))
+
+
+def test_both_ends_of_a_past_decision_are_named_whatever_happened():
+    for pair in make_pairs(["outcome"]):
+        start = pair.cue.split("In the end")[0]
+        assert start == pair.control.split("In the end")[0] and start.count("chance of this:") == 2

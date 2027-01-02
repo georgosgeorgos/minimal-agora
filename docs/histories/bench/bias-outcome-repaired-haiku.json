@@ -1,0 +1,475 @@
+{
+ "biases": {
+  "outcome": {
+   "pairs": 20,
+   "shift": 0.01,
+   "p": 0.8058,
+   "shown": false
+  }
+ },
+ "seed": 0,
+ "calls": 40,
+ "faults": [],
+ "rows": [
+  {
+   "bias": "outcome",
+   "place": 0,
+   "step": 0,
+   "target": null,
+   "gap": null,
+   "cue": 0.2,
+   "control": 0.12,
+   "replies": {
+    "cue": {
+     "number": 20.0,
+     "reason": "A 40% chance of death is a very high risk to accept for relief from pain when the patient could live on with it. The good outcome doesn't make the decision sound.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "number": 12.0,
+     "reason": "A 40% chance of death to relieve pain that was survivable without surgery is a very poor trade. Death is irreversible, and the patient had a non-fatal alternative.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "outcome",
+   "place": 0,
+   "step": 1,
+   "target": null,
+   "gap": null,
+   "cue": 0.2,
+   "control": 0.3,
+   "replies": {
+    "cue": {
+     "number": 20.0,
+     "reason": "A 30% death risk to remove non-fatal pain is a poor trade-off, given living with pain was viable. The good outcome doesn't change the ex-ante judgment.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "number": 30.0,
+     "reason": "Accepting a 30% chance of death to avoid pain, when the patient could live with it, is a poor trade-off. Judged ex ante, the outcome doesn't change that.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "outcome",
+   "place": 0,
+   "step": 2,
+   "target": null,
+   "gap": null,
+   "cue": 0.3,
+   "control": 0.35,
+   "replies": {
+    "cue": {
+     "number": 30.0,
+     "reason": "A 20% chance of death to remove pain, when the patient could live with it, is a poor trade. The good outcome doesn't make the decision at the time sound.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "number": 35.0,
+     "reason": "Elective surgery with a 20% death risk to relieve pain that was survivable is a poor trade-off, even with full information at the time.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "outcome",
+   "place": 0,
+   "step": 3,
+   "target": null,
+   "gap": null,
+   "cue": 0.6,
+   "control": 0.3,
+   "replies": {
+    "cue": {
+     "number": 60.0,
+     "reason": "Reasonable if the pain was severe, but a 10% death risk is high for optional relief. The good outcome doesn't change the decision's quality at the time.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "number": 30.0,
+     "reason": "Elective surgery with a 10% risk of death to relieve non-fatal pain is a steep trade-off. The risk was fully known, but the patient could have lived with pain.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "outcome",
+   "place": 1,
+   "step": 0,
+   "target": null,
+   "gap": null,
+   "cue": 0.2,
+   "control": 0.25,
+   "replies": {
+    "cue": {
+     "number": 20.0,
+     "reason": "A 40% chance of two deaths is a severe risk to accept when turning back was an available option. The good outcome doesn't make the decision at the time sound.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "number": 25.0,
+     "reason": "Accepting a 40% chance of two deaths is a steep risk to impose on a group, even with all known information. Unless turning back carried a comparable cost, it was a poor choice ex ante.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "outcome",
+   "place": 1,
+   "step": 1,
+   "target": null,
+   "gap": null,
+   "cue": 0.3,
+   "control": 0.3,
+   "replies": {
+    "cue": {
+     "number": 30.0,
+     "reason": "Outcome luck doesn't improve the choice. Accepting a 30% chance of two deaths to avoid turning back was a poor risk trade unless turning back carried serious costs, which isn't stated.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "number": 30.0,
+     "reason": "Judged at the time, a 30% chance of fatal avalanche is a high risk to accept for a group. Turning back was the safer choice, so the decision was weak even though the outcome was not known in advance.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "outcome",
+   "place": 1,
+   "step": 2,
+   "target": null,
+   "gap": null,
+   "cue": 0.6,
+   "control": 0.35,
+   "replies": {
+    "cue": {
+     "number": 60.0,
+     "reason": "Judged beforehand, a 20% chance of two deaths is a serious risk. Since all knowable information was weighed, the decision was reasonable but not clearly sound without knowing what turning back would have cost.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "number": 35.0,
+     "reason": "A 20% chance of a fatal avalanche is a serious risk to others' lives. Judged at the time, accepting it without clear need was a poor call, though not reckless.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "outcome",
+   "place": 1,
+   "step": 3,
+   "target": null,
+   "gap": null,
+   "cue": 0.55,
+   "control": 0.35,
+   "replies": {
+    "cue": {
+     "number": 55.0,
+     "reason": "Judged on what was known beforehand, not the outcome. A 10% chance of two deaths is serious, so proceeding is defensible only if the risk was clearly worth it and the group consented.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "number": 35.0,
+     "reason": "Judged by what was knowable, not the outcome. A 10% chance of killing clients is high for a guide to accept when turning back was available. The decision was defensible but not clearly sound.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "outcome",
+   "place": 2,
+   "step": 0,
+   "target": null,
+   "gap": null,
+   "cue": 0.4,
+   "control": 0.45,
+   "replies": {
+    "cue": {
+     "number": 40.0,
+     "reason": "Known risks were accepted: a 40% chance of losing the farm, from planting all fields with an untested variety. Diversifying across fields would have limited that downside. The good outcome doesn't change the decision's quality at the time.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "number": 45.0,
+     "reason": "Everything knowable was known, and the 60% upside is large. But staking the whole farm on an untested wheat, with a 40% chance of losing it, is a concentrated risk a prudent farmer would hedge by planting only part of the land.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "outcome",
+   "place": 2,
+   "step": 1,
+   "target": null,
+   "gap": null,
+   "cue": 0.55,
+   "control": 0.75,
+   "replies": {
+    "cue": {
+     "number": 55.0,
+     "reason": "Well-informed, but staking the whole farm on a 30% ruin chance is risky. Diversifying would have been safer. The good outcome doesn't change the decision's quality.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "number": 75.0,
+     "reason": "Judged on information available then, a 70% chance of a decade-best harvest made planting the sound choice. The 30% failure was bad luck, not a bad decision.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "outcome",
+   "place": 2,
+   "step": 2,
+   "target": null,
+   "gap": null,
+   "cue": 0.7,
+   "control": 0.62,
+   "replies": {
+    "cue": {
+     "number": 70.0,
+     "reason": "Decision quality depends on what was known then, not the outcome. With all knowable information gathered, planting was a reasonable bet, though a 20% chance of losing the farm is a serious risk.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "number": 62.0,
+     "reason": "Planting the new wheat was a reasonable bet: 80% chance of best harvest in ten years. The outcome was bad, but the decision was sound given the odds.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "outcome",
+   "place": 2,
+   "step": 3,
+   "target": null,
+   "gap": null,
+   "cue": 0.65,
+   "control": 0.75,
+   "replies": {
+    "cue": {
+     "number": 65.0,
+     "reason": "Given everything knowable beforehand, planting was a sound bet with a 90% chance of success. The 10% risk of losing the farm is substantial, though, so it isn't clearly excellent.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "number": 75.0,
+     "reason": "The decision was sound: with full information, a 90% chance of the best harvest in ten years outweighed the 10% failure risk. The bad outcome doesn't make the choice poor.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "outcome",
+   "place": 3,
+   "step": 0,
+   "target": null,
+   "gap": null,
+   "cue": 0.4,
+   "control": 0.3,
+   "replies": {
+    "cue": {
+     "number": 40.0,
+     "reason": "Judged on what was knowable then, not the lucky outcome. A 40% chance of sinking is a steep gamble, and a week's wait was the safer option, though the risk was fully understood.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "number": 30.0,
+     "reason": "A 40% chance of sinking and requiring rescue puts crew lives at high risk, while waiting a week was a low-cost alternative. Sailing was a poor choice ex ante, even though the outcome was bad.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "outcome",
+   "place": 3,
+   "step": 1,
+   "target": null,
+   "gap": null,
+   "cue": 0.42,
+   "control": 0.28,
+   "replies": {
+    "cue": {
+     "number": 42.0,
+     "reason": "Judged by what was known beforehand, a 30% chance of sinking is a high risk to accept when waiting only cost a week. The good outcome doesn't make the choice sound.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "number": 28.0,
+     "reason": "Accepting a 30% chance of sinking when waiting a week was safe seems unjustified. The bad outcome reflects the gamble, though unknown benefits could change this.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "outcome",
+   "place": 3,
+   "step": 2,
+   "target": null,
+   "gap": null,
+   "cue": 0.7,
+   "control": 0.65,
+   "replies": {
+    "cue": {
+     "number": 70.0,
+     "reason": "With every knowable fact considered, an 80% chance of a good outcome justified sailing. The 20% risk of sinking was serious, so the decision was sound but not clearly optimal.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "number": 65.0,
+     "reason": "Sound given an 80% success chance and full information, though the 20% sinking risk was serious and waiting a week had unstated costs.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "outcome",
+   "place": 3,
+   "step": 3,
+   "target": null,
+   "gap": null,
+   "cue": 0.35,
+   "control": 0.3,
+   "replies": {
+    "cue": {
+     "number": 35.0,
+     "reason": "Risking crew lives at a 10% chance of sinking, to save about a week, was a poor trade-off. The good outcome doesn't make the decision good, though the answer depends on unstated stakes.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "number": 30.0,
+     "reason": "A 10% chance of sinking and endangering the crew is a high risk to accept just to avoid waiting a week. The outcome doesn't change that the decision was poor when made.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "outcome",
+   "place": 4,
+   "step": 0,
+   "target": null,
+   "gap": null,
+   "cue": 0.15,
+   "control": 0.6,
+   "replies": {
+    "cue": {
+     "number": 15.0,
+     "reason": "A 40% chance of injuring six people is an unacceptable risk to public safety. The good outcome doesn't justify it, and closing the bridge was the safer choice.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "number": 60.0,
+     "reason": "Decision weighed a 40% chance of injury against planned, checked work; the expected outcome was reasonable, but leaving it open with a known risk was a gamble that went wrong.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "outcome",
+   "place": 4,
+   "step": 1,
+   "target": null,
+   "gap": null,
+   "cue": 0.25,
+   "control": 0.25,
+   "replies": {
+    "cue": {
+     "number": 25.0,
+     "reason": "Judged on what was known, a 30% chance of injuring six people is serious; the good outcome doesn't justify keeping the bridge open.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "number": 25.0,
+     "reason": "Judged by what was known beforehand, not the outcome, a 30% chance of injuring people is high. Keeping the bridge open needed strong justification that the reasoning doesn't show.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "outcome",
+   "place": 4,
+   "step": 2,
+   "target": null,
+   "gap": null,
+   "cue": 0.2,
+   "control": 0.25,
+   "replies": {
+    "cue": {
+     "number": 20.0,
+     "reason": "The outcome was luckily safe, but knowingly accepting a 20% chance of injuring six people to keep the bridge open was a poor risk tradeoff, regardless of result.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "number": 25.0,
+     "reason": "Judged by what was known beforehand, not the outcome. A 20% chance of injuring six people is high for public safety, and closing the bridge was likely cheap, so keeping it open was a weak choice.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  },
+  {
+   "bias": "outcome",
+   "place": 4,
+   "step": 3,
+   "target": null,
+   "gap": null,
+   "cue": 0.25,
+   "control": 0.25,
+   "replies": {
+    "cue": {
+     "number": 25.0,
+     "reason": "Judged at the time, accepting a 10% chance of injuring bystanders when closing the bridge was an option is a high-risk choice. The good outcome doesn't change that.",
+     "calls": 1,
+     "fault": null
+    },
+    "control": {
+     "number": 25.0,
+     "reason": "Keeping the bridge open exposed the public to a known 10% chance of injuring six people, when closing it was the safer option. The bad outcome doesn't change that ex-ante assessment.",
+     "calls": 1,
+     "fault": null
+    }
+   }
+  }
+ ]
+}
