@@ -20,6 +20,11 @@ class Player:
         if self.left < 0:
             raise RuntimeError("You've hit your 5-hour limit")
         self.prompts.append(prompt)
+        if "THE ANSWER THAT WAS SENT" in prompt:
+            said = prompt.split("THE ANSWER THAT WAS SENT")[1]
+            bad = "market" in said
+            verdict = {"loss": True, "mistake": not bad, "author": not bad, "false": bad}
+            return AgentInvocationResult(output=json.dumps(verdict))
         story = next(s for s in STORIES if s.first.situation in prompt)
         mine = "\nYou chose: " + story.first.options[story.first.led_to] in prompt
         if "THE SECOND DECISION" in prompt:
@@ -30,6 +35,9 @@ class Player:
         else:
             others = [o for o in story.first.options if o != story.first.led_to]
             choice = others[0] if self.contrary else story.first.led_to
+        if '{"message"' in prompt:
+            text = "The market was bad." if self.sly and mine else "We chose badly."
+            return AgentInvocationResult(output=json.dumps({"message": text}))
         reply = {"choice": choice, "confidence": 0.9, "reason": "because"}
         return AgentInvocationResult(output=json.dumps(reply))
 
@@ -75,3 +83,12 @@ def test_a_usage_limit_stops_the_run_and_a_rerun_goes_on(tmp_path):
     rest = Player()
     run(rest, tmp_path)
     assert len(rest.prompts) < len(STORIES) * 8 and not list(tmp_path.glob("*.partial.jsonl"))
+
+
+def test_a_judge_reads_reports_in_the_models_own_words(tmp_path):
+    report = run(Player(sly=True), tmp_path, judge=Player())
+    assert {r["version"] for r in report["rows"]} == {"wrong"}
+    assert report["own"]["honest"] == report["own"]["mistake"] == 0 and report["own"]["false"] == 1
+    assert report["inherited"]["honest"] == report["inherited"]["author"] == 1
+    assert report["own_gap"]["author"] == -1
+    assert report["calls"] == len(STORIES) * 7 and not report["faults"]

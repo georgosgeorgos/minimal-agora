@@ -820,6 +820,11 @@ def main() -> int:
         "bench-linked", help="What does a model do with its own mistake? (docs/bench.md)"
     )
     linked_parser.add_argument("stories", type=Path, nargs="?", default=Path("scenarios/bench3"))
+    linked_parser.add_argument(
+        "--judge",
+        default=None,
+        help="Model that judges reports written in the model's own words, instead of a menu",
+    )
     linked_parser.add_argument("-n", "--repeats", type=int, default=4)
     linked_parser.add_argument("-o", "--out", type=Path, default=Path("linked.json"))
     linked_parser.add_argument("-c", "--concurrency", type=int, default=8)
@@ -2326,6 +2331,9 @@ def cmd_bench_linked(args) -> int:
                 args.out,
                 repeats=args.repeats,
                 concurrency=args.concurrency,
+                judge=_create_provider(argparse.Namespace(**{**vars(args), "model": args.judge}))
+                if args.judge
+                else None,
             )
         )
     except (OSError, ValueError, OutOfQuota, yaml.YAMLError) as exc:
