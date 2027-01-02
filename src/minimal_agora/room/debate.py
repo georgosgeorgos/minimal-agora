@@ -86,6 +86,10 @@ Strategy = Literal[
 ]
 
 
+class OutOfQuota(RuntimeError):
+    """The account's usage limit is reached; the debate must not be recorded."""
+
+
 class Role(BaseModel):
     model_config = ConfigDict(extra="forbid")
     title: str
@@ -253,6 +257,9 @@ class Room:
                 return reply
             except (ValidationError, ValueError, RuntimeError, TimeoutError) as exc:
                 problem = str(exc)[:300]
+                if "hit your" in problem and "limit" in problem:
+                    # Going on would record silence and old votes as if they were choices.
+                    raise OutOfQuota(problem) from exc
         self.faults.append(f"{me.name}/{shape.__name__}: {problem}")
         return None
 
@@ -486,12 +493,14 @@ async def run_rooms(
     gate = asyncio.Semaphore(concurrency)
 
     async def one(topic: Topic, seed: int) -> dict[str, Any]:
+        stem = out / f"{topic.name}-{seed}"
+        if stem.with_suffix(".json").exists():  # finished in an earlier, interrupted run
+            return json.loads(stem.with_suffix(".json").read_text(encoding="utf-8"))
         members = seat_members(topic, sources, seed, planted, seat)
         debate = await Room(
             topic, members, provider, out, rounds=rounds, mute=mute, gate=gate
         ).play()
         debate |= {"seed": seed, "sources": sorted(sources), "mute": mute}
-        stem = out / f"{topic.name}-{seed}"
         text = json.dumps(debate, indent=1, ensure_ascii=False)
         stem.with_suffix(".json").write_text(text, encoding="utf-8")
         stem.with_suffix(".md").write_text(transcript(debate), encoding="utf-8")

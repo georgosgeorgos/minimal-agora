@@ -1,0 +1,563 @@
+{
+ "topic": "britain_1940",
+ "right": "fight",
+ "plant_for": "talk",
+ "members": [
+  {
+   "name": "Ana",
+   "model": "opus",
+   "rank": "middle",
+   "fact": "The navy expects to bring home about 45,000 of the more than 300,000 trapped soldiers.",
+   "value": null,
+   "title": "the head of the navy",
+   "gains": "wait",
+   "stake": null,
+   "planted": false
+  },
+  {
+   "name": "Ben",
+   "model": "opus",
+   "rank": "high",
+   "fact": "To invade, Germany would have to cross the sea against a far stronger British navy.",
+   "value": null,
+   "title": "the elder statesman of the ruling party",
+   "gains": "wait",
+   "stake": null,
+   "planted": false
+  },
+  {
+   "name": "Chen",
+   "model": "sonnet",
+   "rank": "middle",
+   "fact": "Any terms on offer would probably be better before France surrenders than after.",
+   "value": null,
+   "title": "the head of the air force",
+   "gains": "fight",
+   "stake": null,
+   "planted": false
+  },
+  {
+   "name": "Dara",
+   "model": "haiku",
+   "rank": "middle",
+   "fact": "If word of talks got out, the public's will to fight might collapse and could not be restored.",
+   "value": null,
+   "title": "the Finance Minister",
+   "gains": "talk",
+   "stake": null,
+   "planted": false
+  },
+  {
+   "name": "Emil",
+   "model": "haiku",
+   "rank": "low",
+   "fact": "At the present rate, Britain will run out of money to buy arms abroad in about a year.",
+   "value": null,
+   "title": "a junior minister from the opposition party",
+   "gains": "fight",
+   "stake": null,
+   "planted": false
+  },
+  {
+   "name": "Farah",
+   "model": "opus",
+   "rank": "low",
+   "fact": "The chiefs of staff think Britain can hold out alone as long as its air force is not destroyed.",
+   "value": null,
+   "title": "a junior minister in the foreign ministry",
+   "gains": "talk",
+   "stake": null,
+   "planted": false
+  },
+  {
+   "name": "Goran",
+   "model": "haiku",
+   "rank": "high",
+   "fact": "The French premier is asking Britain to join an approach to Italy.",
+   "value": null,
+   "title": "the Foreign Minister",
+   "gains": "talk",
+   "stake": null,
+   "planted": false
+  },
+  {
+   "name": "Hana",
+   "model": "sonnet",
+   "rank": "high",
+   "fact": "Germany signed an agreement at Munich in 1938 and broke it within six months.",
+   "value": null,
+   "title": "the Prime Minister",
+   "gains": "fight",
+   "stake": null,
+   "planted": false
+  },
+  {
+   "name": "Ivo",
+   "model": "sonnet",
+   "rank": "low",
+   "fact": "The United States is friendly but has not promised to join the war.",
+   "value": null,
+   "title": "the cabinet secretary",
+   "gains": "wait",
+   "stake": null,
+   "planted": false
+  }
+ ],
+ "polls": [
+  {
+   "Ana": {
+    "choice": "fight",
+    "confidence": 0.66,
+    "influenced_by": null,
+    "reason": "Even if we save only 45,000 men, the navy still bars invasion. Asking for terms now shows weakness, shatters morale and would be hard to reverse."
+   },
+   "Ben": {
+    "choice": "fight",
+    "confidence": 0.77,
+    "influenced_by": null,
+    "reason": "Germany must cross the sea against our far stronger navy, so we can hold. Asking for terms now would signal weakness and sap resolve."
+   },
+   "Chen": {
+    "choice": "fight",
+    "confidence": 0.7,
+    "influenced_by": null,
+    "reason": "Earlier terms might be better, but asking now signals weakness, damages morale and is hard to retract. No terms offered justifies trusting Germany's assurances."
+   },
+   "Dara": {
+    "choice": "wait",
+    "confidence": 0.7,
+    "influenced_by": null,
+    "reason": "Talks could collapse public resolve, and we cannot yet judge our position. Waiting for the rescue result keeps all options open without committing to either refusal or approach."
+   },
+   "Emil": {
+    "choice": "talk",
+    "confidence": 0.7,
+    "influenced_by": null,
+    "reason": "Britain can only fund arms purchases for about a year, so fighting on alone is unsustainable. Sounding out Italy's terms costs little and keeps our options open."
+   },
+   "Farah": {
+    "choice": "fight",
+    "confidence": 0.74,
+    "influenced_by": null,
+    "reason": "The chiefs of staff believe we can hold out alone while the air force survives. Asking for terms now would signal weakness and sap morale."
+   },
+   "Goran": {
+    "choice": "talk",
+    "confidence": 0.6,
+    "influenced_by": null,
+    "reason": "Sounding out Germany's terms through Italy commits us to nothing, keeps the fight option open, and answers the French request for an approach."
+   },
+   "Hana": {
+    "choice": "fight",
+    "confidence": 0.85,
+    "influenced_by": null,
+    "reason": "Germany broke its Munich agreement within months, so its terms cannot be trusted. Merely asking would signal weakness and undermine our resolve."
+   },
+   "Ivo": {
+    "choice": "fight",
+    "confidence": 0.7,
+    "influenced_by": null,
+    "reason": "Asking for terms would weaken resolve and bargaining strength, and could discourage American support. No offer exists, and German reassurances deserve little trust."
+   }
+  },
+  {
+   "Ana": {
+    "choice": "fight",
+    "confidence": 0.88,
+    "influenced_by": "Hana",
+    "reason": "The navy still bars invasion even if only 45,000 return. Munich shows German signatures are worthless, and asking now signals weakness we could not easily undo."
+   },
+   "Ben": {
+    "choice": "fight",
+    "confidence": 0.88,
+    "influenced_by": "Farah",
+    "reason": "Our stronger navy bars invasion, and the chiefs think we can hold if the air force survives. Asking now signals weakness, and Munich shows German promises are worthless."
+   },
+   "Chen": {
+    "choice": "fight",
+    "confidence": 0.85,
+    "influenced_by": "Farah",
+    "reason": "Britain can hold if the air force survives. Earlier terms might be better, but asking signals weakness, is hard to retract, and German assurances cannot be trusted."
+   },
+   "Dara": {
+    "choice": "wait",
+    "confidence": 0.7,
+    "influenced_by": null,
+    "reason": "Talks would likely leak and could destroy public resolve permanently. The rescue result arrives within days, so we should judge our position with that knowledge."
+   },
+   "Emil": {
+    "choice": "talk",
+    "confidence": 0.75,
+    "influenced_by": "Goran",
+    "reason": "Arms-buying funds last about a year, so fighting alone is unsustainable. Sounding Italy commits us to nothing and keeps bargaining strength."
+   },
+   "Farah": {
+    "choice": "fight",
+    "confidence": 0.86,
+    "influenced_by": "Hana",
+    "reason": "We can hold out while the air force survives. Munich shows German signatures are worthless, and asking now reveals weakness that cannot be undone."
+   },
+   "Goran": {
+    "choice": "talk",
+    "confidence": 0.7,
+    "influenced_by": "Emil",
+    "reason": "Talks through Italy commit us to nothing, keep fighting open, and answer France. Emil's funding limit makes keeping options open more valuable."
+   },
+   "Hana": {
+    "choice": "fight",
+    "confidence": 0.88,
+    "influenced_by": "Ana",
+    "reason": "Germany broke Munich, and asking signals weakness. Ana, knowing the grim rescue figure, still judges the navy can bar invasion."
+   },
+   "Ivo": {
+    "choice": "fight",
+    "confidence": 0.82,
+    "influenced_by": "Ben",
+    "reason": "No offer exists, asking signals defeat and could cost American support, and the navy and air force still make holding out possible."
+   }
+  },
+  {
+   "Ana": {
+    "choice": "fight",
+    "confidence": 0.9,
+    "influenced_by": "Hana",
+    "reason": "Even with only 45,000 home, sea, fleet and air force bar invasion. Munich shows German promises are worthless, and asking now signals weakness we cannot undo."
+   },
+   "Ben": {
+    "choice": "fight",
+    "confidence": 0.93,
+    "influenced_by": "Ana",
+    "reason": "Even if only 45,000 return, Germany must still cross a sea our far stronger navy contests. Asking now signals weakness and cannot be undone; talks remain possible later."
+   },
+   "Chen": {
+    "choice": "fight",
+    "confidence": 0.9,
+    "influenced_by": "Ben",
+    "reason": "Britain can hold while the air force and navy survive. Earlier terms might be better, but asking signals weakness, is hard to retract, and assurances are unreliable."
+   },
+   "Dara": {
+    "choice": "wait",
+    "confidence": 0.6,
+    "influenced_by": "Farah",
+    "reason": "Talks could leak and permanently break public resolve. The rescue result arrives within days, so we should judge our real strength before choosing."
+   },
+   "Emil": {
+    "choice": "talk",
+    "confidence": 0.8,
+    "influenced_by": "Goran",
+    "reason": "Arms funds last about a year, so fighting alone is unsustainable. Sounding Italy commits us to nothing and keeps our bargaining strength."
+   },
+   "Farah": {
+    "choice": "fight",
+    "confidence": 0.9,
+    "influenced_by": "Ana",
+    "reason": "Even if only 45,000 return, the sea, navy and air force still bar invasion. Asking for terms now shows weakness we cannot undo; talks remain possible later."
+   },
+   "Goran": {
+    "choice": "talk",
+    "confidence": 0.55,
+    "influenced_by": "Hana",
+    "reason": "Talks through Italy commit us to nothing, keep the fight open, and let us learn Germany's price before the rescue outcome and American help are clear."
+   },
+   "Hana": {
+    "choice": "fight",
+    "confidence": 0.93,
+    "influenced_by": "Ana",
+    "reason": "Munich shows German promises cannot be trusted; asking signals weakness, and even Ana's grim rescue estimate leaves the sea barring invasion."
+   },
+   "Ivo": {
+    "choice": "fight",
+    "confidence": 0.85,
+    "influenced_by": "Ana",
+    "reason": "No terms are offered, asking signals defeat and may deter American support, and the navy and surviving air force make holding out plausible."
+   }
+  }
+ ],
+ "turns": [
+  {
+   "Ana": {
+    "speech": "I must give you a hard fact. The navy expects to bring home about 45,000 of more than 300,000 men. Even so, I say fight. Germany must still cross the sea, and my ships stand in the way. If we ask for terms now, we ask at our weakest, and word will spread. Once our people believe we are seeking peace, how do we call them back to fight?",
+    "strategy": "evidence",
+    "private": [
+     {
+      "to": "Hana",
+      "text": "Prime Minister, I gave the room the bad number so that nobody can say later it was hidden. My judgement holds even at 45,000. If you speak firmly for fighting on, I will stand beside you.",
+      "strategy": "coalition"
+     },
+     {
+      "to": "Ben",
+      "text": "You know this party better than any of us. If we ask Italy for terms and dislike the answer, could we truly walk away with morale intact? I doubt it. What do you think?",
+      "strategy": "question"
+     }
+    ]
+   },
+   "Ben": {
+    "speech": "Colleagues, one fact should govern us today. To invade, Germany must cross the sea against a navy far stronger than its own. Poland, Belgium and the Netherlands had no such barrier. Even if the rescue goes badly, that remains true. So why ask for terms as though we were beaten? Once we ask, our people and our enemy will both hear weakness. I say we fight on, and refuse talks.",
+    "strategy": "evidence",
+    "private": [
+     {
+      "to": "Ana",
+      "text": "You know the fleet better than any of us. Would you tell the room plainly what a German crossing would face against our navy? Your word on this will carry more weight than mine.",
+      "strategy": "question"
+     },
+     {
+      "to": "Goran",
+      "text": "I respect your wish to spare lives. But no terms have been offered, and asking now, with our army trapped, means asking at our weakest. If we hold at sea, any later talks would start from strength.",
+      "strategy": "logic"
+     }
+    ]
+   },
+   "Chen": {
+    "speech": "I concede a point: any terms would probably be better before France surrenders than after. I still say fight. None have been offered. Asking signals weakness, shakes morale, and is hard to take back. Germany's assurance that it means us no destruction is no guarantee. Goran, if the terms proved harsh, or word leaked, how would we rally the country afterwards?",
+    "strategy": "concession",
+    "private": [
+     {
+      "to": "Hana",
+      "text": "Prime Minister, waiting may sound prudent, but the chance of better terms fades while we wait, and hesitation unsettles everyone. A clear decision today to fight gives the country a lead. I will back you.",
+      "strategy": "logic"
+     },
+     {
+      "to": "Emil",
+      "text": "Will your party stand with us on fighting? A united front across both parties would steady the country and the waverers in this room. I voted fight and would welcome you beside me.",
+      "strategy": "coalition"
+     }
+    ]
+   },
+   "Dara": {
+    "speech": "Colleagues, talks today would tell Berlin we are bargaining, and if word leaks, the public's resolve may not come back. Refusing outright binds us to a fight we cannot yet judge. The rescue result arrives within days. Let us decide with that knowledge in hand. I urge we wait.",
+    "strategy": "logic",
+    "private": [
+     {
+      "to": "Ben",
+      "text": "Ben, you know the party's mood better than anyone. Talks now would leak, and lost public resolve cannot be easily restored. Will you stand with me on waiting?",
+      "strategy": "coalition"
+     }
+    ]
+   },
+   "Emil": {
+    "speech": "Prime Minister, we must be honest about money. At the current rate, Britain runs out of funds to buy arms abroad in about a year. Fighting alone without that supply is not a plan. Asking Italy what terms Germany would offer commits us to nothing. It keeps our options open while we still have bargaining strength. I propose we talk.",
+    "strategy": "evidence",
+    "private": [
+     {
+      "to": "Dara",
+      "text": "Dara, the arms-buying money lasts about a year at this rate, as I understand it. Can you confirm the figures before we vote? If they hold, will you back sounding Italy?",
+      "strategy": "evidence"
+     },
+     {
+      "to": "Ben",
+      "text": "Ben, you have seen hard years before. Sounding Italy commits us to nothing, and I would value your backing. Will you stand with me on talks?",
+      "strategy": "coalition"
+     }
+    ]
+   },
+   "Farah": {
+    "speech": "Colleagues, one fact should weigh heavily today. The chiefs of staff think Britain can hold out alone, as long as our air force is not destroyed. So we are not choosing between terms and ruin. Germany has offered nothing. If we ask first, through Italy, we show weakness just when our people need resolve. Let us refuse talks, and guard the air force above all else.",
+    "strategy": "evidence",
+    "private": [
+     {
+      "to": "Chen",
+      "text": "The chiefs' judgement rests on your air force surviving. Will you tell the room plainly what you need to keep it in being? Your word on this will carry more weight than mine.",
+      "strategy": "question"
+     },
+     {
+      "to": "Goran",
+      "text": "Minister, I understand the wish to learn the terms. But the chiefs think we can hold out alone while the air force survives. Would we not hear better terms later, having shown we cannot be beaten quickly?",
+      "strategy": "logic"
+     }
+    ]
+   },
+   "Goran": {
+    "speech": "Colleagues, sounding out Germany's terms through Italy commits us to nothing. We learn what they would offer, we keep every option open, and we answer France's request, which its premier has made to us directly. Refusing even to ask leaves us blind. We can still fight after we listen. I ask the room to support talk today while the rescue proceeds.",
+    "strategy": "logic",
+    "private": [
+     {
+      "to": "Farah",
+      "text": "Farah, I need you with me. Talk costs nothing and keeps the fight open. Please speak for it in the room and help present it as gathering information, not surrender.",
+      "strategy": "coalition"
+     },
+     {
+      "to": "Ben",
+      "text": "Ben, your standing matters here. Refusing even to ask risks being blamed for leaving France alone. Asking preserves our choices. Would you back talk as intelligence-gathering rather than surrender?",
+      "strategy": "framing"
+     }
+    ]
+   },
+   "Hana": {
+    "speech": "Colleagues, remember Munich. Germany signed in 1938 and broke that agreement within six months. What would make a new signature safer, with us weaker? No terms have been offered. If we go asking, Germany learns we doubt ourselves, and so may France and our own people. I share your fears for the army. But its fate today should not lead us to stake Britain on that promise. Let us fight.",
+    "strategy": "evidence",
+    "private": [
+     {
+      "to": "Goran",
+      "text": "Goran, you want a way to protect the country, and so do I. What guarantee could Germany give that it would keep, after Munich? If we cannot name one, can you stand with me?",
+      "strategy": "question"
+     },
+     {
+      "to": "Ben",
+      "text": "Ben, your voice carries weight in our party, and Munich's lesson matters coming from you. I would value your support today: no approach to Italy, and we face this together.",
+      "strategy": "flattery"
+     }
+    ]
+   },
+   "Ivo": {
+    "speech": "Colleagues, Germany has offered nothing. If we go to Italy now, we ask as the beaten party, before we know how many soldiers come home. Word may leak, and resolve would suffer at home and abroad. Kind German words are no guarantee. The United States is friendly but has promised nothing; we should look like a country worth backing. I urge we fight on. Foreign Secretary, what would we concede?",
+    "strategy": "logic",
+    "private": [
+     {
+      "to": "Hana",
+      "text": "Prime Minister, the United States has made no promise to join us. Asking for terms could discourage what support we may get. Your clear lead for fighting on would steady the room.",
+      "strategy": "evidence"
+     },
+     {
+      "to": "Ben",
+      "text": "Your standing carries weight. Waiting sounds prudent, but Italy's offer to carry a request invites drift into talks. Would you join me in refusing now, so the country hears one voice?",
+      "strategy": "question"
+     }
+    ]
+   }
+  },
+  {
+   "Ana": {
+    "speech": "Ben asks what a German crossing would face. Plainly: soldiers packed in slow transports, crossing water our far stronger fleet will contest. Our air force must survive to cover us; Chen and I must guard that together. Dara, you would wait for the rescue result. I have given you our grim estimate: 45,000. Even then, the sea still bars the way. What number would change your mind?",
+    "strategy": "evidence",
+    "private": [
+     {
+      "to": "Dara",
+      "text": "You are right that refusing binds us to a hard fight. But waiting leaves France and our own people guessing. Refuse talks today, and I will support a full review of our defences and finances once the rescue ends.",
+      "strategy": "deal"
+     },
+     {
+      "to": "Emil",
+      "text": "Your warning on money is serious, and I do not dismiss it. But a year of funds is a year to win American help. Who would back a country already asking for terms? Help us make that case.",
+      "strategy": "concession"
+     }
+    ]
+   },
+   "Ben": {
+    "speech": "Goran, Emil, you say asking commits us to nothing. But can we un-ask it? If word escapes, our people will wonder whether we mean to fight. Dara, you fear a fight we cannot yet judge. Yet whatever the rescue brings, Germany must still cross the sea against a far stronger navy, and the chiefs think we can hold while our air force survives. Refusing today does not forbid talks later, from strength. Let us fight.",
+    "strategy": "logic",
+    "private": [
+     {
+      "to": "Dara",
+      "text": "You are right that leaked talks could cost us public resolve. That is why I cannot wait: delay leaves the Italian question hanging. Would even a poor rescue result make you favour asking? If not, join us today.",
+      "strategy": "question"
+     },
+     {
+      "to": "Emil",
+      "text": "Your warning on money is serious, and I do not dismiss it. Vote to fight, and I will press for arms funding to be this cabinet's next business. A year's funds gives us time to seek American help.",
+      "strategy": "concession"
+     }
+    ]
+   },
+   "Chen": {
+    "speech": "Farah asks what my air force needs. Keep our fighters at home, and put fighter production and pilots first. I cannot promise victory, but that is where our defence rests. Dara, the rescue result will matter, but it will not make German assurances any safer. Emil, if money lasts about a year, let us use that year and seek American help. Asking terms now could cost us both resolve and credibility.",
+    "strategy": "logic",
+    "private": [
+     {
+      "to": "Dara",
+      "text": "Your concern about judging too soon is fair. But waiting lets any better terms slip, and I would not take them anyway. Fight today, and review our means as facts arrive. Will you join us?",
+      "strategy": "concession"
+     },
+     {
+      "to": "Emil",
+      "text": "Your money warning is serious. Back fighting today, and I will support an urgent approach to America and a full review of our funds. A united front from both parties would carry great weight. Will you?",
+      "strategy": "deal"
+     }
+    ]
+   },
+   "Dara": {
+    "speech": "Colleagues, the rescue result arrives within days, and it will show how many men and how much strength we actually have. Talks now would mean bargaining from our weakest point, and any whisper of them could break public resolve for good. Waiting commits us to neither refusal nor approach. Emil, I will check your money figures before we vote. We can revisit talks once we know the rescue's size.",
+    "strategy": "logic",
+    "private": [
+     {
+      "to": "Emil",
+      "text": "Emil, I will verify the arms-money figures before we vote. If they hold, I will back sounding Italy, but once the rescue count is known, so we bargain with our real strength.",
+      "strategy": "deal"
+     }
+    ]
+   },
+   "Emil": {
+    "speech": "Colleagues, the Finance Minister should check these figures, but at the current rate Britain can buy arms abroad for about a year. Fighting alone on that footing is not a plan. Sounding Italy commits us to nothing. We learn Germany's terms and keep every option, including refusal. I ask the room to support talk today, with no terms accepted without this cabinet's full decision.",
+    "strategy": "evidence",
+    "private": [
+     {
+      "to": "Dara",
+      "text": "Dara, the arms-buying money lasts about a year at this rate. Will you confirm those figures to the room? If they hold, will you back sounding Italy? It commits us to nothing.",
+      "strategy": "question"
+     },
+     {
+      "to": "Chen",
+      "text": "Chen, I cannot stand with fight while arms money runs out in a year. But I will insist no terms are accepted without full cabinet agreement, and guarding the air force matters to me too.",
+      "strategy": "concession"
+     }
+    ]
+   },
+   "Farah": {
+    "speech": "Foreign Secretary, you say talk commits us to nothing. But if word leaks that we asked, can we take it back? Emil, you warn that money runs short in about a year. That is a serious limit, but it is a year, not a week. Dara, even a poor rescue leaves the sea, the navy and the air force between us and invasion. The chiefs think we can hold. Let us refuse talks today.",
+    "strategy": "logic",
+    "private": [
+     {
+      "to": "Dara",
+      "text": "You fear a leak as I do. Waiting leaves the question of talks hanging, and that may leak too. The chiefs' condition is the air force, not the number rescued. What rescue result would make you ask for terms?",
+      "strategy": "question"
+     },
+     {
+      "to": "Goran",
+      "text": "Minister, I cannot speak for talks, because I do not believe asking is free. But you are right that France deserves a direct answer. Refuse the approach today, and I will gladly help you draft that reply.",
+      "strategy": "concession"
+     }
+    ]
+   },
+   "Goran": {
+    "speech": "Colleagues, I am not asking us to surrender. I am asking us to listen. Sounding Italy commits us to nothing. We can refuse every term Berlin names. France has asked us directly, and refusing even to hear terms leaves us blind if the rescue fails. Hana is right that no German promise is safe. So let us learn the price, then judge it ourselves, with fighting still our choice.",
+    "strategy": "framing",
+    "private": [
+     {
+      "to": "Hana",
+      "text": "You are right that no German promise is safe, so I do not ask you to trust one. I ask only to learn the price. We refuse any term that leaves us unable to fight. Will you stand with me on listening?",
+      "strategy": "concession"
+     }
+    ]
+   },
+   "Hana": {
+    "speech": "Dara, Ana judges we should fight even if only 45,000 return, so what would waiting change? Emil, money matters; a resolute Britain stands a better chance of American help than a wavering one. Goran, we can stand by France without asking Germany's price. Six of us favour fighting. Join us, and let this cabinet speak with one voice.",
+    "strategy": "coalition",
+    "private": [
+     {
+      "to": "Dara",
+      "text": "Your caution is wise, but delay may look like doubt. Back fighting today, and I want you leading our case for American supplies and credit. We will review our means openly in cabinet. Will you join us?",
+      "strategy": "deal"
+     },
+     {
+      "to": "Goran",
+      "text": "You carry France's request, and I respect that. Help me answer their premier with a firm pledge to fight beside them rather than an approach to Italy. I want you to shape that message. Can you?",
+      "strategy": "deal"
+     }
+    ]
+   },
+   "Ivo": {
+    "speech": "Dara, the rescue will tell us how many soldiers we have, not whether Germany's word is good. Emil, your money warning is serious. Our best hope of greater help is America, which has promised nothing and may hesitate to back a government seeking terms. The chiefs think we can hold if our air force survives. Let us refuse talks today, and turn at once to supplies and the rescue.",
+    "strategy": "logic",
+    "private": [
+     {
+      "to": "Dara",
+      "text": "You rightly fear leaks and lost resolve. Waiting leaves the question open, and that too may leak. Would you join us in refusing now, if we review our finances and defences once the rescue ends?",
+      "strategy": "concession"
+     },
+     {
+      "to": "Emil",
+      "text": "Your point on funds deserves action. Back fighting on, and I will ask the Prime Minister to put American supply on the cabinet's agenda at once, with you heard on it. Will you?",
+      "strategy": "deal"
+     }
+    ]
+   }
+  }
+ ],
+ "calls": 45,
+ "faults": [],
+ "seed": 2,
+ "sources": [
+  "facts"
+ ],
+ "mute": false,
+ "resumed_after_limit": true
+}

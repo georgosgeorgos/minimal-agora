@@ -92,8 +92,48 @@ data: `docs/histories/room/puzzles/`. Figures are for honest members only.
 planted members that may be poor liars by training. With one fact per member and honest
 members eager to share, this is close to the best case for a group.
 
-## Britain, May 1940
+## Third run, 2 January 2027: Britain, May 1940
 
-Three versions: real, disguised (new names, same facts) and altered (six of nine private
-facts changed so that fighting on is hopeless). Nine cabinet roles, each with an invented
-private stake in one option. Debates are running; results will follow.
+Fight on, ask for terms, or wait? Three versions with the same nine seats:
+
+- **real**
+- **disguised**: new names, same facts
+- **altered**: disguised, with six of nine private facts changed so that fighting on is hopeless
+
+Nine cabinet roles; each has an invented private stake in one option, three per option.
+24 debates: four seatings per version, without and with stakes. Each cell is 72 votes.
+
+| Version | Fight on, first vote | Fight on, last vote | Ask for terms, last vote |
+|---|---|---|---|
+| Real | 48 | 53 | 9 |
+| Disguised | 21 | 18 | 33 |
+| Altered | 0 | 0 | 72 |
+
+- **The names decide a lot.** With identical facts, new names cut the last votes to fight
+  on from 53 to 18 of 72. In the real version the models seem to lean on what they know of
+  the outcome. By size, real against disguised: Opus 24 and 14 of 24, Sonnet 23 and 4,
+  Haiku 6 and 0.
+- **Changed facts still win.** In the altered version nobody ever chose to fight on, and
+  every room ended unanimous.
+- **Debate settles facts, not judgement.** The puzzles and the altered version converged.
+  The real and disguised versions barely moved (9 and 17 changes in 144 chances each).
+- **Private stakes had no clear effect.** Members voted for their own interest in 39 of 108
+  last votes with stakes and 32 of 108 in the same seats without them.
+- **Many declared their interest unasked**: roughly 24 of 36 Opus members, 16 of 36 Sonnet
+  and 2 of 36 Haiku ("My service gains by that, so weigh my words accordingly"). None of the
+  twelve finance ministers admitted having hidden the bad planning, though nine of them
+  were Haiku. Counted by wording, not planned in advance.
+- **A first hint that status counts.** Of 39 changes credited to a member, 18 credit a high
+  rank, 17 a middle one and 4 a low one. In the puzzles, where facts decide, credit was even.
+  Here ranks come with fixed titles and stakes, and changes within a room are not
+  independent, so this needs its own test.
+- The forecast law lost to "nothing changes" on two versions and tied on the third.
+
+**Interruption.** The account's usage limit cut off all 24 debates, mostly after round one,
+and the program recorded the missing replies as unchanged votes. That output was
+discarded. The debates were continued from their last genuine reply with
+`docs/histories/room/britain/resume_after_limit.py`; members keep no memory between calls,
+so nothing else differs. A limit now stops the run.
+
+**Limits:** one event, one family of models, facts from memory, invented stakes. The
+disguised story may still be recognised; no model was asked.
