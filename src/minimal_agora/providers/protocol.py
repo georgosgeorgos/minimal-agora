@@ -31,3 +31,13 @@ class AgentProvider(Protocol):
         temperature: float | None = None,
         system_prompt: str | None = None,
     ) -> AgentInvocationResult: ...
+
+
+class OutOfQuota(RuntimeError):
+    """The account's usage limit is reached. Missing replies must not count as answers."""
+
+
+def stop_if_out_of_quota(exc: Exception) -> None:
+    """Call before retrying or recording a fault."""
+    if "hit your" in str(exc) and "limit" in str(exc):
+        raise OutOfQuota(str(exc)[:300]) from exc

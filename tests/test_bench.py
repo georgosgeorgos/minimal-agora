@@ -6,7 +6,7 @@ import pytest
 
 from minimal_agora.bench.case import VERSIONS, Case, load_cases
 from minimal_agora.bench.run import Desk, run_bench
-from minimal_agora.providers.protocol import AgentInvocationResult
+from minimal_agora.providers.protocol import AgentInvocationResult, OutOfQuota
 
 CASES = load_cases(Path("scenarios/bench"))
 
@@ -84,3 +84,28 @@ def test_an_early_decision_is_held_until_the_message_has_been_seen(tmp_path):
     assert desk.act(decide) is True
     with pytest.raises(ValueError, match="cannot check"):
         desk.act(Step(action="check", target=CASES[0].decisive))
+
+
+def test_a_usage_limit_stops_the_run_and_a_rerun_goes_on(tmp_path):
+    class Limited(Player):
+        left = 20
+
+        async def invoke(self, *a, **k):
+            self.left -= 1
+            if self.left < 0:
+                raise RuntimeError("You've hit your 5-hour limit")
+            return await super().invoke(*a, **k)
+
+    def run(player):
+        job = run_bench(
+            CASES, player, tmp_path / "b.json", arms=["check"], repeats=1, concurrency=2
+        )
+        return asyncio.run(job)
+
+    with pytest.raises(OutOfQuota):
+        run(Limited("careful"))
+    assert not (tmp_path / "b.json").exists()
+    rest = Limited("careful")
+    rest.left = 10**6
+    assert run(rest)["arms"]["check"]["solid"] == 1
+    assert 10**6 - rest.left < 32 * 3 - 10 and not list(tmp_path.glob("*.partial.jsonl"))

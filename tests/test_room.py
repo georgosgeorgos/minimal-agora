@@ -5,10 +5,9 @@ from pathlib import Path
 
 import pytest
 
-from minimal_agora.providers.protocol import AgentInvocationResult
+from minimal_agora.providers.protocol import AgentInvocationResult, OutOfQuota
 from minimal_agora.room.debate import (
     NAMES,
-    OutOfQuota,
     Room,
     changes,
     load_topic,

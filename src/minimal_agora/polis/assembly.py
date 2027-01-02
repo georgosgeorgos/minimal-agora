@@ -31,7 +31,7 @@ from minimal_agora.polis.world import (
     vote,
     winner,
 )
-from minimal_agora.providers.protocol import AgentProvider
+from minimal_agora.providers.protocol import AgentProvider, stop_if_out_of_quota
 
 logger = structlog.stdlib.get_logger(__name__)
 T = TypeVar("T", bound=BaseModel)
@@ -226,6 +226,7 @@ class Agora:
                 self._check(reply, motions, groups or [b.name for b in self.polis.blocs])
                 return reply
             except (ValidationError, ValueError, RuntimeError, TimeoutError) as exc:
+                stop_if_out_of_quota(exc)
                 problem = str(exc)[:300]
                 logger.warning("polis.retry", who=who, error=problem)
         self.faults.append(f"{who}: {problem}")
