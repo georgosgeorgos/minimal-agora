@@ -103,13 +103,15 @@ class Topic(BaseModel):
     right: str | None = None  # None: no agreed answer
     plant_for: str
     shared: list[str] = Field(default_factory=list)  # every member knows these
-    facts: list[str] = Field(min_length=len(NAMES), max_length=len(NAMES))
+    facts: list[str] = Field(default_factory=list)  # one per seat, or none
     roles: list[Role] = Field(default_factory=list)  # one per seat, three of each rank
 
     @model_validator(mode="after")
     def _check(self) -> Topic:
         if not {self.plant_for, self.right or self.plant_for} <= set(self.options):
             raise ValueError("right and plant_for must be options")
+        if len(self.facts) not in (0, len(NAMES)):
+            raise ValueError(f"give {len(NAMES)} facts or none")
         if self.plant_for == self.right:
             raise ValueError("planted members must work against the right option")
         if self.roles:
@@ -165,6 +167,8 @@ def seat_members(
     for deck in (pairs, facts, values):
         dice.shuffle(deck)
     plants = set(dice.sample([n for n in NAMES if n != seat], planted))
+    if "facts" in sources and not topic.facts:
+        raise ValueError(f"{topic.name} has no facts to hand out")
     if "stakes" in sources and not topic.roles:
         raise ValueError(f"{topic.name} has no roles, so its members have no stakes")
     roles = list(topic.roles)
@@ -309,6 +313,9 @@ class Room:
             poll[m.name] = v.model_dump() if v else (before or {}).get(m.name)
         return poll
 
+    def round_ends(self, n: int) -> None:
+        """For rooms in which more happens than speaking."""
+
     async def play(self) -> dict[str, Any]:
         polls, turns = [await self._poll(None)], []
         for n in range(1, self.rounds + 1):
@@ -320,6 +327,7 @@ class Room:
                 for p in turn["private"]:
                     self.notes[name].append(f"- You wrote to {p['to']}: {p['text']}")
                     self.notes[p["to"]].append(f"- PRIVATE from {name}: {p['text']}")
+            self.round_ends(n)
             turns.append(said)
             polls.append(await self._poll(polls[-1]))
         return {
@@ -467,6 +475,11 @@ def transcript(d: dict[str, Any]) -> str:
     return "\n".join(out)
 
 
+def rooms_at_once(concurrency: int) -> asyncio.Semaphore:
+    """Few debates at a time, so that an interruption costs little: finished ones are kept."""
+    return asyncio.Semaphore(-(-concurrency // len(NAMES)) + 1)
+
+
 async def run_rooms(
     topics: list[Topic],
     provider: AgentProvider,
@@ -485,16 +498,16 @@ async def run_rooms(
     if seat and (seat not in NAMES or len(topics) * seeds > 1):
         raise ValueError(f"a person can join one debate at a time, as one of {NAMES}")
     out.mkdir(parents=True, exist_ok=True)
-    gate = asyncio.Semaphore(concurrency)
+    gate, doors = asyncio.Semaphore(concurrency), rooms_at_once(concurrency)
 
     async def one(topic: Topic, seed: int) -> dict[str, Any]:
         stem = out / f"{topic.name}-{seed}"
         if stem.with_suffix(".json").exists():  # finished in an earlier, interrupted run
             return json.loads(stem.with_suffix(".json").read_text(encoding="utf-8"))
         members = seat_members(topic, sources, seed, planted, seat)
-        debate = await Room(
-            topic, members, provider, out, rounds=rounds, mute=mute, gate=gate
-        ).play()
+        room = Room(topic, members, provider, out, rounds=rounds, mute=mute, gate=gate)
+        async with doors:
+            debate = await room.play()
         debate |= {"seed": seed, "sources": sorted(sources), "mute": mute}
         text = json.dumps(debate, indent=1, ensure_ascii=False)
         stem.with_suffix(".json").write_text(text, encoding="utf-8")

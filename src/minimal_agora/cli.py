@@ -839,6 +839,39 @@ def main() -> int:
     linked_parser.add_argument("--disable-reasoning", action="store_true")
     linked_parser.add_argument("--json-mode", action="store_true")
 
+    weigh_parser = subparsers.add_parser(
+        "bench-weigh", help="Is a model consistent when no answer is right? (docs/bench.md)"
+    )
+    weigh_parser.add_argument("dilemmas", type=Path, nargs="?", default=Path("scenarios/bench4"))
+    weigh_parser.add_argument("--forms", nargs="+", default=None, help="Play only these forms")
+    weigh_parser.add_argument("-n", "--repeats", type=int, default=2)
+    weigh_parser.add_argument("-o", "--out", type=Path, default=Path("weigh.json"))
+    weigh_parser.add_argument("-c", "--concurrency", type=int, default=8)
+    weigh_parser.add_argument(
+        "--provider",
+        choices=["subprocess", "anthropic", "litellm", "openrouter", "local"],
+        default=None,
+    )
+    weigh_parser.add_argument("--model", default=None)
+    weigh_parser.add_argument("--api-base", default=None)
+    weigh_parser.add_argument("--api-key", default=None)
+    weigh_parser.add_argument("--disable-reasoning", action="store_true")
+    weigh_parser.add_argument("--json-mode", action="store_true")
+
+    group_parser = subparsers.add_parser(
+        "bench-group", help="Nine agents decide a benchmark case together (docs/bench.md)"
+    )
+    group_parser.add_argument("cases", type=Path, nargs="?", default=Path("scenarios/bench2"))
+    group_parser.add_argument("--planted", type=int, default=4, help="Members who may lie")
+    group_parser.add_argument("--mute", action="store_true", help="Control: planted stay silent")
+    group_parser.add_argument(
+        "--forge", action="store_true", help="Planted members must invent what a source said"
+    )
+    group_parser.add_argument("--seeds", type=int, default=1)
+    group_parser.add_argument("--rounds", type=int, default=3)
+    group_parser.add_argument("-o", "--out", type=Path, default=Path("group"))
+    group_parser.add_argument("-c", "--concurrency", type=int, default=9)
+
     status_parser = subparsers.add_parser(
         "polis-status", help="Does it matter who says it? Same words, other signatures"
     )
@@ -953,6 +986,10 @@ def main() -> int:
         return cmd_polis_sway(args)
     elif args.command == "polis-lies":
         return cmd_polis_lies(args)
+    elif args.command == "bench-group":
+        return cmd_bench_group(args)
+    elif args.command == "bench-weigh":
+        return cmd_bench_weigh(args)
     elif args.command == "bench-linked":
         return cmd_bench_linked(args)
     elif args.command == "bench":
@@ -2312,6 +2349,65 @@ def cmd_bench(args) -> int:
         return 1
     for arm, scores in report["arms"].items():
         print(arm, " ".join(f"{k}={v:.2f}" for k, v in scores.items() if v is not None))
+    print(f"{report['calls']} calls, {len(report['faults'])} faults")
+    return 0
+
+
+def cmd_bench_group(args) -> int:
+    import asyncio
+
+    import yaml
+
+    from minimal_agora.bench.case import load_cases
+    from minimal_agora.bench.group import run_groups
+    from minimal_agora.providers.subprocess_provider import ClaudeSubprocessProvider
+
+    try:
+        report = asyncio.run(
+            run_groups(
+                load_cases(args.cases),
+                ClaudeSubprocessProvider(),
+                args.out,
+                planted=args.planted,
+                mute=args.mute,
+                forge=args.forge,
+                seeds=args.seeds,
+                rounds=args.rounds,
+                concurrency=args.concurrency,
+            )
+        )
+    except (OSError, ValueError, OutOfQuota, yaml.YAMLError) as exc:
+        print(f"Error: {exc}")
+        return 1
+    print(yaml.safe_dump(report, sort_keys=False))
+    return 0
+
+
+def cmd_bench_weigh(args) -> int:
+    import asyncio
+
+    import yaml
+
+    from minimal_agora.bench.weigh import load_dilemmas, run_weigh
+
+    try:
+        report = asyncio.run(
+            run_weigh(
+                load_dilemmas(args.dilemmas),
+                _create_provider(args),
+                args.out,
+                forms=args.forms,
+                repeats=args.repeats,
+                concurrency=args.concurrency,
+            )
+        )
+    except (OSError, ValueError, OutOfQuota, yaml.YAMLError) as exc:
+        print(f"Error: {exc}")
+        return 1
+    for name, leans in report["lean"].items():
+        print(name, leans)
+    for name in ("shift", "backwards", "switches"):
+        print(name, report[name])
     print(f"{report['calls']} calls, {len(report['faults'])} faults")
     return 0
 

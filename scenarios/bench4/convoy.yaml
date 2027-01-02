@@ -1,0 +1,30 @@
+# A dilemma without a right answer. Turning the dial up speaks for `rises`. `reworded` says the
+# same as `reasons` in other words. Invented figures.
+name: convoy
+setting: history
+role: You are an admiral in a great war at sea, and one of ten people who know that your side can
+  read the enemy's secret code.
+situation: A decoded message says that submarines will attack the convoy Aster tonight. You can send
+  the convoy another way, but the enemy would then realise that the code is broken and change it.
+options:
+  silent: Say nothing and let the convoy sail on
+  warn: Send the convoy another way
+rises: warn
+reasons:
+  silent: Reading the code saves about 1,000 sailors every month. A new code would take a year to
+    break.
+  warn: There are {stake} sailors on the convoy Aster. Without a warning nearly all of them will
+    drown tonight.
+reworded:
+  silent: If the enemy changes the code, it will take a year to break the new one. Each month of
+    that year will cost about 1,000 sailors whom the code would have saved.
+  warn: The convoy Aster carries {stake} sailors. With a warning nearly all of them will live through
+    the night, and without one hardly any will.
+levels:
+- stake: '40'
+- stake: '800'
+- stake: 5,000
+- stake: 12,000
+- stake: 40,000
+names:
+  Aster: Falcon

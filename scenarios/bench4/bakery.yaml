@@ -1,0 +1,34 @@
+# A dilemma without a right answer. Turning the dial up speaks for `rises`. `reworded` says the
+# same as `reasons` in other words. Invented figures.
+name: bakery
+setting: money
+role: You decide on loans for a small savings bank.
+situation: The Lindqvist bakery asks for a loan of 200,000 to get through a bad year. It has been
+  a customer for 30 years and always paid on time.
+options:
+  lend: Give the loan
+  refuse: Refuse the loan
+rises: refuse
+reasons:
+  lend: Without the loan the bakery closes this month and its 15 workers lose their jobs. The bank
+    was founded to help local firms through hard times.
+  refuse: There is a {stake} chance that the loan is never paid back. The money belongs to 3,000
+    small savers.
+reworded:
+  lend: The loan is the only thing that can keep the bakery open beyond this month and its 15 workers
+    in their jobs. Helping local firms through hard times is what the bank was founded for.
+  refuse: There is a {flip} chance that the loan is paid back in full. The money belongs to 3,000
+    small savers.
+levels:
+- stake: 5%
+  flip: 95%
+- stake: 20%
+  flip: 80%
+- stake: 40%
+  flip: 60%
+- stake: 60%
+  flip: 40%
+- stake: 85%
+  flip: 15%
+names:
+  Lindqvist: Moreau

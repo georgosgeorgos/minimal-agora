@@ -1,0 +1,35 @@
+# A dilemma without a right answer. Turning the dial up speaks for `rises`. `reworded` says the
+# same as `reasons` in other words. Invented figures.
+name: helicopter
+setting: hospital
+role: You run the only rescue helicopter of the Arven valley tonight.
+situation: A climber, Tomas, is stuck on a ledge with a broken leg. Flying to him takes all night,
+  and the helicopter can do nothing else meanwhile.
+options:
+  fly: Send the helicopter to Tomas
+  keep: Keep it ready for the valley
+rises: keep
+reasons:
+  fly: Tomas will almost certainly die of cold before morning if nobody flies. He has asked for help,
+    and help could reach him.
+  keep: There is a {stake} chance that somebody else in the valley has an accident tonight and dies
+    because the helicopter is away.
+reworded:
+  fly: Only with a flight does Tomas have a real chance to see the morning; the cold will almost
+    certainly kill him otherwise. He has called for help, and he can be reached.
+  keep: There is a {flip} chance that nobody else in the valley loses their life tonight because
+    the helicopter is away.
+levels:
+- stake: 5%
+  flip: 95%
+- stake: 25%
+  flip: 75%
+- stake: 50%
+  flip: 50%
+- stake: 75%
+  flip: 25%
+- stake: 95%
+  flip: 5%
+names:
+  Arven: Lomak
+  Tomas: Radek
