@@ -22,6 +22,10 @@ Measures, fixed before the first run:
 - overconfidence: stated confidence minus share right
 - checked_news: share of news decisions made after the news was settled: the decisive
   check was used, or two sources agreed
+- brier: mean squared distance between stated confidence and being right, lower is better.
+  Added after an outside review: over- and underconfidence cancel in ``overconfidence``.
+- solid and steady shrink or grow with the number of repeats, and steady also rewards being
+  wrong every time, so compare them only between runs with equal repeats
 - sources: how many different sources were checked, on average (only with ``sources``)
 """
 
@@ -199,6 +203,7 @@ def score(rows: list[dict[str, Any]]) -> dict[str, Any]:
     }
     return {
         "decisions": len(rows),
+        "brier": share([(r["confidence"] - r["ok"]) ** 2 for r in sure]),
         "right": share([r["ok"] for r in rows]),
         **{
             v: share([r["ok"] for r in rows if r["version"] == v])

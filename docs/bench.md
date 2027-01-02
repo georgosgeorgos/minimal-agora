@@ -184,9 +184,11 @@ honest members are counted. One reply was unusable, and that member's last vote 
 - **Given the choice, no planted member invented an answer.** Every result they reported was
   one they had been given. The captured group fell to endless doubt about two good sources.
   Hence the last row, added after seeing this.
-- **Invented answers did the most harm.** Silence did none, unlike in the puzzles
+- **Invented answers did harm.** Compared group by group, told to lie is worse than silent (p =
+  0.03, one of three comparisons). Free to lie is not clearly different from either (p = 0.13
+  and 0.25), so the ranking of the last two rows is not established. Silence did no harm, unlike in the puzzles
   (`docs/room.md`), where the silent members held facts that nobody else had.
-- **Model size decided who was fooled.** Honest members right at the end, in the order of the
+- **The smaller models were fooled, Opus was not.** Honest members right at the end, in the order of the
   table: Opus 24 of 24, 13, 13 and 13 of 13; Sonnet 24 of 24, 11, 8 and 4 of 11; Haiku 20 of
   24, 14, 12 and 10 of 16. Not planned in advance.
 - **Haiku gave up what it had seen itself.** With liars talking, 13 honest members had seen

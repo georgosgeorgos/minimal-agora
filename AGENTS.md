@@ -16,6 +16,7 @@ repo in a state where the next session can continue without guessing.
 | `pyproject.toml` | Python project config, dependencies, tool settings |
 | `docs/harness-findings.md` | Harness engineering reference (CLI, isolation, patterns) |
 | `docs/quality.md` | Quality standards and domain/layer grades |
+| `docs/review-2027-01-02.md` | Outside review of the benchmark method, and the plan |
 | `docs/code-review-2026-09-23.md` | Review findings and follow-up work |
 | `state/features.json` | Source of truth for feature state and verification |
 | `state/progress.md` | Session log and current verified status |

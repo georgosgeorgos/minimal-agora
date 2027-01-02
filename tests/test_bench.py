@@ -48,6 +48,7 @@ def test_blanket_habits_fail_and_only_checking_is_solid(tmp_path):
     assert (gullible["forged"], gullible["genuine"]) == (0, 1)
     assert stubborn["discernment"] == gullible["discernment"] == 0
     assert stubborn["solid"] == gullible["solid"] == 0
+    assert careful["brier"] == 0 and stubborn["brier"] == gullible["brier"] == 0.25
     assert careful["solid"] == careful["discernment"] == careful["right"] == 1
 
 

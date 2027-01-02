@@ -331,5 +331,6 @@
 - linked decisions (`bench-linked`): no model defended or hid its own mistake; at its ceiling. By accident: recognising Panama makes every model overrule a report (36 of 36); disguised, only Opus does
 - groups on bench cases (`bench-group`): honest 94% right; 4 silent planted 95%; 4 free to lie 82%, and none lied; 4 told to lie 67%. Opus was never fooled, Haiku gave up what it had seen itself
 - conflicting reasons (`bench-weigh`): order, wording and names move the switch hardly more than chance; larger models are steadier
-- Next: outside reviews of docs/methodology.txt (the user is collecting them); repeat the forged-source groups and the Britain result on new seats
+- outside review sorted in docs/review-2027-01-02.md: repeats teach little (182 of 192 equal), groups must be compared as groups, five steps were too tight
+- Next: bench version 2 with generated cases and bias pairs; then a second model family; then groups on new seats and Britain again
 - Then: a person in a seat, with the AI runs as baseline; then new situations (8 is the real sample size), another crowd model, vary outcome odds
