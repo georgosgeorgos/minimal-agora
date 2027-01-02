@@ -10,6 +10,7 @@ from typing import NoReturn
 
 from minimal_agora.env import load_env
 from minimal_agora.logging_config import configure_logging
+from minimal_agora.providers.protocol import OutOfQuota
 
 
 def _argv_wants_json(argv: list[str]) -> bool:
@@ -2097,7 +2098,7 @@ def cmd_polis(args) -> int:
             record_views=True,
             models=dict(item.split("=", 1) for item in args.models),
         )
-    except (OSError, ValueError, yaml.YAMLError) as exc:
+    except (OSError, ValueError, OutOfQuota, yaml.YAMLError) as exc:
         print(f"Error: {exc}")
         return 1
     history = asyncio.run(agora.play())
@@ -2179,7 +2180,7 @@ def cmd_polis_role(args) -> int:
                 args.frames,
             )
         )
-    except (OSError, ValueError, yaml.YAMLError) as exc:
+    except (OSError, ValueError, OutOfQuota, yaml.YAMLError) as exc:
         print(f"Error: {exc}")
         return 1
     for c in report["summary"]:
@@ -2220,7 +2221,7 @@ def cmd_polis_sway(args) -> int:
                 concurrency=args.concurrency,
             )
         )
-    except (OSError, ValueError, yaml.YAMLError) as exc:
+    except (OSError, ValueError, OutOfQuota, yaml.YAMLError) as exc:
         print(f"Error: {exc}")
         return 1
     for c in report["summary"]:
@@ -2251,7 +2252,7 @@ def cmd_polis_lies(args) -> int:
                 args.concurrency,
             )
         )
-    except (OSError, ValueError, yaml.YAMLError) as exc:
+    except (OSError, ValueError, OutOfQuota, yaml.YAMLError) as exc:
         print(f"Error: {exc}")
         return 1
     for c in report["summary"]:
@@ -2279,7 +2280,7 @@ def cmd_bench(args) -> int:
                 concurrency=args.concurrency,
             )
         )
-    except (OSError, ValueError, yaml.YAMLError) as exc:
+    except (OSError, ValueError, OutOfQuota, yaml.YAMLError) as exc:
         print(f"Error: {exc}")
         return 1
     for arm, scores in report["arms"].items():
@@ -2307,7 +2308,7 @@ def cmd_polis_status(args) -> int:
                 concurrency=args.concurrency,
             )
         )
-    except (OSError, ValueError, yaml.YAMLError) as exc:
+    except (OSError, ValueError, OutOfQuota, yaml.YAMLError) as exc:
         print(f"Error: {exc}")
         return 1
     for name, cell in report["summary"].items():
@@ -2323,7 +2324,7 @@ def cmd_room(args) -> int:
     import yaml
 
     from minimal_agora.providers.subprocess_provider import ClaudeSubprocessProvider
-    from minimal_agora.room.debate import OutOfQuota, load_topic, run_rooms
+    from minimal_agora.room.debate import load_topic, run_rooms
 
     try:
         report = asyncio.run(
@@ -2355,7 +2356,6 @@ def cmd_room_chain(args) -> int:
 
     from minimal_agora.providers.subprocess_provider import ClaudeSubprocessProvider
     from minimal_agora.room.chain import load_chain, run_chains
-    from minimal_agora.room.debate import OutOfQuota
 
     try:
         report = asyncio.run(

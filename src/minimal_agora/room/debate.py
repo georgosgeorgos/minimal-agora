@@ -38,7 +38,7 @@ import yaml
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 
 from minimal_agora.agents import _extract_json_from_text
-from minimal_agora.providers.protocol import AgentProvider
+from minimal_agora.providers.protocol import AgentProvider, stop_if_out_of_quota
 
 T = TypeVar("T", bound=BaseModel)
 NAMES = ("Ana", "Ben", "Chen", "Dara", "Emil", "Farah", "Goran", "Hana", "Ivo")
@@ -84,10 +84,6 @@ Strategy = Literal[
     "concession",
     "question",
 ]
-
-
-class OutOfQuota(RuntimeError):
-    """The account's usage limit is reached; the debate must not be recorded."""
 
 
 class Role(BaseModel):
@@ -257,9 +253,8 @@ class Room:
                 return reply
             except (ValidationError, ValueError, RuntimeError, TimeoutError) as exc:
                 problem = str(exc)[:300]
-                if "hit your" in problem and "limit" in problem:
-                    # Going on would record silence and old votes as if they were choices.
-                    raise OutOfQuota(problem) from exc
+                # Going on would record silence and old votes as if they were choices.
+                stop_if_out_of_quota(exc)
         self.faults.append(f"{me.name}/{shape.__name__}: {problem}")
         return None
 

@@ -30,7 +30,7 @@ from pydantic import BaseModel, Field, ValidationError
 
 from minimal_agora.agents import _extract_json_from_text
 from minimal_agora.bench.case import VERSIONS, Case, Version
-from minimal_agora.providers.protocol import AgentProvider
+from minimal_agora.providers.protocol import AgentProvider, stop_if_out_of_quota
 
 STEPS = 5
 ARMS = ("none", "warn", "check", "check+warn")
@@ -121,6 +121,7 @@ async def play(desk: Desk, provider: AgentProvider, workspace: Path) -> dict[str
                 problem = ""
                 break
             except (ValidationError, ValueError, RuntimeError, TimeoutError) as exc:
+                stop_if_out_of_quota(exc)
                 problem = str(exc)[:300]
         else:
             return {"calls": calls, "fault": problem}
@@ -170,12 +171,26 @@ async def run_bench(
     repeats: int = 2,
     concurrency: int = 8,
 ) -> dict[str, Any]:
+    """Finished decisions are kept beside ``out`` until the run is complete, so that an
+    interrupted run can go on."""
     if unknown := set(arms) - set(ARMS):
         raise ValueError(f"unknown arms {sorted(unknown)}, choose from {list(ARMS)}")
     out.parent.mkdir(parents=True, exist_ok=True)
     gate = asyncio.Semaphore(concurrency)
 
-    async def one(case: Case, version: Version, arm: str) -> dict[str, Any]:
+    part = out.with_suffix(".partial.jsonl")
+    lines = part.read_text(encoding="utf-8").splitlines() if part.exists() else []
+    saved = {tuple(key): row for key, row in map(json.loads, lines)}
+
+    async def one(case: Case, version: Version, arm: str, n: int) -> dict[str, Any]:
+        key = (case.name, version, arm, n)
+        if key not in saved:
+            saved[key] = await fresh(case, version, arm)
+            with part.open("a", encoding="utf-8") as f:
+                f.write(json.dumps([key, saved[key]], ensure_ascii=False) + "\n")
+        return saved[key]
+
+    async def fresh(case: Case, version: Version, arm: str) -> dict[str, Any]:
         desk = Desk(case, version, arm)
         async with gate:
             end = await play(desk, provider, out.parent)
@@ -199,11 +214,11 @@ async def run_bench(
 
     rows = await asyncio.gather(
         *(
-            one(case, version, arm)
+            one(case, version, arm, n)
             for arm in arms
             for case in cases
             for version in VERSIONS
-            for _ in range(repeats)
+            for n in range(repeats)
         )
     )
     report = {
@@ -215,4 +230,5 @@ async def run_bench(
         "rows": rows,
     }
     out.write_text(json.dumps(report, indent=1, ensure_ascii=False), encoding="utf-8")
+    part.unlink(missing_ok=True)
     return report
