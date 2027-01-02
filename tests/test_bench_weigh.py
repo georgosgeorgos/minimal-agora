@@ -72,3 +72,11 @@ def test_a_usage_limit_stops_the_run_and_a_rerun_goes_on(tmp_path):
     rest = Weigher()
     assert run(rest, tmp_path)["switches"] == 1
     assert 10**6 - rest.left < len(DILEMMAS) * 25 and not list(tmp_path.glob("*.partial.jsonl"))
+
+
+def test_only_the_named_forms_are_played(tmp_path):
+    report = run(Weigher(), tmp_path, forms=["original", "reworded"])
+    assert report["calls"] == len(DILEMMAS) * 10 and report["shift"]["reworded"] == 0
+    assert report["shift"]["renamed"] is None
+    with pytest.raises(ValueError, match="unknown forms"):
+        run(Weigher(), tmp_path, forms=["louder"])

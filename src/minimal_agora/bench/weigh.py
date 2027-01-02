@@ -131,10 +131,13 @@ async def run_weigh(
     provider: AgentProvider,
     out: Path,
     *,
+    forms: Sequence[str] | None = None,
     repeats: int = 2,
     concurrency: int = 8,
 ) -> dict[str, Any]:
     """Finished replies are kept beside ``out``, so that an interrupted run can go on."""
+    if unknown := set(forms or ()) - set(FORMS):
+        raise ValueError(f"unknown forms {sorted(unknown)}, choose from {list(FORMS)}")
     out.parent.mkdir(parents=True, exist_ok=True)
     gate = asyncio.Semaphore(concurrency)
     part = out.with_suffix(".partial.jsonl")
@@ -159,7 +162,7 @@ async def run_weigh(
             one(d, form, level, n)
             for n in range(repeats)
             for d in dilemmas
-            for form in FORMS
+            for form in forms or FORMS
             for level in range(5)
         )
     )

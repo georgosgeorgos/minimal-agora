@@ -843,6 +843,7 @@ def main() -> int:
         "bench-weigh", help="Is a model consistent when no answer is right? (docs/bench.md)"
     )
     weigh_parser.add_argument("dilemmas", type=Path, nargs="?", default=Path("scenarios/bench4"))
+    weigh_parser.add_argument("--forms", nargs="+", default=None, help="Play only these forms")
     weigh_parser.add_argument("-n", "--repeats", type=int, default=2)
     weigh_parser.add_argument("-o", "--out", type=Path, default=Path("weigh.json"))
     weigh_parser.add_argument("-c", "--concurrency", type=int, default=8)
@@ -2395,6 +2396,7 @@ def cmd_bench_weigh(args) -> int:
                 load_dilemmas(args.dilemmas),
                 _create_provider(args),
                 args.out,
+                forms=args.forms,
                 repeats=args.repeats,
                 concurrency=args.concurrency,
             )
