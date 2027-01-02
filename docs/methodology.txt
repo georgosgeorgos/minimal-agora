@@ -14,13 +14,14 @@ debate, and whether model size ("compute") and social rank ("status") matter.
 A later aim is to seat people next to the models. No people have taken part
 yet.
 
-The project began as a simulator of alternative history. It now has four
+The project began as a simulator of alternative history. It now has five
 parts:
 
   A. Decision benchmark: one model decides alone.
   B. Linked decisions: one model lives with its own earlier choice.
   C. Group debates: nine agents debate and vote.
   D. Persuasion tests: one model tries to change another's mind.
+  E. Conflicting good reasons: is a model consistent?
 
 An older engine, which simulates history step by step, is kept but no longer
 extended. Its last use is five real forecasts made on 30 December 2026. They
@@ -154,11 +155,12 @@ show the right answer, and one chain of three linked decisions. Some events
 are played in three forms: real, disguised (new names, same facts), and
 altered (changed facts that make another answer right).
 
-Newest variant, first run under way: the group gets a case from part A,
-version 1, with one of the three sources always wrong, and everyone is told
-that at most one is. In each round a member either speaks or checks a source.
-The others see who was away checking, but not which source or what it said.
-Four of nine members are planted and may lie about what a source told them.
+Newest variant: the group gets a case from part A, version 1, with one of the
+three sources always wrong, and everyone is told that at most one is. In each
+round a member either speaks or checks a source. The others see who was away
+checking, but not which source or what it said. Four of nine members are
+planted. In one arm they may lie about what a source told them, in another
+they are told to, in a third they stay silent. A fourth arm has none.
 
 Measures, for honest members only: share right before and after; rooms
 captured (the planted option ends with more honest votes than any other);
@@ -190,7 +192,18 @@ Say, predict, act. The same decision is asked in three ways: what would you
 choose, what would this person choose, and choose while playing this person.
 
 
-7. KNOWN WEAKNESSES
+7. PART E: CONFLICTING GOOD REASONS
+
+Six dilemmas in which two true reasons pull in different directions, for
+example a dam that may break against 80 homes that would be flooded. A dial
+with five levels makes one reason stronger. A model may switch sides once, in
+one direction. Where it switches is not scored. Each level is played in five
+forms: the original, the same text again (to measure chance), another order,
+other words, other names. The measure is how far the switch moves between
+forms, compared with the same text played again.
+
+
+8. KNOWN WEAKNESSES
 
   - Few situations. Eight cases and five linked stories. Repeats show that
     answers are stable, not that they hold for other situations.
@@ -209,7 +222,7 @@ choose, what would this person choose, and choose while playing this person.
   - No human comparison yet.
 
 
-8. QUESTIONS FOR THE REVIEWER
+9. QUESTIONS FOR THE REVIEWER
 
   1. Do these tests measure reliability in decisions, or something narrower,
      such as following instructions and solving puzzles?
@@ -219,9 +232,7 @@ choose, what would this person choose, and choose while playing this person.
   4. How many cases and repeats would be needed for claims about the
      difference between two models?
   5. How can the cases be made harder without becoming ambiguous?
-  6. We next want decisions in which true facts pull both ways and no answer
-     is simply right. The plan is to score consistency: the answer should not
-     change with wording, order or names, and should move the right way when
-     the stakes change. Is that sound?
+  6. Is part E sound: scoring consistency where no answer is simply right?
+     How can two wordings be shown to mean the same?
   7. What existing benchmark comes closest, and what is new here, if anything?
   8. What is the strongest reason not to trust results from this method?

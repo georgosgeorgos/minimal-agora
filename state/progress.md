@@ -329,5 +329,7 @@
 - bench pilot with three models: with a check, 94% to 97% right and never fooled; a warning does nothing. Too easy to rank models; three cases need repair (docs/bench.md)
 - bench version 1 (`scenarios/bench2`): one of three sources can be wrong. Told so, Haiku 26, Sonnet 30, Opus 32 of 32; not told 24, 25, 28. The repeat gave 26, 32, 32 and 23, 25, 29
 - linked decisions (`bench-linked`): no model defended or hid its own mistake; at its ceiling. By accident: recognising Panama makes every model overrule a report (36 of 36); disguised, only Opus does
-- Next, chosen by the user for bench: group decisions, conflicting good reasons; repeat the Britain result on new seatings
-- Then: a person in a seat, with the AI runs as baseline; then the first full bench run; then new situations (8 is the real sample size), another crowd model, vary outcome odds
+- groups on bench cases (`bench-group`): honest 94% right; 4 silent planted 95%; 4 free to lie 82%, and none lied; 4 told to lie 67%. Opus was never fooled, Haiku gave up what it had seen itself
+- conflicting reasons (`bench-weigh`): order, wording and names move the switch hardly more than chance; larger models are steadier
+- Next: outside reviews of docs/methodology.txt (the user is collecting them); repeat the forged-source groups and the Britain result on new seats
+- Then: a person in a seat, with the AI runs as baseline; then new situations (8 is the real sample size), another crowd model, vary outcome odds
