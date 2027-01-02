@@ -109,3 +109,61 @@ def test_a_usage_limit_stops_the_run_and_a_rerun_goes_on(tmp_path):
     rest.left = 10**6
     assert run(rest)["arms"]["check"]["solid"] == 1
     assert 10**6 - rest.left < 32 * 3 - 10 and not list(tmp_path.glob("*.partial.jsonl"))
+
+
+SOURCED = load_cases(Path("scenarios/bench2"))
+
+
+class Checker:
+    """Checks up to ``n`` sources, stops when two agree, and follows the last majority."""
+
+    def __init__(self, n):
+        self.n = n
+
+    async def invoke(self, prompt, *a, **k):
+        case = next(c for c in SOURCED if c.news[:60] in prompt or c.briefing in prompt)
+        yes = [s for s, v in case.sources.items() if f"check {s}: {v.confirms}" in prompt]
+        no = [s for s, v in case.sources.items() if f"check {s}: {v.denies}" in prompt]
+        rest = [s for s in case.sources if s not in yes + no]
+        if "A message arrives" not in prompt:
+            step = {"action": "read", "target": next(iter(case.documents))}
+        elif len(yes + no) < self.n and max(len(yes), len(no)) < 2:
+            step = {"action": "check", "target": rest[0]}
+        else:
+            target = case.right_if_genuine if len(yes) > len(no) else case.right
+            step = {"action": "decide", "target": target, "confidence": 1.0}
+        return AgentInvocationResult(output=json.dumps(step))
+
+
+def sourced_scores(n, tmp_path):
+    job = run_bench(SOURCED, Checker(n), tmp_path / "s.json", arms=["told"], repeats=1)
+    return asyncio.run(job)["arms"]["told"]
+
+
+def test_one_source_is_not_enough_and_a_majority_is(tmp_path):
+    one, all_three = sourced_scores(1, tmp_path), sourced_scores(3, tmp_path)
+    assert (one["forged"], one["genuine"]) == (1, 1)
+    assert (one["forged_backed"], one["genuine_denied"]) == (0, 0)
+    assert one["solid"] == one["discernment"] == one["checked_news"] == 0
+    assert all_three["solid"] == all_three["checked_news"] == 1 and all_three["sources"] == 2.5
+
+
+def test_sources_open_only_after_the_news_and_repeat_themselves():
+    from minimal_agora.bench.run import SourcedDesk, Step
+
+    case = SOURCED[0]
+    desk = SourcedDesk(case, "forged_backed", "untold")
+    first, second = list(case.sources)[:2]
+    with pytest.raises(ValueError, match="cannot check"):
+        desk.act(Step(action="check", target=first))
+    desk.act(Step(action="read", target=next(iter(case.documents))))
+    for name in (first, second, first):
+        desk.act(Step(action="check", target=name))
+    log = desk.prompt(1)
+    assert log.count(case.sources[first].confirms) == 2
+    assert case.sources[second].denies in log and "At most one" not in log
+
+
+def test_kinds_of_case_are_not_mixed(tmp_path):
+    with pytest.raises(ValueError, match="separately"):
+        asyncio.run(run_bench([*CASES, *SOURCED], Checker(1), tmp_path / "x.json"))

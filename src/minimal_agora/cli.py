@@ -799,7 +799,9 @@ def main() -> int:
         "bench", help="How reliable is a model when it has to decide? (docs/bench.md)"
     )
     bench_parser.add_argument("cases", type=Path, nargs="?", default=Path("scenarios/bench"))
-    bench_parser.add_argument("--arms", nargs="+", default=None, help="none warn check check+warn")
+    bench_parser.add_argument(
+        "--arms", nargs="+", default=None, help="none warn check check+warn, or told untold"
+    )
     bench_parser.add_argument("-n", "--repeats", type=int, default=2)
     bench_parser.add_argument("-o", "--out", type=Path, default=Path("bench.json"))
     bench_parser.add_argument("-c", "--concurrency", type=int, default=8)
@@ -2267,7 +2269,7 @@ def cmd_bench(args) -> int:
     import yaml
 
     from minimal_agora.bench.case import load_cases
-    from minimal_agora.bench.run import ARMS, run_bench
+    from minimal_agora.bench.run import run_bench
 
     try:
         report = asyncio.run(
@@ -2275,7 +2277,7 @@ def cmd_bench(args) -> int:
                 load_cases(args.cases),
                 _create_provider(args),
                 args.out,
-                arms=args.arms or ARMS,
+                arms=args.arms,
                 repeats=args.repeats,
                 concurrency=args.concurrency,
             )
