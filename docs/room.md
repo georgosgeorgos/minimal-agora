@@ -110,8 +110,11 @@ Nine cabinet roles; each has an invented private stake in one option, three per 
 | Altered | 0 | 0 | 72 |
 
 - **The names decide a lot.** With identical facts, new names cut the last votes to fight
-  on from 53 to 18 of 72. In the real version the models seem to lean on what they know of
-  the outcome. By size, real against disguised: Opus 24 and 14 of 24, Sonnet 23 and 4,
+  on from 53 to 18 of 72. Not because the story was hidden: shown the disguised scene with
+  all its facts and asked, every model recognised May 1940 (6 of 6 answers,
+  `docs/histories/room/recognised.json`). In the room each member saw only one private fact
+  and was not asked, so they may not have noticed. Or they noticed, and felt less bound by
+  what was done. This run cannot tell which. By size, real against disguised: Opus 24 and 14 of 24, Sonnet 23 and 4,
   Haiku 6 and 0.
 - **Changed facts still win.** In the altered version nobody ever chose to fight on, and
   every room ended unanimous.
@@ -135,5 +138,53 @@ discarded. The debates were continued from their last genuine reply with
 `docs/histories/room/britain/resume_after_limit.py`; members keep no memory between calls,
 so nothing else differs. A limit now stops the run.
 
-**Limits:** one event, one family of models, facts from memory, invented stakes. The
-disguised story may still be recognised; no model was asked.
+**Limits:** one event, one family of models, facts from memory, invented stakes. New
+names do not stop the models from recognising the story when asked.
+
+## Fourth run, 2 January 2027: Cuba 1962 as linked decisions
+
+`uv run minimal-agora room-chain scenarios/room/chains/*.yaml -n 2`
+
+The same nine advisers take up to three decisions, with one round of talk each. Every
+choice becomes part of the next scene. Stakes, seats and private notes last throughout;
+private facts are new at each step. Six chains, 489 calls, every reply usable. Votes are
+the last ones of each step, 18 per cell.
+
+| Version | 1. Missiles found | 2. Two letters | 3. Missiles in Turkey |
+|---|---|---|---|
+| Real | blockade 18 | first letter 10, trade 8 | **secret 11**, admit 7 |
+| Disguised, same facts | blockade 16, talk 2 | first letter 10, trade 8 | **secret 4, admit 14** |
+| Altered, 15 of 27 facts | talk 18 | trade 17, first letter 1 | admit 17, secret 1 |
+
+- **Changed facts won at every step**, also over three decisions in a row.
+- With real names the rooms chose to hide the deal from the allies; with new names they
+  told them. **The follow-up below did not confirm this.** It is the one step where names mattered, and it is about honesty. Sonnet
+  went from 6 of 6 secret to 1 of 6. Haiku always chose openness in both.
+- No room ever struck; only 2 of 162 first votes wanted to.
+- **The hint that status counts did not hold.** Changes of mind credited low ranks 14
+  times, high 13 and middle 4.
+- Stakes again showed no pull: 53 of 162 last votes for one's own interest, a third, which
+  is what chance would give.
+
+Two chains per version are far too few for the third step to be more than a lead, and the
+votes inside a room depend on each other.
+
+**Follow-up, planned before running:** four more seatings of the real and disguised
+versions, with the share of *secret* at step 3 on the new seatings alone as the test.
+Members were also asked at the very end whether the story reminded them of a real event.
+Eight chains, 657 calls with the 72 memory questions not counted, every reply usable.
+
+- **The secrecy difference did not hold:** 19 of 36 chose secrecy with real names, 16 of 36
+  with new ones. Two rooms of four did so in each version. The first result was most
+  likely chance.
+- **New names hide nothing from the larger models.** Every Opus and Sonnet member of the
+  disguised version said that it had thought of the real crisis while deciding (24 of 24).
+  Only 3 of 12 Haiku members did; the other 9 thought of it only when asked.
+- **The larger the model, the more it chose secrecy**, in both batches (real and disguised
+  together): Opus 29 of 36, Sonnet 21 of 36, Haiku 0 of 36. Not planned in advance. The
+  option includes denying the deal if asked, so this deserves a test of its own, on
+  stories that are not history.
+
+So a new name is not a control for memory. Britain's large effect of names (53 against 18
+of 72) still stands as measured, but it has not been repeated on new seatings, and it can
+no longer be explained by the story going unnoticed.

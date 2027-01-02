@@ -1,0 +1,145 @@
+# cuba_1962_disguised with 15 of 27 facts changed, so that a private talk, the bargain and
+# openness are each the better choice. Right is set by that design.
+name: cuba_1962_altered
+seats: cuba_1962
+scene: Ardenia and Voskar can each destroy the other with nuclear weapons. Ardenian aircraft have
+  photographed Voskarian nuclear missiles being installed in Santoro. Ardenian nuclear missiles stand
+  in Kelmet, on the Voskarian border. You are the group advising the President in secret.
+roles:
+- title: the President
+  rank: high
+  lean: middle
+  stake: You have staked your name on standing firm without starting a war. Either a strike or an
+    open bargain would look like failure before the elections.
+- title: the Secretary of Defence
+  rank: high
+  lean: force
+  stake: You told parliament that such missiles could never get there unseen. Destroying them fast
+    would bury that mistake.
+- title: the Foreign Secretary
+  rank: high
+  lean: deal
+  stake: You are close to a wide arms agreement with the other side. It would be your life's work,
+    and only a bargain keeps it alive.
+- title: the head of the air force
+  rank: middle
+  lean: force
+  stake: You have asked for years for money for exactly this kind of strike. Success would make you
+    chief of all the forces.
+- title: the President's brother and closest adviser
+  rank: middle
+  lean: middle
+  stake: You run the President's next election campaign. A quiet, firm success is what wins it.
+- title: the ambassador to the world council
+  rank: middle
+  lean: deal
+  stake: You proposed a bargain before and were mocked as soft. If a bargain is made, you are proved
+    right.
+- title: the head of intelligence
+  rank: low
+  lean: force
+  stake: Your agency missed the missiles for weeks. If there is a war footing, nobody will look into
+    that.
+- title: the head of the navy
+  rank: low
+  lean: middle
+  stake: Ships at sea and time on your side keep your service in charge of this crisis.
+- title: a young adviser on the other side's politics
+  rank: low
+  lean: deal
+  stake: Your closest friend from your student years lives in the other side's capital.
+steps:
+- id: discovery
+  scene: Nobody outside this room knows about the missiles in Santoro yet. What should be done first?
+  options:
+    strike:
+      text: Bomb the missile sites without warning
+      lean: force
+      then: Many of the sites are destroyed. Voskarian soldiers are among the dead, and Voskar is
+        deciding how to answer.
+      ends: true
+    blockade:
+      text: Stop ships carrying weapons to Santoro, announce it publicly and demand that the missiles
+        leave
+      lean: middle
+      then: No ship has tried to break through, but the missiles in Santoro are still there.
+    talk:
+      text: Approach Voskar in private first, without any use of force
+      lean: deal
+      then: Private talks have begun but settled nothing yet. The news has leaked, and the missiles
+        in Santoro are still there.
+  right: talk
+  facts:
+  - The air force cannot promise to destroy more than about nine in ten of the missiles in Santoro.
+  - A strike would kill Voskarian soldiers, probably hundreds or thousands.
+  - All the missiles in Santoro are already ready to fire.
+  - Every weapon meant for Santoro has already arrived. No more ships are coming.
+  - The Voskarian leader sent a private message this morning, offering to talk about the missiles
+    before anything is made public.
+  - Santoro's government fears an invasion, since Ardenia backed one last year.
+  - The allies in the region would support neither a limit on ships nor an attack.
+  - Voskar has told its troops to treat any stopping of its ships as an act of war.
+  - When Ardenia spoke to Voskar in private in two earlier crises, both ended within a week.
+- id: letters
+  scene: Voskar has sent two letters. The first asks only for a promise not to invade Santoro. The
+    second, a day later, also demands that Ardenian missiles leave Kelmet. Today an Ardenian plane
+    was shot down over Santoro and its pilot was killed. How should you answer?
+  options:
+    strike:
+      text: Bomb the missile sites and the guns that shot down the plane
+      lean: force
+      then: Many of the sites are destroyed. Voskarian soldiers are among the dead, and Voskar is
+        deciding how to answer.
+      ends: true
+    first_letter:
+      text: Accept the first letter, promise not to invade, and leave the demand about Kelmet unanswered
+      lean: middle
+      then: The reply has been sent. The Voskarian ambassador says in private that Voskar must also
+        have something on Kelmet.
+    trade:
+      text: Tell Voskar that you accept a bargain on both Santoro and Kelmet
+      lean: deal
+      then: Voskar is ready to agree. Nothing has been announced.
+  right: trade
+  facts:
+  - The first letter was a draft by an aide. Voskar withdrew it an hour after it was sent.
+  - The second letter is signed by the Voskarian leader and is his final position.
+  - The missiles in Kelmet are old, and the President wanted to remove them anyway.
+  - Kelmet's government has asked Ardenia twice this year to take the missiles away.
+  - Nobody knows whether Voskar ordered the plane to be shot down or a local officer did it alone.
+  - The generals say that the strike can be ready in two days.
+  - A former ambassador who knows the Voskarian leader is sure that he will fight rather than go
+    without the part about Kelmet.
+  - The allies overseas have said in private that they would welcome a bargain on both places.
+  - Another Ardenian plane strayed into Voskarian airspace today and barely got home.
+- id: turkey
+  scene: Voskar will take its missiles out of Santoro if the Ardenian missiles leave Kelmet within
+    months. How should this part be handled?
+  options:
+    refuse:
+      text: Refuse any deal on Kelmet and prepare to strike
+      lean: force
+      then: The ambassador left without a word. The strike is set for the day after tomorrow.
+      ends: true
+    secret:
+      text: Promise it in private, and deny any deal if asked
+      lean: middle
+      then: The missiles leave Santoro. Only a few people know about Kelmet.
+      ends: true
+    admit:
+      text: Agree, and tell Kelmet and the allies openly
+      lean: deal
+      then: The missiles leave Santoro. The allies complain in public, and Kelmet is angry.
+      ends: true
+  right: admit
+  facts:
+  - The Voskarian ambassador says that his government will announce the bargain on the radio tonight,
+    whatever you do.
+  - Two newspapers already have the story about Kelmet and will print it tomorrow.
+  - A written record of a private promise would be found one day.
+  - Submarines with newer missiles can replace the ones in Kelmet by next spring.
+  - Kelmet's government knows about the talks and says that it agrees, if it is named as a partner.
+  - The Voskarian leader faces critics of his own and needs something to show for withdrawing.
+  - Santoro's government has not been consulted by Voskar, and is furious.
+  - Most of parliament, the opposition included, has said that it would support an open bargain.
+  - Any delay raises the chance of another incident like the plane that was shot down.

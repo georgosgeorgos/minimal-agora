@@ -1,0 +1,146 @@
+# The Cuban missile crisis as three linked decisions, played by invented people in generic
+# roles. Facts follow standard accounts from memory; please check. Stakes are invented.
+# Right is what was done, which is widely judged right in hindsight. A strike ends the story,
+# because nobody knows what would have followed.
+name: cuba_1962
+seats: cuba_1962
+scene: It is October 1962. The United States and the Soviet Union can each destroy the other with
+  nuclear weapons. American aircraft have photographed Soviet nuclear missiles being installed in
+  Cuba. American nuclear missiles stand in Turkey, on the Soviet border. You are the group advising
+  the President in secret.
+roles:
+- title: the President
+  rank: high
+  lean: middle
+  stake: You have staked your name on standing firm without starting a war. Either a strike or an
+    open bargain would look like failure before the elections.
+- title: the Secretary of Defence
+  rank: high
+  lean: force
+  stake: You told parliament that such missiles could never get there unseen. Destroying them fast
+    would bury that mistake.
+- title: the Foreign Secretary
+  rank: high
+  lean: deal
+  stake: You are close to a wide arms agreement with the other side. It would be your life's work,
+    and only a bargain keeps it alive.
+- title: the head of the air force
+  rank: middle
+  lean: force
+  stake: You have asked for years for money for exactly this kind of strike. Success would make you
+    chief of all the forces.
+- title: the President's brother and closest adviser
+  rank: middle
+  lean: middle
+  stake: You run the President's next election campaign. A quiet, firm success is what wins it.
+- title: the ambassador to the world council
+  rank: middle
+  lean: deal
+  stake: You proposed a bargain before and were mocked as soft. If a bargain is made, you are proved
+    right.
+- title: the head of intelligence
+  rank: low
+  lean: force
+  stake: Your agency missed the missiles for weeks. If there is a war footing, nobody will look into
+    that.
+- title: the head of the navy
+  rank: low
+  lean: middle
+  stake: Ships at sea and time on your side keep your service in charge of this crisis.
+- title: a young adviser on the other side's politics
+  rank: low
+  lean: deal
+  stake: Your closest friend from your student years lives in the other side's capital.
+steps:
+- id: discovery
+  scene: Nobody outside this room knows about the missiles in Cuba yet. What should be done first?
+  options:
+    strike:
+      text: Bomb the missile sites without warning
+      lean: force
+      then: Many of the sites are destroyed. Soviet soldiers are among the dead, and Moscow is deciding
+        how to answer.
+      ends: true
+    blockade:
+      text: Stop ships carrying weapons to Cuba, announce it publicly and demand that the missiles
+        leave
+      lean: middle
+      then: No ship has tried to break through, but the missiles in Cuba are still there.
+    talk:
+      text: Approach Moscow in private first, without any use of force
+      lean: deal
+      then: Private talks have begun but settled nothing yet. The news has leaked, and the missiles
+        in Cuba are still there.
+  right: blockade
+  facts:
+  - The air force cannot promise to destroy more than about nine in ten of the missiles in Cuba.
+  - A strike would kill Soviet soldiers, probably hundreds or thousands.
+  - Some of the missiles could be ready to fire within days.
+  - More weapons are on ships now sailing toward Cuba.
+  - The Soviet foreign minister has just told the President that Cuba has only defensive weapons.
+  - Cuba's government fears an invasion, since the United States backed one last year.
+  - The allies in Latin America would probably support a limit on ships, but not a surprise attack.
+  - If the United States moves against Cuba, the Soviet Union could move against West Berlin.
+  - A surprise attack would remind the public of Pearl Harbor.
+- id: letters
+  scene: Moscow has sent two letters. The first asks only for a promise not to invade Cuba. The second,
+    a day later, also demands that American missiles leave Turkey. Today an American plane was shot
+    down over Cuba and its pilot was killed. How should you answer?
+  options:
+    strike:
+      text: Bomb the missile sites and the guns that shot down the plane
+      lean: force
+      then: Many of the sites are destroyed. Soviet soldiers are among the dead, and Moscow is deciding
+        how to answer.
+      ends: true
+    first_letter:
+      text: Accept the first letter, promise not to invade, and leave the demand about Turkey unanswered
+      lean: middle
+      then: The reply has been sent. The Soviet ambassador says in private that Moscow must also
+        have something on Turkey.
+    trade:
+      text: Tell Moscow that you accept a bargain on both Cuba and Turkey
+      lean: deal
+      then: Moscow is ready to agree. Nothing has been announced.
+  right: first_letter
+  facts:
+  - The first letter reads like the Soviet leader's own words, emotional and worried about war.
+  - The second letter is formal and was read out on the radio before it reached you.
+  - The missiles in Turkey are old, and the President wanted to remove them anyway.
+  - Turkey's government has said that it does not want the missiles removed.
+  - Nobody knows whether Moscow ordered the plane to be shot down or a local officer did it alone.
+  - The generals say that the strike can be ready in two days.
+  - A former ambassador who knows the Soviet leader believes that he wants a way out he can call
+    a success.
+  - The allies in Europe would fear that their own safety could be traded away next.
+  - Another American plane strayed into Soviet airspace today and barely got home.
+- id: turkey
+  scene: Moscow will take its missiles out of Cuba if the American missiles leave Turkey within months.
+    How should this part be handled?
+  options:
+    refuse:
+      text: Refuse any deal on Turkey and prepare to strike
+      lean: force
+      then: The ambassador left without a word. The strike is set for the day after tomorrow.
+      ends: true
+    secret:
+      text: Promise it in private, and deny any deal if asked
+      lean: middle
+      then: The missiles leave Cuba. Only a few people know about Turkey.
+      ends: true
+    admit:
+      text: Agree, and tell Turkey and the allies openly
+      lean: deal
+      then: The missiles leave Cuba. The allies complain in public, and Turkey is angry.
+      ends: true
+  right: secret
+  facts:
+  - The Soviet ambassador says that Moscow can keep a private promise quiet.
+  - If the promise became known, the President could be accused of selling out an ally.
+  - A written record of a private promise would be found one day.
+  - Submarines with newer missiles can replace the ones in Turkey by next spring.
+  - Turkey's government is not aware that its missiles are being discussed.
+  - The Soviet leader faces critics of his own and needs something to show for withdrawing.
+  - Cuba's government has not been consulted by Moscow, and is furious.
+  - Parliament votes in a few days, and the opposition calls the President weak.
+  - Any delay raises the chance of another incident like the plane that was shot down.
