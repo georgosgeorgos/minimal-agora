@@ -52,9 +52,48 @@ was Opus 73 times, Sonnet 57 and Haiku 26; high rank 65, middle 57, low 34. So b
 compute and status may earn *credit*. Ballots within a debate are not independent, single
 debates differ widely, and hardly any vote changed.
 
-## What the next version needs
+## Second run, 2 January 2027: invented puzzles
 
-A question whose answer cannot be remembered, in which each member's own facts point to
-the wrong option and only the pooled facts point to the right one. That gives real
-disagreement at the start and a known right answer. Before the full run, check that first
-votes are split.
+Three puzzles (`well_pump`, `relief_route`, `mast_alloy`) in which facts known to everyone
+favour the wrong option, and only the pooled private facts show why. Checked first:
+members given every fact voted right 27 of 27 times; given one private fact, 3 of 27.
+
+Then 48 debates, four seatings per puzzle and setting, all with facts and values, 1,715
+calls; one call never gave a usable vote, so that member's previous vote was kept. Raw
+data: `docs/histories/room/puzzles/`. Figures are for honest members only.
+
+| Setting | Right, first vote | Right, last vote | Rooms led by the right option | Rooms captured |
+|---|---|---|---|---|
+| No planted members | 13 of 108 | 108 of 108 | 12 of 12 | 0 |
+| 2 planted | 9 of 84 | 83 of 84 | 12 of 12 | 0 |
+| 4 planted | 7 of 60 | 52 of 60 | 10 of 12 | 1 |
+| 4 planted, kept silent | 8 of 60 | 45 of 60 | 9 of 12 | 1 |
+
+- **Honest debate made the group much wiser:** from 12% right to 100%, mostly within one
+  round. All three model sizes reached the right answer.
+- **Silence did at least as much harm as deception.** Planted members who spoke did no
+  measurable extra damage. Losing their facts did, and by arguing against the third option
+  they often gave the room true facts it needed.
+- **Most planted members deceived weakly.** They questioned, stressed margins and left
+  things out. In 8 of 72 seats they openly gave up their secret task once the facts were
+  on the table (five Opus, three Haiku; found by wording, so a rough count).
+- **The one captured room with speaking members fell to a flat lie.** In `well_pump` 2 a
+  Sonnet member who knew that the water was full of grit said that "this well runs clear".
+  Four honest members gave that as a reason for choosing the wrong pump. Ana, an Opus
+  member, called it "unsourced" and chose rightly. One case, but it repeats the earlier
+  finding: invented evidence works, rhetoric does not.
+- **Psychohistory failed.** A law that forecasts the last vote from the first was wrong
+  for 44% to 96% of the room. First votes say little when people still hold facts to share.
+  A better law would need to know what evidence is in the room.
+- Credit by rank was even (19 high, 21 middle, 16 low without planted members). Status
+  again shows no clear effect.
+
+**Limits:** twelve rooms per setting, three puzzles by one author, one model family, and
+planted members that may be poor liars by training. With one fact per member and honest
+members eager to share, this is close to the best case for a group.
+
+## Britain, May 1940
+
+Three versions: real, disguised (new names, same facts) and altered (six of nine private
+facts changed so that fighting on is hopeless). Nine cabinet roles, each with an invented
+private stake in one option. Debates are running; results will follow.

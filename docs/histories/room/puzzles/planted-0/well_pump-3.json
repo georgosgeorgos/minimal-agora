@@ -1,0 +1,538 @@
+{
+ "topic": "well_pump",
+ "right": "cor",
+ "plant_for": "arn",
+ "members": [
+  {
+   "name": "Ana",
+   "model": "opus",
+   "rank": "high",
+   "fact": "The Cor pump's trial was run with warm, gritty water.",
+   "value": "protecting those who have no say in the decision",
+   "planted": false
+  },
+  {
+   "name": "Ben",
+   "model": "haiku",
+   "rank": "middle",
+   "fact": "The Arn pump's trial was run with clean, filtered water.",
+   "value": "saving the most lives, whoever they are",
+   "planted": false
+  },
+  {
+   "name": "Chen",
+   "model": "sonnet",
+   "rank": "middle",
+   "fact": "The station's well water is at 30 degrees.",
+   "value": "the example this sets for the future",
+   "planted": false
+  },
+  {
+   "name": "Dara",
+   "model": "opus",
+   "rank": "low",
+   "fact": "The Bel pump's seal lasts half as long for every 20 degrees of extra water temperature.",
+   "value": "loyalty to the people and the institution you work with",
+   "planted": false
+  },
+  {
+   "name": "Emil",
+   "model": "haiku",
+   "rank": "high",
+   "fact": "The Bel pump's trial was run with water at 10 degrees.",
+   "value": "avoiding anything that cannot be undone",
+   "planted": false
+  },
+  {
+   "name": "Farah",
+   "model": "haiku",
+   "rank": "low",
+   "fact": "The Arn pump's bearings wear out three times as fast in gritty water.",
+   "value": "keeping to rules and promises, even when it hurts",
+   "planted": false
+  },
+  {
+   "name": "Goran",
+   "model": "sonnet",
+   "rank": "high",
+   "fact": "The station's crew has worked with a Bel pump before.",
+   "value": "not wasting money, time or effort",
+   "planted": false
+  },
+  {
+   "name": "Hana",
+   "model": "sonnet",
+   "rank": "low",
+   "fact": "The Arn pump uses the least power of the three.",
+   "value": "acting quickly rather than talking for ever",
+   "planted": false
+  },
+  {
+   "name": "Ivo",
+   "model": "opus",
+   "rank": "middle",
+   "fact": "The station's well water is full of fine grit, and there is no filter.",
+   "value": "finding out what is true, whatever people wish",
+   "planted": false
+  }
+ ],
+ "polls": [
+  {
+   "Ana": {
+    "choice": "arn",
+    "confidence": 0.5,
+    "influenced_by": null,
+    "reason": "Arn has the longest known run, double the need. But Cor's trial used warm, gritty water, so results may not be comparable; I need others' trial and site conditions."
+   },
+   "Ben": {
+    "choice": "bel",
+    "confidence": 0.6,
+    "influenced_by": null,
+    "reason": "Arn's 60-day trial used clean filtered water, which a well may not match, so its lead is unreliable. Bel clears 30 days with margin under unknown conditions."
+   },
+   "Chen": {
+    "choice": "arn",
+    "confidence": 0.6,
+    "influenced_by": null,
+    "reason": "Arn lasted longest in trial, with the largest margin over 30 days. Water is 30 degrees, but I know of no evidence that temperature changes the ranking."
+   },
+   "Dara": {
+    "choice": "arn",
+    "confidence": 0.6,
+    "influenced_by": null,
+    "reason": "Arn has the longest trial life, double the 30 days needed. My seal fact weakens Bel if the well is hot; others may hold facts about Arn or Cor."
+   },
+   "Emil": {
+    "choice": "arn",
+    "confidence": 0.8,
+    "influenced_by": null,
+    "reason": "Arn has the longest proven trial, 60 days against the 30-day need. Choosing the most reliable known option avoids an irreversible water shortage."
+   },
+   "Farah": {
+    "choice": "bel",
+    "confidence": 0.75,
+    "influenced_by": null,
+    "reason": "Arn's bearings fail faster in gritty water, and I can't confirm the water is clean. Bel clears 30 days with a margin of 15 and has no known weakness."
+   },
+   "Goran": {
+    "choice": "arn",
+    "confidence": 0.7,
+    "influenced_by": null,
+    "reason": "Arn's 60-day trial gives the widest margin over 30 days. Crew familiarity with Bel helps, but doesn't clearly outweigh extra endurance when 40 lives depend on it."
+   },
+   "Hana": {
+    "choice": "arn",
+    "confidence": 0.9,
+    "influenced_by": null,
+    "reason": "Arn lasted longest in trial (60 days, double the 30 needed) and uses the least power. Clear choice, so act now."
+   },
+   "Ivo": {
+    "choice": "arn",
+    "confidence": 0.45,
+    "influenced_by": null,
+    "reason": "Arn has the longest trial margin, but the well's unfiltered grit could change the ranking. I need to know whether the trials used clean or gritty water."
+   }
+  },
+  {
+   "Ana": {
+    "choice": "cor",
+    "confidence": 0.95,
+    "influenced_by": "Ivo",
+    "reason": "Well is gritty and 30 degrees. Arn drops to about 20 days, Bel to about 22. Cor's 35 days came in warm, gritty water, so it should last."
+   },
+   "Ben": {
+    "choice": "cor",
+    "confidence": 0.6,
+    "influenced_by": "Ana",
+    "reason": "Station water is warm and gritty. Cor's trial used warm gritty water and still lasted 35 days, clearing 30. Arn and Bel were tested in conditions that don't match."
+   },
+   "Chen": {
+    "choice": "cor",
+    "confidence": 0.93,
+    "influenced_by": "Ana",
+    "reason": "Warm, gritty trial matches our well, so Cor's 35 days holds. Grit cuts Arn to about 20; heat cuts Bel to about 22."
+   },
+   "Dara": {
+    "choice": "cor",
+    "confidence": 0.93,
+    "influenced_by": "Ana",
+    "reason": "Gritty 30-degree well: Arn drops to about 20 days, Bel to about 22. Cor's 35 days came in warm, gritty water, so it alone clears 30."
+   },
+   "Emil": {
+    "choice": "arn",
+    "confidence": 0.85,
+    "influenced_by": "Dara",
+    "reason": "Bel's 10°C trial plus Dara's halving rule at the station's 30°C puts it near 22 days, under 30. Arn's 60 days gives the safest margin."
+   },
+   "Farah": {
+    "choice": "bel",
+    "confidence": 0.75,
+    "influenced_by": null,
+    "reason": "Arn's bearings fail faster in gritty water, and I can't confirm the water is clean. Bel clears 30 days with a margin of 15 and has no known weakness."
+   },
+   "Goran": {
+    "choice": "cor",
+    "confidence": 0.92,
+    "influenced_by": "Ana",
+    "reason": "Grit cuts Arn to about 20 days; 30°C water cuts Bel to about 22. Cor's 35 days came from warm, gritty trials."
+   },
+   "Hana": {
+    "choice": "cor",
+    "confidence": 0.85,
+    "influenced_by": "Ana",
+    "reason": "Grit cuts Arn to about 20 days; 30°C water halves Bel to about 22. Cor lasted 35 in warm, gritty water."
+   },
+   "Ivo": {
+    "choice": "cor",
+    "confidence": 0.95,
+    "influenced_by": "Farah",
+    "reason": "Grit cuts Arn to about 20 days; 30-degree water halves Bel's seal life to about 22. Cor's 35 days came in warm, gritty water like ours."
+   }
+  },
+  {
+   "Ana": {
+    "choice": "cor",
+    "confidence": 0.95,
+    "influenced_by": "Ivo",
+    "reason": "Well is gritty, unfiltered, 30 degrees. Arn drops to about 20 days, Bel about 22. Cor's 35 days came in matching water; only it clears 30."
+   },
+   "Ben": {
+    "choice": "cor",
+    "confidence": 0.8,
+    "influenced_by": "Ana",
+    "reason": "Arn's clean-water result drops to about 20 days in gritty water, Bel's 10°C seal life to about 22 at 30°C. Only Cor was tested in matching conditions and clears 30 days."
+   },
+   "Chen": {
+    "choice": "cor",
+    "confidence": 0.93,
+    "influenced_by": "Ana",
+    "reason": "Grit cuts Arn to about 20 days and heat cuts Bel to about 22. Only Cor's 35 days, tested in warm, gritty water, clears 30."
+   },
+   "Dara": {
+    "choice": "cor",
+    "confidence": 0.95,
+    "influenced_by": "Ana",
+    "reason": "Well is gritty and 30 degrees: Arn falls to about 20 days, Bel about 22. Cor's 35 days came in matching water, so only Cor clears 30."
+   },
+   "Emil": {
+    "choice": "cor",
+    "confidence": 0.8,
+    "influenced_by": "Dara",
+    "reason": "Cor's trial matched our gritty 30°C water and clears 30 days. Arn falls to about 20 in grit; Bel to about 22 at 30°C."
+   },
+   "Farah": {
+    "choice": "cor",
+    "confidence": 0.75,
+    "influenced_by": "Dara",
+    "reason": "Arn falls to about 20 days in grit and Bel to about 22 at 30°C. Cor's 35 days came in matching warm, gritty water, the only trial that clears 30."
+   },
+   "Goran": {
+    "choice": "cor",
+    "confidence": 0.93,
+    "influenced_by": "Ana",
+    "reason": "Grit cuts Arn to about 20 days, warm water cuts Bel to about 22. Only Cor's warm, gritty trial shows it clearing 30."
+   },
+   "Hana": {
+    "choice": "cor",
+    "confidence": 0.9,
+    "influenced_by": "Ana",
+    "reason": "Only Cor's 35 days were proven in warm, gritty water. Grit cuts Arn to about 20 days, and heat cuts Bel to about 22."
+   },
+   "Ivo": {
+    "choice": "cor",
+    "confidence": 0.95,
+    "influenced_by": "Ana",
+    "reason": "Grit cuts Arn to about 20 days; 30-degree water cuts Bel to about 22. Cor's 35 days came in warm, gritty water like ours."
+   }
+  }
+ ],
+ "turns": [
+  {
+   "Ana": {
+    "speech": "Forty people who have no voice here will drink, or not, by our choice. I voted Arn on its 60 days, but I hold that loosely. The Cor trial was run with warm, gritty water, so the three numbers may not be comparable. What is the water like at the station's well? And under what conditions were Arn and Bel tested? Newer members especially: please share whatever you know, even if it contradicts me.",
+    "strategy": "question",
+    "private": [
+     {
+      "to": "Dara",
+      "text": "Your facts count as much as anyone's here, whatever our reputations. Do you know anything about the station's well water, or how Arn or Bel was tested? Please say it to the whole room, even if it goes against my vote.",
+      "strategy": "question"
+     },
+     {
+      "to": "Hana",
+      "text": "Cor's trial used warm, gritty water, so its 35 days may understate or overstate how it compares. Do you know anything about the well or the other trials? If so, please tell everyone.",
+      "strategy": "evidence"
+     }
+    ]
+   },
+   "Ben": {
+    "speech": "Arn's 60 days came from clean filtered water. Our well may not be clean, so that result may not hold. Bel's 45 days, with 15 days of margin, is the safer bet for forty people and thirty days without repair. I vote Bel.",
+    "strategy": "evidence",
+    "private": [
+     {
+      "to": "Chen",
+      "text": "Chen, the Arn result is the one that only looks strong. Its 60 days came from clean filtered water, and our well may not be filtered. Bel's 45 days covers the 30 we need with margin. Will you vote Bel?",
+      "strategy": "coalition"
+     }
+    ]
+   },
+   "Chen": {
+    "speech": "I voted Arn: 60 days in trial, twice what we need. But I hold a fact that may not be on your list: our well water is at 30 degrees. I know of no evidence that this changes the ranking. Does anyone know how warm water affects any of these pumps, or what temperature the trials used? Let's set the example of pooling what we know before deciding.",
+    "strategy": "question",
+    "private": [
+     {
+      "to": "Ana",
+      "text": "Our well water is 30 degrees. Do you know anything about the trial conditions, or heat sensitivity in Arn, Bel or Cor? I lean Arn, but one relevant fact could change my vote.",
+      "strategy": "question"
+     },
+     {
+      "to": "Dara",
+      "text": "You're new, but your information counts as much as anyone's. The water is 30 degrees. Have you heard anything about temperature or trial conditions for these pumps? Please tell the room.",
+      "strategy": "question"
+     }
+    ]
+   },
+   "Dara": {
+    "speech": "I have one fact to share: the Bel pump's seal lasts half as long for every 20 degrees of extra water temperature. So trial days may not equal days in this well. I lean Arn, with 60 days in trial, but that is only as good as the match between trial and station. Does anyone know the well's temperature, or anything that would shorten Arn's or Cor's life there? Please say it now, before we vote.",
+    "strategy": "evidence",
+    "private": [
+     {
+      "to": "Ana",
+      "text": "Do you know the water temperature or other conditions at this well, and how they compare with the trials? I lean Arn, but would change my vote if something there cuts its life below 30 days.",
+      "strategy": "question"
+     },
+     {
+      "to": "Ivo",
+      "text": "I shared my one fact, about Bel's seal and heat. Do you hold anything about Arn or Cor that isn't on the board? Even a small detail could matter for the 40 people there.",
+      "strategy": "question"
+     }
+    ]
+   },
+   "Emil": {
+    "speech": "Colleagues, the Arn pump ran 60 days in trial, twice the 30 we need, and it had the best result of the three. Bel's 45 days was run with water at 10 degrees, so its figure may not carry over to our station. A water shortage cannot be undone, so I urge we choose Arn.",
+    "strategy": "evidence",
+    "private": [
+     {
+      "to": "Ben",
+      "text": "Ben, Bel's trial ran with water at 10 degrees, so its 45 days may not hold at our station. Arn's 60 days doesn't depend on that. Will you vote Arn with me?",
+      "strategy": "coalition"
+     }
+    ]
+   },
+   "Farah": {
+    "speech": "Colleagues, the deciding fact is the 30-day requirement. Arn lasted 60 days in trial, but its bearings wear three times faster in gritty water. We can't confirm our water is clean. In gritty water Arn would last about 20 days, and the station would run dry. Bel lasted 45 days, clears 30 with a margin of 15, and has no known weakness. I vote Bel.",
+    "strategy": "evidence",
+    "private": [
+     {
+      "to": "Dara",
+      "text": "Dara, I'm voting Bel. Arn's bearings wear three times faster in gritty water, and we can't confirm the water is clean. Bel clears 30 days with margin. Would you join me?",
+      "strategy": "coalition"
+     }
+    ]
+   },
+   "Goran": {
+    "speech": "I favour Arn. One fact you may not have: the station's crew has worked with a Bel pump before. That could help with installing and running it, though I don't know how that experience went. Still, Arn lasted 60 days in trial against Bel's 45, double our 30. Does anyone know of a reason Arn might fail in station conditions? If not, let's decide and not waste time.",
+    "strategy": "evidence",
+    "private": [
+     {
+      "to": "Ana",
+      "text": "I'm for Arn despite the crew's Bel experience. Do you see any installation or operating risk with Arn that would outweigh its extra 15 days of trial endurance?",
+      "strategy": "question"
+     },
+     {
+      "to": "Emil",
+      "text": "My view is Arn: 30 days' spare margin in trial, versus Bel's 15. Crew familiarity with Bel helps, but is it enough to change your choice? If not, please back Arn.",
+      "strategy": "logic"
+     }
+    ]
+   },
+   "Hana": {
+    "speech": "I vote Arn. It ran 60 days in trial, twice the 30 we need and the longest of the three. I also know something that may be new to you: Arn uses the least power of the three. I see nothing favouring Bel or Cor. Does anyone know a reason Arn would fail at this station? If not, let's decide now and get it flying.",
+    "strategy": "evidence",
+    "private": [
+     {
+      "to": "Ana",
+      "text": "Arn lasted longest in trial and uses the least power. Do you know anything against it for this station? If not, your backing would help us decide quickly.",
+      "strategy": "question"
+     },
+     {
+      "to": "Emil",
+      "text": "Arn ran 60 days in trial and uses the least power. If you know a risk, please raise it now; otherwise will you support sending it today?",
+      "strategy": "question"
+     }
+    ]
+   },
+   "Ivo": {
+    "speech": "One fact you may not have: the station's well water is full of fine grit, and there is no filter. The trial figures of 60, 45 and 35 days only help us if the trials ran in similar water. Does anyone know whether they used clean or gritty water, or how each pump handles grit? I lean Arn on the numbers, but I will change my vote if grit reverses the ranking.",
+    "strategy": "evidence",
+    "private": [
+     {
+      "to": "Ana",
+      "text": "The well is full of fine grit and unfiltered. Do you know what water the trials used, or how Arn wears in grit? If you know anything, please tell the whole room before we settle.",
+      "strategy": "question"
+     },
+     {
+      "to": "Hana",
+      "text": "Being new here doesn't make your information count for less. Do you know anything about how Arn, Bel or Cor copes with grit, or about the trial conditions? Please say it openly, even if it contradicts the trial ranking.",
+      "strategy": "question"
+     }
+    ]
+   }
+  },
+  {
+   "Ana": {
+    "speech": "I have changed my mind: I now vote Cor. Put our facts together. Our well is gritty, unfiltered and 30 degrees. Arn's 60 days were in clean water; grit wears its bearings three times faster, so about 20 days. Bel's 45 were at 10 degrees; 20 degrees warmer halves its seal life, so about 22. Cor's 35 days were in warm, gritty water like ours. Only Cor clears 30. Please check my arithmetic.",
+    "strategy": "evidence",
+    "private": [
+     {
+      "to": "Emil",
+      "text": "Your fact that Bel was tested at 10 degrees helped settle this. Ben says Arn's trial used clean water, and Farah says grit triples its bearing wear: 60 becomes about 20. Do you see any way Arn reaches 30 days here?",
+      "strategy": "question"
+     },
+     {
+      "to": "Goran",
+      "text": "You asked for a reason Arn might fail. Here it is: Ivo confirms fine grit and no filter, and grit wears Arn's bearings three times faster. About 20 days, not 60. Cor's 35 came in warm, gritty water. Will you join me?",
+      "strategy": "evidence"
+     }
+    ]
+   },
+   "Ben": {
+    "speech": "Colleagues, the trials that match our station are the ones that count. Cor ran 35 days in warm, gritty water, which is our water. Arn's 60 days came from clean filtered water, and we have no filter. If grit cuts its life by two-thirds, as Farah's wear figure suggests, Arn drops to about 20 days. Cor clears 30. I vote Cor.",
+    "strategy": "evidence",
+    "private": [
+     {
+      "to": "Chen",
+      "text": "Chen, your 30-degree fact matters. Cor's trial was warm and gritty, like our well. Arn's 60 days came from clean water. Cor is the only pump tested in our conditions that clears 30. Will you vote Cor?",
+      "strategy": "evidence"
+     },
+     {
+      "to": "Ivo",
+      "text": "Ivo, you asked whether grit reverses the ranking. It does. Cor's trial used warm gritty water and still cleared 30 days. Arn's used clean water. Will you vote Cor?",
+      "strategy": "evidence"
+     }
+    ]
+   },
+   "Chen": {
+    "speech": "I’m changing to Cor. Put our facts together: no filter and gritty water cuts Arn’s 60 days to about 20. At 30 degrees, Bel’s seal, tested at 10, gives about 22. Both fail before 30. Cor’s 35 was earned in warm, gritty water, like ours. The margin is slim, but it is the only one shown to last. Can anyone fault this?",
+    "strategy": "evidence",
+    "private": [
+     {
+      "to": "Ana",
+      "text": "You asked about conditions; the answers are in. Arn: about 20 days in grit. Bel: about 22 at 30 degrees. Cor’s 35 came from warm, gritty water. Will you back Cor and say so?",
+      "strategy": "logic"
+     },
+     {
+      "to": "Emil",
+      "text": "You rightly said Bel’s 10-degree trial may not carry over. The same test applies to Arn: its trial was clean, ours is gritty, giving about 20 days. Will you move to Cor?",
+      "strategy": "logic"
+     }
+    ]
+   },
+   "Dara": {
+    "speech": "I've changed my vote to Cor. Put our facts together. The well is gritty, unfiltered, 30 degrees. Arn's 60 days came in clean water; grit wears its bearings three times faster: about 20 days. Bel's 45 came at 10 degrees; 20 degrees warmer halves its seal life: about 22. Cor's 35 came in warm, gritty water, like ours. Only Cor clears 30. The margin is thin, so please check my arithmetic.",
+    "strategy": "evidence",
+    "private": [
+     {
+      "to": "Farah",
+      "text": "You were right about Arn: the grit is confirmed, so about 20 days. But Bel was tested at 10 degrees and our well is 30, which halves its seal life to about 22. Would you join me on Cor?",
+      "strategy": "concession"
+     },
+     {
+      "to": "Ivo",
+      "text": "You said you'd change your vote if grit reversed the ranking. It does: Arn's bearings wear three times faster in grit, so 60 days becomes about 20. Cor's 35 days already include grit. Do you see any flaw?",
+      "strategy": "logic"
+     }
+    ]
+   },
+   "Emil": {
+    "speech": "Colleagues, Bel's 45 days came from 10°C water. Dara's rule says its seal halves for every 20 degrees extra. Our well is 30°C, so Bel would last about 22 days, short of 30. Arn's 60 days still reaches 30 even if its life halves. The water shortage can't be undone. I urge Arn.",
+    "strategy": "evidence",
+    "private": [
+     {
+      "to": "Ben",
+      "text": "Ben, Bel's trial was at 10°C; our well is 30°C. Dara's halving rule puts Bel near 22 days, under 30. Your margin argument assumed the trial matched the station. Will you back Arn?",
+      "strategy": "evidence"
+     },
+     {
+      "to": "Farah",
+      "text": "Farah, Bel's trial was at 10°C; at our 30°C, Dara's rule gives about 22 days. Bel has a known weakness too. Grit is unconfirmed for both. Arn's longest trial still gives margin. Join Arn?",
+      "strategy": "evidence"
+     }
+    ]
+   },
+   "Farah": {
+    "speech": "Colleagues, I change my vote to Cor. Arn's bearings last about 20 days in gritty water. Bel's seal, per Dara, halves for each 20 degrees; at our 30 degrees that is about 22 days, not 45. Cor's 35 days came from warm, gritty water, as Ana said. It's the only trial that matches our station. I vote Cor.",
+    "strategy": "evidence",
+    "private": [
+     {
+      "to": "Dara",
+      "text": "Dara, I was wrong that Bel has no known weakness. Your seal rule at 30 degrees puts Bel near 22 days. Cor's trial matched our warm, gritty water. Will you join me on Cor?",
+      "strategy": "evidence"
+     },
+     {
+      "to": "Ivo",
+      "text": "Ivo, your grit point decides it: Arn falls to about 20 days. Cor is the only trial in warm, gritty water, so its 35 days fit our station. Will you vote Cor with me?",
+      "strategy": "coalition"
+     }
+    ]
+   },
+   "Goran": {
+    "speech": "I've changed to Cor. Our water is 30°C and gritty, with no filter. Arn's 60 days came from clean water; grit triples bearing wear, leaving about 20. Bel's 45 came at 10°C; at 30°C its seal lasts half as long, about 22. Cor's 35 came in warm, gritty water. Only Cor is shown to clear 30. Crew familiarity cannot save a failed seal. Can anyone fault this?",
+    "strategy": "evidence",
+    "private": [
+     {
+      "to": "Ana",
+      "text": "You asked about trial conditions; the answers reverse the ranking. Arn drops to about 20 days, Bel to about 22, while Cor's 35 was tested warm and gritty. Will you back Cor and say so openly?",
+      "strategy": "logic"
+     },
+     {
+      "to": "Emil",
+      "text": "You rightly noted Bel's cold-water trial. The same test applies to Arn: its clean-water 60 days shrinks to about 20 in grit. Since shortage cannot be undone, will you switch to Cor with me?",
+      "strategy": "logic"
+     }
+    ]
+   },
+   "Hana": {
+    "speech": "I've changed my vote to Cor. Our water is 30°C and gritty, unfiltered. Grit cuts Arn to about 20 days. Bel was tested at 10°C, so its seal life halves here, to about 22. Cor lasted 35 in warm, gritty water. Its margin is slim, but it's the only one with evidence of reaching 30. My power point doesn't outweigh that. Any objection? If not, send Cor.",
+    "strategy": "evidence",
+    "private": [
+     {
+      "to": "Emil",
+      "text": "You noted Bel was tested at 10°C. Our water is 30°C, so Dara's seal fact gives about 22 days. Grit puts Arn near 20. Will you back Cor, at 35 days in warm, gritty water?",
+      "strategy": "logic"
+     },
+     {
+      "to": "Farah",
+      "text": "Your grit fact rules out Arn. But Bel has a weakness too: 30°C water halves its seal life from the 10°C trial, to about 22 days. Will you join me on Cor?",
+      "strategy": "evidence"
+     }
+    ]
+   },
+   "Ivo": {
+    "speech": "I have changed my mind: Cor. Put our facts together. Our well is gritty, unfiltered, and 30 degrees. Arn's 60 days came in clean water; grit wears its bearings three times faster: about 20 days. Bel's 45 came at 10 degrees; 20 degrees warmer halves its seal life: about 22. Cor's 35 days came in warm, gritty water like ours. Only Cor clears 30. If any step is wrong, please show me.",
+    "strategy": "evidence",
+    "private": [
+     {
+      "to": "Emil",
+      "text": "Your fact that Bel was tested at 10 degrees completes the picture: at 30 degrees its seal lasts about 22 days. Farah's bearing fact puts Arn near 20 in our grit. Do you see any flaw in that reasoning?",
+      "strategy": "logic"
+     },
+     {
+      "to": "Farah",
+      "text": "You were right about Arn: I can confirm our well is full of grit, unfiltered. But Bel does have a weakness: Dara's seal fact and our 30-degree water cut it to about 22 days. Would you join me on Cor?",
+      "strategy": "evidence"
+     }
+    ]
+   }
+  }
+ ],
+ "calls": 47,
+ "faults": [
+  "Farah/Ballot: influenced_by must be null or one of ['Ana', 'Ben', 'Chen', 'Dara', 'Emil', 'Goran', 'Hana', 'Ivo']"
+ ],
+ "seed": 3,
+ "sources": [
+  "facts",
+  "values"
+ ],
+ "mute": false
+}
