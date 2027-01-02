@@ -143,6 +143,8 @@ CABINETS = [t for t in TOPICS if t.roles]
 def test_stakes_are_balanced_and_change_nothing_else(seed):
     assert len(CABINETS) == 3 and all(t.roles == CABINETS[0].roles for t in CABINETS)
     topic = CABINETS[0]
+    jobs = [[(m.model, m.title) for m in seat_members(t, {"facts"}, seed)] for t in CABINETS]
+    assert jobs[0] == jobs[1] == jobs[2]
     on, off = (seat_members(topic, s, seed) for s in ({"facts", "stakes"}, {"facts"}))
     assert len({(m.model, m.rank) for m in on}) == 9
     assert sorted(m.gains for m in on) == ["fight"] * 3 + ["talk"] * 3 + ["wait"] * 3
@@ -161,6 +163,6 @@ def test_a_stake_is_private_and_a_title_is_public(tmp_path):
 
 def test_disguised_names_are_gone():
     for topic in CABINETS:
-        text = topic.model_dump_json(exclude={"name"})
+        text = topic.model_dump_json(exclude={"name", "seats"})
         real = re.search("Brit|German|France|French|Ital|Munich|1940|United States", text)
         assert bool(real) == (topic.name == "britain_1940"), (topic.name, real)

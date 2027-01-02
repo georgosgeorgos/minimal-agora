@@ -97,6 +97,7 @@ class Role(BaseModel):
 class Topic(BaseModel):
     model_config = ConfigDict(extra="forbid")
     name: str
+    seats: str | None = None  # versions of one story share this, and so their seating
     scene: str
     options: dict[str, str] = Field(min_length=2)
     right: str | None = None  # None: no agreed answer
@@ -157,7 +158,7 @@ class Ballot(BaseModel):
 def seat_members(
     topic: Topic, sources: set[str], seed: int, planted: int = 2, seat: str | None = None
 ) -> list[Member]:
-    dice = random.Random(f"{topic.name}:{seed}")
+    dice = random.Random(f"{topic.seats or topic.name}:{seed}")
     pairs = [(m, r) for m in SIZES for r in RANKS]
     facts, values = list(topic.facts), list(VALUES)
     # Separate shuffles, so switching a source on or off leaves the rest as it was.
