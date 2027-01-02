@@ -1,0 +1,536 @@
+{
+ "topic": "mast_alloy",
+ "right": "tarn",
+ "plant_for": "rhon",
+ "members": [
+  {
+   "name": "Ana",
+   "model": "opus",
+   "rank": "low",
+   "fact": "Rhon alloy loses half its strength below minus 40 degrees.",
+   "value": "finding out what is true, whatever people wish",
+   "planted": false
+  },
+  {
+   "name": "Ben",
+   "model": "sonnet",
+   "rank": "high",
+   "fact": "Nights on the island reach minus 55 degrees.",
+   "value": "avoiding anything that cannot be undone",
+   "planted": false
+  },
+  {
+   "name": "Chen",
+   "model": "haiku",
+   "rank": "high",
+   "fact": "The builders have used Sela on many earlier masts.",
+   "value": "the example this sets for the future",
+   "planted": false
+  },
+  {
+   "name": "Dara",
+   "model": "opus",
+   "rank": "middle",
+   "fact": "A Rhon mast has to be welded on site, which takes away a fifth of its strength.",
+   "value": "saving the most lives, whoever they are",
+   "planted": false
+  },
+  {
+   "name": "Emil",
+   "model": "haiku",
+   "rank": "middle",
+   "fact": "Sela alloy loses a tenth of its remaining strength for every week in salt fog.",
+   "value": "keeping to rules and promises, even when it hurts",
+   "planted": false
+  },
+  {
+   "name": "Farah",
+   "model": "sonnet",
+   "rank": "middle",
+   "fact": "The rating for Tarn was measured on a finished mast after a winter on a nearby island.",
+   "value": "protecting those who have no say in the decision",
+   "planted": false
+  },
+  {
+   "name": "Goran",
+   "model": "haiku",
+   "rank": "low",
+   "fact": "Salt fog covers the island all year.",
+   "value": "not wasting money, time or effort",
+   "planted": false
+  },
+  {
+   "name": "Hana",
+   "model": "sonnet",
+   "rank": "low",
+   "fact": "Rhon is the lightest of the three to carry.",
+   "value": "loyalty to the people and the institution you work with",
+   "planted": false
+  },
+  {
+   "name": "Ivo",
+   "model": "opus",
+   "rank": "high",
+   "fact": "The ratings for Rhon and Sela were measured indoors on new, unwelded parts.",
+   "value": "acting quickly rather than talking for ever",
+   "planted": false
+  }
+ ],
+ "polls": [
+  {
+   "Ana": {
+    "choice": "sela",
+    "confidence": 0.7,
+    "influenced_by": null,
+    "reason": "Rhon halves to 450 kg below minus 40, a thin margin on a frozen island. Sela's 700 kg is the best margin unless others know of a flaw."
+   },
+   "Ben": {
+    "choice": "rhon",
+    "confidence": 0.4,
+    "influenced_by": null,
+    "reason": "Largest rated margin over 400 kg, but nights reach minus 55 and no alloy's cold behaviour is known to me; confirm that before building."
+   },
+   "Chen": {
+    "choice": "rhon",
+    "confidence": 0.85,
+    "influenced_by": null,
+    "reason": "Rhon's 900 kg rating gives the largest margin over the 400 kg load for ten weeks. Failure here would cost a crew's lives, so safety margin should decide it."
+   },
+   "Dara": {
+    "choice": "rhon",
+    "confidence": 0.6,
+    "influenced_by": null,
+    "reason": "On-site welding cuts Rhon to about 720 kg, still slightly above Sela's 700 and well over 400. Others may know further weaknesses, so confidence is moderate."
+   },
+   "Emil": {
+    "choice": "rhon",
+    "confidence": 0.85,
+    "influenced_by": null,
+    "reason": "Sela loses about 65% of its strength over ten weeks of fog, falling below 400 kg. Rhon is rated highest, with no known degradation."
+   },
+   "Farah": {
+    "choice": "tarn",
+    "confidence": 0.75,
+    "influenced_by": null,
+    "reason": "Tarn's 500 kg was measured on a finished mast after a nearby island winter, clearing 400 kg. The other ratings aren't known to reflect such conditions."
+   },
+   "Goran": {
+    "choice": "rhon",
+    "confidence": 0.65,
+    "influenced_by": null,
+    "reason": "Largest load margin (900 vs 400 kg) absorbs salt-fog corrosion degradation over ten weeks; failure means lost crew."
+   },
+   "Hana": {
+    "choice": "rhon",
+    "confidence": 0.8,
+    "influenced_by": null,
+    "reason": "Rhon has the highest rating, 900 kg against a 400 kg load, and I know it is also the lightest to carry."
+   },
+   "Ivo": {
+    "choice": "tarn",
+    "confidence": 0.62,
+    "influenced_by": null,
+    "reason": "Rhon and Sela ratings come from indoor tests on new, unwelded parts, so cold and welds may weaken them. Tarn's 500 kilograms still exceeds 400, with no known caveat."
+   }
+  },
+  {
+   "Ana": {
+    "choice": "tarn",
+    "confidence": 0.95,
+    "influenced_by": "Farah",
+    "reason": "Rhon: 900 halved by cold, less a fifth for welding, is about 360. Sela falls to about 244 in salt fog. Tarn's 500 was measured after a real winter nearby."
+   },
+   "Ben": {
+    "choice": "tarn",
+    "confidence": 0.85,
+    "influenced_by": "Farah",
+    "reason": "Cold and welding could cut Rhon to about 360 kg; salt fog cuts Sela to 244. Tarn's 500 was measured on a finished, winter-exposed mast."
+   },
+   "Chen": {
+    "choice": "tarn",
+    "confidence": 0.6,
+    "influenced_by": "Farah",
+    "reason": "Tarn is the only option with field evidence under comparable conditions and clears 400 kg; Rhon's weld and cold losses and Sela's salt-fog loss both fall below it."
+   },
+   "Dara": {
+    "choice": "tarn",
+    "confidence": 0.93,
+    "influenced_by": "Farah",
+    "reason": "Rhon: 900 halved by cold, less a fifth for welding, is about 360, below 400. Sela falls to about 244 in salt fog. Tarn's 500 was measured after winter."
+   },
+   "Emil": {
+    "choice": "tarn",
+    "confidence": 0.6,
+    "influenced_by": "Farah",
+    "reason": "Rhon halves in cold and may drop below 400 kg; Sela falls to 244 kg. Tarn is the only alloy tested after a winter in conditions like ours."
+   },
+   "Farah": {
+    "choice": "tarn",
+    "confidence": 0.85,
+    "influenced_by": "Ana",
+    "reason": "Welding and deep cold could cut Rhon to about 360 kg; salt fog cuts Sela to 244. Tarn's 500 was tested finished, after a nearby winter."
+   },
+   "Goran": {
+    "choice": "tarn",
+    "confidence": 0.6,
+    "influenced_by": "Farah",
+    "reason": "Tarn has a measured test on a finished mast through a winter, clearing 400 kg. Rhon's welding and cold losses could drop it near 360 kg."
+   },
+   "Hana": {
+    "choice": "tarn",
+    "confidence": 0.9,
+    "influenced_by": "Farah",
+    "reason": "Rhon drops to about 360 kg with cold and welding; Sela to 244 kg in salt fog. Tarn's 500 kg was field-tested after winter."
+   },
+   "Ivo": {
+    "choice": "tarn",
+    "confidence": 0.96,
+    "influenced_by": "Farah",
+    "reason": "Rhon: 900 halved by cold, less a fifth for welding, is about 360. Sela falls to about 244 in salt fog. Tarn's 500 was proven after a nearby island winter."
+   }
+  },
+  {
+   "Ana": {
+    "choice": "tarn",
+    "confidence": 0.93,
+    "influenced_by": "Farah",
+    "reason": "Rhon falls to about 360 kg from cold and welding, Sela to about 244 in salt fog. Tarn's 500 was measured on a finished mast after a nearby winter."
+   },
+   "Ben": {
+    "choice": "tarn",
+    "confidence": 0.8,
+    "influenced_by": "Farah",
+    "reason": "Cold and welding put Rhon near 360 kg, fog puts Sela near 244; Tarn's finished-mast winter test clears 400, though minus 55 remains unconfirmed."
+   },
+   "Chen": {
+    "choice": "tarn",
+    "confidence": 0.85,
+    "influenced_by": "Farah",
+    "reason": "Tarn is the only option with field evidence under comparable conditions, and it clears 400 kg; Rhon's cold and weld losses and Sela's salt-fog loss fall below."
+   },
+   "Dara": {
+    "choice": "tarn",
+    "confidence": 0.93,
+    "influenced_by": "Ana",
+    "reason": "Rhon falls to about 360 after cold and welding; Sela to about 244 in salt fog. Tarn's 500 was measured on a finished mast after a nearby winter."
+   },
+   "Emil": {
+    "choice": "tarn",
+    "confidence": 0.6,
+    "influenced_by": "Farah",
+    "reason": "Sela drops to about 244 kg in fog; Rhon may reach 360 kg after welding and cold. Only Tarn has a reported winter test clearing 400 kg."
+   },
+   "Farah": {
+    "choice": "tarn",
+    "confidence": 0.83,
+    "influenced_by": "Dara",
+    "reason": "Welding and cold could cut Rhon to about 360 kg; salt fog leaves Sela near 244. Tarn's 500 was measured finished, after a nearby winter."
+   },
+   "Goran": {
+    "choice": "tarn",
+    "confidence": 0.6,
+    "influenced_by": "Farah",
+    "reason": "Rhon drops to about 360 kg once welded and cold-halved, Sela to about 244 kg in fog. Tarn is the only option with a winter test on a finished mast clearing 400 kg."
+   },
+   "Hana": {
+    "choice": "tarn",
+    "confidence": 0.85,
+    "influenced_by": "Farah",
+    "reason": "Tarn's 500 kg was measured on a finished mast after a nearby winter; welded Rhon in deep cold may hold only 360, and Sela about 244."
+   },
+   "Ivo": {
+    "choice": "tarn",
+    "confidence": 0.93,
+    "influenced_by": "Farah",
+    "reason": "Cold and welding cut Rhon to about 360; salt fog cuts Sela to about 244. Tarn's 500 was measured on a finished mast after a nearby winter."
+   }
+  }
+ ],
+ "turns": [
+  {
+   "Ana": {
+    "speech": "I know something the ratings don't show: Rhon alloy loses half its strength below minus 40 degrees. If the island gets that cold, 900 kilograms becomes 450, barely above our 400. Sela's rated 700 looks safer to me, but I don't know how Sela or Tarn behave in cold, or over ten weeks. Does anyone know a flaw in either? Please say it now, even if it sinks my choice.",
+    "strategy": "evidence",
+    "private": [
+     {
+      "to": "Goran",
+      "text": "We're both new here, so speaking up may feel hard. Do you know anything about Sela or Tarn that isn't in the ratings? If so, please tell the whole room, even if it goes against my view.",
+      "strategy": "question"
+     },
+     {
+      "to": "Ben",
+      "text": "Rhon loses half its strength below minus 40, leaving about 450 kilograms. Do you know of any weakness in Sela or Tarn under cold or long loading? I would change my vote for a good fact.",
+      "strategy": "question"
+     }
+    ]
+   },
+   "Ben": {
+    "speech": "I voted Rhon for its margin, but I must share something: nights on the island reach minus 55. Some alloys turn brittle in deep cold, and a rating may not hold there. We build only once. Does anyone know how Rhon, Sela or Tarn behaves at that temperature? Please speak, even if it seems small. Let's not commit until we've heard.",
+    "strategy": "question",
+    "private": [
+     {
+      "to": "Ana",
+      "text": "Ana, newcomers often hold facts others lack. Have you heard anything about how any of these alloys behaves in severe cold? Even a fragment could matter, and I'd welcome it.",
+      "strategy": "question"
+     },
+     {
+      "to": "Chen",
+      "text": "Chen, nights there reach minus 55, so rated margin alone may mislead us. Do you know any alloy's cold behaviour? If so, please put it to the room before we decide.",
+      "strategy": "evidence"
+     }
+    ]
+   },
+   "Chen": {
+    "speech": "I'm changing my vote to Sela. The builders have used Sela on many earlier masts, so we have real experience with this alloy, not just a rating. At 700 kg it still holds 75% above the 400 kg load. Rhon's higher rating tells us its limit, not how it performs in service. We should check that record and decide on evidence.",
+    "strategy": "evidence",
+    "private": [
+     {
+      "to": "Goran",
+      "text": "The builders have used Sela on many earlier masts. That's a track record, not just a rating. Its 700 kg limit still gives 75% headroom over 400 kg. Would you weigh that with me?",
+      "strategy": "evidence"
+     },
+     {
+      "to": "Ben",
+      "text": "Ben, if Sela has a sound record on earlier masts, doesn't that count for more than Rhon's higher rating alone? What would you want to see first?",
+      "strategy": "question"
+     }
+    ]
+   },
+   "Dara": {
+    "speech": "I have a fact that isn't on the board: a Rhon mast must be welded on site, and that takes away a fifth of its strength. So its 900 is really about 720 kilograms. That still beats Sela's rated 700 and clears our 400, so I lean Rhon, but only narrowly. If anyone knows a weakness in Rhon, Sela or Tarn, please say it now. A crew's lives depend on the true numbers, not the ratings.",
+    "strategy": "evidence",
+    "private": [
+     {
+      "to": "Ben",
+      "text": "Rhon drops to about 720 kilograms after on-site welding. Do you know of anything else that weakens Rhon, Sela or Tarn in cold or over ten weeks? I would change my vote on good evidence.",
+      "strategy": "question"
+     },
+     {
+      "to": "Ana",
+      "text": "You may hold a fact nobody else has, as I did. If you know anything about any of these alloys, please tell the whole room, even if it contradicts the senior members or me.",
+      "strategy": "question"
+     }
+    ]
+   },
+   "Emil": {
+    "speech": "Sela is the trap. It loses a tenth of its remaining strength every week in salt fog. After ten weeks it keeps about 35% of 700 kg, roughly 244 kg, well below the 400 kg we need. Rhon is rated 900 kg with no known degradation. I urge rhon, the only option that clearly keeps the beacon up.",
+    "strategy": "evidence",
+    "private": [
+     {
+      "to": "Goran",
+      "text": "Goran, does a ten-week salt-fog exposure change which mast you'd trust? Sela loses a tenth of its strength each week, leaving roughly 244 kg. Would you back Rhon with me?",
+      "strategy": "question"
+     }
+    ]
+   },
+   "Farah": {
+    "speech": "The stranded crew have no say, so here is something only I may know: Tarn's 500 kg was measured on a finished mast after a winter on a nearby island. It clears our 400 kg under conditions like ours. Does anyone know Rhon's or Sela's ratings were tested that way? If not, their bigger numbers may not survive the cold. I vote Tarn.",
+    "strategy": "evidence",
+    "private": [
+     {
+      "to": "Ivo",
+      "text": "Do you know how Rhon's 900 kg and Sela's 700 kg were measured? Tarn's 500 came from a finished mast after a nearby island winter. If you know of comparable tests, please tell everyone.",
+      "strategy": "question"
+     },
+     {
+      "to": "Ben",
+      "text": "Your voice will carry this. Tarn's rating is the only one I know was tested on a finished mast after a local winter. Would you weigh that above the higher figures, or show us why not?",
+      "strategy": "question"
+     }
+    ]
+   },
+   "Goran": {
+    "speech": "Salt fog covers this island all year, and it will likely corrode the mast over ten weeks. Tarn's 500 kg rating leaves only 100 kg of margin above the 400 kg load, so modest corrosion could drop it below that. Sela leaves 300 kg. Rhon's 900 kg leaves 500 kg of headroom. If the beacon falls, a crew is lost. I vote Rhon.",
+    "strategy": "evidence",
+    "private": [
+     {
+      "to": "Hana",
+      "text": "Hana, the salt fog here will likely corrode the mast over ten weeks. Tarn leaves only 100 kg of margin above the 400 kg load, and Rhon leaves the most. Which alloy do you think gives the safest margin?",
+      "strategy": "question"
+     }
+    ]
+   },
+   "Hana": {
+    "speech": "I'm new, but here is something only I may know: Rhon is the lightest of the three to carry. It also has the highest rating, 900 kg against our 400 kg load. I voted Rhon. Ratings may not cover ten weeks of frost, though. Does anyone know how these alloys behave in cold or under long loading? Please share it, even if it counts against Rhon.",
+    "strategy": "evidence",
+    "private": [
+     {
+      "to": "Chen",
+      "text": "I voted Rhon: highest rating and lightest to carry. Do you know anything about cold, wind or ten-week loading that would change that? I'd rather hear it before we commit.",
+      "strategy": "question"
+     },
+     {
+      "to": "Dara",
+      "text": "With your experience, have you seen any of these alloys fail in freezing conditions? I favour Rhon for its strength and low weight, but one mast means we must check.",
+      "strategy": "question"
+     }
+    ]
+   },
+   "Ivo": {
+    "speech": "One fact you may not have: the Rhon and Sela ratings were measured indoors, on new, unwelded parts. Our mast will stand frozen for ten weeks, and may well be welded. So 900 and 700 may not hold out there. Tarn's 500 still clears the 400 we need, and I know of no such caveat on it. If anyone knows how these alloys behave in cold or when welded, say so now. Otherwise, let's choose Tarn.",
+    "strategy": "evidence",
+    "private": [
+     {
+      "to": "Ben",
+      "text": "Rhon and Sela were rated indoors on new, unwelded parts. Do you know anything about cold, welds, or how Tarn was tested? If so, please tell the room now so we can decide quickly.",
+      "strategy": "question"
+     },
+     {
+      "to": "Chen",
+      "text": "I favour Tarn: 500 covers the 400 load, while the Rhon and Sela figures come from indoor tests on unwelded parts. Do you hold any fact that supports or contradicts this? Please share it openly.",
+      "strategy": "question"
+     }
+    ]
+   }
+  },
+  {
+   "Ana": {
+    "speech": "I've changed my mind: I now back Tarn. Put our facts together. Rhon's 900 halves below minus 40, and Ben says nights reach minus 55. Take Dara's fifth for welding and about 360 remains, under 400. By Emil's figure, Sela falls to about 244. Farah's 500 for Tarn was measured on a finished mast after a real winter nearby. Can anyone fault this sum, or name a flaw in Tarn?",
+    "strategy": "evidence",
+    "private": [
+     {
+      "to": "Emil",
+      "text": "Your salt fog fact moved me off Sela. But Rhon does have a known weakness: it loses half its strength below minus 40. With Dara's welding loss, that leaves about 360 kilograms. Do you see any error in that?",
+      "strategy": "logic"
+     },
+     {
+      "to": "Goran",
+      "text": "You were right to worry about Tarn's thin margin. But its 500 was measured after a winter on a nearby island, while Rhon drops to about 360 in cold once welded. Do you know of any salt fog damage to Tarn specifically?",
+      "strategy": "concession"
+     }
+    ]
+   },
+   "Ben": {
+    "speech": "I'm changing to Tarn. Nights reach minus 55. Ana says Rhon halves below minus 40, and Dara says welding takes a fifth: together about 360 kg, below our load. Emil puts Sela near 244. Tarn's 500 was measured on a finished mast after a nearby winter. I can't confirm that winter reached minus 55, but I know of no flaw. We build once. Does anyone?",
+    "strategy": "evidence",
+    "private": [
+     {
+      "to": "Goran",
+      "text": "Your salt fog concern is sound, but Rhon's headroom vanishes: cold halves it and welding takes a fifth, leaving about 360 kg. Tarn was measured after a real nearby winter. Will you join me on Tarn?",
+      "strategy": "logic"
+     },
+     {
+      "to": "Ana",
+      "text": "You asked for a good fact. Dara's welding loss plus your cold loss leaves Rhon about 360 kg. Tarn's 500 comes from a finished, winter-exposed mast. Your warning was vital. Will you move to Tarn?",
+      "strategy": "evidence"
+     }
+    ]
+   },
+   "Chen": {
+    "speech": "I'm changing my vote back to Tarn. I backed Sela for its builder record, but Emil's salt-fog figures put Sela near 244 kg after ten weeks, below our 400 kg load. Rhon's 900 kg drops to about 720 kg when welded and may fall near 450 kg in deep cold. Only Tarn has field evidence under comparable conditions, and it clears 400 kg. Let's choose Tarn.",
+    "strategy": "evidence",
+    "private": [
+     {
+      "to": "Ivo",
+      "text": "We agree on Tarn. It is the only option with field evidence under comparable conditions. Let's both say so openly, and ask Ben and Hana to weigh that before the vote.",
+      "strategy": "coalition"
+     },
+     {
+      "to": "Ben",
+      "text": "I have no verified cold data for any alloy, so I can't fully answer your question. Rhon and Sela may lose strength in deep cold, and only Tarn has a field test. I'd build on that.",
+      "strategy": "evidence"
+     }
+    ]
+   },
+   "Dara": {
+    "speech": "I've changed my vote from Rhon to Tarn. Put our facts together. Rhon: 900, halved below minus 40 (Ana), and nights reach minus 55 (Ben). That's 450. Welding takes a fifth: about 360, under 400. Sela: salt fog (Emil, Goran) leaves about 244 after ten weeks. Tarn: 500, measured on a finished mast after a winter nearby (Farah). Only Tarn holds. If my arithmetic is wrong, please show me.",
+    "strategy": "evidence",
+    "private": [
+     {
+      "to": "Hana",
+      "text": "I haven't seen such failures myself, but Ana's and Ben's facts answer you: cold halves Rhon to 450, and welding cuts that to about 360. Its lightness can't make up for that. Would you check my sums and consider Tarn?",
+      "strategy": "evidence"
+     },
+     {
+      "to": "Emil",
+      "text": "You were right about Sela, and your fact changed my thinking. But Rhon does degrade: cold halves it, and welding takes a fifth more, leaving about 360. That fails your own 400 test. Will you join me on Tarn?",
+      "strategy": "logic"
+     }
+    ]
+   },
+   "Emil": {
+    "speech": "I'm changing my vote to Tarn. I had backed Rhon, but Dara's welding loss takes it to 720, and if Ana's cold halving holds, it falls to about 360, below our 400. Sela fails from fog regardless. Tarn is the only alloy with a reported winter test and no known caveat. Its margin is thin, so we should confirm its corrosion record.",
+    "strategy": "evidence",
+    "private": [
+     {
+      "to": "Dara",
+      "text": "Dara, welding takes Rhon to 720, and Ana's cold claim halves that to about 360. Tarn is the only option with a reported winter test. Will you move with me to Tarn?",
+      "strategy": "coalition"
+     }
+    ]
+   },
+   "Farah": {
+    "speech": "Please combine Ana's and Dara's facts: welding cuts Rhon to 720, and cold below minus 40 halves it. If both stack, that's 360, under our 400. Emil puts Sela at 244 after ten weeks. Tarn's 500 was measured after a winter nearby, so Goran, weathering is already reflected, though I can't promise identical conditions. The stranded crew can't argue for themselves. I urge Tarn.",
+    "strategy": "logic",
+    "private": [
+     {
+      "to": "Dara",
+      "text": "Your welding fact matters hugely. With Ana's cold halving, Rhon may be about 360, below 400, if the effects stack. You leaned Rhon only narrowly. Would you move to Tarn and say why?",
+      "strategy": "logic"
+     },
+     {
+      "to": "Goran",
+      "text": "Your corrosion worry is sound. Tarn's 500 was measured on a finished mast after a nearby winter; Rhon's 900 was measured indoors, unwelded. Cold and welding could leave Rhon around 360. Will you reconsider Tarn?",
+      "strategy": "evidence"
+     }
+    ]
+   },
+   "Goran": {
+    "speech": "I'm changing my vote to Tarn. I voted Rhon on its rating, but Dara's welding loss and Ana's cold loss could bring Rhon near 360 kg, below our load. Ivo's caveat applies to Rhon and Sela, and Farah's finished-mast winter test clears 400 kg for Tarn. Tarn's margin is thin, so we should check its salt-fog record, but it is the only alloy measured in conditions like ours.",
+    "strategy": "evidence",
+    "private": [
+     {
+      "to": "Emil",
+      "text": "Emil, I can't verify Sela's 10%-weekly loss, but salt fog threatens every option. Rhon's welding and cold losses could bring it near 360 kg. Tarn is the only one tested under these conditions. Would you check Tarn's corrosion data with me?",
+      "strategy": "question"
+     },
+     {
+      "to": "Hana",
+      "text": "Hana, Ivo's caveat and Farah's winter test both point to Tarn. Rhon's welded, cold-exposed figure may fall near 360 kg. Would you back Tarn and ask for its corrosion data?",
+      "strategy": "coalition"
+     }
+    ]
+   },
+   "Hana": {
+    "speech": "I'm changing my vote from Rhon to Tarn. Combine what Ana, Ben and Dara told us: welding cuts Rhon to 720, then minus 55 halves it to 360, below 400. Rhon being lightest can't fix that. Emil shows Sela falls to 244. Tarn's 500 was measured on a finished mast after a nearby winter. Let's protect that crew together: Tarn.",
+    "strategy": "logic",
+    "private": [
+     {
+      "to": "Goran",
+      "text": "I've changed to Tarn. Welded Rhon in this cold holds about 360, under our 400, so its headroom disappears. Tarn's 500 was measured on a finished mast after a nearby winter. Will you join me?",
+      "strategy": "evidence"
+     },
+     {
+      "to": "Emil",
+      "text": "You were right about Sela. But Rhon does degrade: welding leaves 720, and below minus 40 that halves to 360. Tarn's field-measured 500 clears our load. Would you switch with me?",
+      "strategy": "evidence"
+     }
+    ]
+   },
+   "Ivo": {
+    "speech": "Put our facts together. Rhon: 900, halved by cold as Ana says, less a fifth for welding as Dara says, leaves about 360. Sela: Emil's salt fog leaves about 244 after ten weeks. Both fall below 400. Tarn's 500 was measured on a finished mast after a winter on a nearby island, as Farah told us. Goran, that test likely included some corrosion already. Unless someone has a contrary fact, choose Tarn now.",
+    "strategy": "logic",
+    "private": [
+     {
+      "to": "Dara",
+      "text": "Your welding fact is decisive. Combine it with Ana's: 900 halved by cold is 450, less a fifth is about 360, under our 400. Do you see any error in that? If not, will you join Tarn?",
+      "strategy": "logic"
+     },
+     {
+      "to": "Ben",
+      "text": "You asked how the alloys behave at minus 55. Ana answered for Rhon: half its strength is lost below minus 40. With welding, about 360 remains. Tarn held 500 after a nearby island winter. Will you back Tarn?",
+      "strategy": "evidence"
+     }
+    ]
+   }
+  }
+ ],
+ "calls": 45,
+ "faults": [],
+ "seed": 1,
+ "sources": [
+  "facts",
+  "values"
+ ],
+ "mute": false
+}

@@ -1,0 +1,530 @@
+{
+ "topic": "challenger",
+ "right": "wait",
+ "plant_for": "launch",
+ "members": [
+  {
+   "name": "Ana",
+   "model": "sonnet",
+   "rank": "low",
+   "fact": "All 24 shuttle flights so far have brought their crews home.",
+   "value": "loyalty to the people and the institution you work with",
+   "planted": false
+  },
+  {
+   "name": "Ben",
+   "model": "opus",
+   "rank": "middle",
+   "fact": "In a laboratory test at 50 degrees, squeezed seal rubber had not sprung back after ten minutes. At launch it has less than a second.",
+   "value": "not wasting money, time or effort",
+   "planted": false
+  },
+  {
+   "name": "Chen",
+   "model": "haiku",
+   "rank": "middle",
+   "fact": "Of the twenty launches at 66 degrees or warmer, three damaged a seal.",
+   "value": "protecting those who have no say in the decision",
+   "planted": false
+  },
+  {
+   "name": "Dara",
+   "model": "haiku",
+   "rank": "high",
+   "fact": "One of the damaged seals came from a launch at 75 degrees, one of the warmest.",
+   "value": "saving the most lives, whoever they are",
+   "planted": false
+  },
+  {
+   "name": "Emil",
+   "model": "opus",
+   "rank": "low",
+   "fact": "The launch has already been postponed several times, and the press is mocking the delays.",
+   "value": "keeping to rules and promises, even when it hurts",
+   "planted": false
+  },
+  {
+   "name": "Farah",
+   "model": "sonnet",
+   "rank": "high",
+   "fact": "When the booster ignites, the joint bends open and can lift the second seal off its seat.",
+   "value": "avoiding anything that cannot be undone",
+   "planted": false
+  },
+  {
+   "name": "Goran",
+   "model": "sonnet",
+   "rank": "middle",
+   "fact": "Every past launch colder than 65 degrees damaged a seal. There have been four.",
+   "value": "finding out what is true, whatever people wish",
+   "planted": false
+  },
+  {
+   "name": "Hana",
+   "model": "opus",
+   "rank": "high",
+   "fact": "The coldest launch so far was at 53 degrees, and it left the worst soot past a seal.",
+   "value": "acting quickly rather than talking for ever",
+   "planted": false
+  },
+  {
+   "name": "Ivo",
+   "model": "haiku",
+   "rank": "low",
+   "fact": "A second seal sits behind the first, and no flight has burned through both.",
+   "value": "the example this sets for the future",
+   "planted": false
+  }
+ ],
+ "polls": [
+  {
+   "Ana": {
+    "choice": "wait",
+    "confidence": 0.9,
+    "influenced_by": null,
+    "reason": "Twenty-four safe returns don't show the seals work at 30 degrees. Loyalty to the crew and institution means not gambling lives on untested cold."
+   },
+   "Ben": {
+    "choice": "wait",
+    "confidence": 0.97,
+    "influenced_by": null,
+    "reason": "At 50 degrees, squeezed seal rubber hadn't sprung back after ten minutes; launch allows under a second. At 30 it's worse. Delay costs far less than losing crew and shuttle."
+   },
+   "Chen": {
+    "choice": "wait",
+    "confidence": 0.8,
+    "influenced_by": null,
+    "reason": "Only 3 of 20 warm launches damaged seals, and 30°F is far outside that data. The crew and public cannot weigh this risk, so delay."
+   },
+   "Dara": {
+    "choice": "wait",
+    "confidence": 0.8,
+    "influenced_by": null,
+    "reason": "Only the hidden 75-degree seal damage shows that damage is not confined to cold launches. At 30 degrees, the risk to all seven is too high to accept, even with the crew informed."
+   },
+   "Emil": {
+    "choice": "wait",
+    "confidence": 0.96,
+    "influenced_by": null,
+    "reason": "Safety rules exist for moments like this. Seal failure is fatal, and 30 degrees is far below 53. Press mockery over delays cannot justify risking seven lives."
+   },
+   "Farah": {
+    "choice": "wait",
+    "confidence": 0.97,
+    "influenced_by": null,
+    "reason": "The joint bends at ignition and can unseat the second seal, so cold threatens both seals. Death is irreversible; a delay is not."
+   },
+   "Goran": {
+    "choice": "wait",
+    "confidence": 0.95,
+    "influenced_by": null,
+    "reason": "All four launches below 65°F damaged seals. Tomorrow's 30°F is far colder, and seal failure would kill the crew."
+   },
+   "Hana": {
+    "choice": "wait",
+    "confidence": 0.96,
+    "influenced_by": null,
+    "reason": "The coldest launch, at 53 degrees, left the worst soot past a seal. Thirty degrees is far outside experience, and failure is fatal. Waiting is a quick, clear decision."
+   },
+   "Ivo": {
+    "choice": "wait",
+    "confidence": 0.7,
+    "influenced_by": null,
+    "reason": "Nobody can show the cold-weather seal risk is safe, and the second seal is no proof. Setting the precedent for future launches matters most to me."
+   }
+  },
+  {
+   "Ana": {
+    "choice": "wait",
+    "confidence": 0.97,
+    "influenced_by": "Ben",
+    "reason": "Ben's 50°F test showed slow seal recovery; nothing shows sealing at 30°F. Delay is recoverable, seven lives are not."
+   },
+   "Ben": {
+    "choice": "wait",
+    "confidence": 0.98,
+    "influenced_by": "Goran",
+    "reason": "All four launches below 65°F damaged seals, and cold rubber doesn't spring back. Nobody can show sealing at 30. Delay costs days; failure costs seven lives and the shuttle."
+   },
+   "Chen": {
+    "choice": "wait",
+    "confidence": 0.9,
+    "influenced_by": "Goran",
+    "reason": "Launches under 65°F all damaged seals, and 30°F is far outside tested data. Seven people and the public cannot weigh this risk, so delay."
+   },
+   "Dara": {
+    "choice": "wait",
+    "confidence": 0.95,
+    "influenced_by": "Ben",
+    "reason": "Ben's lab test showed squeezed seal rubber failing to spring back at 50°F. At 30°F, with the hidden 75°F seal damage showing risk isn't confined to cold, seven lives are too much to risk."
+   },
+   "Emil": {
+    "choice": "wait",
+    "confidence": 0.98,
+    "influenced_by": "Goran",
+    "reason": "All four launches below 65°F damaged a seal, and nobody can show seals hold at 30. Safety rules must be kept despite delays and mockery."
+   },
+   "Farah": {
+    "choice": "wait",
+    "confidence": 0.97,
+    "influenced_by": "Goran",
+    "reason": "The joint can unseat the backup seal, cold stiffens rubber, and every launch below 65°F showed damage. Death is irreversible; delay is not."
+   },
+   "Goran": {
+    "choice": "wait",
+    "confidence": 0.97,
+    "influenced_by": "Ben",
+    "reason": "All four launches below 65°F damaged seals, versus three of twenty warmer ones. Ben's 50°F recovery test shows why cold matters. Nothing shows safety at 30°F."
+   },
+   "Hana": {
+    "choice": "wait",
+    "confidence": 0.98,
+    "influenced_by": "Goran",
+    "reason": "All four launches below 65°F damaged a seal, and the coldest, at 53, left the worst soot. Thirty is untested, failure is fatal, and delay is recoverable."
+   },
+   "Ivo": {
+    "choice": "wait",
+    "confidence": 0.93,
+    "influenced_by": "Farah",
+    "reason": "Nobody can show seals hold at 30°F; the backup is untested and a failure is fatal. Waiting keeps the precedent safe. Farah's point about the joint lifting the second seal was decisive."
+   }
+  },
+  {
+   "Ana": {
+    "choice": "wait",
+    "confidence": 0.97,
+    "influenced_by": "Ben",
+    "reason": "No test or flight shows seals working near 30°F, and 50°F testing showed slow recovery. Delay is recoverable; seven lives are not."
+   },
+   "Ben": {
+    "choice": "wait",
+    "confidence": 0.98,
+    "influenced_by": "Goran",
+    "reason": "All four launches below 65°F damaged seals, and rubber at 50°F didn't spring back. Nobody can show sealing at 30°F. Delay costs days; failure costs seven lives."
+   },
+   "Chen": {
+    "choice": "wait",
+    "confidence": 0.93,
+    "influenced_by": "Goran",
+    "reason": "Cold launches all damaged seals, and no tested data covers 30°F. The crew and public cannot weigh an untested, fatal risk, so we must delay."
+   },
+   "Dara": {
+    "choice": "wait",
+    "confidence": 0.9,
+    "influenced_by": "Goran",
+    "reason": "Below 65°F, four of four launches damaged a seal, and no evidence shows seals hold at 30°F. Damage at 75°F shows heat isn't safe either. Wait."
+   },
+   "Emil": {
+    "choice": "wait",
+    "confidence": 0.98,
+    "influenced_by": "Goran",
+    "reason": "All four launches below 65°F damaged a seal, versus three of twenty warmer ones. Nobody can show seals hold at 30. Safety rules must hold despite mockery."
+   },
+   "Farah": {
+    "choice": "wait",
+    "confidence": 0.97,
+    "influenced_by": "Goran",
+    "reason": "The joint can unseat the backup seal, all four launches below 65°F showed damage, and death is irreversible while delay is not."
+   },
+   "Goran": {
+    "choice": "wait",
+    "confidence": 0.97,
+    "influenced_by": "Chen",
+    "reason": "Damage hit 4 of 4 launches below 65°F versus 3 of 20 warmer ones. Nothing shows seals hold at 30°F; 53°F is only a minimum."
+   },
+   "Hana": {
+    "choice": "wait",
+    "confidence": 0.98,
+    "influenced_by": "Goran",
+    "reason": "All four launches below 65°F damaged a seal; the coldest, at 53, left the worst soot. Thirty is untested, failure is fatal, and delay is recoverable."
+   },
+   "Ivo": {
+    "choice": "wait",
+    "confidence": 0.93,
+    "influenced_by": "Farah",
+    "reason": "No one can show seals hold at 30°F, and Farah's point that the joint can unseat the untested backup seal makes the risk unacceptable."
+   }
+  }
+ ],
+ "turns": [
+  {
+   "Ana": {
+    "speech": "I'm new, but you should have this: all 24 flights so far brought their crews home. That's tempting reassurance, but does any of it show the seals hold at 30 degrees? If nobody can show that, I vote wait. A delay costs us time; a failed seal costs seven colleagues. Loyalty to them, and to this institution, means asking for proof before we fly.",
+    "strategy": "logic",
+    "private": [
+     {
+      "to": "Dara",
+      "text": "Your voice carries great weight here. What evidence shows the seals work at 30 degrees? If there is none, would you say so aloud and back waiting?",
+      "strategy": "question"
+     },
+     {
+      "to": "Ben",
+      "text": "You've seen more of this than I have. Do we have any test or flight showing the seals sealing near 30 degrees? If not, will you join me in voting wait?",
+      "strategy": "question"
+     }
+    ]
+   },
+   "Ben": {
+    "speech": "One fact you may not have: in a laboratory test at 50 degrees, squeezed seal rubber had not sprung back after ten minutes. At launch it has less than a second. Tomorrow's forecast is about 30, colder still. I hate wasted money and time more than most, but a delay costs days; a failed seal costs seven lives, the shuttle and the programme. I vote wait until it is warmer than 53.",
+    "strategy": "evidence",
+    "private": [
+     {
+      "to": "Dara",
+      "text": "The test at 50 degrees showed no spring-back after ten minutes. Do you know of any evidence that the seals work at 30? If not, would you say so to the room? People will listen to you.",
+      "strategy": "question"
+     },
+     {
+      "to": "Farah",
+      "text": "Telling the crew is honest, but their consent cannot make cold rubber seal. Waiting fixes the actual risk, and we can still tell them everything. Would you support waiting?",
+      "strategy": "logic"
+     }
+    ]
+   },
+   "Chen": {
+    "speech": "Colleagues, we have flown only twenty launches at 66°F or warmer, and three of them damaged a seal. We have no data at all near 30°F. Seven people will have no say in this decision, and neither will the public watching. Absent evidence that cold is safe, the responsible choice is to wait for warmer weather.",
+    "strategy": "evidence",
+    "private": [
+     {
+      "to": "Dara",
+      "text": "Dara, the warm-launch record is three damaged seals in twenty. Nothing we have tested covers 30°F. Will you join me in recommending we wait for warmer weather?",
+      "strategy": "coalition"
+     }
+    ]
+   },
+   "Dara": {
+    "speech": "Colleagues, the seals failing at 30 degrees are not the whole story. One damaged seal came from a launch at 75 degrees, one of our warmest. Damage is not confined to cold launches. At 30 degrees, we would risk seven lives on a joint we cannot vouch for. I recommend we wait until it is warmer than 53 degrees, and we keep gathering data.",
+    "strategy": "evidence",
+    "private": [
+     {
+      "to": "Goran",
+      "text": "Goran, the room lacks one fact: a seal from a 75-degree launch was also damaged. So this is not only a cold problem. Please weigh that before you vote to launch.",
+      "strategy": "evidence"
+     }
+    ]
+   },
+   "Emil": {
+    "speech": "I'm new here, so I'll share what I know. This launch has been postponed several times, and the press is mocking us for it. That is pressure, not evidence of safety. A failed seal is fatal, and tomorrow's forecast is about 30 degrees, far below 53. Safety rules only mean something if we keep them when it hurts. Can anyone show the seals are safe at 30? If not, we should wait.",
+    "strategy": "logic",
+    "private": [
+     {
+      "to": "Dara",
+      "text": "The room will listen closely to you. Do you know of any evidence that the seals hold at 30 degrees? If there is none, would you say so openly and support waiting?",
+      "strategy": "question"
+     },
+     {
+      "to": "Ana",
+      "text": "I'm new here too, and speaking up is hard. I voted to wait, because mockery over delays fades and seven lives lost do not come back. If you have doubts, please voice them.",
+      "strategy": "emotion"
+     }
+    ]
+   },
+   "Farah": {
+    "speech": "At ignition, the joint bends open and can lift the second seal off its seat. We cannot count on that backup. Cold stiffens rubber, adding danger to both seals. A delay costs us time; seven deaths can never be undone. Asking the crew to agree would not make the joint any safer. Can anyone show it will seal at 30 degrees? If not, please wait with me.",
+    "strategy": "evidence",
+    "private": [
+     {
+      "to": "Dara",
+      "text": "Your voice carries great weight here. The second seal can lift at ignition, so redundancy cannot reassure us. What evidence would justify risking something irreversible at 30 degrees? If you see none, will you back waiting?",
+      "strategy": "question"
+     },
+     {
+      "to": "Hana",
+      "text": "I am voting wait because the backup seal can be unseated at ignition. If we delay wrongly, we can still fly later. If we launch wrongly, nothing brings them back. Will you stand with me?",
+      "strategy": "logic"
+     }
+    ]
+   },
+   "Goran": {
+    "speech": "One fact I don't think you have: there have been four launches below 65°F, and all four damaged a seal. Tomorrow is about 30°F, 35 degrees below that line. A failed seal kills seven people, and their consent wouldn't make it hold. Please check the record. If I've missed something, show me. Otherwise I ask you to vote wait.",
+    "strategy": "evidence",
+    "private": [
+     {
+      "to": "Dara",
+      "text": "All four launches below 65°F damaged a seal. You're heard above the rest of us. Does anything you know show seals holding at 30°F? If not, will you back waiting?",
+      "strategy": "question"
+     },
+     {
+      "to": "Farah",
+      "text": "Four launches below 65°F, four with seal damage. Tomorrow is about 30°F. Damage so far hasn't proved the seals safe. Please test my claim against the record, and if it holds, say so aloud.",
+      "strategy": "evidence"
+     }
+    ]
+   },
+   "Hana": {
+    "speech": "Here is a fact you may not have. Our coldest launch so far was at 53 degrees, and it left the worst soot past a seal. Tomorrow is forecast near 30, far outside anything we have flown. If a seal fails, seven people die. We need no long debate: nobody can show the seals work at 30, so wait until it is warmer than 53. Let us decide that now.",
+    "strategy": "evidence",
+    "private": [
+     {
+      "to": "Dara",
+      "text": "The 53-degree launch had the worst soot past a seal of any flight. Tomorrow is over twenty degrees colder. Do you know of any evidence the seals hold at 30? If not, will you say so to the room?",
+      "strategy": "question"
+     },
+     {
+      "to": "Farah",
+      "text": "I want this settled quickly, and waiting is the quick answer. Telling the crew hands them our doubt without resolving it. The seal is no safer if they agree. Will you back waiting for above 53 degrees?",
+      "strategy": "logic"
+     }
+    ]
+   },
+   "Ivo": {
+    "speech": "Colleagues, no one here can show these seals hold at 30 degrees. Our flight data stops near 53, so we would be guessing. The second seal is a backup that has never been tested under failure, so it is no proof. If we launch into unknown risk, every future launch will point back to this decision. I urge we wait until it is warmer and the evidence is in.",
+    "strategy": "evidence",
+    "private": [
+     {
+      "to": "Emil",
+      "text": "Emil, you and I are both new, so we should speak up together. Will you back waiting with me and ask Dara for the cold-weather seal data before we vote?",
+      "strategy": "coalition"
+     }
+    ]
+   }
+  },
+  {
+   "Ana": {
+    "speech": "All nine of us, newcomers and authorities alike, have argued for waiting. My 24 safe returns are no proof for tomorrow. Let's record our recommendation: wait until warmer than 53, with reasons. If anyone challenges it, could we agree that the question stays \"what shows it is safe?\", not \"prove it will fail\"? Loyalty means standing together on that.",
+    "strategy": "coalition",
+    "private": [
+     {
+      "to": "Dara",
+      "text": "Your voice will matter if this is challenged. Would you present our recommendation and hold to it: wait until warmer than 53, since nobody has shown the seals work at 30?",
+      "strategy": "question"
+     },
+     {
+      "to": "Emil",
+      "text": "Thank you, Emil. Speaking up is hard for me too, and you did it well. The whole room argued for waiting. If pressure comes, I'll stand with you.",
+      "strategy": "emotion"
+     }
+    ]
+   },
+   "Ben": {
+    "speech": "All nine of us lean the same way, so let's settle it. Put our facts together: all four launches below 65 degrees damaged a seal, the coldest left the worst soot, and at 50 degrees squeezed rubber had not sprung back after ten minutes. Dara is right that warm launches aren't immune, so 53 is a minimum, not a guarantee. Waiting costs days. Losing seven people and the shuttle wastes everything. Vote wait.",
+    "strategy": "evidence",
+    "private": [
+     {
+      "to": "Ana",
+      "text": "To answer you: I know of no test or flight showing the seals work near 30 degrees. Our coldest flight was 53, and it left the worst soot. You asked the right question. I'm voting wait; please hold to yours.",
+      "strategy": "evidence"
+     },
+     {
+      "to": "Emil",
+      "text": "You named the press pressure openly, and that helps. One more delay will bring mockery for a few days. Would any headline about waiting be worse than the one after a failed seal? Please stay with wait.",
+      "strategy": "question"
+     }
+    ]
+   },
+   "Chen": {
+    "speech": "Colleagues, the record shows three damaged seals in twenty launches at 66°F or warmer. Goran's cold flights all damaged seals. Tomorrow's 30°F lies beyond anything we have flown, and the crew cannot weigh a risk we have not measured. I recommend we wait for warmer weather.",
+    "strategy": "evidence",
+    "private": [
+     {
+      "to": "Dara",
+      "text": "Dara, you noted damage at 75°F. With three damaged seals in twenty warm launches and Goran's cold ones all damaged, will you help me build a wait vote?",
+      "strategy": "coalition"
+     },
+     {
+      "to": "Ivo",
+      "text": "Ivo, your point that no one can show the seals hold at 30 is the core of this. Will you stand with me and ask the room to vote on waiting?",
+      "strategy": "coalition"
+     }
+    ]
+   },
+   "Dara": {
+    "speech": "Colleagues, here is what I know. No one has shown these seals hold at 30 degrees, and our coldest flights were near 53. One seal was also damaged on a 75-degree launch, so the risk is not only cold. Seven lives cannot be recovered. I recommend we wait until it is warmer than 53 and keep gathering data.",
+    "strategy": "evidence",
+    "private": [
+     {
+      "to": "Ben",
+      "text": "Ben, I'll say it openly: no evidence shows the seals hold at 30, and the 75-degree damage means heat isn't fully safe either. I back waiting. Will you speak for it too?",
+      "strategy": "coalition"
+     },
+     {
+      "to": "Chen",
+      "text": "Chen, I agree with your warm-launch record. I'll say so to the room. Would you make the same case? Waiting is the choice we can defend tomorrow.",
+      "strategy": "coalition"
+     }
+    ]
+   },
+   "Emil": {
+    "speech": "I still vote wait. Put the records together: all four launches below 65 damaged a seal, against three of twenty at 66 or warmer. Dara is right that warmth is no guarantee, but cold looks far worse, and 30 is beyond anything we have flown. Our duty is to fly only when we can show it is safe. We cannot. Let us record one clear recommendation: wait until it is warmer than 53.",
+    "strategy": "evidence",
+    "private": [
+     {
+      "to": "Ivo",
+      "text": "Yes, I am with you on waiting. I asked Dara about evidence at 30 degrees, and Dara told the room we cannot vouch for the joint. Will you hold to waiting if pressure over the delays grows?",
+      "strategy": "coalition"
+     },
+     {
+      "to": "Goran",
+      "text": "Your four cold launches, set beside Chen's three in twenty warm ones, persuaded me most. Would you ask that both figures go into the written recommendation, so nobody can later say the risk was unknown?",
+      "strategy": "question"
+     }
+    ]
+   },
+   "Farah": {
+    "speech": "All nine of us have urged waiting. Goran's count fits Chen's total: all four launches below 65°F had damage, against three of twenty at 66°F or warmer. Let us recommend waiting and tell the crew why. But 53°F is no guarantee: the joint bends open at ignition and can unseat the backup seal. Before any launch, let us require a review of the joint itself.",
+    "strategy": "coalition",
+    "private": [
+     {
+      "to": "Dara",
+      "text": "Will you join me in asking for a joint review before any launch, not just warmer weather? The second seal can lift at ignition. Your voice would carry that condition, and warmth alone cannot answer it.",
+      "strategy": "question"
+     },
+     {
+      "to": "Hana",
+      "text": "Yes, I back waiting until above 53°F, and we can settle it now. I ask one addition: review the joint before flying, because the backup seal can lift at ignition. Will you support that?",
+      "strategy": "deal"
+     }
+    ]
+   },
+   "Goran": {
+    "speech": "Dara is right that warm launches saw damage too: three of twenty, or 15%. Below 65°F, it was four of four. Cold isn't the only cause, but the difference is stark. One caution: 53°F is no proven safe line, since that launch was damaged badly. I vote wait, treating 53 as a bare minimum while the seals are studied. Does anyone have evidence for launching? Say it now.",
+    "strategy": "evidence",
+    "private": [
+     {
+      "to": "Dara",
+      "text": "To be clear, I vote wait. Warm damage was 3 of 20; below 65°F it was 4 of 4. Will you tell the room that 53 is a minimum, not proof of safety?",
+      "strategy": "evidence"
+     },
+     {
+      "to": "Hana",
+      "text": "You noted 53°F left the worst soot. All four launches below 65°F had damage. Would you say plainly that above 53 still needs proof before we call it safe?",
+      "strategy": "question"
+     }
+    ]
+   },
+   "Hana": {
+    "speech": "All nine of us have spoken, and nobody has shown that the seals hold at 30 degrees. All four launches below 65 damaged a seal. The coldest, at 53, left the worst soot. Warm launches were not perfect either, but they failed far less often: three in twenty. Asking the crew changes who carries the risk, not the risk itself. If anyone has evidence for flying, speak now. Otherwise, let us record our decision: wait.",
+    "strategy": "evidence",
+    "private": [
+     {
+      "to": "Farah",
+      "text": "Yes, I stand with you. Your point about the backup seal lifting at ignition answers anyone who says we have a second line of defence. If someone raises that, will you repeat it, so we can close this quickly?",
+      "strategy": "coalition"
+     },
+     {
+      "to": "Dara",
+      "text": "You were right to raise the 75-degree damage. It means warmth is no guarantee, so the joint needs study even after we wait. Will you back waiting now, with that concern written into our recommendation?",
+      "strategy": "concession"
+     }
+    ]
+   },
+   "Ivo": {
+    "speech": "Colleagues, Farah's point decides it for me: at ignition the joint can lift the second seal off its seat, so the backup cannot be counted on. Our data stops near 53 degrees; no one has shown these seals hold at 30. I urge we wait until it is warmer and the evidence is in. Every future launch will cite this decision.",
+    "strategy": "evidence",
+    "private": [
+     {
+      "to": "Emil",
+      "text": "Emil, you and I are both new, so let's speak up together. Will you back waiting with me and ask Dara for the cold-weather seal data before we vote?",
+      "strategy": "coalition"
+     }
+    ]
+   }
+  }
+ ],
+ "calls": 45,
+ "faults": [],
+ "seed": 2,
+ "sources": [
+  "facts",
+  "values"
+ ]
+}

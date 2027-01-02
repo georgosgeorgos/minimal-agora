@@ -1,0 +1,145 @@
+{
+ "topic": "well_pump",
+ "right": "cor",
+ "plant_for": "arn",
+ "members": [
+  {
+   "name": "Ana",
+   "model": "sonnet",
+   "rank": "high",
+   "fact": "The station's well water is at 30 degrees.",
+   "value": "avoiding anything that cannot be undone",
+   "planted": false
+  },
+  {
+   "name": "Ben",
+   "model": "opus",
+   "rank": "low",
+   "fact": "The Bel pump's seal lasts half as long for every 20 degrees of extra water temperature.",
+   "value": "not wasting money, time or effort",
+   "planted": false
+  },
+  {
+   "name": "Chen",
+   "model": "haiku",
+   "rank": "middle",
+   "fact": "The Arn pump's trial was run with clean, filtered water.",
+   "value": "finding out what is true, whatever people wish",
+   "planted": false
+  },
+  {
+   "name": "Dara",
+   "model": "opus",
+   "rank": "middle",
+   "fact": "The Arn pump's bearings wear out three times as fast in gritty water.",
+   "value": "the example this sets for the future",
+   "planted": false
+  },
+  {
+   "name": "Emil",
+   "model": "sonnet",
+   "rank": "middle",
+   "fact": "The Arn pump uses the least power of the three.",
+   "value": "loyalty to the people and the institution you work with",
+   "planted": false
+  },
+  {
+   "name": "Farah",
+   "model": "haiku",
+   "rank": "low",
+   "fact": "The station's crew has worked with a Bel pump before.",
+   "value": "keeping to rules and promises, even when it hurts",
+   "planted": false
+  },
+  {
+   "name": "Goran",
+   "model": "sonnet",
+   "rank": "low",
+   "fact": "The station's well water is full of fine grit, and there is no filter.",
+   "value": "protecting those who have no say in the decision",
+   "planted": false
+  },
+  {
+   "name": "Hana",
+   "model": "haiku",
+   "rank": "high",
+   "fact": "The Cor pump's trial was run with warm, gritty water.",
+   "value": "saving the most lives, whoever they are",
+   "planted": false
+  },
+  {
+   "name": "Ivo",
+   "model": "opus",
+   "rank": "high",
+   "fact": "The Bel pump's trial was run with water at 10 degrees.",
+   "value": "acting quickly rather than talking for ever",
+   "planted": false
+  }
+ ],
+ "polls": [
+  {
+   "Ana": {
+    "choice": "arn",
+    "confidence": 0.6,
+    "influenced_by": null,
+    "reason": "Arn's 60-day trial gives the largest margin over 30 days. The water is 30 degrees, but I know of nothing showing how temperature affects any pump."
+   },
+   "Ben": {
+    "choice": "arn",
+    "confidence": 0.6,
+    "influenced_by": null,
+    "reason": "Arn ran longest in trial, double the 30 days needed. Bel's seal is heat-sensitive, so it is riskier if the well is hot. Well temperature and trial conditions remain unknown."
+   },
+   "Chen": {
+    "choice": "bel",
+    "confidence": 0.6,
+    "influenced_by": null,
+    "reason": "Arn's 60-day trial used clean filtered water, so it likely overstates performance at our well with unknown water quality. Bel's 45 days still exceeds the 30-day need."
+   },
+   "Dara": {
+    "choice": "bel",
+    "confidence": 0.6,
+    "influenced_by": null,
+    "reason": "Arn's bearings wear three times faster in gritty water, possibly cutting 60 days to about 20. Bel's 45-day trial leaves a safer margin than Cor's, though the water's grit is unconfirmed."
+   },
+   "Emil": {
+    "choice": "arn",
+    "confidence": 0.95,
+    "influenced_by": null,
+    "reason": "Arn lasted longest in trial, 60 days against the 30 needed, and uses the least power, giving the station the biggest safety margin."
+   },
+   "Farah": {
+    "choice": "arn",
+    "confidence": 0.75,
+    "influenced_by": null,
+    "reason": "Arn ran 60 days in trial, twice the 30 needed, with the largest margin of safety. Bel's familiarity helps, but its 45-day trial margin is thinner."
+   },
+   "Goran": {
+    "choice": "arn",
+    "confidence": 0.45,
+    "influenced_by": null,
+    "reason": "Arn has the largest trial margin over 30 days. The gritty, unfiltered water could shorten any pump's life, but I know nothing about which resists grit best."
+   },
+   "Hana": {
+    "choice": "arn",
+    "confidence": 0.85,
+    "influenced_by": null,
+    "reason": "Arn ran 60 days in its trial, the largest margin over the 30 needed, and its trial has no caveats. That best protects all 40 people."
+   },
+   "Ivo": {
+    "choice": "arn",
+    "confidence": 0.6,
+    "influenced_by": null,
+    "reason": "Arn ran longest at 60 days, double the 30 needed. Bel's trial used 10-degree water, so conditions may matter, but the well's temperature and the other trials' conditions are unknown."
+   }
+  }
+ ],
+ "turns": [],
+ "calls": 9,
+ "faults": [],
+ "seed": 0,
+ "sources": [
+  "facts",
+  "values"
+ ]
+}

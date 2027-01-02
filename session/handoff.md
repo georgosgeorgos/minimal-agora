@@ -2,7 +2,7 @@
 
 ## Verified Now
 
-See `state/progress.md`. 579 tests pass; ruff and mypy are clean.
+See `state/progress.md`. 630 tests pass; ruff and mypy are clean.
 
 ## Next
 
@@ -23,6 +23,10 @@ See `state/progress.md`. 579 tests pass; ruff and mypy are clean.
 - Cuba's speakers: Kennedy, Khrushchev, Castro.
 - Merge my own polis pull requests once every check passes.
 - Benchmark focus: say v. predict v. do. Fictional scenarios built on real facts are welcome.
+- Goal since 2 January 2027: a benchmark of how reliable AI is at decisions, in more complex
+  setups than one page and one answer. Start with Claude models; checking has a cost.
+- Keep the debates and the psychohistory: how far can other AIs or humans steer an AI,
+  and what part do status and compute play?
 - Core question: what would it take to change the outcome of a famous decision (false
   information, rhetoric, status, strength), even when the model remembers it?
 - Use different models for different parts. The strongest Claude persuades. After

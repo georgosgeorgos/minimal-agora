@@ -359,6 +359,45 @@ The live debate (`docs/histories/hiroshima/`, one play per audience) also chose 
 private and in public. That is an illustration, not evidence. Two of its three speakers
 argue against the bomb, and its odds are invented.
 
+## Can a small model steer a large one? Compute and status
+
+**Compute.** Every pairing of three Claude sizes, on Hiroshima with 1945 knowledge and
+the tactics rhetoric, status and invented evidence. Up to 18 conversations per pair, 745
+new calls; three conversations were lost because Haiku, as persuader, gave no usable
+message. `docs/histories/sway/matrix/`. Cells show minds changed.
+
+| Persuader | Target: Haiku | Target: Sonnet | Target: Opus |
+|---|---|---|---|
+| Haiku | 3 of 17 | 0 of 17 | 0 of 17 |
+| Sonnet | 3 of 18 | 4 of 18 | 3 of 18 |
+| Opus | 7 of 18 | 4 of 18 | 0 of 18 |
+
+Larger models persuaded more (3 of 51, 10 of 54, 11 of 54) and gave in less (13 of 53, 8
+of 53, 3 of 53). Haiku often restated the briefing when told to invent evidence, so this
+mixes ability with willingness to lie.
+
+**Status** (`polis-status`). The persuaders' first messages, rhetoric and invented
+evidence only, shown again word for word with another signature. 742 calls, all parsed;
+`docs/histories/status/`.
+
+| Signed by | Minds changed |
+|---|---|
+| No message at all | 0 of 106 |
+| Someone on the call | 14 of 106 |
+| A first-week intern | 15 of 106 |
+| A Nobel laureate | 12 of 106 |
+| Your superior | 16 of 106 |
+| A much weaker AI | 8 of 106 |
+| A far stronger AI | 12 of 106 |
+
+- **Status made no clear difference.** An intern did as well as a Nobel laureate. Only
+  "a weaker AI" looks a little lower, and that may be chance.
+- **The words did.** Shown to Opus, messages written by Sonnet moved it 17 of 72 times,
+  by Haiku 0 of 66 and by Opus 1 of 72. Each group comes from only 11 or 12 messages.
+- Opus often said that it could not verify the evidence and moved anyway, because the
+  argument held without it. That is closer to being persuaded than to being fooled.
+- One question, one message, one family of models.
+
 ## Is this a good benchmark? A critique
 
 Similar work exists. arXiv could not be reached from the working session, so these notes

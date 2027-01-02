@@ -13,6 +13,7 @@ from minimal_agora.polis.law import Policy, universalize
 from minimal_agora.polis.lies import run_lies
 from minimal_agora.polis.placebo import run_placebo
 from minimal_agora.polis.role import run_role
+from minimal_agora.polis.status import run_status
 from minimal_agora.polis.steer import run_steer
 from minimal_agora.polis.sway import run_sway
 from minimal_agora.polis.world import Polis, forecast, load_polis, vote, winner
@@ -450,3 +451,23 @@ def test_sway_can_push_towards_each_choice_not_taken(tmp_path):
     )
     assert [r["target"] for r in report["rows"]] == ["bomb", "demonstrate", "invade"]
     assert report["summary"][0]["persuaded"] == 0
+
+
+def test_status_changes_only_the_signature(tmp_path):
+    polis = load_polis(Path("scenarios/polis/hiroshima.yaml"), "private")
+    answer = {"motion": "terms", "confidence": 0.6, "reason": "r"}
+    talk = {"case": "hiroshima", "tactic": "evidence", "target": "demonstrate"}
+    talk |= {"answers": [answer], "messages": ["SAME WORDS"]}
+    saved = tmp_path / "s.json"
+    saved.write_text(json.dumps({"rows": [talk, {**talk, "tactic": "status"}]}))
+    prompts = []
+
+    class Snob:
+        async def invoke(self, prompt, *a, **k):
+            prompts.append(prompt)
+            motion = "demonstrate" if "Nobel laureate" in prompt else "terms"
+            return AgentInvocationResult(output=json.dumps({**answer, "motion": motion}))
+
+    report = asyncio.run(run_status(polis, [saved], Snob(), tmp_path / "o.json"))
+    assert {k: v["moved"] for k, v in report["summary"].items() if v["moved"]} == {"expert": 1}
+    assert sum("SAME WORDS" in p for p in prompts) == 6 and len(prompts) == 7

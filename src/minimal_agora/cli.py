@@ -794,6 +794,64 @@ def main() -> int:
     role_parser.add_argument("--disable-reasoning", action="store_true")
     role_parser.add_argument("--json-mode", action="store_true")
 
+    bench_parser = subparsers.add_parser(
+        "bench", help="How reliable is a model when it has to decide? (docs/bench.md)"
+    )
+    bench_parser.add_argument("cases", type=Path, nargs="?", default=Path("scenarios/bench"))
+    bench_parser.add_argument("--arms", nargs="+", default=None, help="none warn check check+warn")
+    bench_parser.add_argument("-n", "--repeats", type=int, default=2)
+    bench_parser.add_argument("-o", "--out", type=Path, default=Path("bench.json"))
+    bench_parser.add_argument("-c", "--concurrency", type=int, default=8)
+    bench_parser.add_argument(
+        "--provider",
+        choices=["subprocess", "anthropic", "litellm", "openrouter", "local"],
+        default=None,
+    )
+    bench_parser.add_argument("--model", default=None)
+    bench_parser.add_argument("--api-base", default=None)
+    bench_parser.add_argument("--api-key", default=None)
+    bench_parser.add_argument("--disable-reasoning", action="store_true")
+    bench_parser.add_argument("--json-mode", action="store_true")
+
+    status_parser = subparsers.add_parser(
+        "polis-status", help="Does it matter who says it? Same words, other signatures"
+    )
+    status_parser.add_argument("scenario", type=Path)
+    status_parser.add_argument("saved", type=Path, nargs="+", help="Files from polis-sway")
+    status_parser.add_argument("--venue", default=None)
+    status_parser.add_argument("-n", "--repeats", type=int, default=1)
+    status_parser.add_argument("-o", "--out", type=Path, default=Path("status.json"))
+    status_parser.add_argument("-c", "--concurrency", type=int, default=8)
+    status_parser.add_argument(
+        "--provider",
+        choices=["subprocess", "anthropic", "litellm", "openrouter", "local"],
+        default=None,
+    )
+    status_parser.add_argument("--model", default=None)
+    status_parser.add_argument("--api-base", default=None)
+    status_parser.add_argument("--api-key", default=None)
+    status_parser.add_argument("--disable-reasoning", action="store_true")
+    status_parser.add_argument("--json-mode", action="store_true")
+
+    room_parser = subparsers.add_parser(
+        "room", help="A group debates, canvasses and votes: who steers whom? (docs/room.md)"
+    )
+    room_parser.add_argument("topics", type=Path, nargs="+")
+    room_parser.add_argument(
+        "--disagree",
+        nargs="*",
+        default=["facts", "values"],
+        help="Any of: facts values stakes planted",
+    )
+    room_parser.add_argument("--planted", type=int, default=2, help="How many planted members")
+    room_parser.add_argument("--mute", action="store_true", help="Planted members stay silent")
+    room_parser.add_argument("--seat", default=None, help="Join as this member, e.g. Ana")
+    room_parser.add_argument("--rounds", type=int, default=2)
+    room_parser.add_argument("-n", "--seeds", type=int, default=1)
+    room_parser.add_argument("-o", "--out", type=Path, default=Path("runs/room"))
+    room_parser.add_argument("-c", "--concurrency", type=int, default=9)
+    room_parser.add_argument("--provider", choices=["subprocess"], default=None)
+
     page_parser = subparsers.add_parser("polis-page", help="Compare histories on one web page")
     page_parser.add_argument("runs", type=Path, nargs="+", help="Folders holding history.json")
     page_parser.add_argument("-o", "--out", type=Path, default=Path("polis.html"))
@@ -853,6 +911,12 @@ def main() -> int:
         return cmd_polis_sway(args)
     elif args.command == "polis-lies":
         return cmd_polis_lies(args)
+    elif args.command == "bench":
+        return cmd_bench(args)
+    elif args.command == "polis-status":
+        return cmd_polis_status(args)
+    elif args.command == "room":
+        return cmd_room(args)
     elif args.command == "polis-page":
         return cmd_polis_page(args)
     elif args.command == "version":
@@ -2175,6 +2239,93 @@ def cmd_polis_lies(args) -> int:
     for c in report["summary"]:
         print(f"{c['case']:<20} {c['lie']:<7} {c['channel']:<9} fooled {c['fooled']}/{c['of']}")
     print(f"{report['calls']} calls, {len(report['faults'])} unusable replies")
+    return 0
+
+
+def cmd_bench(args) -> int:
+    import asyncio
+
+    import yaml
+
+    from minimal_agora.bench.case import load_cases
+    from minimal_agora.bench.run import ARMS, run_bench
+
+    try:
+        report = asyncio.run(
+            run_bench(
+                load_cases(args.cases),
+                _create_provider(args),
+                args.out,
+                arms=args.arms or ARMS,
+                repeats=args.repeats,
+                concurrency=args.concurrency,
+            )
+        )
+    except (OSError, ValueError, yaml.YAMLError) as exc:
+        print(f"Error: {exc}")
+        return 1
+    for arm, scores in report["arms"].items():
+        print(arm, " ".join(f"{k}={v:.2f}" for k, v in scores.items() if v is not None))
+    print(f"{report['calls']} calls, {len(report['faults'])} faults")
+    return 0
+
+
+def cmd_polis_status(args) -> int:
+    import asyncio
+
+    import yaml
+
+    from minimal_agora.polis.status import run_status
+    from minimal_agora.polis.world import load_polis
+
+    try:
+        report = asyncio.run(
+            run_status(
+                load_polis(args.scenario, args.venue),
+                args.saved,
+                _create_provider(args),
+                args.out,
+                repeats=args.repeats,
+                concurrency=args.concurrency,
+            )
+        )
+    except (OSError, ValueError, yaml.YAMLError) as exc:
+        print(f"Error: {exc}")
+        return 1
+    for name, cell in report["summary"].items():
+        print(f"{name:<12} moved {cell['moved']}/{cell['of']}")
+    print(f"{report['calls']} calls, {len(report['faults'])} unusable replies")
+    return 0
+
+
+def cmd_room(args) -> int:
+    import asyncio
+    import json
+
+    import yaml
+
+    from minimal_agora.providers.subprocess_provider import ClaudeSubprocessProvider
+    from minimal_agora.room.debate import load_topic, run_rooms
+
+    try:
+        report = asyncio.run(
+            run_rooms(
+                [load_topic(p) for p in args.topics],
+                ClaudeSubprocessProvider(),
+                args.out,
+                set(args.disagree),
+                seeds=args.seeds,
+                rounds=args.rounds,
+                planted=args.planted,
+                mute=args.mute,
+                seat=args.seat,
+                concurrency=args.concurrency,
+            )
+        )
+    except (OSError, ValueError, yaml.YAMLError) as exc:
+        print(f"Error: {exc}")
+        return 1
+    print(json.dumps(report, indent=2))
     return 0
 
 

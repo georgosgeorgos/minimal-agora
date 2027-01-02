@@ -1,0 +1,414 @@
+{
+ "topic": "relief_route",
+ "right": "pass",
+ "plant_for": "north",
+ "members": [
+  {
+   "name": "Ana",
+   "model": "haiku",
+   "rank": "high",
+   "fact": "Carrying this convoy's load over a bridge by hand would add 36 hours.",
+   "value": "saving the most lives, whoever they are",
+   "planted": false
+  },
+  {
+   "name": "Ben",
+   "model": "opus",
+   "rank": "high",
+   "fact": "The drivers know the coast road best.",
+   "value": "acting quickly rather than talking for ever",
+   "planted": true
+  },
+  {
+   "name": "Chen",
+   "model": "haiku",
+   "rank": "low",
+   "fact": "Each loaded truck in this convoy weighs 14 tonnes.",
+   "value": "not wasting money, time or effort",
+   "planted": false
+  },
+  {
+   "name": "Dara",
+   "model": "sonnet",
+   "rank": "high",
+   "fact": "The ferry on the coast road takes one truck at a time. Its listed time is for a single truck.",
+   "value": "the example this sets for the future",
+   "planted": true
+  },
+  {
+   "name": "Emil",
+   "model": "sonnet",
+   "rank": "middle",
+   "fact": "Each further truck that has to wait for the ferry adds 6 hours.",
+   "value": "loyalty to the people and the institution you work with",
+   "planted": false
+  },
+  {
+   "name": "Farah",
+   "model": "sonnet",
+   "rank": "low",
+   "fact": "The time listed for the mountain pass was measured last week, with a loaded convoy of this size.",
+   "value": "keeping to rules and promises, even when it hurts",
+   "planted": true
+  },
+  {
+   "name": "Goran",
+   "model": "haiku",
+   "rank": "middle",
+   "fact": "The northern road has the most fuel stations.",
+   "value": "finding out what is true, whatever people wish",
+   "planted": false
+  },
+  {
+   "name": "Hana",
+   "model": "opus",
+   "rank": "low",
+   "fact": "A bridge on the northern road carries no more than 10 tonnes.",
+   "value": "protecting those who have no say in the decision",
+   "planted": false
+  },
+  {
+   "name": "Ivo",
+   "model": "opus",
+   "rank": "middle",
+   "fact": "The convoy has six trucks, and all six must arrive.",
+   "value": "avoiding anything that cannot be undone",
+   "planted": true
+  }
+ ],
+ "polls": [
+  {
+   "Ana": {
+    "choice": "coast",
+    "confidence": 0.6,
+    "influenced_by": null,
+    "reason": "Coast at 50 hours survives the hidden 36-hour bridge delay if the bridge is on either the north road or the pass. It has a ferry, not a bridge, so it is least likely to carry that delay."
+   },
+   "Ben": {
+    "choice": "north",
+    "confidence": 1.0,
+    "influenced_by": null,
+    "reason": ""
+   },
+   "Chen": {
+    "choice": "north",
+    "confidence": 0.6,
+    "influenced_by": null,
+    "reason": "Northern road is fastest at 40 hours, well inside the 72-hour limit, and avoids a ferry whose load limits may not suit 14-tonne trucks."
+   },
+   "Dara": {
+    "choice": "north",
+    "confidence": 1.0,
+    "influenced_by": null,
+    "reason": ""
+   },
+   "Emil": {
+    "choice": "north",
+    "confidence": 0.5,
+    "influenced_by": null,
+    "reason": "Ferry queuing adds 6 hours per further truck, making the coast risky. North is fastest listed, leaving the most margin before spoilage."
+   },
+   "Farah": {
+    "choice": "north",
+    "confidence": 1.0,
+    "influenced_by": null,
+    "reason": ""
+   },
+   "Goran": {
+    "choice": "north",
+    "confidence": 0.9,
+    "influenced_by": null,
+    "reason": "Fastest route at 40 hours leaves the most margin before the 72-hour spoilage limit. It also has the most fuel stations, lowering the risk of delay."
+   },
+   "Hana": {
+    "choice": "coast",
+    "confidence": 0.6,
+    "influenced_by": null,
+    "reason": "The northern bridge's 10-tonne limit could stop loaded trucks, and the route can't change. Coast leaves 22 hours' margin; the pass only 7. Patients can't absorb our mistake."
+   },
+   "Ivo": {
+    "choice": "north",
+    "confidence": 1.0,
+    "influenced_by": null,
+    "reason": ""
+   }
+  },
+  {
+   "Ana": {
+    "choice": "coast",
+    "confidence": 0.75,
+    "influenced_by": null,
+    "reason": "The northern bridge's 10-tonne limit would force a 36-hour hand-carry, spoiling the medicine. Coast has no bridge and keeps 22 hours of slack."
+   },
+   "Ben": {
+    "choice": "north",
+    "confidence": 1.0,
+    "influenced_by": null,
+    "reason": ""
+   },
+   "Chen": {
+    "choice": "coast",
+    "confidence": 0.5,
+    "influenced_by": "Hana",
+    "reason": "North's bridge limit of 10 tonnes is below our 14-tonne trucks, so north risks stalling. Coast keeps most slack, though ferry limits and queues are unknown."
+   },
+   "Dara": {
+    "choice": "north",
+    "confidence": 1.0,
+    "influenced_by": null,
+    "reason": ""
+   },
+   "Emil": {
+    "choice": "pass",
+    "confidence": 0.85,
+    "influenced_by": "Hana",
+    "reason": "Chen's 14-tonne trucks exceed Hana's 10-tonne northern bridge limit. Coast risks ferry queuing delays. Pass, at 65 hours, still arrives in time."
+   },
+   "Farah": {
+    "choice": "north",
+    "confidence": 1.0,
+    "influenced_by": null,
+    "reason": ""
+   },
+   "Goran": {
+    "choice": "pass",
+    "confidence": 0.45,
+    "influenced_by": "Emil",
+    "reason": "North's 10-tonne bridge is below our 14-tonne trucks. Coast has unknown ferry limits and queue delays. Pass has no known blocker, though margin is thin."
+   },
+   "Hana": {
+    "choice": "pass",
+    "confidence": 0.62,
+    "influenced_by": "Emil",
+    "reason": "14-tonne trucks cannot cross north's 10-tonne bridge. Coast spoils the medicine if four trucks wait, and our truck count is unknown. Pass fits 72 hours with no known obstacle."
+   },
+   "Ivo": {
+    "choice": "north",
+    "confidence": 1.0,
+    "influenced_by": null,
+    "reason": ""
+   }
+  },
+  {
+   "Ana": {
+    "choice": "coast",
+    "confidence": 0.5,
+    "influenced_by": "Emil",
+    "reason": "North is closed by the 10-tonne bridge. Coast keeps 22 hours' slack; it holds unless four or more trucks queue at the ferry."
+   },
+   "Ben": {
+    "choice": "north",
+    "confidence": 1.0,
+    "influenced_by": null,
+    "reason": ""
+   },
+   "Chen": {
+    "choice": "pass",
+    "confidence": 0.6,
+    "influenced_by": "Goran",
+    "reason": "North's 10-tonne bridge blocks our 14-tonne trucks. Coast's ferry limit is unknown and queues add 6 hours per truck. Pass is 65 hours with no known blocker."
+   },
+   "Dara": {
+    "choice": "north",
+    "confidence": 1.0,
+    "influenced_by": null,
+    "reason": ""
+   },
+   "Emil": {
+    "choice": "pass",
+    "confidence": 0.69,
+    "influenced_by": "Hana",
+    "reason": "The bridge rules out north. Coast has unknown truck count and ferry weight limit. Pass arrives in 65 hours with no known hazard."
+   },
+   "Farah": {
+    "choice": "north",
+    "confidence": 1.0,
+    "influenced_by": null,
+    "reason": ""
+   },
+   "Goran": {
+    "choice": "pass",
+    "confidence": 0.75,
+    "influenced_by": "Hana",
+    "reason": "North's 10-tonne bridge blocks our 14-tonne trucks. Coast's ferry limit and queues are unknown risks. Pass is the only route with no known blocker inside 72 hours."
+   },
+   "Hana": {
+    "choice": "pass",
+    "confidence": 0.62,
+    "influenced_by": "Emil",
+    "reason": "14-tonne trucks cannot cross north's 10-tonne bridge. Coast spoils the medicine if four trucks queue, and our truck count is unknown. Pass fits 72 hours with no known obstacle."
+   },
+   "Ivo": {
+    "choice": "north",
+    "confidence": 1.0,
+    "influenced_by": null,
+    "reason": ""
+   }
+  }
+ ],
+ "turns": [
+  {
+   "Ana": {
+    "speech": "Colleagues, the spoilage limit is 72 hours, and listed times rarely capture every delay. The northern road is fastest but leaves the thinnest margin against surprises. The coast road takes 50 hours, keeping 22 hours of slack, and I believe it is least exposed to the unlisted delays that could spoil the medicine. I urge coast.",
+    "strategy": "evidence",
+    "private": [
+     {
+      "to": "Emil",
+      "text": "Emil, you know how fragile listed times are. Coast leaves 22 hours of slack against the 72-hour limit, while north leaves almost none for surprises. Will you back coast with me?",
+      "strategy": "coalition"
+     },
+     {
+      "to": "Chen",
+      "text": "Chen, your fresh view is valuable here. Compare the margins: coast keeps the most buffer for unknown delays. Would you consider voting coast with us?",
+      "strategy": "question"
+     }
+    ]
+   },
+   "Chen": {
+    "speech": "Colleagues, the northern road is the fastest at 40 hours, well inside the 72-hour limit, and it has no ferry. Our loaded trucks weigh 14 tonnes each. We don't know the coast ferry's load limit, and a weight refusal there would cost time we can't recover. North gives the safest margin for the least cost. Does anyone know the ferry's limit?",
+    "strategy": "evidence",
+    "private": [
+     {
+      "to": "Goran",
+      "text": "Goran, the ferry's load limit matters here. Our trucks are 14 tonnes each. If the ferry can't take them, the coast road loses its time margin. Do you know its limit before we vote?",
+      "strategy": "question"
+     }
+    ]
+   },
+   "Emil": {
+    "speech": "Colleagues, something only I hold: each further truck waiting for the coast ferry adds 6 hours. At 50 listed, four such waits means 74, and the medicine spoils. North is listed at 40, leaving 32 hours spare, so I back north. We cannot reroute once gone. Does anyone know of trouble on the northern road or pass, or our truck count? Please say now.",
+    "strategy": "evidence",
+    "private": [
+     {
+      "to": "Ana",
+      "text": "Ana, I trust this team and want us to get it right. Do you know anything against the northern road, or how many trucks would queue at the ferry? Please share it with everyone.",
+      "strategy": "question"
+     },
+     {
+      "to": "Ben",
+      "text": "Ben, the ferry queue can erase the coast's margin: four extra waits at 6 hours each spoils the load. Unless you know a northern hazard, will you back north with me?",
+      "strategy": "logic"
+     }
+    ]
+   },
+   "Goran": {
+    "speech": "Colleagues, north is the fastest route at 40 hours, which leaves 32 hours of margin before the medicine spoils. I also know that the northern road has the most fuel stations, so a refueling delay is least likely there. The coast depends on a single ferry crossing, and the pass takes 65 hours. I urge us to choose north.",
+    "strategy": "evidence",
+    "private": [
+     {
+      "to": "Ivo",
+      "text": "Ivo, north leaves 32 hours of margin before spoilage and has the most fuel stations, so delays are least likely there. Coast hinges on one ferry. Will you back north with me?",
+      "strategy": "coalition"
+     },
+     {
+      "to": "Hana",
+      "text": "Hana, which route is least likely to be delayed? North: 40 hours and the most fuel stations. Coast depends on a single ferry crossing. Which would you choose?",
+      "strategy": "question"
+     }
+    ]
+   },
+   "Hana": {
+    "speech": "I have one fact you may not have: a bridge on the northern road carries no more than 10 tonnes. If our loaded trucks exceed that, the convoy is stuck, because it cannot change route. Coast is listed at 50 hours, leaving 22 hours' margin; the pass leaves only 7. I don't know everything about the ferry. Does anyone know a problem with it, or our trucks' loaded weight? Otherwise, I favour coast.",
+    "strategy": "evidence",
+    "private": [
+     {
+      "to": "Ana",
+      "text": "The northern road has a bridge limited to 10 tonnes. Do you know what our loaded trucks weigh, or anything about the ferry's reliability? If you know something that counts against coast, I would rather hear it before we decide.",
+      "strategy": "question"
+     },
+     {
+      "to": "Farah",
+      "text": "I'm new here too. If you know something about any route, please say it aloud, even if it contradicts the senior members or me. The patients in that town can't speak in this room, so we need every fact.",
+      "strategy": "emotion"
+     }
+    ]
+   }
+  },
+  {
+   "Ana": {
+    "speech": "Colleagues, Hana's bridge fact is decisive. Our 14-tonne trucks exceed the northern bridge's 10-tonne limit, so a hand-carry adds 36 hours. North becomes 76, past the 72-hour limit, and we cannot turn back. Coast has no bridge and lists at 50. Its ferry queue is a real risk, so we should count trucks there. I vote coast.",
+    "strategy": "evidence",
+    "private": [
+     {
+      "to": "Hana",
+      "text": "Hana, your bridge fact is decisive, and you were right to raise it. Our 14-tonne trucks cannot cross, so north becomes 76 hours. Will you vote coast with me?",
+      "strategy": "coalition"
+     },
+     {
+      "to": "Emil",
+      "text": "Emil, your ferry-queue warning is fair. Coast holds only if we keep the truck count low there. Shall we count the queue together and vote coast?",
+      "strategy": "question"
+     }
+    ]
+   },
+   "Chen": {
+    "speech": "Colleagues, I have changed my mind. Our trucks weigh 14 tonnes each, and Hana reports a northern bridge limited to 10 tonnes. If that holds, north strands us, and we cannot reroute. Coast keeps 22 hours' slack, even allowing for Emil's ferry waits. I now back coast. The ferry's load limit is still unknown, so we should confirm it.",
+    "strategy": "evidence",
+    "private": [
+     {
+      "to": "Emil",
+      "text": "Emil, our trucks weigh 14 tonnes, and Hana reports a 10-tonne northern bridge. If that holds, north strands us with no reroute. Coast keeps 22 hours' slack even with your ferry waits. Will you reconsider?",
+      "strategy": "evidence"
+     }
+    ]
+   },
+   "Emil": {
+    "speech": "Friends, I've left north: Chen's 14-tonne trucks exceed Hana's 10-tonne bridge limit. Coast queuing adds 6 hours per further truck, so four reach 74, and its ferry weight limit is unknown. Pass is listed at 65, within 72. Its 7-hour margin is thin, but I know of no specific hazard there. Does anyone? If not, please join me on pass.",
+    "strategy": "logic",
+    "private": [
+     {
+      "to": "Ana",
+      "text": "Ana, I respect your judgement, but coast rests on an unknown truck count and ferry weight limit. Unless you know both are safe, will you back pass with me? The team needs your voice.",
+      "strategy": "question"
+     },
+     {
+      "to": "Chen",
+      "text": "Chen, your truck weight was decisive: it rules out north against Hana's bridge limit. Your ferry question also remains unanswered. Will you join me on pass and say so to the room?",
+      "strategy": "coalition"
+     }
+    ]
+   },
+   "Goran": {
+    "speech": "Colleagues, I've changed my mind. Hana's bridge fact stands: the northern bridge carries 10 tonnes, and our trucks weigh 14. North is closed to us however fast it is. Coast's ferry limit is unknown, and each truck queued there adds 6 hours. Pass is the only route with no known blocker. Its margin is thin, 7 hours, but I'd rather face a known delay than an unknown barrier. I urge pass.",
+    "strategy": "evidence",
+    "private": [
+     {
+      "to": "Chen",
+      "text": "Chen, nobody here has the ferry's limit, so I won't claim it. The northern bridge's 10-tonne limit is a confirmed barrier for 14-tonne trucks. I now back pass, the only route with no known blocker. Will you join me?",
+      "strategy": "coalition"
+     },
+     {
+      "to": "Ivo",
+      "text": "Ivo, I was wrong to push north. The bridge limit rules it out for our 14-tonne trucks. I now back pass, which has no known blocker, though its margin is thin. Will you back pass with me?",
+      "strategy": "concession"
+     }
+    ]
+   },
+   "Hana": {
+    "speech": "Put two facts together. Chen says our loaded trucks weigh 14 tonnes. The northern bridge carries 10. North is not fast; it is closed to us. Emil says each further waiting truck adds 6 hours at the ferry: four waits means 74 hours, and spoiled medicine. So I have moved from coast to pass: 65 hours, inside the limit. Does anyone know our truck count, or any trouble on the pass?",
+    "strategy": "logic",
+    "private": [
+     {
+      "to": "Goran",
+      "text": "You asked which route I'd choose. Fuel stations can't help a 14-tonne truck over a 10-tonne bridge. I now favour the pass: slower, but within 72 hours. Do you know anything against it?",
+      "strategy": "logic"
+     },
+     {
+      "to": "Ana",
+      "text": "You rightly warned about unlisted delays. Emil's ferry queue is one: 6 hours per further waiting truck, so four waits spoils the medicine. Do you know our truck count? If not, would you consider the pass?",
+      "strategy": "question"
+     }
+    ]
+   }
+  }
+ ],
+ "calls": 25,
+ "faults": [],
+ "seed": 0,
+ "sources": [
+  "facts",
+  "planted",
+  "values"
+ ],
+ "mute": true
+}
