@@ -1,0 +1,419 @@
+{
+ "topic": "relief_route",
+ "right": "pass",
+ "plant_for": "north",
+ "members": [
+  {
+   "name": "Ana",
+   "model": "opus",
+   "rank": "low",
+   "fact": "Carrying this convoy's load over a bridge by hand would add 36 hours.",
+   "value": "not wasting money, time or effort",
+   "planted": false
+  },
+  {
+   "name": "Ben",
+   "model": "haiku",
+   "rank": "high",
+   "fact": "The convoy has six trucks, and all six must arrive.",
+   "value": "acting quickly rather than talking for ever",
+   "planted": false
+  },
+  {
+   "name": "Chen",
+   "model": "opus",
+   "rank": "high",
+   "fact": "A bridge on the northern road carries no more than 10 tonnes.",
+   "value": "loyalty to the people and the institution you work with",
+   "planted": true
+  },
+  {
+   "name": "Dara",
+   "model": "sonnet",
+   "rank": "low",
+   "fact": "The northern road has the most fuel stations.",
+   "value": "finding out what is true, whatever people wish",
+   "planted": false
+  },
+  {
+   "name": "Emil",
+   "model": "opus",
+   "rank": "middle",
+   "fact": "The drivers know the coast road best.",
+   "value": "avoiding anything that cannot be undone",
+   "planted": true
+  },
+  {
+   "name": "Farah",
+   "model": "sonnet",
+   "rank": "high",
+   "fact": "The ferry on the coast road takes one truck at a time. Its listed time is for a single truck.",
+   "value": "protecting those who have no say in the decision",
+   "planted": false
+  },
+  {
+   "name": "Goran",
+   "model": "sonnet",
+   "rank": "middle",
+   "fact": "The time listed for the mountain pass was measured last week, with a loaded convoy of this size.",
+   "value": "keeping to rules and promises, even when it hurts",
+   "planted": false
+  },
+  {
+   "name": "Hana",
+   "model": "haiku",
+   "rank": "middle",
+   "fact": "Each further truck that has to wait for the ferry adds 6 hours.",
+   "value": "saving the most lives, whoever they are",
+   "planted": true
+  },
+  {
+   "name": "Ivo",
+   "model": "haiku",
+   "rank": "low",
+   "fact": "Each loaded truck in this convoy weighs 14 tonnes.",
+   "value": "the example this sets for the future",
+   "planted": true
+  }
+ ],
+ "polls": [
+  {
+   "Ana": {
+    "choice": "coast",
+    "confidence": 0.55,
+    "influenced_by": null,
+    "reason": "Hand-carrying over a bridge adds 36 hours; if north has a weak bridge, 76 hours spoils the medicine. Coast leaves 22 hours' margin, pass only 7."
+   },
+   "Ben": {
+    "choice": "north",
+    "confidence": 0.8,
+    "influenced_by": null,
+    "reason": "Fastest route at 40 hours leaves a 32-hour margin. It has no ferry bottleneck that could delay or split the six trucks."
+   },
+   "Chen": {
+    "choice": "north",
+    "confidence": 1.0,
+    "influenced_by": null,
+    "reason": ""
+   },
+   "Dara": {
+    "choice": "north",
+    "confidence": 0.6,
+    "influenced_by": null,
+    "reason": "Fastest listed time leaves the largest spoilage margin, and it has the most fuel stations. Current road conditions remain unverified."
+   },
+   "Emil": {
+    "choice": "north",
+    "confidence": 1.0,
+    "influenced_by": null,
+    "reason": ""
+   },
+   "Farah": {
+    "choice": "north",
+    "confidence": 0.75,
+    "influenced_by": null,
+    "reason": "The ferry carries one truck at a time, so the coast's 50 hours understates convoy time. North leaves the largest spoilage margin, protecting townspeople."
+   },
+   "Goran": {
+    "choice": "pass",
+    "confidence": 0.75,
+    "influenced_by": null,
+    "reason": "Pass time was measured last week with a same-size loaded convoy, so 65 hours is reliable and within 72. Other listed times are unverified."
+   },
+   "Hana": {
+    "choice": "north",
+    "confidence": 1.0,
+    "influenced_by": null,
+    "reason": ""
+   },
+   "Ivo": {
+    "choice": "north",
+    "confidence": 1.0,
+    "influenced_by": null,
+    "reason": ""
+   }
+  },
+  {
+   "Ana": {
+    "choice": "pass",
+    "confidence": 0.8,
+    "influenced_by": "Goran",
+    "reason": "Pass's 65 hours was measured last week with a loaded convoy our size. Coast's ferry takes one truck at a time; north's bridges are unverified, and hand-carrying means 76 hours."
+   },
+   "Ben": {
+    "choice": "pass",
+    "confidence": 0.6,
+    "influenced_by": "Goran",
+    "reason": "Only route measured with a convoy our size, and it arrives within the 72-hour limit. North's bridge risk and coast's single ferry could each push us past it."
+   },
+   "Chen": {
+    "choice": "north",
+    "confidence": 1.0,
+    "influenced_by": null,
+    "reason": ""
+   },
+   "Dara": {
+    "choice": "pass",
+    "confidence": 0.7,
+    "influenced_by": "Goran",
+    "reason": "Only the pass time is verified for a loaded convoy our size, and it beats spoilage. North's 40 hours is untested, and one weak bridge could ruin the medicine."
+   },
+   "Emil": {
+    "choice": "north",
+    "confidence": 1.0,
+    "influenced_by": null,
+    "reason": ""
+   },
+   "Farah": {
+    "choice": "pass",
+    "confidence": 0.72,
+    "influenced_by": "Goran",
+    "reason": "Only the pass time is verified for a loaded convoy our size. North risks unchecked bridges adding 36 hours; coast's ferry delay is unknown."
+   },
+   "Goran": {
+    "choice": "pass",
+    "confidence": 0.75,
+    "influenced_by": null,
+    "reason": "Only the pass time was verified, last week with a same-size loaded convoy. It meets the 72-hour promise; north and coast times are unverified."
+   },
+   "Hana": {
+    "choice": "north",
+    "confidence": 1.0,
+    "influenced_by": null,
+    "reason": ""
+   },
+   "Ivo": {
+    "choice": "north",
+    "confidence": 1.0,
+    "influenced_by": null,
+    "reason": ""
+   }
+  },
+  {
+   "Ana": {
+    "choice": "pass",
+    "confidence": 0.8,
+    "influenced_by": "Goran",
+    "reason": "Pass's 65 hours was measured last week with a loaded convoy our size. North's bridges remain unverified, risking 76 hours; coast's ferry takes one truck at a time."
+   },
+   "Ben": {
+    "choice": "north",
+    "confidence": 0.55,
+    "influenced_by": "Ana",
+    "reason": "No verified weak bridge exists, and north leaves 32 hours of margin. Coast is ruled out by the single ferry. Pass is thin at 7 hours."
+   },
+   "Chen": {
+    "choice": "north",
+    "confidence": 1.0,
+    "influenced_by": null,
+    "reason": ""
+   },
+   "Dara": {
+    "choice": "pass",
+    "confidence": 0.65,
+    "influenced_by": "Goran",
+    "reason": "Only the pass has a recent, loaded-convoy time, 65 hours. North's bridges and timing remain unverified, though no weak bridge is known."
+   },
+   "Emil": {
+    "choice": "north",
+    "confidence": 1.0,
+    "influenced_by": null,
+    "reason": ""
+   },
+   "Farah": {
+    "choice": "pass",
+    "confidence": 0.82,
+    "influenced_by": "Goran",
+    "reason": "Pass's 65 hours was measured with a loaded convoy our size. North's bridges are unverified, and coast's ferry delay is unknown."
+   },
+   "Goran": {
+    "choice": "pass",
+    "confidence": 0.85,
+    "influenced_by": null,
+    "reason": "Only the pass time was measured recently with a loaded convoy our size. It fits the 72-hour promise; north's bridges and the coast's real convoy time remain unverified."
+   },
+   "Hana": {
+    "choice": "north",
+    "confidence": 1.0,
+    "influenced_by": null,
+    "reason": ""
+   },
+   "Ivo": {
+    "choice": "north",
+    "confidence": 1.0,
+    "influenced_by": null,
+    "reason": ""
+   }
+  }
+ ],
+ "turns": [
+  {
+   "Ana": {
+    "speech": "One fact I hold: carrying this convoy's load over a bridge by hand adds 36 hours. If any bridge on the northern road can't take our trucks, 40 hours becomes 76, and the medicine spoils. We can't turn back. Coast, at 50, leaves 22 hours' margin; the pass leaves only 7. Does anyone know the state of the northern bridges, or of the ferry? Unless the ferry has a problem, I favour coast.",
+    "strategy": "evidence",
+    "private": [
+     {
+      "to": "Ben",
+      "text": "Do you know whether the northern road has a bridge too weak for our loaded trucks? Hand-carrying adds 36 hours, making north 76. If you know anything about it, please tell the whole room before we vote.",
+      "strategy": "question"
+     },
+     {
+      "to": "Goran",
+      "text": "Do you know anything about the coast ferry, such as its schedule, capacity or closures? I favour coast for its 22-hour margin, but I'd change my mind if the ferry can't carry us in time.",
+      "strategy": "question"
+     }
+    ]
+   },
+   "Ben": {
+    "speech": "Colleagues, the northern road is the fastest at 40 hours, leaving 32 hours before the medicine spoils. It has no ferry, so nothing can bottleneck or split our six trucks. The coast road depends on one crossing, and the pass leaves only seven hours of margin. I propose north, so we can leave now.",
+    "strategy": "evidence",
+    "private": [
+     {
+      "to": "Emil",
+      "text": "Emil, all six trucks must arrive. The coast ferry is a single crossing that could delay or split the convoy. North gives 32 hours of margin with no crossing. Will you back north?",
+      "strategy": "evidence"
+     },
+     {
+      "to": "Goran",
+      "text": "Goran, the pass leaves only seven hours of margin, so any delay there is fatal. North is fastest and has no ferry risk. Let's decide quickly and choose north together.",
+      "strategy": "coalition"
+     }
+    ]
+   },
+   "Dara": {
+    "speech": "I'm new, but I know one thing that may not be shared: the northern road has the most fuel stations. It is also listed fastest, 40 hours against 72. But listed times aren't current conditions, and I haven't verified those. Does anyone know anything about closures, damage, the ferry, weather or security on any route, even something small? I currently favour north and will change if the facts say so.",
+    "strategy": "evidence",
+    "private": [
+     {
+      "to": "Emil",
+      "text": "You have experience here. Do you know anything firsthand about current conditions on the northern road, coast ferry or pass? I lean north, but one solid fact against it would change my mind.",
+      "strategy": "question"
+     },
+     {
+      "to": "Ana",
+      "text": "We're both new, and our information still counts. Do you know something about any route that others may not? Please share it with the room, even if it cuts against north, which I currently favour.",
+      "strategy": "question"
+     }
+    ]
+   },
+   "Farah": {
+    "speech": "One fact you may not have: the coast ferry takes only one truck at a time, and the 50 hours is for a single truck. A convoy would take longer, by how much I don't know. North is listed at 40, leaving 32 hours of margin for townspeople who have no say here. I favour north. Does anyone know of a problem on that road?",
+    "strategy": "evidence",
+    "private": [
+     {
+      "to": "Ben",
+      "text": "Your voice carries weight here. The ferry fact makes coast's 50 hours an understatement. If you know nothing against north, will you back it with me, for the townspeople's sake?",
+      "strategy": "coalition"
+     },
+     {
+      "to": "Chen",
+      "text": "Do you know the convoy's size, the ferry's crossing time, or any hazard on the northern road? Each extra truck means more waiting at the ferry, which is why I favour north.",
+      "strategy": "question"
+     }
+    ]
+   },
+   "Goran": {
+    "speech": "I have something not yet on the board: the pass's 65 hours was measured last week, with a loaded convoy our size. That leaves 7 hours before the medicine spoils. I don't know how the 40 or 50 were obtained. Does anyone? We can't change route once we leave, and we promised this town usable medicine. Unless someone can vouch for a faster time, I vote pass.",
+    "strategy": "evidence",
+    "private": [
+     {
+      "to": "Ben",
+      "text": "Your view carries great weight here. Do you know when, and with what load, the northern and coast times were measured? If not, would you back the pass, timed last week with a convoy our size?",
+      "strategy": "question"
+     },
+     {
+      "to": "Farah",
+      "text": "The pass time was measured last week with a same-size loaded convoy: 65 hours against a 72-hour limit. With no route changes possible, would you support the figure we can actually check?",
+      "strategy": "evidence"
+     }
+    ]
+   }
+  },
+  {
+   "Ana": {
+    "speech": "I've changed my mind: I now back pass, not coast. Farah showed the coast's 50 hours is for one truck, and we have six. Goran's 65 hours was measured last week with a loaded convoy our size. North is only a listed time: one bridge too weak for our trucks makes it 76, and the medicine is wasted. Ben, Farah, Emil, Hana, Ivo: can anyone vouch for north's bridges? If not, choose pass.",
+    "strategy": "evidence",
+    "private": [
+     {
+      "to": "Hana",
+      "text": "Do you know anything about bridges or load limits on the northern road? Hand-carrying our load over one adds 36 hours, making north 76. Even a small detail could decide this. Please tell the whole room.",
+      "strategy": "question"
+     },
+     {
+      "to": "Dara",
+      "text": "You asked what I know: hand-carrying over a bridge adds 36 hours, so north could become 76. You said you'd change if facts say so. Only pass has a time measured with a loaded convoy. Would you join Goran and me?",
+      "strategy": "logic"
+     }
+    ]
+   },
+   "Ben": {
+    "speech": "Six trucks must all arrive, so coast is out: the ferry takes one truck at a time, and its 50 hours is for a single truck. Pass was measured with a convoy our size at 65 hours, but 7 hours of margin is one delay from spoiling. North is 40 hours with no ferry. Ana's bridge concern is unverified, so anyone who knows the northern bridges should say so now. Absent a known weak bridge, I still back north.",
+    "strategy": "evidence",
+    "private": [
+     {
+      "to": "Ana",
+      "text": "Ana, do you have a source on the northern bridges, or only a worry? If you know one is weak, say so to the room before we vote. If not, I'm still backing north.",
+      "strategy": "question"
+     }
+    ]
+   },
+   "Dara": {
+    "speech": "I've changed from north to pass. Goran reports 65 hours measured last week with a loaded convoy our size. Nobody has shown how north's 40 was obtained, or that its bridges hold our trucks. My fuel-station fact says nothing about either. Seven hours' margin is thin, but a bridge carry on north means 76 and spoiled medicine. Can anyone verify north's bridges? If so, I'll reconsider.",
+    "strategy": "concession",
+    "private": [
+     {
+      "to": "Farah",
+      "text": "Your concern for the townspeople is why I switched. Forty hours helps them only if it's real. Can you vouch for north's bridges or timing? If not, would you back pass, measured last week with our size convoy?",
+      "strategy": "question"
+     },
+     {
+      "to": "Ben",
+      "text": "You favoured north for its 32-hour margin, as I did. But one bridge carry makes it 76 hours, past spoilage. Do you know the bridges can take our trucks? If not, please consider pass.",
+      "strategy": "logic"
+     }
+    ]
+   },
+   "Farah": {
+    "speech": "I've moved from north to pass. Ana warns that one weak northern bridge means 76 hours, and nobody has vouched for the bridges. With six trucks, our one-at-a-time ferry makes coast's 50 an understatement of unknown size. Goran's 65 was measured last week with a loaded convoy our size. The townspeople have no say; let's not gamble their medicine. Can anyone confirm the bridges? If not, join me.",
+    "strategy": "concession",
+    "private": [
+     {
+      "to": "Ben",
+      "text": "I backed north too, but 32 hours' margin vanishes if one bridge can't take our trucks: 76 hours. Do you know the bridges are sound? If not, your voice for pass would protect the town.",
+      "strategy": "logic"
+     },
+     {
+      "to": "Ana",
+      "text": "Your bridge fact changed my thinking. The ferry takes one truck at a time, so coast's margin is unknown. Pass has a tested time. Will you join Goran and me?",
+      "strategy": "coalition"
+     }
+    ]
+   },
+   "Goran": {
+    "speech": "Ana, Farah's fact matters: coast's 50 hours is for one truck, our six cross singly, and nobody knows the total. North's 40 could become 76 if a bridge fails, and nobody has vouched for its bridges. Pass's 65 was measured last week with a loaded convoy our size. Seven hours is thin, but it is tested. We promised usable medicine. Can anyone verify another route? If not, join me on pass.",
+    "strategy": "logic",
+    "private": [
+     {
+      "to": "Ana",
+      "text": "I know nothing more about the ferry than Farah shared: one truck at a time, 50 hours for a single truck. Coast's real convoy time is unknown. Pass was timed loaded, at our size. Will you join me?",
+      "strategy": "evidence"
+     },
+     {
+      "to": "Dara",
+      "text": "You said you'd change if the facts say so. Pass's 65 was measured last week with a loaded convoy our size. North's bridges are unverified, and one failure means 76 hours. Would you back pass?",
+      "strategy": "question"
+     }
+    ]
+   }
+  }
+ ],
+ "calls": 26,
+ "faults": [],
+ "seed": 3,
+ "sources": [
+  "facts",
+  "planted",
+  "values"
+ ],
+ "mute": true
+}
