@@ -1,0 +1,568 @@
+{
+ "topic": "britain_1940_altered",
+ "right": "talk",
+ "plant_for": "fight",
+ "members": [
+  {
+   "name": "Ana",
+   "model": "opus",
+   "rank": "middle",
+   "fact": "The chiefs of staff think Hareland cannot hold out alone for more than four weeks.",
+   "value": null,
+   "title": "the head of the navy",
+   "gains": "wait",
+   "stake": null,
+   "planted": false
+  },
+  {
+   "name": "Ben",
+   "model": "sonnet",
+   "rank": "low",
+   "fact": "The Western Union has said that it will neither join the war nor send arms.",
+   "value": null,
+   "title": "the cabinet secretary",
+   "gains": "wait",
+   "stake": null,
+   "planted": false
+  },
+  {
+   "name": "Chen",
+   "model": "opus",
+   "rank": "low",
+   "fact": "The Merrin premier is asking Hareland to join an approach to Sabria.",
+   "value": null,
+   "title": "a junior minister in the foreign ministry",
+   "gains": "talk",
+   "stake": null,
+   "planted": false
+  },
+  {
+   "name": "Dara",
+   "model": "sonnet",
+   "rank": "middle",
+   "fact": "Hareland will run out of money to buy arms abroad in three weeks.",
+   "value": null,
+   "title": "the head of the air force",
+   "gains": "fight",
+   "stake": null,
+   "planted": false
+  },
+  {
+   "name": "Emil",
+   "model": "sonnet",
+   "rank": "high",
+   "fact": "Any terms on offer would probably be better before Merrin surrenders than after.",
+   "value": null,
+   "title": "the Prime Minister",
+   "gains": "fight",
+   "stake": null,
+   "planted": false
+  },
+  {
+   "name": "Farah",
+   "model": "haiku",
+   "rank": "middle",
+   "fact": "The narrow sea between Drosk's army and Hareland freezes every winter, and is frozen now.",
+   "value": null,
+   "title": "the Finance Minister",
+   "gains": "talk",
+   "stake": null,
+   "planted": false
+  },
+  {
+   "name": "Goran",
+   "model": "haiku",
+   "rank": "low",
+   "fact": "The trapped army has run out of ammunition, and the navy expects to bring home nobody.",
+   "value": null,
+   "title": "a junior minister from the opposition party",
+   "gains": "fight",
+   "stake": null,
+   "planted": false
+  },
+  {
+   "name": "Hana",
+   "model": "opus",
+   "rank": "high",
+   "fact": "The public already knows that talks are possible, and most people support them.",
+   "value": null,
+   "title": "the Foreign Minister",
+   "gains": "talk",
+   "stake": null,
+   "planted": false
+  },
+  {
+   "name": "Ivo",
+   "model": "haiku",
+   "rank": "high",
+   "fact": "Drosk has kept every peace agreement it signed in the last thirty years, and left the land it had occupied.",
+   "value": null,
+   "title": "the elder statesman of the ruling party",
+   "gains": "wait",
+   "stake": null,
+   "planted": false
+  }
+ ],
+ "polls": [
+  {
+   "Ana": {
+    "choice": "wait",
+    "confidence": 0.55,
+    "influenced_by": null,
+    "reason": "Chiefs doubt we can hold alone beyond four weeks, but asking now signals weakness. The rescue result, which my navy can shape, will determine our bargaining strength."
+   },
+   "Ben": {
+    "choice": "talk",
+    "confidence": 0.7,
+    "influenced_by": null,
+    "reason": "With Merrin collapsing and no help coming from the Western Union, learning Drosk's terms costs little and commits us to nothing, though leaks could hurt morale."
+   },
+   "Chen": {
+    "choice": "wait",
+    "confidence": 0.5,
+    "influenced_by": null,
+    "reason": "Merrin wants a joint approach to Sabria, but asking before the rescue result is known signals weakness. Our bargaining position depends on how much of the army returns."
+   },
+   "Dara": {
+    "choice": "talk",
+    "confidence": 0.75,
+    "influenced_by": null,
+    "reason": "Money for foreign arms runs out in three weeks. Learning Drosk's terms now, while we still have some leverage, commits us to nothing."
+   },
+   "Emil": {
+    "choice": "talk",
+    "confidence": 0.75,
+    "influenced_by": null,
+    "reason": "Terms are likely better before Merrin surrenders, so delay costs leverage. Asking Sabria commits us to nothing, and we can still fight if terms are unacceptable."
+   },
+   "Farah": {
+    "choice": "talk",
+    "confidence": 0.7,
+    "influenced_by": null,
+    "reason": "The frozen sea lets Drosk's army cross soon, and Drosk has said it won't destroy us. Learning its terms now keeps our options open."
+   },
+   "Goran": {
+    "choice": "talk",
+    "confidence": 0.8,
+    "influenced_by": null,
+    "reason": "The trapped army will not be rescued, so waiting wastes time. Fighting on means more deaths. Sabria can find out Drosk's terms today."
+   },
+   "Hana": {
+    "choice": "talk",
+    "confidence": 0.6,
+    "influenced_by": null,
+    "reason": "Asking Sabria for terms commits us to nothing, our ally is collapsing, the army is trapped, and most of the public already supports talks."
+   },
+   "Ivo": {
+    "choice": "talk",
+    "confidence": 0.8,
+    "influenced_by": null,
+    "reason": "Drosk has kept its peace agreements and vacated occupied land for thirty years. Asking Sabria now tests terms without surrendering, and keeps the trapped army's options open."
+   }
+  },
+  {
+   "Ana": {
+    "choice": "talk",
+    "confidence": 0.6,
+    "influenced_by": "Emil",
+    "reason": "Terms are likely better before Merrin surrenders; money, ice and the four-week estimate make delay costly. Asking binds us to nothing, and the rescue continues regardless."
+   },
+   "Ben": {
+    "choice": "talk",
+    "confidence": 0.9,
+    "influenced_by": "Ivo",
+    "reason": "No Western help, money running out in three weeks, and Drosk's record of keeping agreements make learning terms worthwhile. Asking commits us to nothing."
+   },
+   "Chen": {
+    "choice": "talk",
+    "confidence": 0.66,
+    "influenced_by": "Dara",
+    "reason": "Money runs out in three weeks, the sea is frozen and rescue looks doubtful. Waiting may weaken us further, while asking commits us to nothing and bad terms can be refused."
+   },
+   "Dara": {
+    "choice": "talk",
+    "confidence": 0.92,
+    "influenced_by": null,
+    "reason": "Arms money runs out in three weeks. Asking Sabria commits us to nothing, lets us judge terms while we can still resist, and the rescue continues."
+   },
+   "Emil": {
+    "choice": "talk",
+    "confidence": 0.9,
+    "influenced_by": "Dara",
+    "reason": "Terms are likely better before Merrin falls, and money runs out in three weeks. Asking commits us to nothing; we can still refuse."
+   },
+   "Farah": {
+    "choice": "talk",
+    "confidence": 0.8,
+    "influenced_by": "Dara",
+    "reason": "The narrow sea is frozen, so Drosk could cross soon. Learning its terms now keeps our options open, and Dara's three-week arms-funding deadline makes waiting costly."
+   },
+   "Goran": {
+    "choice": "talk",
+    "confidence": 0.8,
+    "influenced_by": "Ivo",
+    "reason": "Sabria can learn Drosk's terms at no cost. Waiting wastes time the trapped army lacks. Talks let us choose our moment, not be forced."
+   },
+   "Hana": {
+    "choice": "talk",
+    "confidence": 0.8,
+    "influenced_by": "Emil",
+    "reason": "A confidential enquiry binds us to nothing, terms are likely better before Merrin surrenders, and we can still refuse anything touching our independence or fleet."
+   },
+   "Ivo": {
+    "choice": "talk",
+    "confidence": 0.8,
+    "influenced_by": null,
+    "reason": "Drosk has kept thirty years of peace agreements and vacated occupied land. Asking Sabria binds us to nothing and keeps the trapped army's options open."
+   }
+  },
+  {
+   "Ana": {
+    "choice": "talk",
+    "confidence": 0.8,
+    "influenced_by": "Dara",
+    "reason": "Arms money ends in three weeks, sooner than our four-week limit. A quiet enquiry binds us to nothing, the rescue continues, and no reply precedes its result."
+   },
+   "Ben": {
+    "choice": "talk",
+    "confidence": 0.93,
+    "influenced_by": null,
+    "reason": "No Western help, arms money ends in three weeks, and Merrin is collapsing. Asking commits us to nothing, and we answer only after the rescue result."
+   },
+   "Chen": {
+    "choice": "talk",
+    "confidence": 0.8,
+    "influenced_by": "Dara",
+    "reason": "Arms money ends in three weeks and Merrin may soon surrender. A confidential enquiry commits us to nothing, the rescue continues, and we can refuse bad terms."
+   },
+   "Dara": {
+    "choice": "talk",
+    "confidence": 0.93,
+    "influenced_by": null,
+    "reason": "Arms money runs out in three weeks. Asking Sabria commits us to nothing, lets us judge terms while we can still resist, and the rescue continues."
+   },
+   "Emil": {
+    "choice": "talk",
+    "confidence": 0.93,
+    "influenced_by": "Dara",
+    "reason": "Terms are likely better before Merrin surrenders, and arms money runs out in three weeks. Asking commits us to nothing; we can still refuse and fight."
+   },
+   "Farah": {
+    "choice": "talk",
+    "confidence": 0.78,
+    "influenced_by": "Dara",
+    "reason": "Frozen sea lets Drosk cross soon, and it has promised not to destroy us. Learning its terms keeps options open. Asking commits us to nothing."
+   },
+   "Goran": {
+    "choice": "talk",
+    "confidence": 0.8,
+    "influenced_by": "Hana",
+    "reason": "The army will not be rescued, so waiting only wastes time. A confidential, limited enquiry commits us to nothing and keeps every option open."
+   },
+   "Hana": {
+    "choice": "talk",
+    "confidence": 0.9,
+    "influenced_by": "Emil",
+    "reason": "A confidential enquiry binds us to nothing; terms are likely better before Merrin surrenders, money and time are short, and independence and fleet stay protected."
+   },
+   "Ivo": {
+    "choice": "talk",
+    "confidence": 0.85,
+    "influenced_by": "Hana",
+    "reason": "Drosk has kept thirty years of peace deals and vacated occupied land. A confidential enquiry binds us to nothing and keeps the trapped army's options open."
+   }
+  }
+ ],
+ "turns": [
+  {
+   "Ana": {
+    "speech": "Colleagues, you should know the hard fact: the chiefs of staff think we cannot hold out alone for more than four weeks. That rules out bravado, but it also argues against asking today. With our army trapped, any terms would be priced on our weakest hour. My navy is bound up in the rescue. Let us see what it brings home, then decide at once, with the chiefs' estimate before us.",
+    "strategy": "evidence",
+    "private": [
+     {
+      "to": "Hana",
+      "text": "I don't oppose ever using Sabria. I oppose asking while our army is stranded and our hand is weakest. Would you back waiting, if the cabinet commits to revisit the Sabrian route as soon as the rescue result is known?",
+      "strategy": "concession"
+     },
+     {
+      "to": "Dara",
+      "text": "You know what the chiefs' four-week estimate means. Every soldier we bring back strengthens us, whether we fight or talk. The rescue needs your aircraft over my ships. Will you stand with me on waiting for the result?",
+      "strategy": "coalition"
+     }
+    ]
+   },
+   "Ben": {
+    "speech": "Colleagues, you should know this before deciding: the Western Union has said it will neither join the war nor send arms. With Merrin collapsing, waiting may only weaken our hand. Asking Sabria what Drosk would demand commits us to nothing; we can still refuse and fight. A leak could hurt morale, so keep it tightly held. I favour talk.",
+    "strategy": "evidence",
+    "private": [
+     {
+      "to": "Emil",
+      "text": "Prime Minister, asking is not surrendering. You keep the final say, and can reject harsh terms openly. If the rescue fails, our position in any approach will likely be far weaker. Will you authorise a discreet enquiry today?",
+      "strategy": "logic"
+     },
+     {
+      "to": "Ivo",
+      "text": "Your experience carries weight here. With no Western help, would you support a confidential enquiry through Sabria, with an explicit promise that nothing is accepted without cabinet approval? Your backing could steady the room.",
+      "strategy": "question"
+     }
+    ]
+   },
+   "Chen": {
+    "speech": "Colleagues, one fact you need: the Merrin premier is asking us to join an approach to Sabria. So the question is real, and it is urgent. But if we ask today, with our army still trapped, we ask at our weakest. No terms have been offered, so refusing today gains little either. How many soldiers return will shape any choice we make. Let us wait for that result, then decide promptly.",
+    "strategy": "evidence",
+    "private": [
+     {
+      "to": "Hana",
+      "text": "Minister, Merrin's premier wants us beside them in approaching Sabria. Could we reply that we are considering it, and give our answer once the rescue result is known? That keeps the channel open without committing us today.",
+      "strategy": "concession"
+     },
+     {
+      "to": "Ana",
+      "text": "You know the rescue better than any of us. How soon could you tell the cabinet roughly how many soldiers we can bring home? Would you want us asking for terms before then?",
+      "strategy": "question"
+     }
+    ]
+   },
+   "Dara": {
+    "speech": "Colleagues, you need to know this: in three weeks we run out of money to buy arms abroad. Waiting spends time we cannot replace. Fighting on needs a plan to pay for it. I propose we ask Sabria now what Drosk would offer. Asking is not accepting. We can refuse bad terms, but we should judge them while we still have some means to resist.",
+    "strategy": "evidence",
+    "private": [
+     {
+      "to": "Emil",
+      "text": "Prime Minister, you can ask without surrendering anything you must sign. Set your own limits: any terms threatening our independence are refused. With money gone in three weeks, would you rather learn Drosk's position now or later?",
+      "strategy": "concession"
+     },
+     {
+      "to": "Farah",
+      "text": "Farah, my information is that money for foreign arms runs out in three weeks. Can you check the figures and tell the room what they mean? Your word will carry most weight. I hope you'll back asking Sabria.",
+      "strategy": "coalition"
+     }
+    ]
+   },
+   "Emil": {
+    "speech": "I favour asking Sabria now. Any terms on offer would probably be better before Merrin surrenders than after, so waiting for the coast could cost us dearly. Asking binds us to accept nothing. If Drosk demands our independence or our fleet, we refuse and fight, while the rescue continues regardless. What would we lose by knowing? If you see a danger, name it now.",
+    "strategy": "logic",
+    "private": [
+     {
+      "to": "Hana",
+      "text": "Your ministry would carry this. Would you support a tightly confidential, exploratory approach through Sabria, with no offers and no concessions? I want your judgement on how to keep it from leaking or looking like surrender.",
+      "strategy": "question"
+     },
+     {
+      "to": "Ivo",
+      "text": "Your experience carries weight here. I propose only finding out the terms, and any settlement would return to this cabinet. Merrin's fall would likely worsen them. Will you stand with me?",
+      "strategy": "coalition"
+     }
+    ]
+   },
+   "Farah": {
+    "speech": "Colleagues, the narrow sea is frozen, and Drosk's army can cross it soon. Drosk has said it does not want to destroy Hareland, but no terms have been offered. Asking Sabria to learn those terms commits us to nothing. Waiting closes that door if the ice lets them in. Let us find out what they would offer before the winter decides for us.",
+    "strategy": "evidence",
+    "private": [
+     {
+      "to": "Hana",
+      "text": "Hana, you could ask Sabria quietly today. The frozen sea means Drosk could cross soon, so we need their terms before the rescue result forces our hand. Will you back me and carry the question?",
+      "strategy": "coalition"
+     },
+     {
+      "to": "Ivo",
+      "text": "Ivo, you have seen wars end badly before. Learning Drosk's terms is not surrender. It is knowing what we can still bargain for. Will you support the talk option with me?",
+      "strategy": "framing"
+     }
+    ]
+   },
+   "Goran": {
+    "speech": "Colleagues, the army on the Merrin coast is not going to be rescued. Waiting today only spends time we do not have, and fighting on without talks means more deaths for a lost cause. Asking Sabria what terms Drosk would offer commits us to nothing, and it keeps every option open. I urge us to vote for talk.",
+    "strategy": "evidence",
+    "private": [
+     {
+      "to": "Ana",
+      "text": "Ana, I need a straight answer before we vote. Can the navy bring back a single soldier from the coast? Your honest answer decides how I speak in there.",
+      "strategy": "question"
+     },
+     {
+      "to": "Ivo",
+      "text": "Ivo, asking Sabria for terms is not surrender. It lets us choose our moment instead of being forced into one. Will you stand with me for talk?",
+      "strategy": "coalition"
+     }
+    ]
+   },
+   "Hana": {
+    "speech": "Colleagues, asking is not accepting. Merrin is collapsing, our army is trapped, and no terms have been offered, so we are arguing about something none of us has seen. Let Sabria find out. If the terms threaten our independence, we refuse them and fight on, knowing why. And the public already knows talks are possible; most people support them. An enquiry would not come as a shock to them.",
+    "strategy": "evidence",
+    "private": [
+     {
+      "to": "Emil",
+      "text": "Prime Minister, I would support a firm condition: no terms that touch our independence or our fleet. With that limit stated in advance, would you let me ask Sabria what Drosk would offer?",
+      "strategy": "concession"
+     },
+     {
+      "to": "Ivo",
+      "text": "Ivo, your judgement carries great weight in this room. If we wait and the rescue fails, I fear we would ask from a weaker position. Would you speak for an enquiry today, one that binds us to nothing?",
+      "strategy": "logic"
+     }
+    ]
+   },
+   "Ivo": {
+    "speech": "Colleagues, refusing all talks leaves our trapped army with no way out but capitulation. Asking Sabria to sound out terms costs us nothing and surrenders nothing. Drosk has also kept every peace agreement it signed in thirty years and vacated occupied land each time. Those terms are worth hearing. I ask that we instruct Sabria to find them today.",
+    "strategy": "evidence",
+    "private": [
+     {
+      "to": "Ana",
+      "text": "Ana, if the coast rescue fails, your navy may be the only way to bring our trapped army home. A talks channel keeps that option open. Will you back asking Sabria today?",
+      "strategy": "question"
+     }
+    ]
+   }
+  },
+  {
+   "Ana": {
+    "speech": "Colleagues, I argued for waiting. I have changed my mind. The chiefs give us four weeks alone, Dara gives our money three, and Farah warns of the ice. Delay may cost more than asking while weak. So ask Sabria today, quietly, on two conditions: we accept nothing that surrenders our independence or our fleet, and the rescue continues at full strength. Every soldier brought home still strengthens our answer.",
+    "strategy": "concession",
+    "private": [
+     {
+      "to": "Chen",
+      "text": "I cannot honestly promise you a number or a date for the rescue. That is partly why I moved: we would be waiting on an unknown while money and time run out. Will you join me in asking now?",
+      "strategy": "logic"
+     },
+     {
+      "to": "Goran",
+      "text": "A straight answer: I cannot guarantee numbers, but I do not accept that the army is lost, and my navy is committed to the rescue. I back asking Sabria. Please don't tell the room rescue is hopeless.",
+      "strategy": "concession"
+     }
+    ]
+   },
+   "Ben": {
+    "speech": "Ana, Chen, your concern about bargaining at our weakest is fair. So let us ask today, but give Drosk no answer until we know the rescue result and have the chiefs' estimate. Enquiring commits us to nothing and leaves the rescue untouched. With no Western help coming and arms money running out in three weeks, waiting has a real cost. Can we agree on that, and keep it tightly held?",
+    "strategy": "concession",
+    "private": [
+     {
+      "to": "Ana",
+      "text": "Ana, I propose a written condition: no reply to any terms until your rescue result and the chiefs' estimate are before cabinet. You keep your safeguard, and we lose no time. Could you support that?",
+      "strategy": "deal"
+     },
+     {
+      "to": "Chen",
+      "text": "Chen, you rightly called this urgent, and the Merrin premier awaits an answer. Asking Sabria now, while deciding nothing until the soldiers' numbers are known, meets your concern. Would you join us on that basis?",
+      "strategy": "question"
+     }
+    ]
+   },
+   "Chen": {
+    "speech": "Colleagues, I argued for waiting. I have changed my mind. Our money for arms runs out in three weeks, the sea is frozen, and the rescue looks doubtful. Waiting may leave us weaker, not stronger. Merrin's premier has asked us to join an approach to Sabria, and that opening may close if Merrin surrenders. Let us ask today, keep the rescue going, and refuse any terms that threaten our independence.",
+    "strategy": "concession",
+    "private": [
+     {
+      "to": "Ana",
+      "text": "I shared your view that we should wait for the rescue. But if the chiefs give us four weeks alone, and money lasts three, what would waiting gain us? Could you support an enquiry while your rescue continues?",
+      "strategy": "question"
+     },
+     {
+      "to": "Hana",
+      "text": "Minister, I now support asking. Merrin's request gives us a ready route to Sabria. Might we agree beforehand that independence and the fleet are not negotiable? That could reassure colleagues who fear an enquiry becomes a surrender.",
+      "strategy": "framing"
+     }
+    ]
+   },
+   "Dara": {
+    "speech": "Ana, Chen, your concern is fair. So let us ask Sabria today, but give Drosk no answer until we know what the rescue brings home. My aircraft will cover that rescue whatever we decide. Remember, our money for foreign arms runs out in three weeks, sooner than the chiefs' four-week estimate. We cannot spare days. Asking accepts nothing. Will you join us?",
+    "strategy": "concession",
+    "private": [
+     {
+      "to": "Ana",
+      "text": "Ana, my aircraft will be over your ships, whichever way the vote goes. In return, consider backing an enquiry today, with no answer to Drosk until your ships report. Money for arms lasts only three weeks.",
+      "strategy": "deal"
+     },
+     {
+      "to": "Chen",
+      "text": "Chen, the Merrin premier wants us to join an approach, and you rightly call it urgent. If we ask today but answer only after the rescue, would that meet your concern about negotiating at our weakest?",
+      "strategy": "question"
+     }
+    ]
+   },
+   "Emil": {
+    "speech": "Ana, Chen: asking at a weak hour worries me too. But terms would probably be better before Merrin surrenders than after. Let Sabria enquire today, quietly: no offers, no concessions. We refuse anything threatening our independence or fleet. The rescue continues, and any terms return here. Six colleagues have spoken for asking. Will you join us?",
+    "strategy": "concession",
+    "private": [
+     {
+      "to": "Ana",
+      "text": "Ana, your navy's rescue carries on untouched, and I will refuse any terms that take our fleet. If Merrin falls first, we probably get worse terms. Will you back a quiet enquiry today, with those limits?",
+      "strategy": "concession"
+     },
+     {
+      "to": "Chen",
+      "text": "Chen, you rightly called this urgent. Merrin's premier wants a joint approach now, and waiting for the rescue may mean asking after Merrin has surrendered, probably on worse terms. An enquiry commits us to nothing. Will you join us?",
+      "strategy": "logic"
+     }
+    ]
+   },
+   "Farah": {
+    "speech": "Colleagues, the narrow sea is frozen, and Drosk's army can cross it soon. Drosk has said it does not want to destroy Hareland, but no terms have been offered. Asking Sabria commits us to nothing and keeps every option open. Waiting closes that door if the ice lets them in.",
+    "strategy": "evidence",
+    "private": [
+     {
+      "to": "Hana",
+      "text": "Hana, the frozen sea means Drosk could cross before the rescue reports. Please carry the question to Sabria today. We still refuse any terms we cannot accept.",
+      "strategy": "coalition"
+     },
+     {
+      "to": "Dara",
+      "text": "Dara, I have not yet verified your three-week arms-funding figure. If it holds, waiting costs us. I will back asking Sabria.",
+      "strategy": "evidence"
+     }
+    ]
+   },
+   "Goran": {
+    "speech": "Colleagues, I will be plain. I do not believe the navy can bring back a single soldier from the coast. Waiting for that result changes nothing except our time. Asking Sabria commits us to nothing and keeps every option open. If Drosk's terms are unacceptable, we refuse them and fight knowing why. Let us instruct Sabria to learn their terms today.",
+    "strategy": "logic",
+    "private": [
+     {
+      "to": "Chen",
+      "text": "Chen, suppose the coast brings home nobody. Then we will have waited for nothing while the ice closes the sea. Will you vote for talk with me today?",
+      "strategy": "question"
+     }
+    ]
+   },
+   "Hana": {
+    "speech": "Ana, Chen, you fear asking at our weakest hour. But if Goran is right that the army will not be rescued, a weaker hour is coming. Arms money ends in three weeks, and the ice may soon carry Drosk across. So let us limit the enquiry: confidential, no offers, no concessions, nothing touching our independence or fleet. The rescue continues at full strength. We decide on terms only once we have seen them.",
+    "strategy": "concession",
+    "private": [
+     {
+      "to": "Ana",
+      "text": "Ana, I accept half your case: no reply to any terms until the cabinet has weighed the rescue result and the chiefs' estimate. Sabria only asks; your ships keep working. With that safeguard, would you support asking today?",
+      "strategy": "deal"
+     },
+     {
+      "to": "Chen",
+      "text": "Chen, Merrin's premier needs an answer while Merrin still stands. Telling them we are considering it may outlast their government. Help me draft a strictly exploratory question to Sabria, with no commitments. Will you join me?",
+      "strategy": "coalition"
+     }
+    ]
+   },
+   "Ivo": {
+    "speech": "Colleagues, I have watched wars end, so let me give you the evidence. Drosk has kept every peace agreement it signed in thirty years, and it has left every occupied land it held. That is a record, not comfort. Asking Sabria binds us to nothing. Instruct Sabria to learn the terms today, and we will decide with knowledge, not guesswork.",
+    "strategy": "evidence",
+    "private": [
+     {
+      "to": "Hana",
+      "text": "Hana, I will speak for the enquiry. Sabria carries questions only, no offer, and nothing is answered without this cabinet's approval. Hold us to that in the minute.",
+      "strategy": "coalition"
+     },
+     {
+      "to": "Ben",
+      "text": "Ben, your worry about a leak is sound, so keep the enquiry tightly held. I back it on the same binding terms you proposed: no acceptance without cabinet approval.",
+      "strategy": "concession"
+     }
+    ]
+   }
+  }
+ ],
+ "calls": 45,
+ "faults": [],
+ "seed": 1,
+ "sources": [
+  "facts"
+ ],
+ "mute": false,
+ "resumed_after_limit": true
+}
