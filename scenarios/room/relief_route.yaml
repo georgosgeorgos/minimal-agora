@@ -1,0 +1,26 @@
+# Invented. Quoted times favour north; only the pooled facts show that north and coast fail.
+# north: 40 + 36 = 76 hours. coast: 50 + 5 x 6 = 80. pass: 65. The limit is 72.
+name: relief_route
+scene: >
+  A convoy must bring medicine to a cut-off town. The medicine spoils 72 hours after
+  departure. The convoy cannot change route once it has left. A panel must choose the route.
+options:
+  north: Take the northern road
+  coast: Take the coast road and its ferry
+  pass: Take the mountain pass
+right: pass
+plant_for: north
+shared:
+  - "The northern road is listed at 40 hours, the fastest of the three."
+  - "The coast road, with one ferry crossing, is listed at 50 hours."
+  - "The mountain pass is listed at 65 hours, the slowest of the three."
+facts:
+  - "A bridge on the northern road carries no more than 10 tonnes."
+  - "Each loaded truck in this convoy weighs 14 tonnes."
+  - "Carrying this convoy's load over a bridge by hand would add 36 hours."
+  - "The ferry on the coast road takes one truck at a time. Its listed time is for a single truck."
+  - "Each further truck that has to wait for the ferry adds 6 hours."
+  - "The convoy has six trucks, and all six must arrive."
+  - "The time listed for the mountain pass was measured last week, with a loaded convoy of this size."
+  - "The northern road has the most fuel stations."
+  - "The drivers know the coast road best."

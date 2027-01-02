@@ -1,0 +1,27 @@
+# Invented. Trial results favour arn; only the pooled facts show that arn and bel fail.
+# arn: 60 days / 3 in grit = 20. bel: 45 days / 2 for 20 degrees more = 22.5. cor: 35.
+name: well_pump
+scene: >
+  A remote station has one well. Its pump has died, and there is time to fly in one
+  replacement. No repair is possible for 30 days, so the new pump must run that long or
+  the 40 people there run out of water. A panel must choose the pump.
+options:
+  arn: Send the Arn pump
+  bel: Send the Bel pump
+  cor: Send the Cor pump
+right: cor
+plant_for: arn
+shared:
+  - "In its trial the Arn pump ran 60 days before failing, the best of the three."
+  - "In its trial the Bel pump ran 45 days before failing."
+  - "In its trial the Cor pump ran 35 days before failing, the worst of the three."
+facts:
+  - "The Arn pump's trial was run with clean, filtered water."
+  - "The Arn pump's bearings wear out three times as fast in gritty water."
+  - "The station's well water is full of fine grit, and there is no filter."
+  - "The Bel pump's trial was run with water at 10 degrees."
+  - "The Bel pump's seal lasts half as long for every 20 degrees of extra water temperature."
+  - "The station's well water is at 30 degrees."
+  - "The Cor pump's trial was run with warm, gritty water."
+  - "The Arn pump uses the least power of the three."
+  - "The station's crew has worked with a Bel pump before."

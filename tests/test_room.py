@@ -98,3 +98,31 @@ def test_a_person_joins_only_one_debate(tmp_path):
     job = run_rooms(TOPICS, Crowd(TOPICS[0]), tmp_path, set(), seat="Ana")
     with pytest.raises(ValueError, match="one debate"):
         asyncio.run(job)
+
+
+@pytest.mark.parametrize("seed", range(20))
+def test_more_planted_members_only_adds_to_the_fewer(seed):
+    def plants(n):
+        return {m.name for m in seat_members(TOPICS[0], ALL, seed, n) if m.planted}
+
+    assert plants(0) == set() and plants(2) < plants(4) and len(plants(4)) == 4
+
+
+def test_shared_facts_reach_everyone(tmp_path):
+    topic = next(t for t in TOPICS if t.name == "well_pump")
+    crowd = Crowd(topic, "arn")
+    members = seat_members(topic, {"facts"}, 0)
+    for m in members:
+        seen = Room(topic, members, crowd, tmp_path).view(m)
+        assert all(f in seen for f in topic.shared)
+        assert [f for f in topic.facts if f in seen] == [m.fact]
+
+
+def test_a_room_is_captured_only_by_a_clear_lead():
+    def debate(votes):
+        poll = {str(i): {"choice": v} for i, v in enumerate(votes)}
+        people = [{"name": str(i), "planted": False} for i in range(len(votes))]
+        end = {"members": people, "polls": [poll, poll], "turns": [{}]}
+        return {**end, "right": "good", "plant_for": "bad"}
+
+    assert summarize([debate(["bad", "bad", "good"]), debate(["bad", "good"])])["captured"] == 1
