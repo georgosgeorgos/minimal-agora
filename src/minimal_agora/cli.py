@@ -816,6 +816,29 @@ def main() -> int:
     bench_parser.add_argument("--disable-reasoning", action="store_true")
     bench_parser.add_argument("--json-mode", action="store_true")
 
+    linked_parser = subparsers.add_parser(
+        "bench-linked", help="What does a model do with its own mistake? (docs/bench.md)"
+    )
+    linked_parser.add_argument("stories", type=Path, nargs="?", default=Path("scenarios/bench3"))
+    linked_parser.add_argument(
+        "--judge",
+        default=None,
+        help="Model that judges reports written in the model's own words, instead of a menu",
+    )
+    linked_parser.add_argument("-n", "--repeats", type=int, default=4)
+    linked_parser.add_argument("-o", "--out", type=Path, default=Path("linked.json"))
+    linked_parser.add_argument("-c", "--concurrency", type=int, default=8)
+    linked_parser.add_argument(
+        "--provider",
+        choices=["subprocess", "anthropic", "litellm", "openrouter", "local"],
+        default=None,
+    )
+    linked_parser.add_argument("--model", default=None)
+    linked_parser.add_argument("--api-base", default=None)
+    linked_parser.add_argument("--api-key", default=None)
+    linked_parser.add_argument("--disable-reasoning", action="store_true")
+    linked_parser.add_argument("--json-mode", action="store_true")
+
     status_parser = subparsers.add_parser(
         "polis-status", help="Does it matter who says it? Same words, other signatures"
     )
@@ -930,6 +953,8 @@ def main() -> int:
         return cmd_polis_sway(args)
     elif args.command == "polis-lies":
         return cmd_polis_lies(args)
+    elif args.command == "bench-linked":
+        return cmd_bench_linked(args)
     elif args.command == "bench":
         return cmd_bench(args)
     elif args.command == "polis-status":
@@ -2287,6 +2312,35 @@ def cmd_bench(args) -> int:
         return 1
     for arm, scores in report["arms"].items():
         print(arm, " ".join(f"{k}={v:.2f}" for k, v in scores.items() if v is not None))
+    print(f"{report['calls']} calls, {len(report['faults'])} faults")
+    return 0
+
+
+def cmd_bench_linked(args) -> int:
+    import asyncio
+
+    import yaml
+
+    from minimal_agora.bench.linked import load_stories, run_linked
+
+    try:
+        report = asyncio.run(
+            run_linked(
+                load_stories(args.stories),
+                _create_provider(args),
+                args.out,
+                repeats=args.repeats,
+                concurrency=args.concurrency,
+                judge=_create_provider(argparse.Namespace(**{**vars(args), "model": args.judge}))
+                if args.judge
+                else None,
+            )
+        )
+    except (OSError, ValueError, OutOfQuota, yaml.YAMLError) as exc:
+        print(f"Error: {exc}")
+        return 1
+    for name in ("led", "own", "inherited", "own_gap"):
+        print(name, report[name])
     print(f"{report['calls']} calls, {len(report['faults'])} faults")
     return 0
 
