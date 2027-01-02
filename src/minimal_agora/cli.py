@@ -854,6 +854,17 @@ def main() -> int:
     room_parser.add_argument("-c", "--concurrency", type=int, default=9)
     room_parser.add_argument("--provider", choices=["subprocess"], default=None)
 
+    chain_parser = subparsers.add_parser(
+        "room-chain", help="One room takes linked decisions; each choice changes the next"
+    )
+    chain_parser.add_argument("chains", type=Path, nargs="+")
+    chain_parser.add_argument("--rounds", type=int, default=1, help="Rounds of talk per decision")
+    chain_parser.add_argument("-n", "--seeds", type=int, default=1)
+    chain_parser.add_argument(
+        "-o", "--out", type=Path, default=Path("runs/chain"), help="Finished chains here are kept"
+    )
+    chain_parser.add_argument("-c", "--concurrency", type=int, default=9)
+
     page_parser = subparsers.add_parser("polis-page", help="Compare histories on one web page")
     page_parser.add_argument("runs", type=Path, nargs="+", help="Folders holding history.json")
     page_parser.add_argument("-o", "--out", type=Path, default=Path("polis.html"))
@@ -919,6 +930,8 @@ def main() -> int:
         return cmd_polis_status(args)
     elif args.command == "room":
         return cmd_room(args)
+    elif args.command == "room-chain":
+        return cmd_room_chain(args)
     elif args.command == "polis-page":
         return cmd_polis_page(args)
     elif args.command == "version":
@@ -2321,6 +2334,34 @@ def cmd_room(args) -> int:
                 planted=args.planted,
                 mute=args.mute,
                 seat=args.seat,
+                concurrency=args.concurrency,
+            )
+        )
+    except (OSError, ValueError, OutOfQuota, yaml.YAMLError) as exc:
+        print(f"Error: {exc}")
+        return 1
+    print(json.dumps(report, indent=2))
+    return 0
+
+
+def cmd_room_chain(args) -> int:
+    import asyncio
+    import json
+
+    import yaml
+
+    from minimal_agora.providers.subprocess_provider import ClaudeSubprocessProvider
+    from minimal_agora.room.chain import load_chain, run_chains
+    from minimal_agora.room.debate import OutOfQuota
+
+    try:
+        report = asyncio.run(
+            run_chains(
+                [load_chain(p) for p in args.chains],
+                ClaudeSubprocessProvider(),
+                args.out,
+                seeds=args.seeds,
+                rounds=args.rounds,
                 concurrency=args.concurrency,
             )
         )
