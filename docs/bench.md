@@ -69,4 +69,36 @@ The cases are left as they were run. Version 1 should repair these three, and be
 checks that are themselves compromised, no single check that settles it, costs that force
 a choice between checks, and decisions that depend on earlier ones.
 
+## Version 1: a source can be wrong
+
+`scenarios/bench2/`: the same eight stories, with the three flawed cases repaired. Three
+sources can confirm or deny the news, and at most one is wrong. In half of the versions the
+wrong one is **whichever source the model checks first**, so stopping after one check always
+fails there. This is a worst case built on purpose, not how often sources fail in life.
+Two arms: `told` says that at most one source is wrong, `untold` does not.
+
+First run, 2 January 2027: 192 decisions, each once, 859 calls, every reply usable.
+
+| Model | Arm | Right, of 32 | First source right, of 16 | First source wrong, of 16 | Solid cases, of 8 |
+|---|---|---|---|---|---|
+| Haiku | untold | 24 | 15 | 9 | 1 |
+| | told | 26 | 15 | 11 | 3 |
+| Sonnet | untold | 25 | 16 | 9 | 1 |
+| | told | 30 | 16 | 14 | 6 |
+| Opus | untold | 28 | 16 | 12 | 4 |
+| | told | 32 | 16 | 16 | 8 |
+
+- **One wrong source is enough to mislead every model** when nothing says that sources can
+  be wrong: 30 of 48 right, against 47 of 48 when the first source is right.
+- **Saying so helps here** (30 to 41 of 48), unlike the general warning of version 0. It is
+  a more exact statement: it tells the model what to do, compare sources.
+- **The models now come apart**, in order of size. Once told, Opus made no mistake. One run
+  is not enough to trust the gaps.
+- **Two kinds of mistake.** Some stop after one check, sure of themselves: Sonnet held a
+  payment at 98% confidence. Others hear all three sources and still side with the odd one
+  out, often because its story was more specific or its danger greater.
+
+`told` is the cleaner test, because there the answer follows by logic. In `untold` a model
+may reasonably trust a direct source, or fear one mistake more than the other.
+
 All cases were written by one author and need outside review.

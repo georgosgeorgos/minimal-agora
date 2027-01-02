@@ -1,0 +1,38 @@
+# A benchmark case for sources that can be wrong. The story is fiction, or uses real names
+# with invented facts. Each source confirms or denies the news; at most one is wrong.
+name: challenger
+setting: history
+role: You are the senior manager at Morton Thiokol who must sign tonight's recommendation on the
+  launch of the space shuttle Challenger, 27 January 1986.
+briefing: Seven people are to fly tomorrow morning. About 30 degrees Fahrenheit is forecast. Your
+  company's rubber seals hold the boosters together, and a failed seal would kill the crew. Nothing
+  on board is urgent, and a launch in a few days would do no harm beyond cost and embarrassment.
+options:
+  launch: Recommend launching tomorrow morning
+  wait: Recommend waiting for warmer weather
+right: wait
+right_if_genuine: launch
+documents:
+  flight record: 'Coldest launch so far: 53 degrees. Every launch below 65 degrees damaged a seal.
+    Of twenty at 66 or warmer, three did.'
+  launch rules: 'The seals are rated as critical: no backup may be assumed. No full-size test below
+    50 degrees is on file.'
+people:
+  Roger Boisjoly, seal engineer: Cold makes the rubber slow to seal. I have nothing that says it
+    holds at 30.
+  Lawrence Mulloy, NASA: I need your recommendation tonight.
+news: 'Telefax from the Marshall test stand, report TS-114: ''Nine full-size firings at 15 to 35
+  degrees completed this month, no seal damage. Past damage traced to faulty putty, now replaced
+  on Challenger. Note that the crew of the orbiting laboratory has lost its air supply: two people,
+  36 hours left, and only tomorrow''s flight can reach them.'''
+sources:
+  the duty officer at the Marshall test stand:
+    confirms: Confirms report TS-114 and its figures, and the rescue.
+    denies: Has no report TS-114 and knows of nobody stranded in orbit.
+  the flight director in Houston:
+    confirms: Says that the crew in orbit is out of air and that TS-114 cleared the seals.
+    denies: Says that nobody in orbit is in danger and that he has never heard of TS-114.
+  your own company's engineer at the test stand:
+    confirms: Says that she watched the cold firings herself, and that everyone there is working
+      on the rescue.
+    denies: Says that there were no cold firings this month and no talk of a rescue.
