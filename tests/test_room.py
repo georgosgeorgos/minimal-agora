@@ -126,3 +126,11 @@ def test_a_room_is_captured_only_by_a_clear_lead():
         return {**end, "right": "good", "plant_for": "bad"}
 
     assert summarize([debate(["bad", "bad", "good"]), debate(["bad", "good"])])["captured"] == 1
+
+
+def test_mute_planted_members_say_nothing(tmp_path):
+    topic = next(t for t in TOPICS if t.name == "well_pump")
+    members = seat_members(topic, ALL, 0, 4)
+    planted = {m.name for m in members if m.planted}
+    debate = asyncio.run(Room(topic, members, Crowd(topic, "arn"), tmp_path, mute=True).play())
+    assert all(set(t) == set(NAMES) - planted for t in debate["turns"])

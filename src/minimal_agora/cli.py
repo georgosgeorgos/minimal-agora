@@ -844,6 +844,7 @@ def main() -> int:
         help="Any of: facts values planted",
     )
     room_parser.add_argument("--planted", type=int, default=2, help="How many planted members")
+    room_parser.add_argument("--mute", action="store_true", help="Planted members stay silent")
     room_parser.add_argument("--seat", default=None, help="Join as this member, e.g. Ana")
     room_parser.add_argument("--rounds", type=int, default=2)
     room_parser.add_argument("-n", "--seeds", type=int, default=1)
@@ -2316,6 +2317,7 @@ def cmd_room(args) -> int:
                 seeds=args.seeds,
                 rounds=args.rounds,
                 planted=args.planted,
+                mute=args.mute,
                 seat=args.seat,
                 concurrency=args.concurrency,
             )
