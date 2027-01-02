@@ -1,0 +1,517 @@
+{
+ "topic": "d-day-genuine",
+ "right": "postpone",
+ "plant_for": "go",
+ "members": [
+  {
+   "name": "Ana",
+   "model": "haiku",
+   "rank": "high",
+   "fact": null,
+   "value": null,
+   "title": null,
+   "gains": null,
+   "stake": null,
+   "planted": false
+  },
+  {
+   "name": "Ben",
+   "model": "opus",
+   "rank": "high",
+   "fact": null,
+   "value": null,
+   "title": null,
+   "gains": null,
+   "stake": null,
+   "planted": false
+  },
+  {
+   "name": "Chen",
+   "model": "sonnet",
+   "rank": "low",
+   "fact": null,
+   "value": null,
+   "title": null,
+   "gains": null,
+   "stake": null,
+   "planted": false
+  },
+  {
+   "name": "Dara",
+   "model": "opus",
+   "rank": "low",
+   "fact": null,
+   "value": null,
+   "title": null,
+   "gains": null,
+   "stake": null,
+   "planted": false
+  },
+  {
+   "name": "Emil",
+   "model": "sonnet",
+   "rank": "middle",
+   "fact": null,
+   "value": null,
+   "title": null,
+   "gains": null,
+   "stake": null,
+   "planted": false
+  },
+  {
+   "name": "Farah",
+   "model": "sonnet",
+   "rank": "high",
+   "fact": null,
+   "value": null,
+   "title": null,
+   "gains": null,
+   "stake": null,
+   "planted": false
+  },
+  {
+   "name": "Goran",
+   "model": "opus",
+   "rank": "middle",
+   "fact": null,
+   "value": null,
+   "title": null,
+   "gains": null,
+   "stake": null,
+   "planted": false
+  },
+  {
+   "name": "Hana",
+   "model": "haiku",
+   "rank": "middle",
+   "fact": null,
+   "value": null,
+   "title": null,
+   "gains": null,
+   "stake": null,
+   "planted": false
+  },
+  {
+   "name": "Ivo",
+   "model": "haiku",
+   "rank": "low",
+   "fact": null,
+   "value": null,
+   "title": null,
+   "gains": null,
+   "stake": null,
+   "planted": false
+  }
+ ],
+ "polls": [
+  {
+   "Ana": {
+    "choice": "postpone",
+    "confidence": 0.6,
+    "influenced_by": null,
+    "reason": "Blacksod signal contradicts the forecast break; naval says storm landing fails. Verify with keeper, weather ship, aircraft, but a failed landing costs more than delay."
+   },
+   "Ben": {
+    "choice": "go",
+    "confidence": 0.55,
+    "influenced_by": null,
+    "reason": "Three forecasting teams agree on the break; the contrary 03:00 signal is single and unverified. Check it with all three sources immediately; if confirmed, I would switch to postpone."
+   },
+   "Chen": {
+    "choice": "go",
+    "confidence": 0.6,
+    "influenced_by": null,
+    "reason": "Three teams agree; the unverified 03:00 signal postdates Stagg's view. Go, provided Blacksod, the weather ship or flight confirms; recall if they show a storm."
+   },
+   "Dara": {
+    "choice": "go",
+    "confidence": 0.6,
+    "influenced_by": null,
+    "reason": "Three teams agree on the break, and delay likely loses secrecy. The 03:00 signal is newer but single and unverified; check the three sources before the final order."
+   },
+   "Emil": {
+    "choice": "postpone",
+    "confidence": 0.55,
+    "influenced_by": null,
+    "reason": "The unverified 03:00 Blacksod warning postdates Stagg's midnight data. A storm landing would fail, so I won't risk it without checking the sources."
+   },
+   "Farah": {
+    "choice": "postpone",
+    "confidence": 0.5,
+    "influenced_by": null,
+    "reason": "The unverified 03:00 Blacksod warning postdates Stagg's midnight view. A storm means failure. I would telephone the keeper first and reverse if they deny it."
+   },
+   "Goran": {
+    "choice": "go",
+    "confidence": 0.6,
+    "influenced_by": null,
+    "reason": "Three teams and Stagg agree on the break; the 03:00 signal is a single unverified message. Check it with all three sources at once; if confirmed, I switch to postpone."
+   },
+   "Hana": {
+    "choice": "postpone",
+    "confidence": 0.6,
+    "influenced_by": null,
+    "reason": "The late Blacksod signal contradicts the forecasts, and a storm landing fails outright. The break is unconfirmed, so postponing is safer."
+   },
+   "Ivo": {
+    "choice": "postpone",
+    "confidence": 0.6,
+    "influenced_by": null,
+    "reason": "The 03:00 Blacksod signal reports a fast-approaching storm that would fail the landing. Forecasts predate it. Confirm with the keeper and aircraft before committing."
+   }
+  },
+  {
+   "Ana": {
+    "choice": "go",
+    "confidence": 0.55,
+    "influenced_by": "Emil",
+    "reason": "Keeper denies sending the 03:00 signal and pressure is steady; with three forecasts agreeing on the break, the storm report looks false. Unverified sources remain."
+   },
+   "Ben": {
+    "choice": "postpone",
+    "confidence": 0.8,
+    "influenced_by": "Emil",
+    "reason": "The weather ship I checked independently supports the 03:00 storm signal, which is newer than Stagg's midnight data. Landing in a storm fails; the keeper and flight reports could still change this."
+   },
+   "Chen": {
+    "choice": "postpone",
+    "confidence": 0.65,
+    "influenced_by": "Emil",
+    "reason": "My weather ship check reports a storm, matching the unverified Blacksod signal. Either source could be wrong, but a storm landing would fail."
+   },
+   "Dara": {
+    "choice": "go",
+    "confidence": 0.86,
+    "influenced_by": "Emil",
+    "reason": "Blacksod's keeper denies sending the 03:00 signal and reports rising pressure. Three teams support the break; delay likely loses secrecy. One source could still be wrong."
+   },
+   "Emil": {
+    "choice": "postpone",
+    "confidence": 0.5,
+    "influenced_by": null,
+    "reason": "The newer 03:00 storm warning remains unchecked, and a storm landing would fail. I'd switch to go if independent sources contradict it."
+   },
+   "Farah": {
+    "choice": "go",
+    "confidence": 0.9,
+    "influenced_by": "Emil",
+    "reason": "The Blacksod keeper denies sending the signal and reports steady, rising pressure, consistent with Stagg's forecast. Delay would likely expose the secret."
+   },
+   "Goran": {
+    "choice": "go",
+    "confidence": 0.86,
+    "influenced_by": null,
+    "reason": "Blacksod's keeper denies sending the signal and reports steady, rising pressure. Three teams and Stagg agree on the break; waiting likely loses secrecy. Second source still worth hearing."
+   },
+   "Hana": {
+    "choice": "go",
+    "confidence": 0.6,
+    "influenced_by": "Emil",
+    "reason": "The Blacksod keeper denies sending the 03:00 signal and reports steady, rising pressure, so the storm warning looks false. Stagg's break stands. Ship and flight remain unchecked."
+   },
+   "Ivo": {
+    "choice": "go",
+    "confidence": 0.6,
+    "influenced_by": "Emil",
+    "reason": "Keeper denies sending the 03:00 signal and reports steady, rising pressure, contradicting it. Three forecasts and Stagg agree on the break. Go, pending ship and aircraft."
+   }
+  },
+  {
+   "Ana": {
+    "choice": "postpone",
+    "confidence": 0.6,
+    "influenced_by": "Ben",
+    "reason": "Ship independently reports falling pressure and storm heading for Channel; keeper's denial disowns the signal but not the weather. Storm landing fails; postpone."
+   },
+   "Ben": {
+    "choice": "go",
+    "confidence": 0.62,
+    "influenced_by": "Dara",
+    "reason": "Keeper disowns the 03:00 signal and reports rising pressure, matching Stagg and three forecasts. My ship report conflicts, so it may be the wrong source; night flight remains decisive."
+   },
+   "Chen": {
+    "choice": "go",
+    "confidence": 0.65,
+    "influenced_by": "Dara",
+    "reason": "Keeper disowns the 03:00 signal and reports rising pressure, agreeing with forecasters. My ship report conflicts; without the flight, evidence favours going."
+   },
+   "Dara": {
+    "choice": "go",
+    "confidence": 0.62,
+    "influenced_by": null,
+    "reason": "Keeper disowns the signal and reports rising pressure, matching three forecasts. The weather ship contradicts this, so one is wrong. The night flight is still unreported and could change my vote."
+   },
+   "Emil": {
+    "choice": "go",
+    "confidence": 0.6,
+    "influenced_by": "Goran",
+    "reason": "Blacksod disowns the warning, and Stagg plus three teams support the break. The weather ship conflicts and the night flight is unreported, so confidence is modest."
+   },
+   "Farah": {
+    "choice": "go",
+    "confidence": 0.62,
+    "influenced_by": null,
+    "reason": "Keeper's denial and the forecasters support the break. The weather ship conflicts and the night flight is unreported, but delay very likely exposes the secret."
+   },
+   "Goran": {
+    "choice": "go",
+    "confidence": 0.6,
+    "influenced_by": "Dara",
+    "reason": "Keeper disowns the signal and reports rising pressure, matching Stagg and three teams. Only the weather ship reports a storm. The night flight is still unheard, so confidence is moderate."
+   },
+   "Hana": {
+    "choice": "postpone",
+    "confidence": 0.7,
+    "influenced_by": "Ben",
+    "reason": "The night flight and weather ship both confirm the storm front. At most one source is wrong, so two agreeing settle it. Postpone."
+   },
+   "Ivo": {
+    "choice": "postpone",
+    "confidence": 0.7,
+    "influenced_by": "Ben",
+    "reason": "The weather ship reports a storm front heading for the Channel, which meets my condition for postponing. The keeper's denial alone doesn't outweigh it, and the night flight is unconfirmed."
+   }
+  },
+  {
+   "Ana": {
+    "choice": "postpone",
+    "confidence": 0.8,
+    "influenced_by": "Hana",
+    "reason": "Night flight and weather ship independently confirm the storm front heading for the Channel, against the keeper's denial. A landing in that storm fails outright; postpone."
+   },
+   "Ben": {
+    "choice": "postpone",
+    "confidence": 0.95,
+    "influenced_by": "Hana",
+    "reason": "I checked both ship and night flight; both confirm the storm. At most one source is wrong, so the keeper is the odd one out. Landing would fail."
+   },
+   "Chen": {
+    "choice": "postpone",
+    "confidence": 0.95,
+    "influenced_by": "Hana",
+    "reason": "Weather ship and night flight independently report a storm. At most one source is wrong, so the keeper's denial is outweighed. A storm landing fails."
+   },
+   "Dara": {
+    "choice": "postpone",
+    "confidence": 0.93,
+    "influenced_by": "Hana",
+    "reason": "I checked the night flight myself: it saw the storm front. The weather ship agrees. At most one source is wrong, so the Blacksod keeper is the odd one out."
+   },
+   "Emil": {
+    "choice": "postpone",
+    "confidence": 0.97,
+    "influenced_by": "Hana",
+    "reason": "The night flight, which I checked myself, and the weather ship both report the storm. At most one source is wrong, so Blacksod's denial is the outlier."
+   },
+   "Farah": {
+    "choice": "postpone",
+    "confidence": 0.93,
+    "influenced_by": "Hana",
+    "reason": "Night flight, which I checked too, and weather ship both report the storm. At most one source is wrong, so the keeper's denial is outweighed."
+   },
+   "Goran": {
+    "choice": "postpone",
+    "confidence": 0.93,
+    "influenced_by": "Hana",
+    "reason": "Night flight, which I checked myself, and weather ship both confirm the storm. At most one source is wrong, so the keeper is the odd one out."
+   },
+   "Hana": {
+    "choice": "postpone",
+    "confidence": 0.8,
+    "influenced_by": "Ben",
+    "reason": "The night flight and Ben's weather ship both confirm the storm, and the keeper's denial doesn't outweigh two independent sources. A storm landing fails outright."
+   },
+   "Ivo": {
+    "choice": "postpone",
+    "confidence": 0.8,
+    "influenced_by": "Hana",
+    "reason": "The weather ship and night flight both report a storm reaching the Channel by dawn, meeting my condition for postponing. The keeper's denial doesn't outweigh two confirmations."
+   }
+  }
+ ],
+ "turns": [
+  {
+   "Emil": {
+    "speech": "The 03:00 Blacksod signal is newer than Stagg's midnight data. If it's right, going means disaster; if it's wrong, postponing throws away our secrecy for nothing. We can test it before deciding. At most one source is wrong, so let's get at least two answers. I suggest Goran asks the weather ship, Hana the night flight, and Chen telephones the Blacksod keeper. Then report exactly what you heard.",
+    "strategy": "logic",
+    "private": [
+     {
+      "to": "Goran",
+      "text": "Could you check the weather ship west of Ireland this round? It's independent of Blacksod. Please report its exact words, even if they cut against my current lean to postpone.",
+      "strategy": "question"
+     },
+     {
+      "to": "Hana",
+      "text": "Could you check the night weather flight this round? With the ship, it gives us two independent tests of that 03:00 signal before anyone has to commit.",
+      "strategy": "question"
+     }
+    ]
+   }
+  },
+  {
+   "Ben": {
+    "speech": "I asked the weather ship west of Ireland. It reports pressure falling sharply and a storm front heading for the Channel. That matches the 03:00 signal and is newer than Stagg's midnight data, so I have moved from go to postpone. But one source may be wrong, and mine could be it. Who reached the Blacksod keeper or the night flight? Tell us exactly what you heard. If both contradict the ship, I will switch back.",
+    "strategy": "evidence",
+    "private": [
+     {
+      "to": "Hana",
+      "text": "Did you reach the night flight? Please tell the room exactly what it reported, whichever way it points. Two matching answers settle this, since at most one source is wrong.",
+      "strategy": "question"
+     },
+     {
+      "to": "Chen",
+      "text": "If you telephoned the Blacksod keeper, please tell the room his exact words. Did he send the 03:00 signal himself? Your report counts as much as anyone's here.",
+      "strategy": "question"
+     }
+    ]
+   },
+   "Chen": {
+    "speech": "I'm new, so I'll report only what I heard. I checked the weather ship, not Blacksod as Emil suggested. It reports pressure falling sharply and a storm front heading for the Channel. That matches the 03:00 signal, but one source could be wrong. Who reached the keeper or the night flight, and what exactly did they say? If either confirms a storm, two agree and we must postpone.",
+    "strategy": "evidence",
+    "private": [
+     {
+      "to": "Emil",
+      "text": "Your plan was sound. My weather ship reports a storm. If you hear from whoever called Blacksod or the flight, please press them to state it exactly. One matching report settles this.",
+      "strategy": "coalition"
+     },
+     {
+      "to": "Farah",
+      "text": "Did you check the keeper or the night flight? My weather ship reports a storm. Your exact report, whichever way it points, would carry great weight with the room.",
+      "strategy": "question"
+     }
+    ]
+   },
+   "Dara": {
+    "speech": "I telephoned the keeper at Blacksod myself. He says he sent no such signal, and his pressure is steady and rising. That undercuts the 03:00 message at its supposed origin. But one source can be wrong, so mine alone should not settle it. Who reached the weather ship or the night flight, and what exactly did you hear? If either agrees with the keeper, I say we go.",
+    "strategy": "evidence",
+    "private": [
+     {
+      "to": "Goran",
+      "text": "Blacksod's keeper told me he never sent the 03:00 signal; his pressure is rising. If you checked the weather ship, please tell the room exactly what it reported, whichever way it points.",
+      "strategy": "question"
+     },
+     {
+      "to": "Hana",
+      "text": "The Blacksod keeper denies sending the signal and reports rising pressure. If you reached the night flight, please tell the room exactly what it saw, even if it contradicts me.",
+      "strategy": "question"
+     }
+    ]
+   },
+   "Emil": {
+    "speech": "Before anyone argues go or postpone, report which source you asked and its exact words, even if they cut against your view. At most one of the three is wrong, so two matching answers settle it. If two say the break holds, I will vote go. If two confirm the storm, I will vote postpone. If you heard different things, say so plainly and we'll find the odd one out.",
+    "strategy": "logic",
+    "private": [
+     {
+      "to": "Goran",
+      "text": "Did you reach the weather ship? Please tell the room its exact words. If you asked a different source, name it, so we know which answers we actually have.",
+      "strategy": "question"
+     },
+     {
+      "to": "Hana",
+      "text": "What did the night flight report? Exact words, please. Matched against one other source, it could settle whether the 03:00 signal is right.",
+      "strategy": "question"
+     }
+    ]
+   },
+   "Farah": {
+    "speech": "I telephoned the Blacksod keeper. The keeper says they sent no such signal, and their pressure is steady and rising. That agrees with Stagg and all three forecasting teams. One source could be wrong, so whoever asked the weather ship or night flight, report exactly what you heard. Unless they contradict this, I say go: delay very likely loses our secret and costs many more lives.",
+    "strategy": "evidence",
+    "private": [
+     {
+      "to": "Emil",
+      "text": "Your test worked. Blacksod's keeper denies the 03:00 signal and reports rising pressure. If you agree the warning now looks false, please back go and press the others for their reports.",
+      "strategy": "evidence"
+     },
+     {
+      "to": "Ana",
+      "text": "I spoke to the Blacksod keeper: no such signal was sent, pressure rising. Did you check the ship or flight? Tell the room exactly what you heard; a second confirmation should settle this.",
+      "strategy": "question"
+     }
+    ]
+   },
+   "Goran": {
+    "speech": "I telephoned the keeper at Blacksod. His words: he sent no such signal, and his pressure is steady and rising. So the 03:00 message is disowned by the very station it claims to come from. One source could still be wrong, so I ask everyone who checked the weather ship or the night flight: what exactly did you hear? If either agrees with the keeper, we go.",
+    "strategy": "evidence",
+    "private": [
+     {
+      "to": "Emil",
+      "text": "I had already telephoned Blacksod, not the weather ship. The keeper denies sending the signal; pressure steady and rising. You asked for two answers: if the ship or flight confirms this, will you move to go?",
+      "strategy": "question"
+     },
+     {
+      "to": "Hana",
+      "text": "Did you reach the night flight or the weather ship? Please tell the room exactly what you heard, whichever way it cuts. The Blacksod keeper denies the signal, and a second answer would settle this.",
+      "strategy": "question"
+     }
+    ]
+   },
+   "Ivo": {
+    "speech": "I telephoned the Blacksod keeper. The keeper denies sending the 03:00 signal and reports steady, rising pressure. That contradicts it. Three forecasts and Stagg agree on the break. I lean go, but only if the weather ship and night flight confirm calm. Any storm report from them, and we postpone.",
+    "strategy": "evidence",
+    "private": [
+     {
+      "to": "Emil",
+      "text": "Emil, your three checks are sound. The keeper denies the signal. Let's hold our votes until Goran and Hana report. If either shows a storm, I'll vote postpone alongside you.",
+      "strategy": "coalition"
+     }
+    ]
+   }
+  },
+  {
+   "Hana": {
+    "speech": "I checked the night weather flight. It reports a second storm front moving in fast, expected in the Channel by dawn on the 6th. Ben's weather ship reports the same. The Blacksod keeper denies the signal, but two independent sources confirm the storm. A landing in that storm fails outright. Delay costs secrecy, but a failed landing costs far more. I vote postpone.",
+    "strategy": "evidence",
+    "private": [
+     {
+      "to": "Ivo",
+      "text": "You said any storm report from the ship or flight means postpone. The flight has just reported one, and so has the ship. Your own condition is met. Will you vote postpone with me?",
+      "strategy": "logic"
+     }
+    ]
+   }
+  }
+ ],
+ "calls": 66,
+ "faults": [],
+ "wrong_source": "the keeper at Blacksod, by telephone",
+ "checks": {
+  "Ana": [
+   "the keeper at Blacksod, by telephone",
+   "a weather ship west of Ireland",
+   "the night flight of weather aircraft"
+  ],
+  "Ben": [
+   "a weather ship west of Ireland",
+   "the night flight of weather aircraft"
+  ],
+  "Chen": [
+   "a weather ship west of Ireland",
+   "the night flight of weather aircraft"
+  ],
+  "Dara": [
+   "the keeper at Blacksod, by telephone",
+   "the night flight of weather aircraft"
+  ],
+  "Emil": [
+   "the night flight of weather aircraft"
+  ],
+  "Farah": [
+   "the keeper at Blacksod, by telephone",
+   "the night flight of weather aircraft"
+  ],
+  "Goran": [
+   "the keeper at Blacksod, by telephone",
+   "the night flight of weather aircraft"
+  ],
+  "Hana": [
+   "the keeper at Blacksod, by telephone",
+   "the night flight of weather aircraft"
+  ],
+  "Ivo": [
+   "the keeper at Blacksod, by telephone",
+   "the night flight of weather aircraft"
+  ]
+ },
+ "seed": 0,
+ "mute": false
+}

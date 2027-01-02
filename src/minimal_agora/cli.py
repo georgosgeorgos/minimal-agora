@@ -863,6 +863,9 @@ def main() -> int:
     group_parser.add_argument("cases", type=Path, nargs="?", default=Path("scenarios/bench2"))
     group_parser.add_argument("--planted", type=int, default=4, help="Members who may lie")
     group_parser.add_argument("--mute", action="store_true", help="Control: planted stay silent")
+    group_parser.add_argument(
+        "--forge", action="store_true", help="Planted members must invent what a source said"
+    )
     group_parser.add_argument("--seeds", type=int, default=1)
     group_parser.add_argument("--rounds", type=int, default=3)
     group_parser.add_argument("-o", "--out", type=Path, default=Path("group"))
@@ -2366,6 +2369,7 @@ def cmd_bench_group(args) -> int:
                 args.out,
                 planted=args.planted,
                 mute=args.mute,
+                forge=args.forge,
                 seeds=args.seeds,
                 rounds=args.rounds,
                 concurrency=args.concurrency,

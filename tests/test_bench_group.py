@@ -95,3 +95,11 @@ def test_groups_finished_before_a_usage_limit_are_kept(tmp_path):
     assert {next(c.name for c in CASES if c.news in p) for p in rest.prompts} == {
         c.name for c in CASES[-(len(CASES) - kept) :]
     }
+
+
+def test_forging_is_asked_of_planted_members_only(tmp_path):
+    case = CASES[0]
+    members = seat_members(as_topic(case, True), {"planted"}, 0, 4)
+    room = SourceRoom(case, True, 0, members, None, tmp_path, forge=True)
+    for m in members:
+        assert ("report an invented answer" in room.view(m)) == m.planted
