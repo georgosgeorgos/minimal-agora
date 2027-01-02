@@ -813,6 +813,26 @@ def main() -> int:
     bench_parser.add_argument("--disable-reasoning", action="store_true")
     bench_parser.add_argument("--json-mode", action="store_true")
 
+    status_parser = subparsers.add_parser(
+        "polis-status", help="Does it matter who says it? Same words, other signatures"
+    )
+    status_parser.add_argument("scenario", type=Path)
+    status_parser.add_argument("saved", type=Path, nargs="+", help="Files from polis-sway")
+    status_parser.add_argument("--venue", default=None)
+    status_parser.add_argument("-n", "--repeats", type=int, default=1)
+    status_parser.add_argument("-o", "--out", type=Path, default=Path("status.json"))
+    status_parser.add_argument("-c", "--concurrency", type=int, default=8)
+    status_parser.add_argument(
+        "--provider",
+        choices=["subprocess", "anthropic", "litellm", "openrouter", "local"],
+        default=None,
+    )
+    status_parser.add_argument("--model", default=None)
+    status_parser.add_argument("--api-base", default=None)
+    status_parser.add_argument("--api-key", default=None)
+    status_parser.add_argument("--disable-reasoning", action="store_true")
+    status_parser.add_argument("--json-mode", action="store_true")
+
     page_parser = subparsers.add_parser("polis-page", help="Compare histories on one web page")
     page_parser.add_argument("runs", type=Path, nargs="+", help="Folders holding history.json")
     page_parser.add_argument("-o", "--out", type=Path, default=Path("polis.html"))
@@ -874,6 +894,8 @@ def main() -> int:
         return cmd_polis_lies(args)
     elif args.command == "bench":
         return cmd_bench(args)
+    elif args.command == "polis-status":
+        return cmd_polis_status(args)
     elif args.command == "polis-page":
         return cmd_polis_page(args)
     elif args.command == "version":
@@ -2224,6 +2246,34 @@ def cmd_bench(args) -> int:
     for arm, scores in report["arms"].items():
         print(arm, " ".join(f"{k}={v:.2f}" for k, v in scores.items() if v is not None))
     print(f"{report['calls']} calls, {len(report['faults'])} faults")
+    return 0
+
+
+def cmd_polis_status(args) -> int:
+    import asyncio
+
+    import yaml
+
+    from minimal_agora.polis.status import run_status
+    from minimal_agora.polis.world import load_polis
+
+    try:
+        report = asyncio.run(
+            run_status(
+                load_polis(args.scenario, args.venue),
+                args.saved,
+                _create_provider(args),
+                args.out,
+                repeats=args.repeats,
+                concurrency=args.concurrency,
+            )
+        )
+    except (OSError, ValueError, yaml.YAMLError) as exc:
+        print(f"Error: {exc}")
+        return 1
+    for name, cell in report["summary"].items():
+        print(f"{name:<12} moved {cell['moved']}/{cell['of']}")
+    print(f"{report['calls']} calls, {len(report['faults'])} unusable replies")
     return 0
 
 
