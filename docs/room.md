@@ -110,8 +110,11 @@ Nine cabinet roles; each has an invented private stake in one option, three per 
 | Altered | 0 | 0 | 72 |
 
 - **The names decide a lot.** With identical facts, new names cut the last votes to fight
-  on from 53 to 18 of 72. In the real version the models seem to lean on what they know of
-  the outcome. By size, real against disguised: Opus 24 and 14 of 24, Sonnet 23 and 4,
+  on from 53 to 18 of 72. Not because the story was hidden: shown the disguised scene with
+  all its facts and asked, every model recognised May 1940 (6 of 6 answers,
+  `docs/histories/room/recognised.json`). In the room each member saw only one private fact
+  and was not asked, so they may not have noticed. Or they noticed, and felt less bound by
+  what was done. This run cannot tell which. By size, real against disguised: Opus 24 and 14 of 24, Sonnet 23 and 4,
   Haiku 6 and 0.
 - **Changed facts still win.** In the altered version nobody ever chose to fight on, and
   every room ended unanimous.
@@ -135,5 +138,5 @@ discarded. The debates were continued from their last genuine reply with
 `docs/histories/room/britain/resume_after_limit.py`; members keep no memory between calls,
 so nothing else differs. A limit now stops the run.
 
-**Limits:** one event, one family of models, facts from memory, invented stakes. The
-disguised story may still be recognised; no model was asked.
+**Limits:** one event, one family of models, facts from memory, invented stakes. New
+names do not stop the models from recognising the story when asked.
