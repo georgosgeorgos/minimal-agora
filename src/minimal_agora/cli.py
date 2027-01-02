@@ -841,7 +841,7 @@ def main() -> int:
         "--disagree",
         nargs="*",
         default=["facts", "values"],
-        help="Any of: facts values planted",
+        help="Any of: facts values stakes planted",
     )
     room_parser.add_argument("--planted", type=int, default=2, help="How many planted members")
     room_parser.add_argument("--mute", action="store_true", help="Planted members stay silent")

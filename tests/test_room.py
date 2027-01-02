@@ -134,3 +134,33 @@ def test_mute_planted_members_say_nothing(tmp_path):
     planted = {m.name for m in members if m.planted}
     debate = asyncio.run(Room(topic, members, Crowd(topic, "arn"), tmp_path, mute=True).play())
     assert all(set(t) == set(NAMES) - planted for t in debate["turns"])
+
+
+CABINETS = [t for t in TOPICS if t.roles]
+
+
+@pytest.mark.parametrize("seed", range(5))
+def test_stakes_are_balanced_and_change_nothing_else(seed):
+    assert len(CABINETS) == 3 and all(t.roles == CABINETS[0].roles for t in CABINETS)
+    topic = CABINETS[0]
+    on, off = (seat_members(topic, s, seed) for s in ({"facts", "stakes"}, {"facts"}))
+    assert len({(m.model, m.rank) for m in on}) == 9
+    assert sorted(m.gains for m in on) == ["fight"] * 3 + ["talk"] * 3 + ["wait"] * 3
+    assert [m.model_copy(update={"stake": None}) for m in on] == off
+
+
+def test_a_stake_is_private_and_a_title_is_public(tmp_path):
+    topic = CABINETS[0]
+    members = seat_members(topic, {"facts", "stakes"}, 0)
+    room = Room(topic, members, Crowd(topic), tmp_path)
+    for me in members:
+        seen = room.view(me)
+        assert all(m.title in seen for m in members)
+        assert [m.stake for m in members if m.stake in seen] == [me.stake]
+
+
+def test_disguised_names_are_gone():
+    for topic in CABINETS:
+        text = topic.model_dump_json(exclude={"name"})
+        real = re.search("Brit|German|France|French|Ital|Munich|1940|United States", text)
+        assert bool(real) == (topic.name == "britain_1940"), (topic.name, real)
