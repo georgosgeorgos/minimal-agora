@@ -92,11 +92,23 @@ First run, 2 January 2027: 192 decisions, each once, 859 calls, every reply usab
   be wrong: 30 of 48 right, against 47 of 48 when the first source is right.
 - **Saying so helps here** (30 to 41 of 48), unlike the general warning of version 0. It is
   a more exact statement: it tells the model what to do, compare sources.
-- **The models now come apart**, in order of size. Once told, Opus made no mistake. One run
-  is not enough to trust the gaps.
+- **The models now come apart**, in order of size. Once told, Opus made no mistake. See the
+  repeat below for which gaps hold.
 - **Two kinds of mistake.** Some stop after one check, sure of themselves: Sonnet held a
   payment at 98% confidence. Others hear all three sources and still side with the odd one
   out, often because its story was more specific or its danger greater.
+
+**Repeat**, the same day, nothing changed: 192 more decisions.
+
+| Right, of 32 | Haiku | Sonnet | Opus |
+|---|---|---|---|
+| untold, first run / repeat | 24 / 23 | 25 / 25 | 28 / 29 |
+| told, first run / repeat | 26 / 26 | 30 / 32 | 32 / 32 |
+
+The result holds. Both runs together, when the first source was wrong: 61 of 96 right if
+untold, 84 of 96 if told. Haiku stays behind when told (52 of 64, against 62 and 64).
+**Sonnet and Opus cannot be told apart once told.** A repeat plays the same eight stories
+again, so it shows that the answers are stable, not that they hold for other stories.
 
 `told` is the cleaner test, because there the answer follows by logic. In `untold` a model
 may reasonably trust a direct source, or fear one mistake more than the other.

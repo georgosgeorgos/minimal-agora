@@ -327,6 +327,6 @@
 - Runs use much of the owner's allowance. A usage limit now stops a room run; rerun with the same output folder to go on
 - Cuba 1962 as linked decisions (`room-chain`): changed facts always won; a first difference by names in hiding the deal did not repeat; Opus and Sonnet always notice a renamed story
 - bench pilot with three models: with a check, 94% to 97% right and never fooled; a warning does nothing. Too easy to rank models; three cases need repair (docs/bench.md)
-- bench version 1 (`scenarios/bench2`): one of three sources can be wrong. Told so, Haiku 26, Sonnet 30, Opus 32 of 32; not told 24, 25, 28. One run; repeat under way
+- bench version 1 (`scenarios/bench2`): one of three sources can be wrong. Told so, Haiku 26, Sonnet 30, Opus 32 of 32; not told 24, 25, 28. The repeat gave 26, 32, 32 and 23, 25, 29
 - Next, chosen by the user for bench: linked decisions, group decisions, conflicting good reasons; repeat the Britain result on new seatings
 - Then: a person in a seat, with the AI runs as baseline; then the first full bench run; then new situations (8 is the real sample size), another crowd model, vary outcome odds
